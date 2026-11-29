@@ -17,6 +17,12 @@ import { checkPostseasonAdvance } from "./postseason.js";
 import { directionTargets, clampStatsToDirection } from "./autoTrain.js";
 import { maybeShowSeasonAd } from "./ads.js";
 import { updateClubStrengthByContribution } from "./career.js";
+import { ensureRunRivals, recordNemesisEncounter, resolveNemesisAvenged } from "./rivals.js";
+import { pickClutchScenario } from "./clutchAtBat.js";
+import { generateMediaReaction } from "./seasonEvents.js";
+import { evaluateSeasonTraitProgression } from "./traitEffects.js";
+import { updateFaRegistrationDays } from "./faAndPosting.js";
+import { loadRegressionMeta, saveRegressionMeta, addBalance } from "./regression.js";
 
 export function createSeason(stage) {
   return {
@@ -97,15 +103,14 @@ export function endWeek() {
   // 이번 주 일정
   const games = league.schedule[season.weekIndex] ?? [];
   const results = [];
+  if (state.masterDb) ensureRunRivals(state);
   // 경기 경험치 클램프용 — 현재 훈련 방향의 능력치 목표 맵 (자동모드 없으면 null).
   const expTargets = directionTargets(player, state.autoMode);
   for (const g of games) {
     const r = simulateGame(league, g, player);
     results.push(r);
-    // 휴식 카운터는 **메인이 실제 출전한 경기에서만** 갱신한다.
-    // (예전엔 그 주 리그 전체 경기 — 메인이 안 뛴 다른 팀 경기 — 마다도 ++ 해서 카운터가 폭증 →
-    //  등판확률이 항상 100% 가 되어 한 시즌 60+등판/500+이닝, 통산 수천 이닝으로 부풀던 버그.)
     if (r.mainPlayer && (r.mainPlayer.roles?.bat || r.mainPlayer.roles?.pitch)) {
+      if (r.lastPitchTelemetry) state.lastPitchTelemetry = r.lastPitchTelemetry;
       if (r.mainPlayer.roles?.pitch) {
         player.gamesSinceLastPitch = 0;
       } else {
@@ -115,11 +120,61 @@ export function endWeek() {
       applyGameExperience(player, r.mainPlayer, expTargets);
       player.seasonStats.games++;
 
-      // (제거) 예전엔 "메인 등판 경기에서 팀 승" 마다 seasonStats.w 를 또 더해 투수 W 가 폭증(통산 100+)했다.
-      // 투수 승/패/세이브는 mergeSeasonStats 가 시뮬레이터의 결승투수 판정(myBoxPitcher.w/l/sv)으로만 집계한다.
-
-      // 마일스톤 검출 (단경기 + 통산)
       detectMilestones(player, r, state.gameDate);
+
+      if (state.masterDb && !state.autoMode) {
+        if (r.rivalEncounters?.length) {
+          const meta = state.regression ?? loadRegressionMeta();
+          let metaDirty = false;
+          for (const enc of r.rivalEncounters) {
+            const isGrudgeBreak = (enc.mainRole === "batter" && (enc.outcomeType === "K" || enc.outcomeType === "DP") && (r.mainPlayer.batterBox?.h ?? 0) === 0)
+              || (enc.mainRole === "pitcher" && enc.outcomeType === "HR");
+            const isRevengeWin = (enc.mainRole === "batter" && (enc.outcomeType === "HR" || enc.outcomeType === "2B"))
+              || (enc.mainRole === "pitcher" && enc.outcomeType === "K");
+            if (isRevengeWin && meta.nemesisLedger?.[enc.rivalId]?.pendingRevenge) {
+              const av = resolveNemesisAvenged({ meta, rivalId: enc.rivalId });
+              if (av.bonusRebirthPts > 0) {
+                addBalance(av.bonusRebirthPts);
+                metaDirty = true;
+              }
+            } else if (isGrudgeBreak) {
+              recordNemesisEncounter({
+                meta,
+                rivalId: enc.rivalId,
+                rivalName: enc.rivalName,
+                streakBrokenType: enc.mainRole === "batter" ? "hitless_stop" : "scoreless_stop",
+                streakValue: 1,
+                stage: player.stage,
+                year: state.gameDate?.year ?? 2026,
+              });
+              metaDirty = true;
+            }
+          }
+          if (metaDirty) saveRegressionMeta();
+        }
+
+        const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
+        if (!state.pendingClutch && margin <= 2 && Math.random() < 0.18) {
+          const oppRival = r.rivalEncounters?.[0] ?? null;
+          const scen = pickClutchScenario({
+            stage: player.stage,
+            role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter",
+          });
+          if (scen) state.pendingClutch = { scenario: scen, rivalId: oppRival?.rivalId ?? null };
+        }
+
+        const ss = player.seasonStats ?? {};
+        const hitHR = (r.mainPlayer.batterBox?.hr ?? 0) > 0;
+        const multiHit = (r.mainPlayer.batterBox?.h ?? 0) >= 2;
+        if (hitHR || multiHit || Math.random() < 0.35) {
+          const cat = hitHR ? "win_streak_drought_end" : player.stage === "high" ? "hs_monster" : "milestone";
+          generateMediaReaction(cat, {
+            playerName: player.name,
+            clubId: player.clubId,
+            statValue: `${ss.h ?? 0}H ${ss.hr ?? 0}HR`,
+          });
+        }
+      }
     }
     // HBP 부상 후처리 — simulator 가 메인의 hbpInjury 만 부착, NPC 는 직접 적용 완료.
     // v0.4 의 부위/후유증/토미존 로직은 applyInjury 내부에서 자동 처리됨.
@@ -235,16 +290,34 @@ export function advanceToNextSeason() {
     teamRecord: getPlayerTeam(league)?.record ? { ...getPlayerTeam(league).record } : null,
     standings: standings(league).slice(0, 5).map(t => ({ name: t.name, w: t.record.w, l: t.record.l })),
   });
-  // 약팀 동반 성장: 1군/MLB 활약에 비례해 소속 구단 strength 가산
+  // 약팀 동반 성장: 1군/MLB 활약에 비례해 소속 구단 strength 가산 + 시즌 특능 진화 + FA 등록일수 누적
+  const ss = player.seasonStats ?? {};
+  const ab = Math.max(1, ss.ab ?? 0);
+  const ip = (ss.ipOuts ?? 0) / 3;
+  const avg = (ss.h ?? 0) / ab;
+  const era = ip > 0 ? ((ss.er ?? 0) * 9) / ip : 5.0;
   if ((player.stage === "pro1" || player.stage === "mlb") && player.clubId) {
-    const ss = player.seasonStats ?? {};
-    const ab = Math.max(1, ss.ab ?? 0);
     const ops = ((ss.h ?? 0) + (ss.bb ?? 0) + (ss.hbp ?? 0)) / Math.max(1, ss.pa ?? ab) + ((ss.tb ?? 0) / ab);
     const batWar = (ss.pa ?? 0) > 20 ? ((ops - 0.68) * 0.28 * (ss.pa ?? 0)) / 10 : 0;
-    const ip = (ss.ipOuts ?? 0) / 3;
-    const era = ip > 0 ? ((ss.er ?? 0) * 9) / ip : 5.0;
     const pitWar = ip > 10 ? (((5.0 - era) / 9) * ip) / 10 : 0;
     updateClubStrengthByContribution(player.clubId, Math.max(0, batWar + pitWar), player);
+  }
+  evaluateSeasonTraitProgression(player, {
+    pa: ss.pa ?? 0,
+    avg,
+    hr: ss.hr ?? 0,
+    sb: ss.sb ?? 0,
+    ip,
+    era,
+    k9: ip > 0 ? ((ss.pK ?? 0) * 9) / ip : 0,
+    bb9: ip > 0 ? ((ss.pBB ?? 0) * 9) / ip : 0,
+    wins: ss.w ?? 0,
+    saves: ss.sv ?? 0,
+    kRate: (ss.pa ?? 0) > 0 ? (ss.k ?? 0) / ss.pa : 0.2,
+    walkRate: (ss.pa ?? 0) > 0 ? (ss.bb ?? 0) / ss.pa : 0.08,
+  });
+  if (player.stage === "pro1") {
+    updateFaRegistrationDays(player, Math.min(160, (ss.games ?? 0) * 6), 0, 0);
   }
   // 리셋
   player.seasonStats = emptyStatsLike(player.seasonStats);
