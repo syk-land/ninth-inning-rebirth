@@ -235,6 +235,7 @@ export function resetState() {
   state.pendingToasts = [];
   state.pendingEvents = [];
   state.pendingClutch = null;
+  state.lastPitchTelemetry = null;
   state.rivals = null;
   state.mediaFeed = [];
   // locale 은 게임 리셋과 무관하게 사용자 선택을 유지

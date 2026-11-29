@@ -391,6 +391,7 @@ function showClutchModalIfNeeded(route) {
   if (!pending?.scenario) return;
   if (document.querySelector("dialog[data-modal='clutch']")) return;
 
+  if (pending._wasPaused == null) pending._wasPaused = state.paused;
   state.paused = true;
   const isKo = getLocale() === "ko";
   const scen = pending.scenario;
@@ -450,7 +451,9 @@ function showClutchModalIfNeeded(route) {
     closeBtn.style.cssText = "width:100%; margin-top:8px;";
     closeBtn.textContent = isKo ? "계속" : "Continue";
     closeBtn.addEventListener("click", () => {
+      const restorePaused = pending._wasPaused ?? true;
       state.pendingClutch = null;
+      state.paused = restorePaused;
       if (dialog.open && typeof dialog.close === "function") dialog.close("done");
       dialog.remove();
       saveGame();
@@ -545,7 +548,9 @@ function showClutchModalIfNeeded(route) {
   dialog.appendChild(resultBox);
   dialog.addEventListener("cancel", () => {
     sfx("clutchHeartbeatStop");
+    const restorePaused = pending._wasPaused ?? true;
     state.pendingClutch = null;
+    state.paused = restorePaused;
   });
   document.body.appendChild(dialog);
   if (typeof dialog.showModal === "function") {
@@ -3738,7 +3743,7 @@ function renderCareerEndedPanel(route) {
   shopBtn.className = "primary";
   shopBtn.textContent = t("regression.enterShop");
   shopBtn.style.cssText = "padding:10px; font-weight:700;";
-  shopBtn.addEventListener("click", () => route("shop"));
+  shopBtn.addEventListener("click", () => route("shop", { mode: "rebirth" }));
   btnRow.appendChild(shopBtn);
 
   const menuBtn = document.createElement("button");

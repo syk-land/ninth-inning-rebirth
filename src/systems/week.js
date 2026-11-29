@@ -122,7 +122,7 @@ export function endWeek() {
 
       detectMilestones(player, r, state.gameDate);
 
-      if (state.masterDb && !state.autoMode) {
+      if (state.masterDb) {
         if (r.rivalEncounters?.length) {
           const meta = state.regression ?? loadRegressionMeta();
           let metaDirty = false;
@@ -154,13 +154,16 @@ export function endWeek() {
         }
 
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
-        if (!state.pendingClutch && margin <= 2 && Math.random() < 0.18) {
+        if (!state.pendingClutch && !state.settings?.skipFinalsModal && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
           const oppRival = r.rivalEncounters?.[0] ?? null;
           const scen = pickClutchScenario({
             stage: player.stage,
             role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter",
           });
-          if (scen) state.pendingClutch = { scenario: scen, rivalId: oppRival?.rivalId ?? null };
+          if (scen) {
+            state.pendingClutch = { scenario: scen, rivalId: oppRival?.rivalId ?? null };
+            season.clutchCount = (season.clutchCount ?? 0) + 1;
+          }
         }
 
         const ss = player.seasonStats ?? {};

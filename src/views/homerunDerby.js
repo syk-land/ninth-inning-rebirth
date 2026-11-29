@@ -57,7 +57,7 @@ function renderDiamondIndicator(bases) {
   return wrap;
 }
 
-function advanceBases(bases, stepCount, isWalk = false) {
+export function advanceBases(bases, stepCount, isWalk = false) {
   const next = [...bases];
   let scored = 0;
 

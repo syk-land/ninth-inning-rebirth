@@ -41,19 +41,24 @@ const PLAYBOOK = {
   STRIKE: { swing: false, ballEnd: "zone",   accent: "#f87171" },
 };
 
-function getPlayerRatings(player) {
+const AI_PITCH_POOL = ["fastball", "slider", "curve", "changeup", "splitter"];
+
+export function getPlayerRatings(player) {
   const bat = player?.batter ?? {};
   const pit = player?.pitcher ?? {};
-  const avail = Array.isArray(player?.pitches?.available) && player.pitches.available.length > 0
+  const basePool = ["fastball", "slider", "curve", "changeup"];
+  const rawAvail = Array.isArray(player?.pitches?.available)
     ? player.pitches.available.filter((p) => PITCH_CATALOG[p])
-    : ["fastball", "slider", "curve", "changeup"];
+    : [];
+  const pitches = [...new Set([...basePool, ...rawAvail])];
+  const derivedStuff = (Number(pit.velocity ?? 55) + Number(pit.breaking ?? 55)) / 2;
   return {
     contact: Number(bat.contact ?? player?.contact ?? 55),
     power: Number(bat.power ?? player?.power ?? 55),
     eye: Number(bat.eye ?? player?.eye ?? 55),
     control: Number(pit.control ?? player?.control ?? 55),
-    stuff: Number(pit.stuff ?? player?.stuff ?? 55),
-    pitches: avail.length > 0 ? avail : ["fastball", "slider", "curve", "changeup"],
+    stuff: Number(pit.stuff ?? derivedStuff),
+    pitches,
   };
 }
 
@@ -261,7 +266,7 @@ function buildTimingReticle(hostSvg, tx, ty) {
 }
 
 function pickPitchSample(balls, strikes, ratings) {
-  const avail = ratings?.pitches ?? ["fastball", "slider", "curve", "changeup"];
+  const avail = AI_PITCH_POOL;
   const pitchType = avail[Math.floor(Math.random() * avail.length)] || "fastball";
   const spec = PITCH_CATALOG[pitchType] || PITCH_CATALOG.fastball;
   // In real counts: pitchers challenge on 3-ball counts (~80% strike), tease on 0-2 / 1-2 (~50% strike).
@@ -328,7 +333,7 @@ function pickPitcherTargetSpot(intent = "zone") {
   return { x: c.x + (Math.random() * 6 - 3), y: c.y + (Math.random() * 6 - 3), isChase: false };
 }
 
-function resolveBatPitch({ action, grade, isStrike, strikes, balls, ratings }) {
+export function resolveBatPitch({ action, grade, isStrike, strikes, balls, ratings }) {
   const { power } = ratings;
   const hrRatio = clamp(0.45 + (power - 50) * 0.0045, 0.30, 0.85);
 
@@ -396,7 +401,7 @@ function resolveBatPitch({ action, grade, isStrike, strikes, balls, ratings }) {
   return { callType: "STRIKE", labelKey: "homerunDerby.miss", color: "#f87171", balls, strikes: nextStrikes, paOutcome: null, grade };
 }
 
-function resolvePitcherPitch({ grade, intent, strikes, balls, ratings }) {
+export function resolvePitcherPitch({ grade, intent, strikes, balls, ratings }) {
   const stuffBonus = clamp((Number(ratings?.stuff ?? 55) - 50) * 0.0025, -0.04, 0.12);
 
   if (grade === "PERFECT") {

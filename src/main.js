@@ -251,7 +251,7 @@ function runTick() {
     scheduleTick();
     return;
   }
-  if (state.paused || window.__tutorialActive) {
+  if (state.paused || window.__tutorialActive || document.querySelector("dialog[open]")) {
     scheduleTick();
     return;
   }
@@ -429,7 +429,7 @@ function wireKeyboardShortcuts() {
       }
       return;
     }
-    if (modals.length > 0) return;
+    if (modals.length > 0 || document.querySelector("dialog[open]")) return;
 
     const gameActive = state.view === "weekly" && !!state.season && !!state.player && !state.season.finished;
     if (!gameActive) return;

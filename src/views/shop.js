@@ -46,7 +46,8 @@ export function renderShop(root, route, opts = {}) {
   routeRef = route;
   if (opts?.mode) setShopMode(opts.mode);
   if (!state.regression) loadRegressionMeta();
-  if (!state.player && shopMode === "career") shopMode = "rebirth";
+  const activeCareer = Boolean(state.player && state.season && !state.career?.ended);
+  if (!activeCareer && shopMode === "career") shopMode = "rebirth";
 
   root.innerHTML = "";
   const wrap = document.createElement("div");
@@ -76,7 +77,8 @@ function renderHeader() {
 
   const controls = document.createElement("div");
   controls.style.cssText = "display:flex; gap:6px; align-items:center;";
-  if (state.player) {
+  const activeCareer = Boolean(state.player && state.season && !state.career?.ended);
+  if (activeCareer) {
     const modeBtn = document.createElement("button");
     modeBtn.type = "button";
     modeBtn.style.cssText = "padding:6px 10px; font-size:11px;";
@@ -92,17 +94,17 @@ function renderHeader() {
 
   const backBtn = document.createElement("button");
   backBtn.type = "button";
-  backBtn.textContent = state.player && state.season
+  backBtn.textContent = activeCareer
     ? (getLocale() === "ko" ? "경기 화면으로" : "Back to Clubhouse")
     : t("shop.backToMenu");
   backBtn.style.cssText = "padding:6px 10px; font-size:11px;";
-  backBtn.addEventListener("click", () => routeRef(state.player && state.season ? "weekly" : "menu"));
+  backBtn.addEventListener("click", () => routeRef(activeCareer ? "weekly" : "menu"));
   controls.appendChild(backBtn);
   top.appendChild(controls);
 
   panel.appendChild(top);
 
-  if (shopMode === "career" && state.player) {
+  if (shopMode === "career" && activeCareer) {
     const isMlb = isMlbCurrencyStage(state.player.stage);
     const unit = isMlb ? (getLocale() === "ko" ? "만$" : "0K USD") : (getLocale() === "ko" ? "만원" : "0K KRW");
     const cashBar = document.createElement("div");

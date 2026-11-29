@@ -86,7 +86,7 @@ with sync_playwright() as p:
     def on_resp(res):
       if res.status >= 400:
         bad_responses.append((res.status, res.url))
-      if "/src/" in res.url and res.url.endswith(".js") and "v=20261129f" not in res.url:
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261129g" not in res.url:
         unversioned_src.append(res.url)
     page.on("response", on_resp)
 
