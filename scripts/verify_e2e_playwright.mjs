@@ -64,6 +64,8 @@ matrix = [
   (1280, 720, "ko", False),
   (844, 390, "ko", False),
   (844, 390, "en", False),
+  (844, 335, "ko", False),
+  (740, 330, "ko", False),
   (390, 844, "ko", False),
 ]
 
@@ -102,10 +104,20 @@ with sync_playwright() as p:
           page.click(".kairo-tut-btn[data-act='next']")
       assert page.locator("#kairo-tut-backdrop").count() == 0, "Tutorial failed to close"
 
+    is_landscape_view = w >= 900 or (w > h and w >= 640)
+    if is_landscape_view:
+      sa_scroll = page.evaluate("(() => { const s = document.querySelector('.start-actions'); return s ? [s.scrollHeight, s.clientHeight] : [0,0]; })()")
+      assert sa_scroll[0] <= sa_scroll[1] + 2, f"Start actions scroll at {w}x{h} ({loc}): {sa_scroll}"
+
     page.click("#custom-create-btn")
     page.wait_for_selector("#create-start-btn")
     overflow_create = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow_create <= 0, f"Create overflow {overflow_create}px at {w}x{h} ({loc})"
+
+    if is_landscape_view:
+      vr_create = page.evaluate("(() => { const v = document.getElementById('view-root'); const b = document.getElementById('create-start-btn').getBoundingClientRect(); return [v.scrollHeight, v.clientHeight, b.bottom, window.innerHeight]; })()")
+      assert vr_create[0] <= vr_create[1] + 2, f"Create vertical scroll at {w}x{h} ({loc}): {vr_create}"
+      assert vr_create[2] <= vr_create[3] + 2, f"Start button clipped below fold at {w}x{h} ({loc}): {vr_create}"
 
     page.click("[data-club-id='kbo_busan']")
     page.click("#create-start-btn")
@@ -115,8 +127,11 @@ with sync_playwright() as p:
     overflow_weekly = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow_weekly <= 0, f"Weekly overflow {overflow_weekly}px at {w}x{h} ({loc})"
 
-    is_landscape_view = w >= 900 or (w > h and w >= 640)
     if is_landscape_view:
+      if h <= 450:
+        tb_h = page.evaluate("document.querySelector('.topbar').getBoundingClientRect().height")
+        assert tb_h <= 40, f"Topbar wrapped/tall ({tb_h}px) at {w}x{h} ({loc})"
+      assert not page.locator("#speed-toggle").is_visible(), "Hidden #speed-toggle leaked into layout"
       grid_display = page.evaluate("getComputedStyle(document.querySelector('.dashboard-grid')).display")
       assert grid_display == "grid", f"Expected grid layout on landscape {w}x{h}, got {grid_display}"
       page.wait_for_selector(".nir-player-card")
@@ -124,6 +139,13 @@ with sync_playwright() as p:
       assert page.locator(".dash-col-center").is_visible()
       assert page.locator(".dash-col-right").is_visible()
       assert not page.locator(".mobile-tablist").is_visible()
+      stage_h = page.evaluate("document.querySelector('.kairo-stage-canvas').getBoundingClientRect().height")
+      assert stage_h >= 105, f"Stadium canvas squashed ({stage_h}px) at {w}x{h} ({loc})"
+      vr_wk = page.evaluate("(() => { const v = document.getElementById('view-root'); return [v.scrollHeight, v.clientHeight]; })()")
+      assert vr_wk[0] <= vr_wk[1] + 2, f"Weekly root vertical scroll {vr_wk} at {w}x{h} ({loc})"
+      for col_cls in [".dash-col-left", ".dash-col-center", ".dash-col-right", ".kairo-dock-content"]:
+        col_m = page.evaluate(f"(() => {{ const el = document.querySelector('{col_cls}'); return [el.scrollHeight, el.clientHeight]; }})()")
+        assert col_m[0] <= col_m[1] + 2, f"{col_cls} vertical scroll {col_m} at {w}x{h} ({loc})"
       # 1-click Kairosoft dock tab switch
       page.click("[data-weekly-tab='stats']")
       assert page.locator("[data-weekly-tab='stats']").get_attribute("aria-selected") == "true"

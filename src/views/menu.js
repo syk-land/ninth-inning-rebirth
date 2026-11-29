@@ -259,13 +259,16 @@ function renderStartButtons(route) {
     startPanel.appendChild(customBtn);
   }
 
-  // 홈런 더비 실시간 타이밍 미니게임 바로가기
+  // 홈런 더비 + 이번 주 약팀 챌린지 — 가로 2열 배치로 높이 절약
+  const subGrid = document.createElement("div");
+  subGrid.className = "start-sub-grid";
+
   const derbyBtn = button(t("homerunDerby.title"), "gold", () => {
     sfx("good");
     route("homerunderby");
   });
-  derbyBtn.style.cssText = "width:100%; padding:11px; font-size:14px; font-weight:700; margin-top:8px;";
-  startPanel.appendChild(derbyBtn);
+  derbyBtn.style.cssText = "width:100%; padding:9px 6px; font-size:12px; font-weight:700;";
+  subGrid.appendChild(derbyBtn);
 
   const wkCfg = getWeeklyChallengeConfig();
   const challengeBtn = button(`${t("v2.weeklyChallenge")}: ${getLocale() === "ko" ? wkCfg.titleKo : wkCfg.titleEn}`, "", () => {
@@ -299,8 +302,9 @@ function renderStartButtons(route) {
     route("weekly");
   });
   challengeBtn.id = "weekly-challenge-btn";
-  challengeBtn.style.cssText = "width:100%; padding:9px; font-size:12px; font-weight:700; margin-top:6px;";
-  startPanel.appendChild(challengeBtn);
+  challengeBtn.style.cssText = "width:100%; padding:9px 6px; font-size:11.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+  subGrid.appendChild(challengeBtn);
+  startPanel.appendChild(subGrid);
 
   return startPanel;
 }
@@ -308,12 +312,10 @@ function renderStartButtons(route) {
 export function renderMenu(root, route) {
   root.innerHTML = "";
   const wrap = document.createElement("div");
+  wrap.id = "menu-create-stack";
   wrap.className = "stack";
-
-  // 시작 화면으로 돌아가기 (작은 링크)
-  const back = button("← " + t("menu.backToStart"), "", () => route("start"));
-  back.style.cssText = "align-self:flex-start; background:none; border:none; color:var(--muted); font-size:12px; padding:2px 0; cursor:pointer;";
-  wrap.appendChild(back);
+  wrap.style.flex = "1 1 auto";
+  wrap.style.minHeight = "0";
 
   wrap.appendChild(renderCreatePanel(route));
   root.appendChild(wrap);
@@ -340,7 +342,7 @@ function renderAuthPanel(route) {
   left.appendChild(title);
 
   const sub = document.createElement("div");
-  sub.className = "muted small";
+  sub.className = "muted small start-auth-desc";
   sub.style.cssText = "font-size:11px;";
   sub.textContent = isAnon ? t("auth.anonymousDesc") : (user?.email ?? "");
   left.appendChild(sub);
@@ -530,7 +532,7 @@ function renderShopEntryPanel(route) {
   title.textContent = t("shop.title");
   left.appendChild(title);
   const sub = document.createElement("div");
-  sub.className = "muted small";
+  sub.className = "muted small start-auth-desc";
   sub.style.cssText = "font-size:11px;";
   sub.textContent = t("regression.menuBalance", { balance: m.balance, runs: m.runs });
   left.appendChild(sub);
@@ -758,17 +760,27 @@ function showConfirmModal({ title, message, confirmLabel, cancelLabel, danger, o
 }
 
 function renderCreatePanel(route) {
-  const panel = panelEl(t("menu.newGameTitle"));
-  panel.style.padding = "12px";
-  const h = panel.querySelector("h2");
-  if (h) h.style.cssText = "margin:0 0 8px; font-size:16px;";
+  const panel = document.createElement("section");
+  panel.className = "panel create-panel";
+  panel.style.padding = "10px 12px";
+
+  const headBar = document.createElement("div");
+  headBar.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; border-bottom:2px dashed #d6c39c; padding-bottom:4px;";
+  const h = document.createElement("h2");
+  h.textContent = t("menu.newGameTitle");
+  h.style.cssText = "margin:0; font-size:15px; border-bottom:none; padding-bottom:0;";
+  const back = button("← " + t("menu.backToStart"), "", () => route("start"));
+  back.style.cssText = "font-size:11px; padding:3px 8px; flex-shrink:0;";
+  headBar.appendChild(h);
+  headBar.appendChild(back);
+  panel.appendChild(headBar);
 
   const grid = document.createElement("div");
   grid.className = "create-grid-desktop";
 
   const formCol = document.createElement("div");
   formCol.className = "stack create-form-col";
-  formCol.style.gap = "8px";
+  formCol.style.gap = "6px";
 
   const topPair = document.createElement("div");
   topPair.className = "create-top-pair";
@@ -778,8 +790,12 @@ function renderCreatePanel(route) {
 
   formCol.appendChild(renderDreamClubSelector());
   formCol.appendChild(renderCustomRow());
-  formCol.appendChild(renderFaceGallery());
-  formCol.appendChild(renderTalentField());
+
+  const bottomPair = document.createElement("div");
+  bottomPair.className = "create-bottom-pair";
+  bottomPair.appendChild(renderFaceGallery());
+  bottomPair.appendChild(renderTalentField());
+  formCol.appendChild(bottomPair);
 
   const previewCol = document.createElement("div");
   previewCol.className = "stack create-preview-col";
@@ -1045,13 +1061,14 @@ function renderFaceGallery() {
     if (draft.faceId === face.id) cell.style.borderColor = "var(--accent)";
 
     const svgWrap = document.createElement("div");
+    svgWrap.className = "create-face-svg";
     svgWrap.style.display = "flex";
     svgWrap.style.justifyContent = "center";
     svgWrap.appendChild(createFaceSVG(face.id, 36));
     cell.appendChild(svgWrap);
 
     const lbl = document.createElement("div");
-    lbl.className = "small muted";
+    lbl.className = "small muted create-face-lbl";
     lbl.style.marginTop = "2px";
     lbl.style.fontSize = "10px";
     lbl.style.lineHeight = "1.1";

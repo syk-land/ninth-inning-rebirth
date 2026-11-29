@@ -176,15 +176,17 @@ export function renderWeekly(root, route, opts = {}) {
   colLeft.appendChild(renderHeaderInfo(player, league, season));
   colLeft.appendChild(renderTraitsPanel(player, isKo));
 
-  // Center Column: Wide 512x256 Kairo stadium + ABS Zone HUD + Media Ticker
+  // Center Column: Wide 512x256 Kairo stadium + side-by-side ABS Zone HUD & Media Ticker
   const stageEl = preservedKairo ?? createKairoStage(player, league, season);
   stageEl.dataset.tutorialTarget = "stadium-and-shop";
   colCenter.appendChild(stageEl);
-  colCenter.appendChild(renderAbsHudPanel(state.lastPitchTelemetry, isKo));
-  colCenter.appendChild(renderMediaTickerPanel(state.mediaFeed, isKo));
+  const centerBottom = document.createElement("div");
+  centerBottom.className = "center-bottom-strip";
+  centerBottom.appendChild(renderAbsHudPanel(state.lastPitchTelemetry, isKo));
+  centerBottom.appendChild(renderMediaTickerPanel(state.mediaFeed, isKo));
+  colCenter.appendChild(centerBottom);
 
-  // Right Column: V2 Quick Bar (Career Shop / Early Sangmu) + Schedule + Main Carousel
-  colRight.appendChild(renderV2QuickActionsBar(player, route, isKo));
+  // Right Column: Schedule (+ Career Shop / Sangmu inline quick bar) + 1-Click Command Dock
   colRight.appendChild(preservedSchedule ?? renderSchedulePanel(route));
   colRight.appendChild(renderWeeklyCarousel(route, player, league, season));
 
@@ -215,7 +217,7 @@ let activeMobileTab = "center";
 
 function renderTraitsPanel(player, isKo) {
   const panel = document.createElement("section");
-  panel.className = "panel";
+  panel.className = "panel traits-panel";
   panel.style.padding = "10px";
 
   const h = document.createElement("h2");
@@ -291,7 +293,7 @@ function renderAbsHudPanel(telemetry, isKo) {
 
 function renderMediaTickerPanel(feed, isKo) {
   const panel = document.createElement("section");
-  panel.className = "panel";
+  panel.className = "panel media-ticker-panel";
   panel.style.padding = "10px";
 
   const h = document.createElement("h2");
@@ -1444,10 +1446,11 @@ function renderWeeklyCarousel(route, player, league, season) {
   tabBar.setAttribute("role", "tablist");
   tabBar.setAttribute("aria-label", t("weekly.trainingDirectionTitle"));
 
-  const subTitle = document.createElement("div");
-  subTitle.style.cssText = "font-size:12px; font-weight:800; color:var(--accent-2); margin-bottom:8px; border-bottom:2px dashed #d6c39c; padding-bottom:4px;";
+  const hintLine = document.createElement("div");
+  hintLine.className = "kairo-active-preset-hint";
 
   const content = document.createElement("div");
+  content.className = "kairo-dock-content";
 
   const buttons = [];
   slides.forEach((s, idx) => {
@@ -1481,13 +1484,18 @@ function renderWeeklyCarousel(route, player, league, season) {
   function update() {
     const i = weeklyCarouselIdx;
     buttons.forEach((b, bi) => b.setAttribute("aria-selected", String(bi === i)));
-    subTitle.textContent = slides[i].title;
+    const curSlide = slides[i];
+    if (curSlide.key === "train" && state.autoMode) {
+      hintLine.textContent = `${t("preset." + state.autoMode + ".label")} · ${t("preset." + state.autoMode + ".desc")}`;
+    } else {
+      hintLine.textContent = curSlide.title;
+    }
     content.innerHTML = "";
-    content.appendChild(slides[i].render());
+    content.appendChild(curSlide.render());
   }
 
   panel.appendChild(tabBar);
-  panel.appendChild(subTitle);
+  panel.appendChild(hintLine);
   panel.appendChild(content);
   update();
   return panel;
@@ -1539,54 +1547,94 @@ function renderCarousel(slides, idxRef) {
 const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 function renderSchedulePanel(route) {
+  const isKo = getLocale() === "ko";
+  const player = state.player;
   const panel = document.createElement("section");
-  panel.className = "panel";
+  panel.className = "panel schedule-panel";
   panel.dataset.keep = "schedule";
 
-  // 상단 한 줄: [제목 N주차 일정] ───── [재생] [속도 토글 1:1 카드]
+  // 상단 한 줄: [제목 N주차 일정 (대회)] ───── [상무] [구단 상점]
   const topLine = document.createElement("div");
   topLine.style.display = "flex";
   topLine.style.alignItems = "center";
   topLine.style.gap = "6px";
-  topLine.style.flexWrap = "wrap";
-  topLine.style.marginBottom = "8px";
+  topLine.style.flexWrap = "nowrap";
+  topLine.style.marginBottom = "4px";
 
-  // 제목 — 좌측 끝. marginRight: auto 로 나머지 컨트롤을 우측으로 밀어냄.
-  // 제목 + 옆에 작게 대회 이름 inline (예: "3주차 일정  (전반기 주말리그)")
   const h = document.createElement("h2");
   h.dataset.tb = "title";
   h.textContent = t("weekly.scheduleTitle", { week: state.season.weekIndex + 1 });
   h.style.margin = "0";
-  h.style.fontSize = "15px";
+  h.style.fontSize = "13px";
   h.style.color = "var(--accent-2)";
   h.style.flex = "0 0 auto";
   h.style.whiteSpace = "nowrap";
 
   const tourInline = document.createElement("span");
   tourInline.dataset.tb = "tournament-inline";
-  tourInline.style.fontSize = "11px";
-  tourInline.style.marginLeft = "6px";
-  tourInline.style.marginRight = "auto";   // 나머지 컨트롤은 우측
-  tourInline.style.color = "var(--good)";
-  tourInline.style.fontWeight = "500";
+  tourInline.style.cssText = "font-size:10px; margin-right:auto; color:var(--good); font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
   tourInline.textContent = formatInlineTournaments();
 
-  // pause/speed 컨트롤은 별도 settings panel 로 분리됨. 여기는 제목 + 대회 inline 만.
+  const btnGroup = document.createElement("div");
+  btnGroup.style.cssText = "display:inline-flex; gap:4px; align-items:center; flex-shrink:0;";
+
+  const inlinePlayBtn = document.createElement("button");
+  inlinePlayBtn.type = "button";
+  inlinePlayBtn.className = "primary kairo-paused-inline";
+  inlinePlayBtn.dataset.tb = "paused-inline";
+  inlinePlayBtn.hidden = !state.paused || !!state.season.finished;
+  inlinePlayBtn.textContent = `▶ ${t("v2.playBtn")}`;
+  inlinePlayBtn.addEventListener("click", () => {
+    state.paused = false;
+    updateSchedulePanel(panel);
+    window.__updateHudChrome?.();
+  });
+  btnGroup.appendChild(inlinePlayBtn);
+
+  const milCheck = player ? checkMilitaryTrigger(player, { allowEarlyVolunteer: true }) : { eligible: false };
+  if (player && milCheck.eligible && !player.militaryDone && !player.militaryAttemptedThisSeason && player.stage !== "sangmu") {
+    const milBtn = document.createElement("button");
+    milBtn.type = "button";
+    milBtn.id = "early-sangmu-btn";
+    milBtn.textContent = isKo ? "상무" : "Sangmu";
+    milBtn.title = t("v2.applySangmu");
+    milBtn.style.cssText = "font-size:10px; padding:3px 6px; border-color:var(--accent-2); color:var(--accent-2);";
+    milBtn.addEventListener("click", () => {
+      const res = applyMilitaryService(player, "sangmu", { midSeason: true });
+      const msg = res?.passed === false
+        ? t("military.deferred")
+        : t("military.completed", { option: t("military.option." + (res?.option || "sangmu")) });
+      pushToast(msg, res?.passed === false ? "warn" : "good");
+      saveGame();
+      route("weekly");
+    });
+    btnGroup.appendChild(milBtn);
+  }
+
+  const shopBtn = document.createElement("button");
+  shopBtn.type = "button";
+  shopBtn.id = "open-career-shop-btn";
+  shopBtn.style.cssText = "font-size:10.5px; padding:3px 7px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;";
+  const shopIcon = document.createElement("img");
+  shopIcon.className = "pixel-canvas";
+  shopIcon.width = 14;
+  shopIcon.height = 14;
+  shopIcon.alt = "";
+  shopIcon.src = getIconAsset("shop_custom_gear");
+  shopBtn.appendChild(shopIcon);
+  shopBtn.appendChild(document.createTextNode(isKo ? "구단 상점" : "Shop"));
+  shopBtn.title = isKo ? "구단 상점 (40종)" : "Career Shop (40 Items)";
+  shopBtn.addEventListener("click", () => {
+    state.paused = true;
+    saveGame();
+    route("shop", { mode: "career", returnView: "weekly" });
+  });
+  btnGroup.appendChild(shopBtn);
+
   topLine.appendChild(h);
   topLine.appendChild(tourInline);
+  topLine.appendChild(btnGroup);
   panel.appendChild(topLine);
-
-  // 현재 활성 자동 프리셋 표시 (한 줄, 작게)
-  const autoLine = document.createElement("div");
-  autoLine.dataset.tb = "auto-mode";
-  autoLine.className = "muted small";
-  autoLine.style.fontSize = "11px";
-  autoLine.style.marginBottom = "8px";
-  autoLine.style.color = "var(--accent-2)";
-  autoLine.textContent = state.autoMode
-    ? t("weekly.autoModeIndicator", { label: t("preset." + state.autoMode + ".label") })
-    : "";
-  panel.appendChild(autoLine);
 
   // 일시정지 배너 — 커스텀 생성 직후 등 정지 상태에서 즉시 진행 가능
   const pausedBanner = document.createElement("div");
@@ -1594,11 +1642,11 @@ function renderSchedulePanel(route) {
   pausedBanner.dataset.tb = "paused-banner";
   pausedBanner.hidden = !state.paused || !!state.season.finished;
   const pausedTxt = document.createElement("span");
-  pausedTxt.textContent = t("v2.pausedBanner");
+  pausedTxt.textContent = isKo ? "일시정지 중" : "Paused";
   const resumeBtn = document.createElement("button");
   resumeBtn.type = "button";
   resumeBtn.className = "primary";
-  resumeBtn.style.cssText = "padding:4px 10px; font-size:11px; flex-shrink:0;";
+  resumeBtn.style.cssText = "padding:3px 9px; font-size:10.5px; flex-shrink:0;";
   resumeBtn.textContent = `▶ ${t("v2.playBtn")}`;
   resumeBtn.addEventListener("click", () => {
     state.paused = false;
@@ -1677,6 +1725,10 @@ function updateSchedulePanel(el) {
   if (pausedBanner) {
     pausedBanner.hidden = !state.paused || !!state.season.finished;
   }
+  const pausedInline = el.querySelector("[data-tb='paused-inline']");
+  if (pausedInline) {
+    pausedInline.hidden = !state.paused || !!state.season.finished;
+  }
 
   const tourInline = el.querySelector("[data-tb='tournament-inline']");
   if (tourInline) tourInline.textContent = formatInlineTournaments();
@@ -1700,56 +1752,14 @@ function updateSchedulePanel(el) {
 
 function renderHeaderInfo(player, league, season) {
   const panel = document.createElement("section");
-  panel.className = "panel";
-  panel.style.padding = "10px";
+  panel.className = "panel player-vitals-panel";
+  panel.style.padding = "8px 10px";
 
-  // 타이틀 줄: avatar 36px + 이름/팀/학년 한 줄
-  const titleRow = document.createElement("div");
-  titleRow.style.display = "flex";
-  titleRow.style.alignItems = "center";
-  titleRow.style.gap = "8px";
-  titleRow.style.marginBottom = "8px";
-
-  const avatar = document.createElement("div");
-  avatar.style.width = "36px";
-  avatar.style.height = "36px";
-  avatar.style.borderRadius = "50%";
-  avatar.style.background = "var(--panel-2)";
-  avatar.style.border = "2px solid var(--accent)";
-  avatar.style.overflow = "hidden";
-  avatar.style.flexShrink = "0";
-  avatar.appendChild(createFaceSVG(player.faceId ?? "f1", 32));
-  titleRow.appendChild(avatar);
-
-  const h = document.createElement("div");
-  h.style.fontSize = "13px";
-  h.style.fontWeight = "700";
-  h.style.lineHeight = "1.2";
-  h.style.minWidth = "0";
-  h.style.overflow = "hidden";
-  h.style.textOverflow = "ellipsis";
-  // 고교/대학은 "{team} {grade}학년", 프로/MLB 는 "{team} {등급라벨}"
-  const isSchoolStage = player.stage === "high" || player.stage === "univ";
-  h.textContent = isSchoolStage
-    ? t("weekly.titleWithTeamGrade", {
-        name: player.name,
-        team: player.teamName,
-        grade: player.grade,
-      })
-    : t("weekly.titleWithTeamLevel", {
-        name: player.name,
-        team: player.teamName,
-        level: t("stageShort." + player.stage),
-      });
-  titleRow.appendChild(h);
-
-  panel.appendChild(titleRow);
-
-  // 정보 grid — 3-col × 2줄 (부상 시 3줄)
+  // 정보 grid — 3-col × 2줄 (부상 시 3줄). 선수명/소속/등급은 위 .nir-player-card 에 이미 표시.
   const grid = document.createElement("div");
   grid.style.display = "grid";
   grid.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
-  grid.style.gap = "6px 8px";
+  grid.style.gap = "4px 6px";
 
   grid.appendChild(infoBlock(t("weekly.infoAge"), t("common.age", { age: player.age }), null, "sm"));
   grid.appendChild(infoBlock(t("weekly.infoTalent"), t("talent." + player.talent), null, "sm"));
@@ -1892,8 +1902,7 @@ function renderTrainingDirectionBody(route) {
   if (state.season && !state.season.finished && !state.season.adCampUsed && state.player && !state.player.injury) {
     const campBtn = document.createElement("button");
     campBtn.type = "button";
-    campBtn.className = "gold";
-    campBtn.style.cssText = "width:100%; margin-top:10px; padding:10px; font-size:13px; font-weight:700;";
+    campBtn.className = "gold kairo-camp-btn";
     campBtn.textContent = t("weekly.adProCampBtn");
     campBtn.addEventListener("click", async () => {
       campBtn.disabled = true;
@@ -2295,6 +2304,7 @@ function renderAutoPanel(route) {
     lbl.textContent = t("preset." + key + ".label");
     head.appendChild(lbl);
 
+    card.title = t("preset." + key + ".desc");
     const desc = document.createElement("div");
     desc.className = "kairo-preset-desc";
     desc.textContent = t("preset." + key + ".desc");

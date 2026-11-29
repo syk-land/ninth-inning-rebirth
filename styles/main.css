@@ -429,26 +429,32 @@ label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px
 
 /* Day strip */
 .daystrip {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 5px;
 }
 .daycell {
-  flex: 1;
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px;
+  border-radius: 5px;
+  padding: 5px 2px;
   text-align: center;
-  font-size: 12px;
+  font-size: 11px;
+  min-width: 0;
 }
 .daycell.done { opacity: 0.55; }
-.daycell.weekend { background: #1a2a3d; border-color: #2c4565; }
-.daycell .label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.daycell.weekend {
+  background: #fde68a !important;
+  border-color: #b45309 !important;
+  color: #78350f !important;
+}
+.daycell .label { color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 1px; font-weight: 800; }
+.daycell.weekend .label { color: #92400e !important; }
 .daycell .val {
-  font-weight: 600;
-  font-size: 10px;
-  line-height: 1.2;
+  font-weight: 700;
+  font-size: 9.5px;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -677,6 +683,7 @@ button.danger {
   overflow: hidden;
   background: #4ca842;
   box-shadow: 0 3px 0 #4a3321;
+  flex-shrink: 0 !important;
 }
 .kairo-stage-hud {
   display: flex;
@@ -907,6 +914,9 @@ html, body, button, a, input, select, .action-card {
 /* ==========================================================================
    V3 Overhaul: True Landscape Optimization, Kairosoft Scoreboard & Dock
    ========================================================================== */
+.locale-toggle[hidden] {
+  display: none !important;
+}
 html, body {
   overflow-wrap: break-word;
 }
@@ -1174,14 +1184,15 @@ canvas, img, svg {
 }
 .kairo-preset-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
 }
 .kairo-preset-card {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 7px 8px !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px !important;
   text-align: left !important;
   border-radius: 7px !important;
   border: 2px solid #4a3321 !important;
@@ -1198,32 +1209,86 @@ canvas, img, svg {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   color: #2f1f14;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kairo-preset-desc {
-  font-size: 10px;
-  line-height: 1.3;
-  color: #6e553f;
-  font-weight: 600;
+  display: none;
+}
+.kairo-active-preset-hint {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 5px;
+  border-bottom: 1.5px dashed #d6c39c;
+  padding-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kairo-dock-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.kairo-dock-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.center-bottom-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.start-sub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+.create-bottom-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 .kairo-paused-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 7px 9px;
-  margin-bottom: 8px;
-  border-radius: 7px;
+  gap: 6px;
+  padding: 4px 7px;
+  margin-bottom: 5px;
+  border-radius: 6px;
   background: #ffe8ad;
   border: 2px solid #d97706;
   color: #4a3321;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
 }
-.kairo-paused-banner[hidden] {
+.kairo-paused-banner[hidden],
+.kairo-paused-inline[hidden] {
   display: none !important;
+}
+.kairo-paused-inline {
+  display: none;
+  font-size: 10px !important;
+  padding: 2px 7px !important;
+  white-space: nowrap;
+}
+.kairo-camp-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
 }
 .stat-gauge-row {
   display: flex;
@@ -1332,10 +1397,35 @@ canvas, img, svg {
   .create-top-pair {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   }
+  .create-bottom-pair {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .club-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .center-bottom-strip {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .center-bottom-strip > .media-ticker-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .center-bottom-strip .media-ticker-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-block-size: 100%;
+  }
   .create-grid-desktop {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(228px, 0.85fr);
-    gap: 14px;
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.85fr);
+    gap: 12px;
     align-items: start;
   }
   .create-preview-col {
@@ -1353,68 +1443,6 @@ canvas, img, svg {
   }
   .modal-dialog {
     max-width: min(500px, 92vw) !important;
-  }
-}
-
-/* Mobile Handheld Landscape Compact Chrome & 3-Column Proportions */
-@media ((orientation: landscape) and (min-width: 640px) and (max-width: 899px)),
-       ((orientation: landscape) and (max-height: 480px)) {
-  .topbar {
-    padding: 4px 10px !important;
-    gap: 4px 6px;
-  }
-  .bottombar {
-    padding: 3px 10px !important;
-    font-size: 11px;
-  }
-  #view-root {
-    padding: 6px 0;
-  }
-  .locale-toggle {
-    min-height: 26px;
-    min-width: 28px;
-    padding: 2px 6px;
-    font-size: 11px;
-  }
-  .hud-chip {
-    font-size: 10px;
-    padding: 1px 5px;
-  }
-  .dashboard-grid {
-    grid-template-columns: 176px minmax(0, 1fr) 268px;
-    gap: 8px;
-  }
-  .dash-col {
-    gap: 6px;
-  }
-  .panel {
-    padding: 8px;
-  }
-  .nir-player-card {
-    padding: 6px;
-    gap: 4px;
-  }
-  .nir-card-portrait {
-    max-width: 96px;
-  }
-  .nir-card-name {
-    font-size: 13px;
-  }
-  .kairo-dock-tab {
-    padding: 4px 2px !important;
-    font-size: 9.5px !important;
-  }
-  .kairo-preset-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-  }
-  .start-screen {
-    grid-template-columns: minmax(0, 1fr) minmax(250px, 320px);
-    gap: 12px;
-    padding: 8px 14px;
-  }
-  .start-title .logo-text {
-    font-size: 22px;
   }
 }
 
@@ -1447,6 +1475,7 @@ dialog.nir-modal::backdrop {
   box-shadow: var(--card-shadow, 0 4px 10px rgba(15, 23, 42, 0.45));
   border-radius: 12px;
   padding: 10px;
+  color: #f8fafc !important;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1460,6 +1489,8 @@ dialog.nir-modal::backdrop {
   gap: 6px;
   font-size: 11px;
   font-weight: 800;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 .nir-card-ovr {
   color: var(--card-ovr-color, #CBD5E1);
@@ -1468,7 +1499,7 @@ dialog.nir-modal::backdrop {
 }
 .nir-card-portrait {
   width: 100%;
-  max-width: 192px;
+  max-width: 176px;
   aspect-ratio: 1 / 1;
   height: auto;
   margin: 0 auto;
@@ -1481,10 +1512,12 @@ dialog.nir-modal::backdrop {
 .nir-card-name {
   font-size: 15px;
   font-weight: 800;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 .nir-card-sub {
   font-size: 11px;
-  color: var(--muted);
+  color: #cbd5e1 !important;
 }
 
 /* Club selector cards & trait pills */
@@ -1591,5 +1624,364 @@ dialog.nir-modal::backdrop {
   @keyframes sigGlow {
     0%, 100% { filter: brightness(1); }
     50% { filter: brightness(1.08); }
+  }
+}
+
+/* Zero-Scroll Mobile Handheld Landscape Override (cascade after base components) */
+@media ((orientation: landscape) and (min-width: 640px) and (max-width: 899px)),
+       ((orientation: landscape) and (max-height: 500px)) {
+  .bottombar {
+    display: none !important;
+  }
+  .topbar {
+    flex-wrap: nowrap !important;
+    padding: 2px 8px !important;
+    gap: 4px !important;
+    min-height: 32px;
+  }
+  .topbar-info {
+    flex: 1 1 80px;
+    font-size: 11px;
+  }
+  .topbar-brand-title {
+    font-size: 13px;
+  }
+  .topbar-club-icon {
+    width: 15px;
+    height: 15px;
+  }
+  .topbar-hud-gauges {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .hud-chip {
+    padding: 1px 4px;
+    font-size: 9.5px;
+  }
+  .hud-bar-track {
+    width: 26px;
+    height: 6px;
+  }
+  .locale-toggle {
+    min-height: 24px !important;
+    min-width: 24px !important;
+    padding: 1px 5px !important;
+    font-size: 10px !important;
+  }
+  .sim-play-btn {
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+  }
+  .speed-pill {
+    padding: 1px 4px !important;
+    min-width: 22px !important;
+    font-size: 9.5px !important;
+  }
+  #view-root {
+    padding: 4px 0 !important;
+  }
+  #view-root:has(.create-grid-desktop),
+  #view-root:has(.dashboard-grid) {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Start Screen Zero Scroll */
+  .start-screen {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: 10px;
+    padding: 6px 12px;
+  }
+  .start-title {
+    padding: 10px 14px;
+  }
+  .start-title .logo-text {
+    font-size: 20px;
+  }
+  .start-title .tagline {
+    font-size: 11px;
+  }
+  .start-actions {
+    gap: 3px;
+    overflow: hidden;
+  }
+  .start-actions .panel {
+    padding: 5px 8px !important;
+  }
+  .start-actions .panel button {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    margin-bottom: 3px !important;
+  }
+  .start-sub-grid {
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .start-sub-grid button {
+    margin: 0 !important;
+    padding: 4px 4px !important;
+    font-size: 10px !important;
+  }
+  .start-auth-desc {
+    display: none;
+  }
+
+  /* Create Screen Zero Scroll */
+  .create-panel {
+    padding: 5px 9px !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .create-panel h2 {
+    font-size: 12.5px !important;
+    margin: 0 !important;
+    padding-bottom: 2px;
+  }
+  .create-grid-desktop {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .create-form-col {
+    gap: 3px !important;
+  }
+  .create-form-col label {
+    margin-bottom: 1px;
+    font-size: 9.5px;
+  }
+  .create-form-col input,
+  .create-form-col select {
+    padding: 2px 5px;
+    font-size: 11px;
+    min-height: 22px;
+  }
+  .create-form-col button {
+    padding: 2px 4px !important;
+    font-size: 10px !important;
+  }
+  .club-grid {
+    gap: 2px;
+  }
+  .club-chip {
+    padding: 1px 4px;
+    font-size: 9px;
+    gap: 3px;
+  }
+  .club-chip img {
+    width: 13px;
+    height: 13px;
+  }
+  .create-face-svg svg {
+    width: 20px;
+    height: 20px;
+  }
+  .create-face-lbl {
+    font-size: 8.5px !important;
+  }
+  .create-preview-col {
+    gap: 4px !important;
+  }
+  .create-preview-col .nir-player-card {
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    gap: 4px;
+  }
+  .create-preview-col .nir-card-portrait {
+    max-width: 112px;
+  }
+  .create-preview-col #create-start-btn {
+    padding: 6px !important;
+    font-size: 12px !important;
+  }
+
+  /* Weekly 3-Column Zero Scroll */
+  .dashboard-grid {
+    grid-template-columns: 172px minmax(0, 1fr) 264px;
+    gap: 6px;
+  }
+  .dash-col {
+    gap: 4px;
+  }
+  .panel {
+    padding: 5px 7px;
+  }
+  .dash-col-left .nir-player-card {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-areas:
+      "hdr hdr"
+      "img ftr";
+    align-items: center;
+    padding: 4px 6px;
+    gap: 3px 6px;
+  }
+  .dash-col-left .nir-card-header {
+    grid-area: hdr;
+    font-size: 9.5px;
+  }
+  .dash-col-left .nir-card-ovr {
+    font-size: 10.5px;
+  }
+  .dash-col-left .nir-card-portrait {
+    grid-area: img;
+    max-width: 52px;
+    margin: 0;
+  }
+  .dash-col-left .nir-card-footer {
+    grid-area: ftr;
+    text-align: left;
+    min-inline-size: 0;
+  }
+  .dash-col-left .nir-card-name {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dash-col-left .nir-card-sub {
+    font-size: 9.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-vitals-panel {
+    padding: 4px 6px !important;
+  }
+  .player-vitals-panel > div:first-child {
+    gap: 2px 4px !important;
+  }
+  .player-vitals-panel > div:first-child > div > div:first-child {
+    font-size: 8.5px !important;
+  }
+  .player-vitals-panel > div:first-child > div > div:nth-child(2) {
+    font-size: 10px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-vitals-panel .stat-gauge-row {
+    margin-top: 2px;
+  }
+  .traits-panel {
+    padding: 4px 6px !important;
+  }
+  .traits-panel h2 {
+    font-size: 10.5px !important;
+    margin-bottom: 2px !important;
+    padding-bottom: 2px !important;
+  }
+
+  /* Center Stadium + ABS/News Strip Zero Scroll */
+  .kairo-stage-hud {
+    padding: 2px 6px;
+    font-size: 10px;
+  }
+  .kairo-stage-canvas {
+    width: auto;
+    max-width: 100%;
+    max-height: 132px;
+    margin: 0 auto;
+  }
+  .center-bottom-strip {
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: 5px;
+  }
+  .abs-hud-card {
+    padding: 5px 6px;
+    gap: 6px;
+    font-size: 10px;
+  }
+  .abs-zone-box {
+    width: 34px;
+    height: 42px;
+  }
+  .media-ticker-panel {
+    padding: 5px 7px !important;
+  }
+  .media-ticker-panel h2 {
+    font-size: 11px !important;
+    margin-bottom: 3px !important;
+    padding-bottom: 2px !important;
+  }
+  .media-ticker-item {
+    padding: 3px 5px;
+    font-size: 10px;
+  }
+
+  /* Right Schedule + 1-Click Command Dock Zero Scroll */
+  .dash-col-right {
+    gap: 3px;
+  }
+  .schedule-panel {
+    padding: 4px 6px !important;
+  }
+  .schedule-panel [data-tb="title"] {
+    font-size: 12px !important;
+  }
+  .daystrip {
+    margin-top: 2px;
+  }
+  .daycell {
+    padding: 2px 1px;
+  }
+  .daycell .label {
+    font-size: 8px;
+  }
+  .daycell .val {
+    font-size: 8.5px;
+  }
+  .kairo-paused-banner {
+    display: none !important;
+  }
+  .kairo-paused-inline {
+    display: inline-flex;
+  }
+  .kairo-camp-btn {
+    margin-top: 4px;
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kairo-dock-panel {
+    padding: 4px 6px !important;
+  }
+  .kairo-dock-tabs {
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+  .kairo-dock-tab {
+    padding: 2px 1px !important;
+    font-size: 9px !important;
+    gap: 1px;
+  }
+  .kairo-dock-tab img {
+    width: 13px;
+    height: 13px;
+  }
+  .kairo-active-preset-hint {
+    font-size: 9px;
+    margin-bottom: 3px;
+    padding-bottom: 1px;
+  }
+  .kairo-preset-grid {
+    gap: 2px;
+  }
+  .kairo-preset-card {
+    padding: 2px 4px !important;
+    min-height: 19px;
+  }
+  .kairo-preset-head {
+    font-size: 9.5px;
+    gap: 3px;
+  }
+  .kairo-preset-head img {
+    width: 13px;
+    height: 13px;
   }
 }
