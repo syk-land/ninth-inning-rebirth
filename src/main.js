@@ -8,7 +8,7 @@ import { state, loadGame, hasSave, saveGame } from "./state.js";
 import { renderMenu, renderStart } from "./views/menu.js";
 import { renderWeekly } from "./views/weekly.js";
 import { renderShop } from "./views/shop.js";
-import { renderHomerunDerby } from "./views/homerunDerby.js?v=20261120b";
+import { renderHomerunDerby } from "./views/homerunDerby.js";
 import { advanceOneDay } from "./systems/tick.js";
 import { loadRegressionMeta } from "./systems/regression.js";
 import { loadSettings } from "./systems/settings.js";
@@ -323,6 +323,24 @@ function wireQuickLocaleButton() {
   });
 }
 
+function isKoreanBannerPreferred() {
+  if (getLocale() === "ko") return true;
+  try {
+    if (!localStorage.getItem("ninthinning.locale.v1") && typeof navigator !== "undefined") {
+      return String(navigator.language || "").toLowerCase().startsWith("ko");
+    }
+  } catch (_) {}
+  return false;
+}
+
+function safeRotateText(key, koFallback, enFallback) {
+  const val = t(key);
+  if (!val || val === key || val.startsWith("v2.")) {
+    return isKoreanBannerPreferred() ? koFallback : enFallback;
+  }
+  return val;
+}
+
 function syncLandscapePromptVisibility() {
   const banner = document.getElementById("landscape-prompt-banner");
   if (!banner) return;
@@ -335,10 +353,12 @@ function syncLandscapePromptVisibility() {
     const descEl = banner.querySelector(".landscape-prompt-desc");
     const fsBtn = banner.querySelector("#try-landscape-fullscreen-btn");
     const contBtn = banner.querySelector("#dismiss-landscape-prompt");
-    if (titleEl) titleEl.textContent = t("v2.rotateTitle");
-    if (descEl) descEl.textContent = t("v2.rotateDesc");
-    if (fsBtn) fsBtn.textContent = t("v2.rotateFullscreen");
-    if (contBtn) contBtn.textContent = t("v2.rotateContinue");
+    const titleStr = safeRotateText("v2.rotateTitle", "가로 화면 권장", "Landscape View Recommended");
+    banner.setAttribute("aria-label", titleStr);
+    if (titleEl) titleEl.textContent = titleStr;
+    if (descEl) descEl.textContent = safeRotateText("v2.rotateDesc", "스마트폰을 가로로 돌리면 구장과 3단 작전판이 한눈에 펼쳐집니다.", "Turn your phone sideways for the 3-column stadium view.");
+    if (fsBtn) fsBtn.textContent = safeRotateText("v2.rotateFullscreen", "가로 전체화면 전환", "Fullscreen Landscape");
+    if (contBtn) contBtn.textContent = safeRotateText("v2.rotateContinue", "세로 화면으로 계속", "Continue in Portrait");
   }
 }
 

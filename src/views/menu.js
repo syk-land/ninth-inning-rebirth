@@ -152,7 +152,10 @@ function buildStartMenu(root, route) {
   overlay.className = "start-overlay";
   screen.appendChild(overlay);
 
-  // 3) 상단 타이틀
+  // 3) 좌측(가로) / 상단(세로): 타이틀 + 클라우드/계정/초기화 유틸리티
+  const heroCol = document.createElement("div");
+  heroCol.className = "start-hero-col";
+
   const title = document.createElement("div");
   title.className = "start-title";
   title.style.animation = "nir-fade .4s ease";
@@ -164,30 +167,31 @@ function buildStartMenu(root, route) {
   tag.className = "tagline";
   tag.textContent = t("menu.tagline");
   title.appendChild(tag);
-  screen.appendChild(title);
+  heroCol.appendChild(title);
 
-  // 4) 하단 액션 묶음
+  const portal = isPortalEmbed();
+  if (!portal && isSignedIn()) {
+    const cloudStrip = document.createElement("div");
+    cloudStrip.className = "start-cloud-strip";
+    cloudStrip.appendChild(renderAuthPanel(route));
+    cloudStrip.appendChild(renderCloudPanel(route));
+    heroCol.appendChild(cloudStrip);
+  }
+  heroCol.appendChild(renderResetPanel(route));
+  screen.appendChild(heroCol);
+
+  // 4) 우측(가로) / 하단(세로): 핵심 게임 시작 메뉴
   const actions = document.createElement("div");
   actions.className = "start-actions";
 
-  const portal = isPortalEmbed();
-
-  // 로그인 상태 (포털 iframe 임베드 환경에서는 팝업 차단/검수 준수를 위해 숨김)
-  if (!portal && isSignedIn()) actions.appendChild(renderAuthPanel(route));
-
   // 이어하기 + 새 게임 (없으면 1클릭 즉시 플레이 + 커스텀 생성)
   actions.appendChild(renderStartButtons(route));
-
-  // 클라우드 저장 + 불러오기 (포털 iframe 임베드 환경에서는 숨김)
-  if (!portal && isSignedIn()) actions.appendChild(renderCloudPanel(route));
 
   // 회귀 상점 진입 (적립 있을 때)
   const m = state.regression;
   if (m && (m.totalEarned > 0 || m.balance > 0 || m.runs > 0)) {
     actions.appendChild(renderShopEntryPanel(route));
   }
-  // 데이터 초기화 (작은 링크)
-  actions.appendChild(renderResetPanel(route));
 
   screen.appendChild(actions);
   root.appendChild(screen);
@@ -790,12 +794,10 @@ function renderCreatePanel(route) {
 
   formCol.appendChild(renderDreamClubSelector());
   formCol.appendChild(renderCustomRow());
-
-  const bottomPair = document.createElement("div");
-  bottomPair.className = "create-bottom-pair";
-  bottomPair.appendChild(renderFaceGallery());
-  bottomPair.appendChild(renderTalentField());
-  formCol.appendChild(bottomPair);
+  formCol.appendChild(renderFaceGallery());
+  if (totalTalentSlots() > 1) {
+    formCol.appendChild(renderTalentField({ extraOnly: true }));
+  }
 
   const previewCol = document.createElement("div");
   previewCol.className = "stack create-preview-col";
@@ -911,11 +913,10 @@ function renderDreamClubSelector() {
 }
 
 function renderCustomRow() {
+  syncDraftTalents();
   const wrap = document.createElement("div");
+  wrap.className = "create-mid-row";
   const isKo = getLocale() === "ko";
-  wrap.style.display = "grid";
-  wrap.style.gridTemplateColumns = "90px 1fr 1fr";
-  wrap.style.gap = "6px";
 
   // Jersey number
   const numBox = document.createElement("div");
@@ -983,9 +984,15 @@ function renderCustomRow() {
   });
   accBox.appendChild(accSel);
 
+  // Primary Talent Type (slot 0)
+  const talentBox = document.createElement("div");
+  talentBox.appendChild(label(t("menu.fieldTalent")));
+  talentBox.appendChild(makeTalentSelect(0));
+
   wrap.appendChild(numBox);
   wrap.appendChild(archBox);
   wrap.appendChild(accBox);
+  wrap.appendChild(talentBox);
   return wrap;
 }
 
@@ -1050,6 +1057,7 @@ function renderFaceGallery() {
 
   for (const face of FACES) {
     const cell = document.createElement("div");
+    cell.className = "create-face-cell";
     cell.style.background = "var(--panel-2)";
     cell.style.border = "1.5px solid var(--border)";
     cell.style.borderRadius = "6px";
@@ -1121,21 +1129,21 @@ function renderHandField() {
   return wrap;
 }
 
-function renderTalentField() {
+function renderTalentField({ extraOnly = false } = {}) {
   syncDraftTalents();
   const slots = totalTalentSlots();
 
   const wrap = document.createElement("div");
-  wrap.appendChild(label(t("menu.fieldTalent")));
-
-  // 1번째 select — 기존 draft.talent 와 연동
-  wrap.appendChild(makeTalentSelect(0));
+  if (!extraOnly) {
+    wrap.appendChild(label(t("menu.fieldTalent")));
+    wrap.appendChild(makeTalentSelect(0));
+  }
 
   // 회귀 상점으로 슬롯 확장된 경우 추가 select 표시 (2..N)
   if (slots > 1) {
     const hint = document.createElement("div");
     hint.className = "muted small";
-    hint.style.cssText = "font-size:10.5px; margin:4px 0 2px;";
+    hint.style.cssText = "font-size:10.5px; margin:2px 0;";
     hint.textContent = t("menu.extraTalentHint", { n: slots });
     wrap.appendChild(hint);
     for (let i = 1; i < slots; i++) {

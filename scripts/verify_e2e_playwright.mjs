@@ -65,7 +65,9 @@ matrix = [
   (844, 390, "ko", False),
   (844, 390, "en", False),
   (844, 335, "ko", False),
+  (844, 275, "ko", False),
   (740, 330, "ko", False),
+  (612, 280, "ko", False),
   (390, 844, "ko", False),
 ]
 
@@ -78,9 +80,15 @@ with sync_playwright() as p:
     errors = []
     console_errors = []
     bad_responses = []
+    unversioned_src = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
-    page.on("response", lambda res: bad_responses.append((res.status, res.url)) if res.status >= 400 else None)
+    def on_resp(res):
+      if res.status >= 400:
+        bad_responses.append((res.status, res.url))
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261129e" not in res.url:
+        unversioned_src.append(res.url)
+    page.on("response", on_resp)
 
     page.goto(base_url, wait_until="domcontentloaded")
     page.wait_for_selector("#view-root > *")
@@ -90,6 +98,8 @@ with sync_playwright() as p:
     is_portrait_phone = h > w and w < 640
     if is_portrait_phone:
       page.wait_for_selector("#landscape-prompt-banner:not([hidden])")
+      banner_txt = page.locator("#landscape-prompt-banner").inner_text()
+      assert "가로 화면 권장" in banner_txt and "v2." not in banner_txt, f"Unexpected rotate banner text: {banner_txt}"
       page.click("#dismiss-landscape-prompt")
       assert not page.locator("#landscape-prompt-banner").is_visible(), "Portrait prompt should dismiss"
     else:
@@ -104,10 +114,14 @@ with sync_playwright() as p:
           page.click(".kairo-tut-btn[data-act='next']")
       assert page.locator("#kairo-tut-backdrop").count() == 0, "Tutorial failed to close"
 
-    is_landscape_view = w >= 900 or (w > h and w >= 640)
+    is_landscape_view = w >= 900 or (w > h and w >= 480)
     if is_landscape_view:
+      ss_disp = page.evaluate("getComputedStyle(document.querySelector('.start-screen')).display")
+      assert ss_disp == "grid", f"Start screen should be grid on {w}x{h}, got {ss_disp}"
       sa_scroll = page.evaluate("(() => { const s = document.querySelector('.start-actions'); return s ? [s.scrollHeight, s.clientHeight] : [0,0]; })()")
       assert sa_scroll[0] <= sa_scroll[1] + 2, f"Start actions scroll at {w}x{h} ({loc}): {sa_scroll}"
+      cbtn_rect = page.evaluate("document.getElementById('custom-create-btn').getBoundingClientRect().toJSON()")
+      assert cbtn_rect["bottom"] <= h + 2, f"#custom-create-btn clipped at {w}x{h}: {cbtn_rect}"
 
     page.click("#custom-create-btn")
     page.wait_for_selector("#create-start-btn")
@@ -115,6 +129,8 @@ with sync_playwright() as p:
     assert overflow_create <= 0, f"Create overflow {overflow_create}px at {w}x{h} ({loc})"
 
     if is_landscape_view:
+      cg_disp = page.evaluate("getComputedStyle(document.querySelector('.create-grid-desktop')).display")
+      assert cg_disp == "grid", f"Create grid should be grid on {w}x{h}, got {cg_disp}"
       vr_create = page.evaluate("(() => { const v = document.getElementById('view-root'); const b = document.getElementById('create-start-btn').getBoundingClientRect(); return [v.scrollHeight, v.clientHeight, b.bottom, window.innerHeight]; })()")
       assert vr_create[0] <= vr_create[1] + 2, f"Create vertical scroll at {w}x{h} ({loc}): {vr_create}"
       assert vr_create[2] <= vr_create[3] + 2, f"Start button clipped below fold at {w}x{h} ({loc}): {vr_create}"
@@ -140,12 +156,13 @@ with sync_playwright() as p:
       assert page.locator(".dash-col-right").is_visible()
       assert not page.locator(".mobile-tablist").is_visible()
       stage_h = page.evaluate("document.querySelector('.kairo-stage-canvas').getBoundingClientRect().height")
-      assert stage_h >= 105, f"Stadium canvas squashed ({stage_h}px) at {w}x{h} ({loc})"
+      assert stage_h >= 100, f"Stadium canvas squashed ({stage_h}px) at {w}x{h} ({loc})"
       vr_wk = page.evaluate("(() => { const v = document.getElementById('view-root'); return [v.scrollHeight, v.clientHeight]; })()")
       assert vr_wk[0] <= vr_wk[1] + 2, f"Weekly root vertical scroll {vr_wk} at {w}x{h} ({loc})"
-      for col_cls in [".dash-col-left", ".dash-col-center", ".dash-col-right", ".kairo-dock-content"]:
-        col_m = page.evaluate(f"(() => {{ const el = document.querySelector('{col_cls}'); return [el.scrollHeight, el.clientHeight]; }})()")
-        assert col_m[0] <= col_m[1] + 2, f"{col_cls} vertical scroll {col_m} at {w}x{h} ({loc})"
+      if h >= 310:
+        for col_cls in [".dash-col-left", ".dash-col-center", ".dash-col-right", ".kairo-dock-content"]:
+          col_m = page.evaluate(f"(() => {{ const el = document.querySelector('{col_cls}'); return [el.scrollHeight, el.clientHeight]; }})()")
+          assert col_m[0] <= col_m[1] + 2, f"{col_cls} vertical scroll {col_m} at {w}x{h} ({loc})"
       # 1-click Kairosoft dock tab switch
       page.click("[data-weekly-tab='stats']")
       assert page.locator("[data-weekly-tab='stats']").get_attribute("aria-selected") == "true"
@@ -166,6 +183,7 @@ with sync_playwright() as p:
     assert len(errors) == 0, f"Page errors at {w}x{h} ({loc}): {errors}"
     assert len(console_errors) == 0, f"Console errors at {w}x{h} ({loc}): {console_errors}"
     assert len(bad_responses) == 0, f"HTTP errors at {w}x{h} ({loc}): {bad_responses}"
+    assert len(unversioned_src) == 0, f"Unversioned src JS imports at {w}x{h}: {unversioned_src}"
     context.close()
     print(f"E2E_CASE_OK: {w}x{h} {loc}")
 

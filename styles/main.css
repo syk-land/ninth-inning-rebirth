@@ -1317,6 +1317,37 @@ canvas, img, svg {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
+.start-hero-col {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+.start-cloud-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.start-cloud-strip .panel {
+  margin: 0;
+  padding: 6px 8px !important;
+  background: rgba(255, 249, 234, 0.94) !important;
+}
+.create-mid-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+}
+.create-mid-row > div {
+  min-inline-size: 0;
+}
+.create-mid-row label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .shop-items-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1334,9 +1365,9 @@ canvas, img, svg {
 }
 
 /* ==========================================================================
-   True Landscape Layout: Desktop (>= 900px) AND Mobile Landscape (>= 640px)
+   True Landscape Layout: Desktop (>= 900px) AND Mobile Landscape (>= 480px)
    ========================================================================== */
-@media (min-width: 900px), ((orientation: landscape) and (min-width: 640px)) {
+@media (min-width: 900px), ((orientation: landscape) and (min-width: 480px)) {
   #app {
     max-width: 1360px;
   }
@@ -1374,19 +1405,18 @@ canvas, img, svg {
 
   .start-screen {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 370px);
+    grid-template-columns: minmax(0, 1.1fr) minmax(270px, 360px);
     align-items: center;
-    gap: 20px;
-    padding: 14px 24px;
+    gap: 18px;
+    padding: 12px 20px;
   }
   .start-title {
     text-align: left;
-    padding: 16px 20px;
-    background: rgba(13, 38, 19, 0.72);
+    padding: 12px 16px;
+    background: rgba(13, 38, 19, 0.78);
     border: 3px solid #4a3321;
     border-radius: 12px;
     box-shadow: 0 4px 0 #4a3321;
-    max-width: 480px;
   }
   .start-actions {
     margin-top: 0;
@@ -1396,6 +1426,16 @@ canvas, img, svg {
 
   .create-top-pair {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+  .create-mid-row {
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 5px;
+  }
+  .create-face-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
   }
   .create-bottom-pair {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -1526,6 +1566,12 @@ dialog.nir-modal::backdrop {
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 6px;
 }
+@media (min-width: 900px), ((orientation: landscape) and (min-width: 480px)) {
+  .club-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+}
 .club-chip {
   display: flex;
   align-items: center;
@@ -1628,8 +1674,8 @@ dialog.nir-modal::backdrop {
 }
 
 /* Zero-Scroll Mobile Handheld Landscape Override (cascade after base components) */
-@media ((orientation: landscape) and (min-width: 640px) and (max-width: 899px)),
-       ((orientation: landscape) and (max-height: 500px)) {
+@media ((orientation: landscape) and (min-width: 480px) and (max-width: 899px)),
+       ((orientation: landscape) and (min-width: 480px) and (max-height: 500px)) {
   .bottombar {
     display: none !important;
   }
@@ -1637,11 +1683,11 @@ dialog.nir-modal::backdrop {
     flex-wrap: nowrap !important;
     padding: 2px 8px !important;
     gap: 4px !important;
-    min-height: 32px;
+    min-height: 30px;
   }
   .topbar-info {
-    flex: 1 1 80px;
-    font-size: 11px;
+    flex: 1 1 70px;
+    font-size: 10.5px;
   }
   .topbar-brand-title {
     font-size: 13px;
@@ -1656,10 +1702,10 @@ dialog.nir-modal::backdrop {
   }
   .hud-chip {
     padding: 1px 4px;
-    font-size: 9.5px;
+    font-size: 9px;
   }
   .hud-bar-track {
-    width: 26px;
+    width: 24px;
     height: 6px;
   }
   .locale-toggle {
@@ -1675,44 +1721,61 @@ dialog.nir-modal::backdrop {
   .speed-pill {
     padding: 1px 4px !important;
     min-width: 22px !important;
-    font-size: 9.5px !important;
+    font-size: 9px !important;
   }
   #view-root {
     padding: 4px 0 !important;
   }
-  #view-root:has(.create-grid-desktop),
   #view-root:has(.dashboard-grid) {
     overflow: hidden;
     display: flex;
     flex-direction: column;
   }
 
-  /* Start Screen Zero Scroll */
+  /* Start Screen Compact 2-Col */
   .start-screen {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
     gap: 10px;
     padding: 6px 12px;
+    overflow-y: auto;
+  }
+  .start-hero-col {
+    gap: 5px;
   }
   .start-title {
-    padding: 10px 14px;
+    padding: 8px 12px;
   }
   .start-title .logo-text {
-    font-size: 20px;
+    font-size: 18px;
   }
   .start-title .tagline {
-    font-size: 11px;
+    font-size: 10.5px;
+  }
+  .start-cloud-strip {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 4px;
+  }
+  .start-cloud-strip .panel {
+    padding: 4px 7px !important;
+  }
+  .start-cloud-strip button {
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+  .start-cloud-strip .muted.small {
+    display: none;
   }
   .start-actions {
-    gap: 3px;
-    overflow: hidden;
+    gap: 4px;
+    overflow-y: auto;
   }
   .start-actions .panel {
-    padding: 5px 8px !important;
+    padding: 6px 8px !important;
   }
   .start-actions .panel button {
-    padding: 4px 8px !important;
+    padding: 5px 8px !important;
     font-size: 11px !important;
-    margin-bottom: 3px !important;
+    margin-bottom: 4px !important;
   }
   .start-sub-grid {
     gap: 4px;
@@ -1727,75 +1790,97 @@ dialog.nir-modal::backdrop {
     display: none;
   }
 
-  /* Create Screen Zero Scroll */
+  /* Create Screen Ultra-Compact 2-Col down to 270px height */
   .create-panel {
-    padding: 5px 9px !important;
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
+    padding: 5px 8px !important;
   }
   .create-panel h2 {
-    font-size: 12.5px !important;
+    font-size: 12px !important;
     margin: 0 !important;
-    padding-bottom: 2px;
+    padding-bottom: 1px;
   }
   .create-grid-desktop {
     gap: 8px;
-    flex: 1 1 auto;
-    min-height: 0;
+    align-items: start;
   }
   .create-form-col {
     gap: 3px !important;
   }
   .create-form-col label {
     margin-bottom: 1px;
-    font-size: 9.5px;
+    font-size: 9px;
   }
   .create-form-col input,
   .create-form-col select {
-    padding: 2px 5px;
-    font-size: 11px;
+    padding: 2px 4px;
+    font-size: 10.5px;
     min-height: 22px;
   }
   .create-form-col button {
-    padding: 2px 4px !important;
-    font-size: 10px !important;
+    padding: 2px 3px !important;
+    font-size: 9.5px !important;
   }
   .club-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
   }
   .club-chip {
-    padding: 1px 4px;
-    font-size: 9px;
-    gap: 3px;
+    padding: 1px 3px;
+    font-size: 8.5px;
+    gap: 2px;
   }
   .club-chip img {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
+  }
+  .create-face-cell {
+    padding: 2px 3px !important;
+    gap: 2px;
   }
   .create-face-svg svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
   .create-face-lbl {
     font-size: 8.5px !important;
+    margin-top: 0 !important;
   }
   .create-preview-col {
     gap: 4px !important;
+    position: static;
   }
   .create-preview-col .nir-player-card {
-    display: flex;
-    flex-direction: column;
-    padding: 6px;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-areas:
+      "hdr hdr"
+      "img ftr";
+    align-items: center;
+    padding: 5px 7px;
+    gap: 3px 8px;
+  }
+  .create-preview-col .nir-card-header {
+    grid-area: hdr;
+    font-size: 9.5px;
   }
   .create-preview-col .nir-card-portrait {
-    max-width: 112px;
+    grid-area: img;
+    max-width: 58px;
+    margin: 0;
+  }
+  .create-preview-col .nir-card-footer {
+    grid-area: ftr;
+    text-align: left;
+  }
+  .create-preview-col .nir-card-name {
+    font-size: 13px;
+  }
+  .create-preview-col .nir-card-sub {
+    font-size: 10px;
   }
   .create-preview-col #create-start-btn {
-    padding: 6px !important;
-    font-size: 12px !important;
+    padding: 7px !important;
+    font-size: 12.5px !important;
   }
 
   /* Weekly 3-Column Zero Scroll */
@@ -1983,5 +2068,28 @@ dialog.nir-modal::backdrop {
   .kairo-preset-head img {
     width: 13px;
     height: 13px;
+  }
+}
+
+/* Narrow Handheld Landscape (480px ~ 720px width, e.g., 568x270 / 612x280) */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 720px) {
+  .start-screen {
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 270px);
+    gap: 8px;
+    padding: 5px 8px;
+  }
+  .create-grid-desktop {
+    grid-template-columns: minmax(0, 1.45fr) minmax(168px, 0.78fr);
+    gap: 6px;
+  }
+  .dashboard-grid {
+    grid-template-columns: 132px minmax(0, 1fr) 210px;
+    gap: 4px;
+  }
+  .center-bottom-strip {
+    grid-template-columns: 118px minmax(0, 1fr);
+  }
+  .kairo-stage-canvas {
+    max-height: 112px;
   }
 }
