@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "hs_seoul_01",
+    "league": "high",
+    "division": "HIGH_SEOUL",
+    "motifClub": "서울 성동권 고교야구 전국 최다 우승 명문 오마주",
+    "nameKo": "서울 왕십리학원고",
+    "nameEn": "Seoul Wangsimni Academy HS",
+    "shortNameKo": "왕십리고",
+    "shortNameEn": "WSN",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "청룡 투구 기사",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#F8FAFC",
+      "accent": "#FACC15",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "목동 센트럴 고교구장",
+      "nameEn": "Mokdong Central HS Field",
+      "nicknameKo": "목동",
+      "type": "open_amateur",
+      "weatherRisk": 0.14,
+      "parkFactor": {
+        "hrMult": 0.95,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.04,
+        "eraMod": -0.05
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 84,
+    "marketTier": "small",
+    "droughtYears": 1,
+    "clubTrait": {
+      "key": "elite_scout_magnet",
+      "labelKo": "전국구 프로 스카우트 집결지",
+      "descKo": "드래프트 상위 라운드 스카우트 노출도 +15%"
+    },
+    "rivalClubIds": [
+      "hs_seoul_02",
+      "hs_honam_01"
+    ],
+    "fanNicknameKo": "성동 청룡 동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 서울 왕십리학원고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 서울 왕십리학원고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 서울 왕십리학원고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_seoul_02",
+    "league": "high",
+    "division": "HIGH_SEOUL",
+    "motifClub": "서울 강남권 정통 투수 사관학교 명문고 오마주",
+    "nameKo": "서울 잠원체육고",
+    "nameEn": "Seoul Jamwon Sports HS",
+    "shortNameKo": "잠원체고",
+    "shortNameEn": "JWS",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "은빛 매",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#E2E8F0",
+      "accent": "#38BDF8",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "잠원 한강 야구장",
+      "nameEn": "Jamwon Hangang Field",
+      "nicknameKo": "잠원",
+      "type": "open_amateur",
+      "weatherRisk": 0.14,
+      "parkFactor": {
+        "hrMult": 0.93,
+        "hitMult": 0.99,
+        "doubleTripleMult": 1.02,
+        "eraMod": -0.08
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 82,
+    "marketTier": "small",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "pitcher_mechanics_school",
+      "labelKo": "정통파 에이스 조련소",
+      "descKo": "고교 재학 중 제구·변화구 훈련 효율 +12%"
+    },
+    "rivalClubIds": [
+      "hs_seoul_01",
+      "hs_seoul_03"
+    ],
+    "fanNicknameKo": "강남 은빛날개 후원회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 서울 잠원체육고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 서울 잠원체육고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 서울 잠원체육고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_seoul_03",
+    "league": "high",
+    "division": "HIGH_SEOUL",
+    "motifClub": "서울 영등포·여의도권 전통 타격 강호고 오마주",
+    "nameKo": "서울 여의나루고",
+    "nameEn": "Seoul Yeouinaru HS",
+    "shortNameKo": "여의고",
+    "shortNameEn": "YYN",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "붉은 황소",
+    "colors": {
+      "primary": "#B91C1C",
+      "secondary": "#1F2937",
+      "accent": "#FDE047",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "여의 한강시민 구장",
+      "nameEn": "Yeoui Riverside Field",
+      "nicknameKo": "여의구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.14,
+      "parkFactor": {
+        "hrMult": 1.06,
+        "hitMult": 1.03,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.09
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 80,
+    "marketTier": "small",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "clean_up_factory",
+      "labelKo": "고교 클린업 사관학교",
+      "descKo": "타격·파워 주간 훈련 효율 +12%"
+    },
+    "rivalClubIds": [
+      "hs_seoul_02",
+      "hs_seoul_04"
+    ],
+    "fanNicknameKo": "한강 붉은뿔 총동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 서울 여의나루고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 서울 여의나루고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 서울 여의나루고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_seoul_04",
+    "league": "high",
+    "division": "HIGH_SEOUL",
+    "motifClub": "서울 서남권 기동력·작전야구 다크호스고 오마주",
+    "nameKo": "서울 안양천고",
+    "nameEn": "Seoul Anyangcheon HS",
+    "shortNameKo": "안양천고",
+    "shortNameEn": "AYC",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "질풍 제비",
+    "colors": {
+      "primary": "#047857",
+      "secondary": "#F8FAFC",
+      "accent": "#F59E0B",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "구로 안양천 구장",
+      "nameEn": "Guro Anyangcheon Field",
+      "nicknameKo": "안양천",
+      "type": "open_amateur",
+      "weatherRisk": 0.14,
+      "parkFactor": {
+        "hrMult": 0.92,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.08,
+        "eraMod": -0.04
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 75,
+    "marketTier": "small",
+    "droughtYears": 7,
+    "clubTrait": {
+      "key": "smallball_speed",
+      "labelKo": "발야구 돌풍교",
+      "descKo": "주루·수비 훈련 효율 +14%, 도루 성공률 상승"
+    },
+    "rivalClubIds": [
+      "hs_seoul_03",
+      "hs_gyeonggi_02"
+    ],
+    "fanNicknameKo": "서남 녹색질풍 응원단",
+    "championshipHeadlinesKo": [
+      "[아마야구] 서울 안양천고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 서울 안양천고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 서울 안양천고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_gyeonggi_01",
+    "league": "high",
+    "division": "HIGH_GYEONGGI",
+    "motifClub": "수원 연고 강속구 투수·대형 야수 배출 명문고 오마주",
+    "nameKo": "수원 정조대왕고",
+    "nameEn": "Suwon Jeongjo HS",
+    "shortNameKo": "정조고",
+    "shortNameEn": "JJH",
+    "cityKo": "수원",
+    "cityEn": "Suwon",
+    "mascotConceptKo": "화성 흑룡",
+    "colors": {
+      "primary": "#18181B",
+      "secondary": "#DC2626",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "수원 장안 고교구장",
+      "nameEn": "Suwon Jangan HS Field",
+      "nicknameKo": "장안구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 1.02,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.03
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 83,
+    "marketTier": "small",
+    "droughtYears": 1,
+    "clubTrait": {
+      "key": "fireball_nursery",
+      "labelKo": "경기권 강속구 요람",
+      "descKo": "구속·스태미나 주간 훈련 효율 +12%"
+    },
+    "rivalClubIds": [
+      "hs_seoul_01",
+      "hs_gyeonggi_02"
+    ],
+    "fanNicknameKo": "화성 흑룡 후원회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 수원 정조대왕고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 수원 정조대왕고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 수원 정조대왕고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_gyeonggi_02",
+    "league": "high",
+    "division": "HIGH_GYEONGGI",
+    "motifClub": "인천 항구 연고 100년 전통 근성 야구 명문고 오마주",
+    "nameKo": "인천 월미해양고",
+    "nameEn": "Incheon Wolmi Maritime HS",
+    "shortNameKo": "월미고",
+    "shortNameEn": "WMH",
+    "cityKo": "인천",
+    "cityEn": "Incheon",
+    "mascotConceptKo": "푸른 범고래",
+    "colors": {
+      "primary": "#0369A1",
+      "secondary": "#F8FAFC",
+      "accent": "#F97316",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "인천 송도 바닷바람 구장",
+      "nameEn": "Incheon Songdo Breeze Field",
+      "nicknameKo": "송도구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.15,
+      "parkFactor": {
+        "hrMult": 0.97,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.03,
+        "eraMod": -0.02
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 78,
+    "marketTier": "small",
+    "droughtYears": 5,
+    "clubTrait": {
+      "key": "harbor_grit",
+      "labelKo": "바닷바람 근성 야구",
+      "descKo": "후반 이닝(7~9회) 멘탈 및 체력 소모 경감 +12%"
+    },
+    "rivalClubIds": [
+      "hs_gyeonggi_01",
+      "hs_seoul_04"
+    ],
+    "fanNicknameKo": "월미 파도 동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 인천 월미해양고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 인천 월미해양고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 인천 월미해양고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_gyeonggi_03",
+    "league": "high",
+    "division": "HIGH_GYEONGGI",
+    "motifClub": "경기 북서부 신흥 데이터·실내연습장 강호고 오마주",
+    "nameKo": "고양 일산호수고",
+    "nameEn": "Goyang Lake HS",
+    "shortNameKo": "호수고",
+    "shortNameEn": "GLH",
+    "cityKo": "고양",
+    "cityEn": "Goyang",
+    "mascotConceptKo": "하늘 사슴",
+    "colors": {
+      "primary": "#4F46E5",
+      "secondary": "#EEF2FF",
+      "accent": "#22D3EE",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "고양 호수 돔연습구장",
+      "nameEn": "Goyang Lake Turf Field",
+      "nicknameKo": "일산구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.0,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.01
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 76,
+    "marketTier": "small",
+    "droughtYears": 6,
+    "clubTrait": {
+      "key": "indoor_biomech_lab",
+      "labelKo": "바이오메카닉스 신흥교",
+      "descKo": "부상 위험도 -15%, 선구안 훈련 효율 +10%"
+    },
+    "rivalClubIds": [
+      "hs_gyeonggi_01",
+      "hs_seoul_02"
+    ],
+    "fanNicknameKo": "호수 푸른뿔 학부모회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 고양 일산호수고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 고양 일산호수고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 고양 일산호수고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_chungcheong_01",
+    "league": "high",
+    "division": "HIGH_CHUNGCHEONG",
+    "motifClub": "충남 천안 연고 전국대회 단골 거포 명문고 오마주",
+    "nameKo": "천안 호서제일고",
+    "nameEn": "Cheonan Hoseo First HS",
+    "shortNameKo": "호서제일",
+    "shortNameEn": "CHF",
+    "cityKo": "천안",
+    "cityEn": "Cheonan",
+    "mascotConceptKo": "황금 독수리",
+    "colors": {
+      "primary": "#D97706",
+      "secondary": "#1C1917",
+      "accent": "#FEF08A",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "천안 삼거리 야구장",
+      "nameEn": "Cheonan Samgeori Field",
+      "nicknameKo": "삼거리",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.08,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.0,
+        "eraMod": 0.11
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 80,
+    "marketTier": "small",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "hoseo_power_bat",
+      "labelKo": "충청 슬러거 산실",
+      "descKo": "파워·멘탈 훈련 효율 +12%"
+    },
+    "rivalClubIds": [
+      "hs_chungcheong_02",
+      "hs_honam_01"
+    ],
+    "fanNicknameKo": "호서 황금날개 동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 천안 호서제일고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 천안 호서제일고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 천안 호서제일고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_chungcheong_02",
+    "league": "high",
+    "division": "HIGH_CHUNGCHEONG",
+    "motifClub": "대전 연고 지역 프랜차이즈 스타 배출 전통고 오마주",
+    "nameKo": "대전 보문산고",
+    "nameEn": "Daejeon Bomunsan HS",
+    "shortNameKo": "보문산고",
+    "shortNameEn": "BMS",
+    "cityKo": "대전",
+    "cityEn": "Daejeon",
+    "mascotConceptKo": "주황 붉은여우",
+    "colors": {
+      "primary": "#EA580C",
+      "secondary": "#27272A",
+      "accent": "#FAFAFA",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "대전 갑천 야구장",
+      "nameEn": "Daejeon Gapcheon Field",
+      "nicknameKo": "갑천구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.01,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.02
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 76,
+    "marketTier": "small",
+    "droughtYears": 8,
+    "clubTrait": {
+      "key": "local_franchise_roots",
+      "labelKo": "대전 프랜차이즈 뿌리",
+      "descKo": "대전·충청 연고 구단 스카우트 호감도 +20%"
+    },
+    "rivalClubIds": [
+      "hs_chungcheong_01",
+      "hs_yeongnam_03"
+    ],
+    "fanNicknameKo": "보문산 횃불 후원회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 대전 보문산고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 대전 보문산고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 대전 보문산고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_yeongnam_01",
+    "league": "high",
+    "division": "HIGH_YEONGNAM",
+    "motifClub": "부산 연고 불세출 에이스·4번타자 배출 최고 명문고 오마주",
+    "nameKo": "부산 해운대항고",
+    "nameEn": "Busan Haeundae Port HS",
+    "shortNameKo": "해운대고",
+    "shortNameEn": "HDP",
+    "cityKo": "부산",
+    "cityEn": "Busan",
+    "mascotConceptKo": "백상아리",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#F8FAFC",
+      "accent": "#EF4444",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "부산 기장 드림 구장",
+      "nameEn": "Busan Gijang Dream Field",
+      "nicknameKo": "기장구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.14,
+      "parkFactor": {
+        "hrMult": 0.98,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.04,
+        "eraMod": 0.0
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 83,
+    "marketTier": "small",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "port_ace_pedigree",
+      "labelKo": "구도 정통 에이스 계보",
+      "descKo": "투수 구속·멘탈 및 타자 클러치 성장 +12%"
+    },
+    "rivalClubIds": [
+      "hs_yeongnam_02",
+      "hs_yeongnam_03"
+    ],
+    "fanNicknameKo": "해운대 백상아리 기수단",
+    "championshipHeadlinesKo": [
+      "[아마야구] 부산 해운대항고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 부산 해운대항고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 부산 해운대항고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_yeongnam_02",
+    "league": "high",
+    "division": "HIGH_YEONGNAM",
+    "motifClub": "부산 원도심 연고 매서운 타격과 투지의 강호고 오마주",
+    "nameKo": "부산 영도등대고",
+    "nameEn": "Busan Yeongdo Lighthouse HS",
+    "shortNameKo": "영도고",
+    "shortNameEn": "YDL",
+    "cityKo": "부산",
+    "cityEn": "Busan",
+    "mascotConceptKo": "바다 표범",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#38BDF8",
+      "accent": "#FACC15",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "영도 해안 철망구장",
+      "nameEn": "Yeongdo Cliffside Field",
+      "nicknameKo": "영도구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.15,
+      "parkFactor": {
+        "hrMult": 1.04,
+        "hitMult": 1.04,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.08
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 79,
+    "marketTier": "small",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "cliffside_swing",
+      "labelKo": "해안 강풍 스윙 단련",
+      "descKo": "컨택·파워 동시 훈련 시 효율 +11%"
+    },
+    "rivalClubIds": [
+      "hs_yeongnam_01",
+      "hs_yeongnam_04"
+    ],
+    "fanNicknameKo": "영도 등대불 동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 부산 영도등대고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 부산 영도등대고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 부산 영도등대고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_yeongnam_03",
+    "league": "high",
+    "division": "HIGH_YEONGNAM",
+    "motifClub": "대구 연고 영남권 최다 프로 지명 전통 명문고 오마주",
+    "nameKo": "대구 팔공산고",
+    "nameEn": "Daegu Palgongsan HS",
+    "shortNameKo": "팔공산고",
+    "shortNameEn": "PGS",
+    "cityKo": "대구",
+    "cityEn": "Daegu",
+    "mascotConceptKo": "은빛 표범",
+    "colors": {
+      "primary": "#2563EB",
+      "secondary": "#F1F5F9",
+      "accent": "#1E293B",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "대구 수성 고교구장",
+      "nameEn": "Daegu Suseong HS Field",
+      "nicknameKo": "수성구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.1,
+      "parkFactor": {
+        "hrMult": 1.07,
+        "hitMult": 1.03,
+        "doubleTripleMult": 0.98,
+        "eraMod": 0.1
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 82,
+    "marketTier": "small",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "daegu_heat_stamina",
+      "labelKo": "대프리카 폭염 체력 단련",
+      "descKo": "여름 대회 스태미나 감소량 -20%, 웨이트 효율 +10%"
+    },
+    "rivalClubIds": [
+      "hs_yeongnam_01",
+      "hs_honam_01"
+    ],
+    "fanNicknameKo": "팔공산 푸른기상 총동창회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 대구 팔공산고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 대구 팔공산고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 대구 팔공산고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_yeongnam_04",
+    "league": "high",
+    "division": "HIGH_YEONGNAM",
+    "motifClub": "창원·마산 연고 끈끈한 수비와 투혼의 경남 명문고 오마주",
+    "nameKo": "창원 합포만고",
+    "nameEn": "Changwon Happo Bay HS",
+    "shortNameKo": "합포만고",
+    "shortNameEn": "HPB",
+    "cityKo": "창원",
+    "cityEn": "Changwon",
+    "mascotConceptKo": "장수풍뎅이 전사",
+    "colors": {
+      "primary": "#1E40AF",
+      "secondary": "#FBBF24",
+      "accent": "#FFFFFF",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "마산 만날고개 구장",
+      "nameEn": "Masan Bay HS Field",
+      "nicknameKo": "합포구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.01,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.02
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 77,
+    "marketTier": "small",
+    "droughtYears": 6,
+    "clubTrait": {
+      "key": "happo_iron_defense",
+      "labelKo": "경남 그물망 수비진",
+      "descKo": "수비·제구 주간 훈련 효율 +13%"
+    },
+    "rivalClubIds": [
+      "hs_yeongnam_02",
+      "hs_yeongnam_01"
+    ],
+    "fanNicknameKo": "합포만 황금투구 후원회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 창원 합포만고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 창원 합포만고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 창원 합포만고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_honam_01",
+    "league": "high",
+    "division": "HIGH_HONAM",
+    "motifClub": "광주 연고 천재 유격수·특급 에이스 배출 전국구 명문고 오마주",
+    "nameKo": "광주 무등제일고",
+    "nameEn": "Gwangju Mudeung First HS",
+    "shortNameKo": "무등제일",
+    "shortNameEn": "MDF",
+    "cityKo": "광주",
+    "cityEn": "Gwangju",
+    "mascotConceptKo": "적토마",
+    "colors": {
+      "primary": "#991B1B",
+      "secondary": "#111827",
+      "accent": "#FBBF24",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "광주 무등 흙구장",
+      "nameEn": "Gwangju Mudeung Clay Field",
+      "nicknameKo": "무등구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.03,
+        "hitMult": 1.03,
+        "doubleTripleMult": 1.03,
+        "eraMod": 0.06
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 84,
+    "marketTier": "small",
+    "droughtYears": 1,
+    "clubTrait": {
+      "key": "mudeung_genius_lineage",
+      "labelKo": "호남 천재 야구 계보",
+      "descKo": "전 포지션 올라운드 성장 보너스 +10%"
+    },
+    "rivalClubIds": [
+      "hs_seoul_01",
+      "hs_honam_02"
+    ],
+    "fanNicknameKo": "무등 붉은갈기 동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 광주 무등제일고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 광주 무등제일고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 광주 무등제일고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_honam_02",
+    "league": "high",
+    "division": "HIGH_HONAM",
+    "motifClub": "전북 군산 연고 9회말 대역전극으로 유명한 전통 명문고 오마주",
+    "nameKo": "군산 금강하구고",
+    "nameEn": "Gunsan Geumgang Estuary HS",
+    "shortNameKo": "금강고",
+    "shortNameEn": "GGE",
+    "cityKo": "군산",
+    "cityEn": "Gunsan",
+    "mascotConceptKo": "흰 꼬리 수리",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#FFFFFF",
+      "accent": "#DC2626",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "군산 월명 바닷길 구장",
+      "nameEn": "Gunsan Wolmyeong Field",
+      "nicknameKo": "월명구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 0.99,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.03,
+        "eraMod": 0.01
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 77,
+    "marketTier": "small",
+    "droughtYears": 9,
+    "clubTrait": {
+      "key": "ninth_inning_miracle",
+      "labelKo": "역전의 명수 DNA",
+      "descKo": "7회 이후 뒤진 상황에서 팀 전체 타격·투구 보정 +12%"
+    },
+    "rivalClubIds": [
+      "hs_honam_01",
+      "hs_chungcheong_01"
+    ],
+    "fanNicknameKo": "금강 역전신화 후원회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 군산 금강하구고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 군산 금강하구고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 군산 금강하구고 우승 견인"
+    ]
+  },
+  {
+    "id": "hs_gangwon_01",
+    "league": "high",
+    "division": "HIGH_GANGWON",
+    "motifClub": "강릉 연고 언더독 기적과 변칙 잠수함 투수로 유명한 영동 강호고 오마주",
+    "nameKo": "강릉 동해솔밭고",
+    "nameEn": "Gangneung East Sea Pine HS",
+    "shortNameKo": "솔밭고",
+    "shortNameEn": "ESP",
+    "cityKo": "강릉",
+    "cityEn": "Gangneung",
+    "mascotConceptKo": "동해 청솔모 기사",
+    "colors": {
+      "primary": "#065F46",
+      "secondary": "#ECFDF5",
+      "accent": "#10B981",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "강릉 해송 야구장",
+      "nameEn": "Gangneung Pine Breeze Field",
+      "nicknameKo": "해송구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 0.94,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.05,
+        "eraMod": -0.06
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 74,
+    "marketTier": "small",
+    "droughtYears": 11,
+    "clubTrait": {
+      "key": "pine_underdog_miracle",
+      "labelKo": "영동 파란의 언더독",
+      "descKo": "강팀 상대 경기 시 멘탈 +15%, 전국대회 우승 시 명성 1.3배"
+    },
+    "rivalClubIds": [
+      "hs_seoul_01",
+      "hs_gyeonggi_03"
+    ],
+    "fanNicknameKo": "동해 솔바람 응원단",
+    "championshipHeadlinesKo": [
+      "[아마야구] 강릉 동해솔밭고, 파죽지세로 고교야구 전국대회 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 강릉 동해솔밭고, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 강릉 동해솔밭고 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_01",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "서울 서대문권 청색 상징 사립 정기전 라이벌 명문대 오마주",
+    "nameKo": "신촌 독수리대학교",
+    "nameEn": "Sinchon Aquila University",
+    "shortNameKo": "신촌대",
+    "shortNameEn": "SCU",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "로열블루 검독수리",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#FFFFFF",
+      "accent": "#93C5FD",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "신촌 캠퍼스 볼파크",
+      "nameEn": "Sinchon Campus Ballpark",
+      "nicknameKo": "신촌구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.01,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.02
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 85,
+    "marketTier": "mid",
+    "droughtYears": 1,
+    "clubTrait": {
+      "key": "royal_blue_rivalry",
+      "labelKo": "정기전 푸른 날개",
+      "descKo": "라이벌전 승리 시 전 스탯 즉시 +2, 대졸 드래프트 평가 +10%"
+    },
+    "rivalClubIds": [
+      "univ_02",
+      "univ_03"
+    ],
+    "fanNicknameKo": "신촌 푸른함성 응원단",
+    "championshipHeadlinesKo": [
+      "[아마야구] 신촌 독수리대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 신촌 독수리대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 신촌 독수리대학교 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_02",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "서울 성북권 적색 상징 사립 정기전 라이벌 명문대 오마주",
+    "nameKo": "안암 호랑이대학교",
+    "nameEn": "Anam Crimson University",
+    "shortNameKo": "안암대",
+    "shortNameEn": "AAU",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "크림슨 포효 호랑이",
+    "colors": {
+      "primary": "#9F1239",
+      "secondary": "#FFFFFF",
+      "accent": "#FDE047",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "안암 크림슨 필드",
+      "nameEn": "Anam Crimson Field",
+      "nicknameKo": "안암구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.03,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.04
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 85,
+    "marketTier": "mid",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "crimson_roar_rivalry",
+      "labelKo": "정기전 민족의 포효",
+      "descKo": "라이벌전 승리 시 전 스탯 즉시 +2, 클러치 타석 보너스 +8%"
+    },
+    "rivalClubIds": [
+      "univ_01",
+      "univ_04"
+    ],
+    "fanNicknameKo": "안암 진홍물결 응원단",
+    "championshipHeadlinesKo": [
+      "[아마야구] 안암 호랑이대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 안암 호랑이대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 안암 호랑이대학교 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_03",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "서울 성동권 실전형 프로 즉시전력감 배출 강호대 오마주",
+    "nameKo": "성수 공과대학교",
+    "nameEn": "Seongsu Tech University",
+    "shortNameKo": "성수공대",
+    "shortNameEn": "STU",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "강철 사자",
+    "colors": {
+      "primary": "#1E40AF",
+      "secondary": "#E5E7EB",
+      "accent": "#F59E0B",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "성수 리버사이드 구장",
+      "nameEn": "Seongsu Riverside Park",
+      "nicknameKo": "성수구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.02,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.02
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 82,
+    "marketTier": "small",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "pro_ready_polish",
+      "labelKo": "대학 즉시전력 완숙미",
+      "descKo": "선구안·제구·변화구 완성도 성장률 +14%"
+    },
+    "rivalClubIds": [
+      "univ_01",
+      "univ_05"
+    ],
+    "fanNicknameKo": "성수 강철기어 동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 성수 공과대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 성수 공과대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 성수 공과대학교 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_04",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "서울 송파권 스포츠과학·피지컬 특화 국립 체육대 오마주",
+    "nameKo": "송파 올림픽체육대학교",
+    "nameEn": "Songpa Olympic Sports University",
+    "shortNameKo": "올림픽체대",
+    "shortNameEn": "OSU",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "황금 성화 페가수스",
+    "colors": {
+      "primary": "#0F766E",
+      "secondary": "#F8FAFC",
+      "accent": "#F59E0B",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "송파 스포츠사이언스 필드",
+      "nameEn": "Songpa Sports Science Field",
+      "nicknameKo": "송파구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.0,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.04,
+        "eraMod": 0.0
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 83,
+    "marketTier": "small",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "sports_science_peak",
+      "labelKo": "국가대표급 웨이트 트레이닝",
+      "descKo": "웨이트·구속·주력 성장률 +15%, 부상 회복 속도 +20%"
+    },
+    "rivalClubIds": [
+      "univ_02",
+      "univ_06"
+    ],
+    "fanNicknameKo": "올림픽 성화 체육회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 송파 올림픽체육대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 송파 올림픽체육대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 송파 올림픽체육대학교 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_05",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "서울 동작권 탄탄한 기본기와 포수·내야수 육성 강호대 오마주",
+    "nameKo": "동작 흑석대학교",
+    "nameEn": "Dongjak Heukseok University",
+    "shortNameKo": "흑석대",
+    "shortNameEn": "HSU",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "청동 수호룡",
+    "colors": {
+      "primary": "#312E81",
+      "secondary": "#F8FAFC",
+      "accent": "#38BDF8",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "동작 한강뷰 구장",
+      "nameEn": "Dongjak Hangang Field",
+      "nicknameKo": "흑석구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 0.98,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.02,
+        "eraMod": -0.02
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 79,
+    "marketTier": "small",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "fundamental_mastery",
+      "labelKo": "대학 수비·작전 정석",
+      "descKo": "수비·컨택·제구 주간 훈련 효율 +12%"
+    },
+    "rivalClubIds": [
+      "univ_03",
+      "univ_06"
+    ],
+    "fanNicknameKo": "흑석 청룡 총학생회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 동작 흑석대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 동작 흑석대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 동작 흑석대학교 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_06",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "경기 수원권 장타력 중심 신흥 U리그 다크호스대 오마주",
+    "nameKo": "수원 광교대학교",
+    "nameEn": "Suwon Gwanggyo University",
+    "shortNameKo": "광교대",
+    "shortNameEn": "GGU",
+    "cityKo": "수원",
+    "cityEn": "Suwon",
+    "mascotConceptKo": "붉은 그리폰",
+    "colors": {
+      "primary": "#B91C1C",
+      "secondary": "#18181B",
+      "accent": "#FB923C",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "광교 테크노 밸리 구장",
+      "nameEn": "Gwanggyo Valley Field",
+      "nicknameKo": "광교구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.07,
+        "hitMult": 1.02,
+        "doubleTripleMult": 0.99,
+        "eraMod": 0.09
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 78,
+    "marketTier": "small",
+    "droughtYears": 5,
+    "clubTrait": {
+      "key": "u_league_sluggers",
+      "labelKo": "U리그 장타 폭격기",
+      "descKo": "파워·구속 성장률 +13%"
+    },
+    "rivalClubIds": [
+      "univ_04",
+      "univ_05"
+    ],
+    "fanNicknameKo": "광교 그리폰 서포터즈",
+    "championshipHeadlinesKo": [
+      "[아마야구] 수원 광교대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 수원 광교대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 수원 광교대학교 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_07",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "부산 연고 영남권 대학 최강 투타 밸런스 명문대 오마주",
+    "nameKo": "부산 낙동해양대학교",
+    "nameEn": "Busan Nakdong University",
+    "shortNameKo": "낙동대",
+    "shortNameEn": "NDU",
+    "cityKo": "부산",
+    "cityEn": "Busan",
+    "mascotConceptKo": "청해 거북선",
+    "colors": {
+      "primary": "#0C4A6E",
+      "secondary": "#F0F9FF",
+      "accent": "#EF4444",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "부산 낙동강변 구장",
+      "nameEn": "Busan Nakdong River Field",
+      "nicknameKo": "낙동구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 1.01,
+        "hitMult": 1.03,
+        "doubleTripleMult": 1.03,
+        "eraMod": 0.03
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 81,
+    "marketTier": "small",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "southern_u_champion",
+      "labelKo": "영남 대학야구 맹주",
+      "descKo": "U리그 왕중왕전 진출 시 스탯 보너스 및 부산·창원 구단 지명 확률 상승"
+    },
+    "rivalClubIds": [
+      "univ_08",
+      "univ_01"
+    ],
+    "fanNicknameKo": "낙동 파도소리 동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 부산 낙동해양대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 부산 낙동해양대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 부산 낙동해양대학교 우승 견인"
+    ]
+  },
+  {
+    "id": "univ_08",
+    "league": "univ",
+    "division": "UNIV_U_LEAGUE",
+    "motifClub": "광주 연고 호남권 대학야구 정통 기교파·교타자 산실 오마주",
+    "nameKo": "광주 빛고을대학교",
+    "nameEn": "Gwangju Bitgoeul University",
+    "shortNameKo": "빛고을대",
+    "shortNameEn": "BGU",
+    "cityKo": "광주",
+    "cityEn": "Gwangju",
+    "mascotConceptKo": "황금 봉황",
+    "colors": {
+      "primary": "#7C2D12",
+      "secondary": "#FFFBEB",
+      "accent": "#F59E0B",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "광주 첨단 캠퍼스 구장",
+      "nameEn": "Gwangju Campus Field",
+      "nicknameKo": "빛고을구장",
+      "type": "open_amateur",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.0,
+        "hitMult": 1.04,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.02
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 80,
+    "marketTier": "small",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "honam_craftsman",
+      "labelKo": "빛고을 정교함의 미학",
+      "descKo": "컨택·선구안·변화구 훈련 효율 +13%"
+    },
+    "rivalClubIds": [
+      "univ_07",
+      "univ_02"
+    ],
+    "fanNicknameKo": "빛고을 봉황 총동문회",
+    "championshipHeadlinesKo": [
+      "[아마야구] 광주 빛고을대학교, 파죽지세로 대학야구 U리그 왕중왕전 정상 등극",
+      "그라운드를 적신 청춘의 땀방울 — 광주 빛고을대학교, 우승기 품에 안았다",
+      "초고교급 활약 {playerName}, 결승전 지배하며 광주 빛고을대학교 우승 견인"
+    ]
+  }
+]

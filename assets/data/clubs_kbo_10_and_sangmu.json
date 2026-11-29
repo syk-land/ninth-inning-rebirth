@@ -1,0 +1,608 @@
+[
+  {
+    "id": "kbo_gwangju",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "광주 연고 적색·흑색 배색 전국구 최다 우승 전통 명문 구단 오마주",
+    "nameKo": "광주 세이버즈",
+    "nameEn": "Gwangju Sabers",
+    "shortNameKo": "광주",
+    "shortNameEn": "GWJ",
+    "cityKo": "광주",
+    "cityEn": "Gwangju",
+    "mascotConceptKo": "검치호 (붉은 망토와 황금 송곳니를 드러낸 호남의 수호 맹수)",
+    "colors": {
+      "primary": "#B91C1C",
+      "secondary": "#0F172A",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "광주 챔피언십 파크",
+      "nameEn": "Gwangju Championship Park",
+      "nicknameKo": "챔필",
+      "type": "open_modern",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.03,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.05
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 76,
+    "marketTier": "large",
+    "droughtYears": 1,
+    "clubTrait": {
+      "key": "national_fandom",
+      "labelKo": "전국구 원정 화력",
+      "descKo": "인기 구단 프리미엄으로 1군 활약 시 명성 획득량 +15%, 원정 경기 멘탈 페널티 50% 경감"
+    },
+    "rivalClubIds": [
+      "kbo_daegu",
+      "kbo_seoul_jamsil_red"
+    ],
+    "fanNicknameKo": "호남의 붉은 군단",
+    "championshipHeadlinesKo": [
+      "[속보] 광주 세이버즈, 대망의 통합 우승 달성 —  왕조의 귀환",
+      "어디서나 홈구장 같았다 — 세이버즈, 붉은 함성 속 한국시리즈 정상 등극",
+      "{playerName}, 한국시리즈 만장일치 MVP —  광주의 심장이 다시 뛰다"
+    ]
+  },
+  {
+    "id": "kbo_daegu",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "대구 연고 청색·은색 배색 팔각 구장 기반 영남 왕조 명문 구단 오마주",
+    "nameKo": "대구 모나크스",
+    "nameEn": "Daegu Monarchs",
+    "shortNameKo": "대구",
+    "shortNameEn": "DAG",
+    "cityKo": "대구",
+    "cityEn": "Daegu",
+    "mascotConceptKo": "푸른 갈기 사자왕 (은빛 왕관과 푸른 갑주를 두른 달구벌의 제왕)",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#E2E8F0",
+      "accent": "#38BDF8",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "대구 블루아크 파크",
+      "nameEn": "Daegu Blue Octagon Park",
+      "nicknameKo": "블팍",
+      "type": "open_octagon",
+      "weatherRisk": 0.1,
+      "parkFactor": {
+        "hrMult": 1.22,
+        "hitMult": 1.03,
+        "doubleTripleMult": 0.94,
+        "eraMod": 0.34
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 73,
+    "marketTier": "large",
+    "droughtYears": 12,
+    "clubTrait": {
+      "key": "octagon_slugger_boost",
+      "labelKo": "팔각 구장 장타 공명",
+      "descKo": "우중간·좌중간 직선 펜스 효과로 홈 경기 타자 장타 훈련 효율 +12%, 투수 피홈런 억제 훈련 보너스 +8%"
+    },
+    "rivalClubIds": [
+      "kbo_gwangju",
+      "kbo_busan"
+    ],
+    "fanNicknameKo": "달구벌 푸른 피",
+    "championshipHeadlinesKo": [
+      "[속보] 대구 모나크스, 12년 침묵 깨고 푸른 왕조 재건 선포",
+      "팔각 구장을 뒤덮은 푸른 물결 — 모나크스, 대망의 한국시리즈 제패",
+      "{playerName}, 달구벌의 새로운 제왕 등극 —  시리즈 결정적 쐐기포 폭발"
+    ]
+  },
+  {
+    "id": "kbo_seoul_jamsil_red",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "서울 잠실 연고 핀스트라이프·유광 크림슨 배색 수도권 전통 인기 구단 오마주",
+    "nameKo": "서울 제미니스",
+    "nameEn": "Seoul Geminis",
+    "shortNameKo": "서울G",
+    "shortNameEn": "SGM",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "쌍둥이 성좌 기사 (유광 은빛 재킷과 진홍색 별문양 방패를 든 수도 수호자)",
+    "colors": {
+      "primary": "#BE123C",
+      "secondary": "#111827",
+      "accent": "#F8FAFC",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "서울 잠실 메트로 스타디움",
+      "nameEn": "Seoul Jamsil Metro Stadium",
+      "nicknameKo": "잠실",
+      "type": "open_classic_vast",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 0.78,
+        "hitMult": 0.97,
+        "doubleTripleMult": 1.11,
+        "eraMod": -0.32
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 75,
+    "marketTier": "mega",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "glossy_jacket_autumn",
+      "labelKo": "수도권 빅마켓 스포트라이트",
+      "descKo": "메가 마켓 자금력으로 FA·연봉 협상 기본 예산 +15%, 포스트시즌 진출 시 팀 사기 +10"
+    },
+    "rivalClubIds": [
+      "kbo_seoul_jamsil_navy",
+      "kbo_gwangju"
+    ],
+    "fanNicknameKo": "잠실 유광 물결",
+    "championshipHeadlinesKo": [
+      "[속보] 서울 제미니스, 잠실 하늘 아래 핀스트라이프 정상 등극",
+      "유광 재킷의 계절이 완성됐다 — 제미니스, 한국시리즈 패권 장악",
+      "{playerName}, 수도 서울의 가을 영웅으로 우뚝 —  잠실 만원 관중 열광"
+    ]
+  },
+  {
+    "id": "kbo_seoul_jamsil_navy",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "서울 잠실 연고 네이비·화이트 배색 화수분 야수 육성 및 가을 허슬 구단 오마주",
+    "nameKo": "서울 그리즐리스",
+    "nameEn": "Seoul Grizzlies",
+    "shortNameKo": "서울B",
+    "shortNameEn": "SGR",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "강철 불곰 (네이비 철갑 어깨보호구를 찬 끈질긴 거대 불곰)",
+    "colors": {
+      "primary": "#1E293B",
+      "secondary": "#F8FAFC",
+      "accent": "#DC2626",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "서울 잠실 메트로 스타디움",
+      "nameEn": "Seoul Jamsil Metro Stadium",
+      "nicknameKo": "잠실",
+      "type": "open_classic_vast",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 0.78,
+        "hitMult": 0.97,
+        "doubleTripleMult": 1.11,
+        "eraMod": -0.32
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 72,
+    "marketTier": "large",
+    "droughtYears": 10,
+    "clubTrait": {
+      "key": "inexhaustible_farm",
+      "labelKo": "화수분 수비·주루 사관학교",
+      "descKo": "2군(퓨처스) 및 내야 수비·주루 훈련 효율 +15%, 포스트시즌 단기전 클러치 보정 +5%"
+    },
+    "rivalClubIds": [
+      "kbo_seoul_jamsil_red",
+      "kbo_incheon"
+    ],
+    "fanNicknameKo": "잠실 네이비 철벽단",
+    "championshipHeadlinesKo": [
+      "[속보] 서울 그리즐리스, 미라클 가을 신화 완성하며 한국시리즈 제패",
+      "화수분 야구의 결정판 — 그리즐리스, 끈질긴 허슬 플레이로 왕좌 탈환",
+      "{playerName}, 잠실 더비 넘어 가을의 지배자로 —  한국시리즈 MVP 수상"
+    ]
+  },
+  {
+    "id": "kbo_busan",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "부산 연고 네이비·스카이블루·레드 배색 최장기 우승 가뭄 열정 항구 구단 오마주",
+    "nameKo": "부산 타이탄즈",
+    "nameEn": "Busan Titans",
+    "shortNameKo": "부산",
+    "shortNameEn": "BSN",
+    "cityKo": "부산",
+    "cityEn": "Busan",
+    "mascotConceptKo": "항구 거신과 바다갈매기 (닻을 든 청홍 갑옷 거신과 어깨 위 흰 갈매기)",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#DC2626",
+      "accent": "#38BDF8",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "부산 사직 하버 볼파크",
+      "nameEn": "Busan Sajik Harbor Ballpark",
+      "nicknameKo": "사직",
+      "type": "open_ bowl",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 1.04,
+        "hitMult": 1.05,
+        "doubleTripleMult": 1.06,
+        "eraMod": 0.16
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 65,
+    "marketTier": "large",
+    "droughtYears": 34,
+    "clubTrait": {
+      "key": "harbor_fever_catharsis",
+      "labelKo": "구도(球都)의 열광과 한(恨)",
+      "descKo": "홈 관중 응원 버프로 클러치 타석 멘탈 +12%, 한국시리즈 우승 달성 시 명성·회귀 포인트 보상 1.35배"
+    },
+    "rivalClubIds": [
+      "kbo_changwon",
+      "kbo_daegu"
+    ],
+    "fanNicknameKo": "사직 구도의 함성",
+    "championshipHeadlinesKo": [
+      "[호외] 부산 타이탄즈, 34년 만의 한국시리즈 우승 —  광안대교 불꽃 타올랐다",
+      "기다림은 끝났다 — 사직을 적신 뜨거운 눈물, 타이탄즈 대망의 정상 등극",
+      "{playerName}, 부산 야구 34년 한을 풀다 —  구도 영구결번 예약한 전설의 가을"
+    ]
+  },
+  {
+    "id": "kbo_daejeon",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "대전 연고 다크오렌지·차콜 배색 2025 신축 우측 몬스터월 구장 보유 불굴 구단 오마주",
+    "nameKo": "대전 피닉스",
+    "nameEn": "Daejeon Phoenix",
+    "shortNameKo": "대전",
+    "shortNameEn": "DJN",
+    "cityKo": "대전",
+    "cityEn": "Daejeon",
+    "mascotConceptKo": "불사조 (잿더미 속에서 주황빛 불꽃 날개를 펴고 비상하는 충청의 수호조)",
+    "colors": {
+      "primary": "#EA580C",
+      "secondary": "#18181B",
+      "accent": "#FDE047",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "대전 뉴웨이브 볼파크",
+      "nameEn": "Daejeon Newwave Ballpark",
+      "nicknameKo": "뉴볼팍",
+      "type": "open_asymmetric_wall",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.06,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.09,
+        "eraMod": 0.12
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 63,
+    "marketTier": "mid",
+    "droughtYears": 27,
+    "clubTrait": {
+      "key": "monster_wall_rebirth",
+      "labelKo": "우측 몬스터월과 불굴의 보살팬",
+      "descKo": "연패·하위권에서도 구단 신뢰도 하락 40% 방어, 우타 당겨치기 홈런 및 좌타 벽 직격 2루타 확률 상승"
+    },
+    "rivalClubIds": [
+      "kbo_gwangju",
+      "kbo_suwon"
+    ],
+    "fanNicknameKo": "보문산 주황 불꽃단",
+    "championshipHeadlinesKo": [
+      "[호외] 대전 피닉스, 27년 암흑기 뚫고 비상 —  신구장 하늘에 우승기 꽂았다",
+      "나는 행복합니다 — 눈물로 버틴 세월 보상받은 피닉스, 기적의 한국시리즈 제패",
+      "{playerName}, 몬스터월 너머 새 역사를 쓰다 —  대전을 구원한 불멸의 에이스"
+    ]
+  },
+  {
+    "id": "kbo_incheon",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "인천 연고 크림슨레드·골드 배색 항구 도시 타자친화 홈런군단 구단 오마주",
+    "nameKo": "인천 보야저스",
+    "nameEn": "Incheon Voyagers",
+    "shortNameKo": "인천",
+    "shortNameEn": "ICN",
+    "cityKo": "인천",
+    "cityEn": "Incheon",
+    "mascotConceptKo": "황금 범선 선장견 (붉은 제독 모자와 황금 나침반을 든 대항해 마스티프)",
+    "colors": {
+      "primary": "#DC2626",
+      "secondary": "#991B1B",
+      "accent": "#F59E0B",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "인천 하버뷰 필드",
+      "nameEn": "Incheon Harborview Field",
+      "nicknameKo": "문학",
+      "type": "open_hitter_friendly",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 1.24,
+        "hitMult": 1.01,
+        "doubleTripleMult": 0.95,
+        "eraMod": 0.31
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 71,
+    "marketTier": "large",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "harbor_homer_factory",
+      "labelKo": "항구 장타 포격선",
+      "descKo": "홈구장 짧은 외야 펜스로 홈런 발생 배율 최상위권, 웨이트·파워 훈련 효율 +12%"
+    },
+    "rivalClubIds": [
+      "kbo_suwon",
+      "kbo_seoul_jamsil_navy"
+    ],
+    "fanNicknameKo": "서해안 붉은 함대",
+    "championshipHeadlinesKo": [
+      "[속보] 인천 보야저스, 홈런 폭죽 터뜨리며 한국시리즈 우승 항해 완수",
+      "서해 바닷바람 타고 날아간 축포 — 보야저스, 와이어 투 와이어 기세 재현",
+      "{playerName}, 결정적 아치로 인천 함대 이끌다 —  한국시리즈 최우수선수 영예"
+    ]
+  },
+  {
+    "id": "kbo_suwon",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "수원 연고 칠흑색·적색 배색 데이터 투수 육성 및 중후반 역전 강호 구단 오마주",
+    "nameKo": "수원 아케인즈",
+    "nameEn": "Suwon Arcanes",
+    "shortNameKo": "수원",
+    "shortNameEn": "SWN",
+    "cityKo": "수원",
+    "cityEn": "Suwon",
+    "mascotConceptKo": "성곽 흑마법사 (수원 성벽 문양 망토와 마법 지팡이 배트를 쥔 현자)",
+    "colors": {
+      "primary": "#09090B",
+      "secondary": "#EF4444",
+      "accent": "#E4E4E7",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "수원 포트리스 파크",
+      "nameEn": "Suwon Fortress Park",
+      "nicknameKo": "수원구장",
+      "type": "open_modern",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.05,
+        "hitMult": 1.01,
+        "doubleTripleMult": 0.99,
+        "eraMod": 0.06
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 71,
+    "marketTier": "mid",
+    "droughtYears": 5,
+    "clubTrait": {
+      "key": "summer_pitching_lab",
+      "labelKo": "데이터 투수 왕국 & 여름 반격",
+      "descKo": "변화구·제구 훈련 효율 +14%, 시즌 중반(10~18주차) 팀 승률 및 컨디션 회복 보너스"
+    },
+    "rivalClubIds": [
+      "kbo_incheon",
+      "kbo_daejeon"
+    ],
+    "fanNicknameKo": "수원 성곽 마법단",
+    "championshipHeadlinesKo": [
+      "[속보] 수원 아케인즈, 마법 같은 가을 역전극으로 한국시리즈 정상 탈환",
+      "데이터와 마운드의 승리 — 아케인즈, 철벽 계투 앞세워 왕좌 복귀",
+      "{playerName}, 가을 무대 지배한 마법의 활약 —  수원 팬들에게 두 번째 별 선사"
+    ]
+  },
+  {
+    "id": "kbo_changwon",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "창원 연고 마린블루·민트골드 배색 신식 친화 구장 및 데이터 야구 구단 오마주",
+    "nameKo": "창원 티라노스",
+    "nameEn": "Changwon Tyrannos",
+    "shortNameKo": "창원",
+    "shortNameEn": "CWN",
+    "cityKo": "창원",
+    "cityEn": "Changwon",
+    "mascotConceptKo": "갑옷 티라노사우루스 (마린블루 전투 갑주와 황금 볏을 지닌 남해안 백악기 포식자)",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#D97706",
+      "accent": "#2DD4BF",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "창원 마산베이 파크",
+      "nameEn": "Changwon Masan Bay Park",
+      "nicknameKo": "마산베이",
+      "type": "open_modern_bowl",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.11,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.0,
+        "eraMod": 0.15
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 68,
+    "marketTier": "mid",
+    "droughtYears": 6,
+    "clubTrait": {
+      "key": "dino_sabermetrics",
+      "labelKo": "남해안 신흥 공룡 육성실",
+      "descKo": "만 24세 이하 유망주 주간 전체 훈련 획득량 +10%, 선구안·변화구 분석 보너스"
+    },
+    "rivalClubIds": [
+      "kbo_busan",
+      "kbo_daegu"
+    ],
+    "fanNicknameKo": "남해안 마린 군단",
+    "championshipHeadlinesKo": [
+      "[속보] 창원 티라노스, 거침없는 포효로 한국시리즈 정상 재등극",
+      "낙동강 넘어 전국 평정 — 티라노스, 젊은 패기로 일군 완벽한 우승",
+      "{playerName}, 트로피 들어 올리며 포효 —  창원의 새로운 전설 탄생"
+    ]
+  },
+  {
+    "id": "kbo_gocheok",
+    "league": "kbo",
+    "division": "KBO",
+    "motifClub": "서울 서남권 돔구장 연고 버건디·골드 배색 스몰마켓 빅리거 배출 사관학교 구단 오마주",
+    "nameKo": "서울 센티넬즈",
+    "nameEn": "Seoul Sentinels",
+    "shortNameKo": "고척",
+    "shortNameEn": "GCK",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "돔 수호기사 (버건디 망토와 황금 바이저 헬멧을 쓴 돔구장 가디언)",
+    "colors": {
+      "primary": "#7F1D1D",
+      "secondary": "#F5F5F4",
+      "accent": "#D97706",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "서울 고척 돔 아레나",
+      "nameEn": "Seoul Gocheok Dome Arena",
+      "nicknameKo": "고척돔",
+      "type": "dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 0.86,
+        "hitMult": 0.99,
+        "doubleTripleMult": 1.07,
+        "eraMod": -0.18
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 64,
+    "marketTier": "small",
+    "droughtYears": 26,
+    "clubTrait": {
+      "key": "mlb_posting_academy",
+      "labelKo": "빅리그 포스팅 사관학교 & 돔 쾌적성",
+      "descKo": "우천 순연 피로 0%, 유망주 1군 조기 출장 기회 +20%, MLB 포스팅 스카우트 평가치 +8 보정"
+    },
+    "rivalClubIds": [
+      "kbo_seoul_jamsil_red",
+      "kbo_incheon"
+    ],
+    "fanNicknameKo": "버건디 돔 결사대",
+    "championshipHeadlinesKo": [
+      "[호외] 서울 센티넬즈, 창단 첫 한국시리즈 제패 —  26년 무관 사슬 끊었다",
+      "스몰마켓의 위대한 반란 — 고척돔 천장을 울린 버건디 우승 함성",
+      "{playerName}, 유망주 군단 이끌고 마침내 대권 달성 —  창단 첫 반지의 주역"
+    ]
+  },
+  {
+    "id": "sangmu_phoenix",
+    "league": "futures_military",
+    "division": "FUTURES_SOUTH",
+    "motifClub": "경북 문경 연고 국군체육부대 퓨처스리그 야구단",
+    "nameKo": "문경 상무 피닉스",
+    "nameEn": "Mungyeong Sangmu Phoenix",
+    "shortNameKo": "상무",
+    "shortNameEn": "SMU",
+    "cityKo": "문경",
+    "cityEn": "Mungyeong",
+    "mascotConceptKo": "밀리터리 불사조 (디지털 전투모와 황금 계급장을 단 군인 불사조)",
+    "colors": {
+      "primary": "#365314",
+      "secondary": "#1C1917",
+      "accent": "#EAB308",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "문경 밀리터리 베이스볼 파크",
+      "nameEn": "Mungyeong Military Baseball Park",
+      "nicknameKo": "문경구장",
+      "type": "open_military",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.08,
+        "hitMult": 1.04,
+        "doubleTripleMult": 1.03,
+        "eraMod": 0.14
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 78,
+    "marketTier": "small",
+    "droughtYears": 0,
+    "clubTrait": {
+      "key": "military_bulkup_routine",
+      "labelKo": "규칙적 일과와 웨이트 벌크업",
+      "descKo": "18개월 복무 중 웨이트·스태미나·멘탈 훈련 효율 +22%, 퓨처스 실전 감각 100% 유지"
+    },
+    "rivalClubIds": [],
+    "fanNicknameKo": "호국 야구 전사단",
+    "championshipHeadlinesKo": [
+      "[퓨처스] 문경 상무 피닉스, 압도적 전력으로 퓨처스 챔피언결정전 제패",
+      "군복 입은 괴물들의 폭격 — 상무 피닉스, 2군 무대 평정",
+      "병장 {playerName}, 전역 앞두고 퓨처스 MVP 폭격 —  원소속팀 복귀 카운트다운"
+    ]
+  },
+  {
+    "id": "korea_nt",
+    "league": "international",
+    "division": "NATIONAL_TEAM",
+    "motifClub": "대한민국 야구 국가대표팀 (아시안게임·올림픽·WBC·프리미어12)",
+    "nameKo": "대한민국 국가대표팀",
+    "nameEn": "Team Korea",
+    "shortNameKo": "한국",
+    "shortNameEn": "KOR",
+    "cityKo": "서울",
+    "cityEn": "Seoul",
+    "mascotConceptKo": "태극 백호 (네이비·화이트 대표팀 저지와 태극 문양 방패를 지닌 푸른 눈의 백호)",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#FFFFFF",
+      "accent": "#DC2626",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "서울 고척 인터내셔널 돔",
+      "nameEn": "Seoul International Dome",
+      "nicknameKo": "대표팀돔",
+      "type": "dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 0.96,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.01,
+        "eraMod": -0.04
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 86,
+    "marketTier": "mega",
+    "droughtYears": 0,
+    "clubTrait": {
+      "key": "national_pride_exemption",
+      "labelKo": "태극마크의 무게와 영광",
+      "descKo": "아시안게임 우승·올림픽 3위 이상 달성 시 예술·체육요원 병역특례 즉시 획득 및 FA 등록일수 포상"
+    },
+    "rivalClubIds": [],
+    "fanNicknameKo": "붉은 태극 응원단",
+    "championshipHeadlinesKo": [
+      "[속보] 대한민국 야구 대표팀, 숙적 꺾고 금빛 포효 —  전 국민 열광",
+      "약속의 8회, 기적의 9회 — 팀 코리아, 국제무대 정상 탈환",
+      "{playerName}, 태극마크 달고 결승전 지배 —  국위선양 영웅 등극"
+    ]
+  }
+]

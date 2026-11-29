@@ -1,0 +1,2418 @@
+[
+  {
+    "index": 46,
+    "id": "np_kbo_sgr_01_taegeom_kwak",
+    "nameKo": "곽태검",
+    "nameEn": "Taegeom Kwak",
+    "nicknameKo": "네이비 강속구 선봉장",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_seoul_jamsil_navy",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 47
+    },
+    "baseStats": {
+      "velocity": 230,
+      "control": 202,
+      "breaking": 222,
+      "stamina": 226,
+      "mental": 216
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "curve",
+        "slider",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "k_machine",
+      "inning_eater_blue"
+    ],
+    "scoutingReportKo": "154km 하이 패스트볼과 높은 타점에서 내리꽂는 파워커브로 탈삼진을 쓸어 담는 그리즐리스 토종 1선발.",
+    "nemesisLines": {
+      "onStreakBreak": "잠실 마운드 위에서 내 직구와 파워커브 조합을 정타로 맞힌 타자는 손에 꼽는다.",
+      "onRematch": "오늘 컨디션 최고조다. 지난번처럼 파울 커트로 버틸 생각은 아예 접어 두라고!",
+      "onAvenged": "154km 하이 패스트볼을 저렇게 가볍게 받아치다니 —  오늘 네 타격감은 진짜 괴물이군."
+    }
+  },
+  {
+    "index": 47,
+    "id": "np_kbo_sgr_02_taekyul_kim",
+    "nameKo": "김택율",
+    "nameEn": "Taekyul Kim",
+    "nicknameKo": "겁 없는 약관의 수호신",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_seoul_jamsil_navy",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 1,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 63
+    },
+    "baseStats": {
+      "velocity": 234,
+      "control": 206,
+      "breaking": 214,
+      "stamina": 178,
+      "mental": 238
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "splitter"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "untouchable_ninth"
+    ],
+    "scoutingReportKo": "고졸 2년 차에 마무리 자리를 꿰찬 경이로운 수직 무브먼트의 괴물 클로저. 알고도 못 치는 돌직구를 던진다.",
+    "nemesisLines": {
+      "onStreakBreak": "직구 사인인 거 알고 들어오셨죠? 그래도 제 공은 배트 위를 지나갑니다!",
+      "onRematch": "9회 만루여도 전 도망 안 갑니다. 한복판 하이 패스트볼로 다시 승부하시죠!",
+      "onAvenged": "제 최고 구속 직구가 막혔군요 —  이 패배 가슴에 새기고 내일 더 강해지겠습니다!"
+    }
+  },
+  {
+    "index": 48,
+    "id": "np_kbo_sgr_03_byeongyul_lee",
+    "nameKo": "이병율",
+    "nameEn": "Byeongyul Lee",
+    "nicknameKo": "잠실 허슬 셋업맨",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_seoul_jamsil_navy",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 3,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_undercut",
+      "skin": "medium",
+      "accessory": "none",
+      "jerseyNumber": 29
+    },
+    "baseStats": {
+      "velocity": 216,
+      "control": 198,
+      "breaking": 210,
+      "stamina": 182,
+      "mental": 212
+    },
+    "variancePct": 0.08,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "forkball"
+      ]
+    },
+    "fixedTraits": [
+      "lefty_specialist_pit",
+      "k_machine"
+    ],
+    "scoutingReportKo": "거침없는 인터벌과 몸쪽 승부로 7~8회 급한 불을 끄는 그리즐리스의 젊은 좌완 파이어볼러.",
+    "nemesisLines": {
+      "onStreakBreak": "주자 둘 깔아 놓고 올라와도 떨리지 않는다. 삼진 두 개면 더그아웃으로 돌아갈 시간이니까.",
+      "onRematch": "이번에도 승부처에서 만났군! 몸쪽 꽉 찬 직구 피하지 말고 버텨 봐라!",
+      "onAvenged": "크윽, 결정구 슬라이더가 읽혔다 —  마운드 내려가는 발걸음이 이렇게 무거울 줄이야."
+    }
+  },
+  {
+    "index": 49,
+    "id": "np_kbo_sgr_04_seoktae_yang",
+    "nameKo": "양석태",
+    "nameEn": "Seoktae Yang",
+    "nicknameKo": "네이비 해결사 거포",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_seoul_jamsil_navy",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 10,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 53
+    },
+    "baseStats": {
+      "contact": 202,
+      "power": 228,
+      "eye": 196,
+      "speed": 168,
+      "defense": 204
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "power_hitter_blue",
+      "clutch_hitter_blue",
+      "autumn_dna_bat"
+    ],
+    "scoutingReportKo": "잠실 좌측 폴대를 넘기는 당겨치기 파워로 매년 25홈런 이상을 보장하는 묵직한 우타 4번 타자.",
+    "nemesisLines": {
+      "onStreakBreak": "잠실 좌측 담장도 제대로 감아 돌리면 문제없지. 네 실투 하나가 오늘 결승점이다.",
+      "onRematch": "승부처에서 날 거르면 다음 타자고, 승부하면 장타다. 어느 쪽을 고를 텐가?",
+      "onAvenged": "바깥쪽 승부구에 배트가 허공을 돌았군 —  노련한 볼배합에 완벽히 말렸다."
+    }
+  },
+  {
+    "index": 50,
+    "id": "np_kbo_sgr_05_sugyeom_jeong",
+    "nameKo": "정수겸",
+    "nameEn": "Sugyeom Jeong",
+    "nicknameKo": "잠실 외야의 날다람쥐",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_seoul_jamsil_navy",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 11,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 31
+    },
+    "baseStats": {
+      "contact": 216,
+      "power": 172,
+      "eye": 208,
+      "speed": 234,
+      "defense": 236
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "gap_runner_blue",
+      "cannon_arm",
+      "autumn_dna_bat"
+    ],
+    "scoutingReportKo": "몸을 날리는 슈퍼 다이빙 캐치와 잠실 외야를 휘젓는 3루타 본능으로 가을마다 미쳐 날뛰는 리드오프.",
+    "nemesisLines": {
+      "onStreakBreak": "외야 잔디 위로 뜬 순간 이미 내 공이다. 네 적시타를 지우는 게 내 주특기거든!",
+      "onRematch": "가을 바람이 불기 시작하니 몸이 가벼워지는군. 오늘도 우중간 3루타 한 방 예약해 두지!",
+      "onAvenged": "전력 질주로 몸을 날렸는데도 닿지 않는 타구라니 —  방금 그 스윙은 정말 완벽했다."
+    }
+  },
+  {
+    "index": 51,
+    "id": "np_kbo_sgr_06_uigyeom_yang",
+    "nameKo": "양의겸",
+    "nameEn": "Uigyeom Yang",
+    "nicknameKo": "마운드 위의 마에스트로 포수",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_seoul_jamsil_navy",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 14,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 25
+    },
+    "baseStats": {
+      "contact": 226,
+      "power": 222,
+      "eye": 224,
+      "speed": 154,
+      "defense": 240
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "clutch_god_gold",
+      "breaking_reader",
+      "cannon_arm"
+    ],
+    "scoutingReportKo": "설렁설렁 치는 듯해도 타율 3할3푼과 25홈런을 기록하는 KBO 살아있는 전설급 공격형 포수.",
+    "nemesisLines": {
+      "onStreakBreak": "힘 빼고 툭 맞힌 것 같아도 중심에 실리면 넘어간다. 야구는 힘으로만 하는 게 아니거든.",
+      "onRematch": "네가 오늘 무슨 구종에 자신 있는지 불펜 피칭 소리만 듣고도 알았다. 들어와 봐라.",
+      "onAvenged": "내 수싸움 위로 한 수를 더 얹어 던지다니 —  오랜만에 등골이 서늘한 공을 봤군."
+    }
+  },
+  {
+    "index": 52,
+    "id": "np_kbo_sgr_07_dongyul_yeo",
+    "nameKo": "여동율",
+    "nameEn": "Dongyul Yeo",
+    "nicknameKo": "이천 화수분 내야 핵",
+    "tier": "futures_gem",
+    "initialStage": "pro2",
+    "clubId": "kbo_seoul_jamsil_navy",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 0,
+    "pos": "2B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "goggles",
+      "jerseyNumber": 64
+    },
+    "baseStats": {
+      "contact": 144,
+      "power": 126,
+      "eye": 136,
+      "speed": 150,
+      "defense": 148
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "bunt_artisan_blue",
+      "spray_hitter_blue"
+    ],
+    "scoutingReportKo": "그리즐리스 화수분 육성 시스템이 빚어낸 차세대 내야 사령관. 악착같은 수비와 컨택이 강점이다.",
+    "nemesisLines": {
+      "onStreakBreak": "화수분 2군에선 공 하나에 목숨을 겁니다! 어설픈 승부구는 무조건 안타로 만듭니다!",
+      "onRematch": "선배님들 등 너머로 배운 기술, 오늘 당신을 상대로 전부 쏟아붓겠습니다!",
+      "onAvenged": "글러브 끝을 스치고 빠져나가다니 —  1군 주전의 벽을 똑똑히 배웠습니다!"
+    }
+  },
+  {
+    "index": 53,
+    "id": "np_kbo_bsn_01_seyul_park",
+    "nameKo": "박세율",
+    "nameEn": "Seyul Park",
+    "nicknameKo": "안경 쓴 구도의 에이스",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_busan",
+    "proClubId": "kbo_busan",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 6,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "goggles",
+      "jerseyNumber": 28
+    },
+    "baseStats": {
+      "velocity": 226,
+      "control": 214,
+      "breaking": 226,
+      "stamina": 232,
+      "mental": 228
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "curve",
+        "forkball"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "razor_slider",
+      "inning_eater_blue"
+    ],
+    "scoutingReportKo": "뿔테 스포츠 고글을 쓰고 사직 마운드를 홀로 지탱하는 우완 토종 에이스. 폭포수 커브와 고속 슬라이더가 예술이다.",
+    "nemesisLines": {
+      "onStreakBreak": "부산 팬들의 염원이 내 어깨에 실려 있다. 오늘 사직에서는 단 1점도 내줄 생각 없다!",
+      "onRematch": "안경 고쳐 썼다. 지난번 맞았던 코스, 오늘은 절대 실투로 들어가지 않을 거다.",
+      "onAvenged": "사직의 함성 속에서도 흔들리지 않고 내 결정구를 깨뜨리다니 —  대단한 집중력이다."
+    }
+  },
+  {
+    "index": 54,
+    "id": "np_kbo_bsn_02_wonyul_kim",
+    "nameKo": "김원율",
+    "nameEn": "Wonyul Kim",
+    "nicknameKo": "장발의 사직 수호신",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_busan",
+    "proClubId": "kbo_busan",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 8,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_long",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 34
+    },
+    "baseStats": {
+      "velocity": 218,
+      "control": 196,
+      "breaking": 222,
+      "stamina": 176,
+      "mental": 218
+    },
+    "variancePct": 0.08,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "fork_master",
+      "untouchable_ninth",
+      "walk_risk"
+    ],
+    "scoutingReportKo": "긴 머리를 휘날리며 낙차 큰 포크볼로 9회 극장 경기를 매조지하는 타이탄즈의 간판 클로저.",
+    "nemesisLines": {
+      "onStreakBreak": "주자 한두 명 내보낸 건 극적인 엔딩을 위한 밑밥일 뿐이지. 마지막은 내 포크볼 헛스윙이다!",
+      "onRematch": "오늘도 9회 사직 노래방 개장 준비 끝났다. 네 방망이만 잠재우면 끝이야!",
+      "onAvenged": "포크볼이 손끝에서 살짝 덜 떨어졌군 —  구도의 밤을 지배한 건 오늘 네 방망이다."
+    }
+  },
+  {
+    "index": 55,
+    "id": "np_kbo_bsn_03_junyul_choi",
+    "nameKo": "최준율",
+    "nameEn": "Junyul Choi",
+    "nicknameKo": "항구의 불꽃 허리",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_busan",
+    "proClubId": "kbo_busan",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "none",
+      "jerseyNumber": 56
+    },
+    "baseStats": {
+      "velocity": 216,
+      "control": 208,
+      "breaking": 206,
+      "stamina": 185,
+      "mental": 214
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "pitch_clock_tempo"
+    ],
+    "scoutingReportKo": "군더더기 없는 폼에서 뿜어져 나오는 회전수 리그 1위 직구로 타자 방망이를 밀어내는 필승 셋업맨.",
+    "nemesisLines": {
+      "onStreakBreak": "구속 숫자만 보고 덤비면 뜬공이다. 내 직구 회전수는 홈플레이트 앞에서 한 번 더 솟구치거든!",
+      "onRematch": "도망가는 피칭은 내 체질에 안 맞는다. 초구부터 한복판 직구로 정면충돌하자고!",
+      "onAvenged": "가장 회전수 좋았던 직구가 정타로 빨려 나가다니 —  힘 대 힘에서 내가 밀렸다."
+    }
+  },
+  {
+    "index": 56,
+    "id": "np_kbo_bsn_04_junha_jeon",
+    "nameKo": "전준하",
+    "nameEn": "Junha Jeon",
+    "nicknameKo": "사직의 낭만 프랜차이즈 캡틴",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_busan",
+    "proClubId": "kbo_busan",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 15,
+    "pos": "DH",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_slick",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 8
+    },
+    "baseStats": {
+      "contact": 228,
+      "power": 224,
+      "eye": 220,
+      "speed": 162,
+      "defense": 178
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "home_crowd_darling",
+      "clutch_hitter_blue",
+      "walkoff_hunter"
+    ],
+    "scoutingReportKo": "타 구단 수십억 오퍼를 거절하고 17년째 우승 없는 부산 타이탄즈를 지키는 눈물의 낭만 베테랑 프랜차이즈 스타.",
+    "nemesisLines": {
+      "onStreakBreak": "34년 기다린 우리 팬들 앞에서 빈손으로 물러날 순 없지. 이 노장의 배트는 아직 녹슬지 않았다!",
+      "onRematch": "은퇴하기 전에 사직에서 우승 반지 한 번은 껴 봐야 하지 않겠나! 네가 막아도 기어이 뚫고 간다!",
+      "onAvenged": "허허, 세월 참 빠르구나 —  너 같은 괴물 후배를 보니 우리 리그의 미래가 참 든든하다."
+    }
+  },
+  {
+    "index": 57,
+    "id": "np_kbo_bsn_05_seongyul_hwang",
+    "nameKo": "황성율",
+    "nameEn": "Seongyul Hwang",
+    "nicknameKo": "사직 폭주 기관차 리드오프",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_busan",
+    "proClubId": "kbo_busan",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 0
+    },
+    "baseStats": {
+      "contact": 212,
+      "power": 168,
+      "eye": 192,
+      "speed": 244,
+      "defense": 214
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "gap_runner_blue",
+      "bunt_artisan_blue",
+      "table_setter_blue"
+    ],
+    "scoutingReportKo": "유니폼이 흙투성이가 되도록 1루로 헤드퍼스트 슬라이딩을 꽂아 상대 내야진의 혼을 빼놓는 투혼의 1번 타자.",
+    "nemesisLines": {
+      "onStreakBreak": "평범한 내야 땅볼? 천만에! 내가 전력 질주하면 내야수 송구 손끝이 떨리게 돼 있어!",
+      "onRematch": "오늘도 초구 기습 번트인지 강공인지 머리 좀 아플걸? 1루만 밟으면 곧장 홈까지 흔든다!",
+      "onAvenged": "번트 코스도, 강공 코스도 전부 막히다니 —  오늘만큼은 내 두 발이 완벽히 묶였군."
+    }
+  },
+  {
+    "index": 58,
+    "id": "np_kbo_bsn_06_dongyul_yoon",
+    "nameKo": "윤동율",
+    "nameEn": "Dongyul Yoon",
+    "nicknameKo": "구도의 차세대 우타 중거리포",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_busan",
+    "proClubId": "kbo_busan",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 2,
+    "pos": "RF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "necklace",
+      "jerseyNumber": 91
+    },
+    "baseStats": {
+      "contact": 218,
+      "power": 206,
+      "eye": 202,
+      "speed": 208,
+      "defense": 216
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "spray_hitter_blue",
+      "cannon_arm",
+      "clutch_hitter_blue"
+    ],
+    "scoutingReportKo": "사직 외야 담장을 때리는 2루타 생산 능력과 빨랫줄 보살 송구를 겸비한 부산의 젊은 간판 외야수.",
+    "nemesisLines": {
+      "onStreakBreak": "사직 높은 철망을 직격하면 무조건 2루타 이상이지! 득점권 주자는 내가 싹 쓸어 담는다!",
+      "onRematch": "지난번 외야 보살로 잡아냈던 기억 아직 생생한데, 오늘은 타석에서 결승타까지 쳐 주지!",
+      "onAvenged": "노리던 외야 코스가 꽁꽁 잠겼군 —  다음 시리즈 사직에서 반드시 되갚아 주겠다."
+    }
+  },
+  {
+    "index": 59,
+    "id": "np_kbo_bsn_07_taeha_baek",
+    "nameKo": "백태하",
+    "nameEn": "Taeha Baek",
+    "nicknameKo": "상동 구장의 구원자 유망주",
+    "tier": "futures_gem",
+    "initialStage": "pro2",
+    "clubId": "kbo_busan",
+    "proClubId": "kbo_busan",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 0,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 67
+    },
+    "baseStats": {
+      "velocity": 153,
+      "control": 138,
+      "breaking": 146,
+      "stamina": 148,
+      "mental": 145
+    },
+    "variancePct": 0.08,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "k_machine",
+      "autumn_ace_blue"
+    ],
+    "scoutingReportKo": "34년 우승 가뭄을 끊어줄 구세주로 기대를 한 몸에 받는 상동 2군 좌완 154km 특급 유망주.",
+    "nemesisLines": {
+      "onStreakBreak": "상동에서 흘린 땀방울은 배신하지 않습니다! 사직 1군 마운드의 미래는 제 왼팔에 달렸으니까요!",
+      "onRematch": "곧 1군에서 선발 맞대결할 날을 고대했습니다! 오늘 제 진짜 구위를 확인해 보시죠!",
+      "onAvenged": "아직 결정구 완성도가 한 끗 모자랐군요 —  1군에 올라갈 땐 완벽한 에이스가 되어 돌아오겠습니다!"
+    }
+  },
+  {
+    "index": 60,
+    "id": "np_kbo_djn_01_dongyul_moon",
+    "nameKo": "문동율",
+    "nameEn": "Dongyul Moon",
+    "nicknameKo": "대전의 시속 160km 신성",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_daejeon",
+    "proClubId": "kbo_daejeon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 2,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "necklace",
+      "jerseyNumber": 1
+    },
+    "baseStats": {
+      "velocity": 244,
+      "control": 196,
+      "breaking": 220,
+      "stamina": 212,
+      "mental": 218
+    },
+    "variancePct": 0.08,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "curve",
+        "slider",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "k_machine"
+    ],
+    "scoutingReportKo": "국내 투수 최초 160km의 벽을 깬 피닉스의 젊은 우완 괴물 에이스. 고속 커브와의 구속 차가 살인적이다.",
+    "nemesisLines": {
+      "onStreakBreak": "전광판에 찍힌 160이라는 숫자 봤나? 알고 대비해도 물리적으로 배트가 못 따라온다!",
+      "onRematch": "오늘은 몸이 더 가볍다. 내 한계 구속을 경신하는 제물이 되어 줘야겠어!",
+      "onAvenged": "시속 160km 직구를 정타로 되받아치다니 —  내 공이 난생처음 거짓말처럼 날아갔군."
+    }
+  },
+  {
+    "index": 61,
+    "id": "np_kbo_djn_02_hyeonyul_joo",
+    "nameKo": "주현율",
+    "nameEn": "Hyeonyul Joo",
+    "nicknameKo": "불사조 수호 클로저",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_daejeon",
+    "proClubId": "kbo_daejeon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 7,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 66
+    },
+    "baseStats": {
+      "velocity": 208,
+      "control": 222,
+      "breaking": 218,
+      "stamina": 182,
+      "mental": 224
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "pinpoint",
+      "untouchable_ninth"
+    ],
+    "scoutingReportKo": "야수에서 투수로 전향해 마침내 1군 마무리 자리까지 올라선 대기만성형 컨트롤 클로저.",
+    "nemesisLines": {
+      "onStreakBreak": "야수 출신이라 타자가 무슨 생각을 하는지 손바닥 보듯 훤하다. 헛스윙 삼진으로 물러나라.",
+      "onRematch": "1점 차 살얼음판 리드, 우리 팬들을 위해서라도 오늘 9회 문은 절대 열리지 않는다.",
+      "onAvenged": "내 수싸움을 역으로 꿰뚫었군 —  끝내기 허용의 쓰라림, 다음 경기엔 두 배로 갚아 주마."
+    }
+  },
+  {
+    "index": 62,
+    "id": "np_kbo_djn_03_sangyul_park",
+    "nameKo": "박상율",
+    "nameEn": "Sangyul Park",
+    "nicknameKo": "포효하는 주황 셋업",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_daejeon",
+    "proClubId": "kbo_daejeon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 5,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_undercut",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 58
+    },
+    "baseStats": {
+      "velocity": 216,
+      "control": 190,
+      "breaking": 212,
+      "stamina": 184,
+      "mental": 220
+    },
+    "variancePct": 0.08,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "k_machine",
+      "crisis_escape_blue"
+    ],
+    "scoutingReportKo": "삼진을 잡을 때마다 마운드가 떠나가라 포효하며 뉴볼팍의 분위기를 뒤집어 놓는 열혈 필승조.",
+    "nemesisLines": {
+      "onStreakBreak": "포효 소리가 거슬렸나? 억울하면 내 포크볼을 치고 나간 뒤에 말해라!",
+      "onRematch": "8회 최대 승부처! 내 기합 소리로 네 방망이 기세부터 꺾어 놓겠다!",
+      "onAvenged": "으윽, 회심의 결정구가 통타당하다니 —  오늘만큼은 포효를 삼키고 내려가마."
+    }
+  },
+  {
+    "index": 63,
+    "id": "np_kbo_djn_04_siyul_noh",
+    "nameKo": "노시율",
+    "nameEn": "Siyul Noh",
+    "nicknameKo": "몬스터월 폭격기 4번",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_daejeon",
+    "proClubId": "kbo_daejeon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "3B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 8
+    },
+    "baseStats": {
+      "contact": 212,
+      "power": 240,
+      "eye": 206,
+      "speed": 178,
+      "defense": 208
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "arch_emperor_gold",
+      "clutch_hitter_blue"
+    ],
+    "scoutingReportKo": "대전 신구장의 우측 몬스터월은 물론 좌측 외야 상단까지 폭격하는 젊은 홈런왕 3루수.",
+    "nemesisLines": {
+      "onStreakBreak": "좌측이든 우측 몬스터월이든 내 풀스윙에 걸리면 구장 규격 따위는 아무 의미 없다!",
+      "onRematch": "지난번에 날 피해서 걸어 나갔던 거 기억한다. 오늘은 주자 만루니 도망갈 곳도 없겠군!",
+      "onAvenged": "만루에서 내 풀스윙을 삼진으로 돌려세우다니 —  가슴이 뻥 뚫릴 만큼 대단한 승부구였다."
+    }
+  },
+  {
+    "index": 64,
+    "id": "np_kbo_djn_05_taecheol_jang",
+    "nameKo": "장태철",
+    "nameEn": "Taecheol Jang",
+    "nicknameKo": "보문산 불멸의 독수리 캡틴",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_daejeon",
+    "proClubId": "kbo_daejeon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 16,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_slick",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 52
+    },
+    "baseStats": {
+      "contact": 222,
+      "power": 210,
+      "eye": 224,
+      "speed": 155,
+      "defense": 198
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "home_crowd_darling",
+      "bases_loaded_hero",
+      "two_strike_fighter"
+    ],
+    "scoutingReportKo": "27년 무관과 수차례 최하위 암흑기 속에서도 끝내 대전을 떠나지 않고 후배들을 다독인 낭만 베테랑 주장.",
+    "nemesisLines": {
+      "onStreakBreak": "꼴찌를 밥 먹듯 하던 시절에도 우리 팬들은 자리를 지켰다. 그 눈물을 아는 한 내 배트는 절대 안 꺾여!",
+      "onRematch": "신구장 하늘에 우승기 꽂는 날까지 난 은퇴 못 한다. 젊은 에이스, 이 노장을 넘어 봐라!",
+      "onAvenged": "참으로 매서운 공이로군 —  네가 우리 팀 후배였다면 당장 내 등번호라도 물려줬을 텐데 말이다."
+    }
+  },
+  {
+    "index": 65,
+    "id": "np_kbo_djn_06_jaeyul_choi",
+    "nameKo": "최재율",
+    "nameEn": "Jaeyul Choi",
+    "nicknameKo": "출루하는 철벽 안방마님",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_daejeon",
+    "proClubId": "kbo_daejeon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 11,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "eyeblack",
+      "jerseyNumber": 13
+    },
+    "baseStats": {
+      "contact": 196,
+      "power": 176,
+      "eye": 218,
+      "speed": 156,
+      "defense": 226
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "hawk_eye_blue",
+      "cannon_arm"
+    ],
+    "scoutingReportKo": "몸을 사리지 않는 블로킹과 몸에 맞는 공도 피하지 않는 끈질긴 출루 본능으로 피닉스 안방을 지키는 포수.",
+    "nemesisLines": {
+      "onStreakBreak": "몸쪽 깊숙이 붙여도 난 절대 안 물러선다. 출루해서 투수 괴롭히는 게 내 일이지.",
+      "onRematch": "우리 젊은 투수들 흔들 생각 마라. 안방에서 내가 버티고 있는 한 호락호락하지 않다.",
+      "onAvenged": "수싸움도 블로킹도 오늘은 네 거침없는 기세를 막기엔 역부족이었군."
+    }
+  },
+  {
+    "index": 66,
+    "id": "np_kbo_djn_07_junyul_hwang",
+    "nameKo": "황준율",
+    "nameEn": "Junyul Hwang",
+    "nicknameKo": "서산 불꽃 좌완 최대어",
+    "tier": "futures_gem",
+    "initialStage": "pro2",
+    "clubId": "kbo_daejeon",
+    "proClubId": "kbo_daejeon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 0,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 29
+    },
+    "baseStats": {
+      "velocity": 148,
+      "control": 144,
+      "breaking": 152,
+      "stamina": 145,
+      "mental": 142
+    },
+    "variancePct": 0.08,
+    "signaturePitches": {
+      "primary": "splitter",
+      "available": [
+        "fastball",
+        "splitter",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "fork_master",
+      "pinpoint"
+    ],
+    "scoutingReportKo": "서산 2군 구장에서 칼날 스플리터를 장착하며 피닉스 좌완 계보를 이을 전체 1순위급 퓨처스 특급 유망주.",
+    "nemesisLines": {
+      "onStreakBreak": "서산의 외로운 밤하늘 보며 갈고닦은 스플리터입니다! 제 공은 그리 쉽게 방망이에 안 맞습니다!",
+      "onRematch": "선배들과 약속했습니다. 올해 안에 1군 올라가서 대전의 가을야구를 제 손으로 열겠다고요!",
+      "onAvenged": "제 주무기가 통타당했군요 —  서산 불펜에서 공 천 개 더 던지고 1군에서 다시 뵙겠습니다!"
+    }
+  },
+  {
+    "index": 67,
+    "id": "np_kbo_icn_01_gwangyul_kim",
+    "nameKo": "김광율",
+    "nameEn": "Gwangyul Kim",
+    "nicknameKo": "서해안 리빙 레전드 좌완",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_incheon",
+    "proClubId": "kbo_incheon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 14,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_slick",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 29
+    },
+    "baseStats": {
+      "velocity": 216,
+      "control": 220,
+      "breaking": 236,
+      "stamina": 224,
+      "mental": 240
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "curve",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "gyro_sweeper_gold",
+      "autumn_ace_blue",
+      "inning_eater_blue"
+    ],
+    "scoutingReportKo": "역동적인 투구폼과 백도어·프론트도어를 넘나드는 전설의 고속 슬라이더로 한 시대를 풍미한 보야저스 상징.",
+    "nemesisLines": {
+      "onStreakBreak": "전성기보다 구속이 줄었다고 얕봤나? 내 슬라이더 각도는 15년 전보다 오히려 더 예리해졌다!",
+      "onRematch": "큰 경기 마운드 공기는 내가 제일 잘 안다. 오늘도 슬라이더 세 개로 잠재워 주마.",
+      "onAvenged": "내 평생의 동반자인 슬라이더를 저렇게 완벽히 공략하다니 —  세대교체의 바람이 정말 매섭군."
+    }
+  },
+  {
+    "index": 68,
+    "id": "np_kbo_icn_02_byeongyul_jo",
+    "nameKo": "조병율",
+    "nameEn": "Byeongyul Jo",
+    "nicknameKo": "문학의 신형 고속함 클로저",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_incheon",
+    "proClubId": "kbo_incheon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 2,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 19
+    },
+    "baseStats": {
+      "velocity": 226,
+      "control": 204,
+      "breaking": 216,
+      "stamina": 178,
+      "mental": 220
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "k_machine",
+      "untouchable_ninth"
+    ],
+    "scoutingReportKo": "수직 무브먼트 153km 직구와 떨어지는 포크볼로 홈런공장 인천 구장의 9회를 피홈런 없이 지키는 영건 마무리.",
+    "nemesisLines": {
+      "onStreakBreak": "문학 구장이 좁아도 배트에 공이 닿아야 홈런이 되지! 헛스윙 삼진에 구장 크기는 상관없다!",
+      "onRematch": "9회 등판 준비 완료. 오늘도 공 열 개 안에 깔끔하게 항해를 마쳐 주지.",
+      "onAvenged": "문학 밤하늘로 내 공이 넘어가다니 —  마무리 투수의 숙명이라지만 쓰라리군."
+    }
+  },
+  {
+    "index": 69,
+    "id": "np_kbo_icn_03_gyeongyul_noh",
+    "nameKo": "노경율",
+    "nameEn": "Gyeongyul Noh",
+    "nicknameKo": "회춘한 마흔의 철완 셋업",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_incheon",
+    "proClubId": "kbo_incheon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 17,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "goggles",
+      "jerseyNumber": 38
+    },
+    "baseStats": {
+      "velocity": 212,
+      "control": 218,
+      "breaking": 216,
+      "stamina": 196,
+      "mental": 228
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "forkball",
+        "sinker"
+      ]
+    },
+    "fixedTraits": [
+      "iron_man_blue",
+      "groundball_inducer",
+      "crisis_escape_blue"
+    ],
+    "scoutingReportKo": "불혹의 나이에도 시속 148km 투심과 연투 능력을 과시하며 홀드왕을 거머쥐는 자기관리의 화신.",
+    "nemesisLines": {
+      "onStreakBreak": "나이는 주민등록증에나 적힌 숫자일 뿐이다. 내 공 끝의 무게감은 20대 시절보다 더 무겁다!",
+      "onRematch": "위기 상황일수록 호흡은 길게, 공은 낮게. 오늘도 2루수 병살 코스로 안내해 주지.",
+      "onAvenged": "낮게 제구된 투심을 걷어 올려 외야를 가르다니 —  정말 감탄이 절로 나오는 타격이로군."
+    }
+  },
+  {
+    "index": 70,
+    "id": "np_kbo_icn_04_jeongyul_choi",
+    "nameKo": "최정율",
+    "nameEn": "Jeongyul Choi",
+    "nicknameKo": "통산 최다홈런 리빙 레전드",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_incheon",
+    "proClubId": "kbo_incheon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 15,
+    "pos": "3B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 14
+    },
+    "baseStats": {
+      "contact": 214,
+      "power": 245,
+      "eye": 218,
+      "speed": 172,
+      "defense": 216
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "arch_emperor_gold",
+      "bad_ball_genius",
+      "home_crowd_darling"
+    ],
+    "scoutingReportKo": "몸쪽 공을 특유의 회전으로 당겨 좌측 담장을 넘기는 KBO 통산 최다 홈런 제왕.",
+    "nemesisLines": {
+      "onStreakBreak": "몸쪽 깊숙이 찔렀다고 안심했나? 그 코스가 바로 내가 20년 동안 제일 좋아한 홈런 존이다!",
+      "onRematch": "문학 좌측 폴대는 내 앞마당이나 다름없어. 오늘 통산 홈런 숫자 하나 더 보태 주마!",
+      "onAvenged": "몸쪽 노림수를 역이용해 바깥쪽 보더라인에 꽂다니 —  정말 영리하고 위력적인 피칭이었다."
+    }
+  },
+  {
+    "index": 71,
+    "id": "np_kbo_icn_05_seongyul_park",
+    "nameKo": "박성율",
+    "nameEn": "Seongyul Park",
+    "nicknameKo": "항구의 3할 유격수",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_incheon",
+    "proClubId": "kbo_incheon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 6,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 2
+    },
+    "baseStats": {
+      "contact": 220,
+      "power": 184,
+      "eye": 214,
+      "speed": 206,
+      "defense": 226
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "spray_hitter_blue",
+      "two_strike_fighter",
+      "cannon_arm"
+    ],
+    "scoutingReportKo": "부드러운 핸들링과 밀어치기 기술로 공·수 양면에서 보야저스 내야의 중심을 잡아주는 국가대표급 유격수.",
+    "nemesisLines": {
+      "onStreakBreak": "무리하게 큰 스윙 안 해도 좌중간 가르는 데는 결대로 밀어 치는 것만으로 충분하다.",
+      "onRematch": "오늘도 끈질기게 물고 늘어질 생각이다. 실투 하나 나올 때까지 커트는 계속된다!",
+      "onAvenged": "방망이 나올 만한 궤적에서 마지막에 뚝 떨어지다니 —  손도 못 대고 당했군."
+    }
+  },
+  {
+    "index": 72,
+    "id": "np_kbo_icn_06_jiyul_lee",
+    "nameKo": "이지율",
+    "nameEn": "Jiyul Lee",
+    "nicknameKo": "초구 사냥 베테랑 포수",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_incheon",
+    "proClubId": "kbo_incheon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 14,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 56
+    },
+    "baseStats": {
+      "contact": 210,
+      "power": 172,
+      "eye": 182,
+      "speed": 164,
+      "defense": 218
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "first_pitch_ambush",
+      "bad_ball_genius"
+    ],
+    "scoutingReportKo": "볼넷은 적지만 초구 스트라이크만 들어오면 벼락같이 받아쳐 우전 적시타를 만들어내는 공격적 베테랑 포수.",
+    "nemesisLines": {
+      "onStreakBreak": "초구 가볍게 카운트 잡으러 들어왔지? 내 앞에선 초구가 곧 결승타 찬스다!",
+      "onRematch": "볼카운트 길게 안 간다. 초구부터 배트 돌릴 테니 정면으로 들어와 봐라!",
+      "onAvenged": "초구 노림수를 간파하고 역으로 유인구를 던지다니 —  완전히 허를 찔렸군."
+    }
+  },
+  {
+    "index": 73,
+    "id": "np_kbo_icn_07_junyul_jung",
+    "nameKo": "정준율",
+    "nameEn": "Junyul Jung",
+    "nicknameKo": "강화도 빠른 발 특급 원석",
+    "tier": "futures_gem",
+    "initialStage": "pro2",
+    "clubId": "kbo_incheon",
+    "proClubId": "kbo_incheon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 0,
+    "pos": "2B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 58
+    },
+    "baseStats": {
+      "contact": 145,
+      "power": 120,
+      "eye": 138,
+      "speed": 154,
+      "defense": 142
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "table_setter_blue",
+      "gap_runner_blue"
+    ],
+    "scoutingReportKo": "대학 조기 졸업 후 입단해 강화 퓨처스 필드를 질주하는 차세대 테이블세터 내야 유망주.",
+    "nemesisLines": {
+      "onStreakBreak": "제 발이 1루를 밟는 순간 투수 리듬은 완전히 무너집니다! 잘 보셨죠?",
+      "onRematch": "강화도 바닷바람 맞으며 주루 스타트만 수천 번 연습했습니다! 오늘도 뛰어 보겠습니다!",
+      "onAvenged": "견제와 퀵모션이 이렇게 빠르다니 —  1군 주전 배터리의 벽을 실감했습니다!"
+    }
+  },
+  {
+    "index": 74,
+    "id": "np_kbo_swn_01_youngyul_ko",
+    "nameKo": "고영율",
+    "nameEn": "Youngyul Ko",
+    "nicknameKo": "마법의 잠수함 체인지업",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_suwon",
+    "proClubId": "kbo_suwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 9,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "none",
+      "jerseyNumber": 1
+    },
+    "baseStats": {
+      "velocity": 192,
+      "control": 236,
+      "breaking": 242,
+      "stamina": 230,
+      "mental": 228
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "changeup",
+      "available": [
+        "fastball",
+        "changeup",
+        "curve",
+        "sinker"
+      ]
+    },
+    "fixedTraits": [
+      "abyss_splitter_gold",
+      "pinpoint",
+      "inning_eater_blue"
+    ],
+    "scoutingReportKo": "사이드암 궤적에서 마법처럼 사라지는 체인지업으로 퀄리티스타트 행진을 이어가는 아케인즈 국가대표 에이스.",
+    "nemesisLines": {
+      "onStreakBreak": "직구인 줄 알고 허리가 먼저 돌았지? 내 체인지업은 홈플레이트 위에서 한 번 더 가라앉는다.",
+      "onRematch": "수원 마운드의 계산은 어긋나지 않는다. 오늘도 공 95개로 8이닝을 삭제해 주지.",
+      "onAvenged": "밑에서 가라앉는 내 체인지업을 끝까지 기다렸다 걷어 올리다니 —  믿기 힘든 타격 기술이다."
+    }
+  },
+  {
+    "index": 75,
+    "id": "np_kbo_swn_02_youngyul_park",
+    "nameKo": "박영율",
+    "nameEn": "Youngyul Park",
+    "nicknameKo": "돌부처 계보를 잇는 영건 클로저",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_suwon",
+    "proClubId": "kbo_suwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 2,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 60
+    },
+    "baseStats": {
+      "velocity": 228,
+      "control": 218,
+      "breaking": 220,
+      "stamina": 182,
+      "mental": 236
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "changeup",
+        "cutter"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "untouchable_ninth"
+    ],
+    "scoutingReportKo": "단신에 가까운 체구에서 리그 최고 회전수의 153km 직구를 내리꽂는 강심장 우완 마무리.",
+    "nemesisLines": {
+      "onStreakBreak": "공이 떠오르는 착시가 느껴졌을 거다. 분당 2,600회전 직구는 방망이 윗등을 스칠 뿐이지.",
+      "onRematch": "표정 하나로 흔들릴 마운드가 아니다. 9회 승부는 내 하이 패스트볼 정면 돌파다!",
+      "onAvenged": "최고 회전수가 찍힌 공이 담장 밖으로 날아가다니 —  완벽히 진 승부다."
+    }
+  },
+  {
+    "index": 76,
+    "id": "np_kbo_swn_03_dongyul_son",
+    "nameKo": "손동율",
+    "nameEn": "Dongyul Son",
+    "nicknameKo": "가을 마법의 우완 파이어맨",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_suwon",
+    "proClubId": "kbo_suwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_undercut",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 41
+    },
+    "baseStats": {
+      "velocity": 218,
+      "control": 202,
+      "breaking": 212,
+      "stamina": 188,
+      "mental": 222
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "autumn_ace_blue",
+      "crisis_escape_blue"
+    ],
+    "scoutingReportKo": "여름 순위 싸움과 가을야구 단기전이 오면 무실점 행진을 펼치는 수원 불펜의 핵심 마법사.",
+    "nemesisLines": {
+      "onStreakBreak": "여름이 깊어질수록 우리 팀과 내 어깨는 더 뜨거워진다. 이닝은 여기서 끝이다!",
+      "onRematch": "단기전 승부처에서 다시 만났군. 내 포크볼 벽을 넘기는 쉽지 않을 거다.",
+      "onAvenged": "단기전 집중력 싸움에서 내가 한 끗 밀렸군 —  깨끗한 적시타였다."
+    }
+  },
+  {
+    "index": 77,
+    "id": "np_kbo_swn_04_baekyul_kang",
+    "nameKo": "강백율",
+    "nameEn": "Baekyul Kang",
+    "nicknameKo": "천재 괴물 좌타 슬러거",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_suwon",
+    "proClubId": "kbo_suwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 6,
+    "pos": "DH",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_perm",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 50
+    },
+    "baseStats": {
+      "contact": 226,
+      "power": 238,
+      "eye": 210,
+      "speed": 182,
+      "defense": 176
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "power_hitter_blue",
+      "fastball_crusher",
+      "clutch_king"
+    ],
+    "scoutingReportKo": "데뷔 타석 홈런부터 리그를 뒤흔든 천부적 타격 천재. 배트에 맞는 순간 시속 180km 총알 타구가 발사된다.",
+    "nemesisLines": {
+      "onStreakBreak": "몸쪽 꽉 찬 공도 내 스윙 궤도에 걸리면 우중간 스탠드 중단에 꽂힌다!",
+      "onRematch": "오늘 배트가 유난히 가볍거든. 도망가지 말고 에이스답게 한복판 직구로 붙어 보자고!",
+      "onAvenged": "완벽히 걸렸다고 생각했는데 공 끝에 눌렸군 —  오늘 네 구위는 메이저급이다."
+    }
+  },
+  {
+    "index": 78,
+    "id": "np_kbo_swn_05_marco_valdez",
+    "nameKo": "마르코 발데스",
+    "nameEn": "Marco Valdez",
+    "nicknameKo": "수원의 스위치 흑마법사",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_suwon",
+    "proClubId": "kbo_suwon",
+    "mlbClubId": null,
+    "nationality": "DOM",
+    "ageOffset": 10,
+    "pos": "RF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "S",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_dreads",
+      "skin": "dark",
+      "accessory": "necklace",
+      "jerseyNumber": 24
+    },
+    "baseStats": {
+      "contact": 224,
+      "power": 236,
+      "eye": 220,
+      "speed": 188,
+      "defense": 198
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "platoon_destroyer_gold",
+      "power_hitter_blue",
+      "hawk_eye_blue"
+    ],
+    "scoutingReportKo": "좌우 타석 모두에서 20홈런 이상을 때려낼 수 있는 KBO 최정상급 스위치 외국인 장수 타자.",
+    "nemesisLines": {
+      "onStreakBreak": "우완을 내든 좌완 원포인트를 내든 타석만 옮기면 그만이지! 수원의 밤하늘을 감상해라!",
+      "onRematch": "한국 야구 밥만 몇 년째인데 네 볼배합 습관을 모를 리가 없지. 실투 하나만 기다린다!",
+      "onAvenged": "좌우 어디에 서도 칠 수 없는 완벽한 보더라인 피칭이군 —  아미고, 네가 이겼다!"
+    }
+  },
+  {
+    "index": 79,
+    "id": "np_kbo_swn_06_jinyul_jang",
+    "nameKo": "장진율",
+    "nameEn": "Jinyul Jang",
+    "nicknameKo": "수원 성곽의 안방 사령관",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_suwon",
+    "proClubId": "kbo_suwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 13,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 22
+    },
+    "baseStats": {
+      "contact": 192,
+      "power": 214,
+      "eye": 206,
+      "speed": 148,
+      "defense": 228
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "bases_loaded_hero",
+      "cannon_arm"
+    ],
+    "scoutingReportKo": "투수 왕국 아케인즈의 젊은 투수들을 조련하는 동시에 결정적 순간 결승 3점포를 쏘아 올리는 베테랑 포수.",
+    "nemesisLines": {
+      "onStreakBreak": "타율은 낮아 보여도 득점권에서 내 스윙을 얕보면 순식간에 석 점짜리 청구서가 날아간다.",
+      "onRematch": "우리 마운드 공략하기 쉽지 않을걸. 안방에서 내가 코스를 전부 바꾸고 있으니까.",
+      "onAvenged": "볼배합을 완전히 간파당했군 —  내 리드 실수다, 네 야구 지능이 대단해."
+    }
+  },
+  {
+    "index": 80,
+    "id": "np_kbo_swn_07_sangyul_won",
+    "nameKo": "원상율",
+    "nameEn": "Sangyul Won",
+    "nicknameKo": "익산 마구 연구생 우완",
+    "tier": "futures_gem",
+    "initialStage": "pro2",
+    "clubId": "kbo_suwon",
+    "proClubId": "kbo_suwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 0,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 63
+    },
+    "baseStats": {
+      "velocity": 146,
+      "control": 136,
+      "breaking": 155,
+      "stamina": 142,
+      "mental": 138
+    },
+    "variancePct": 0.09,
+    "signaturePitches": {
+      "primary": "curve",
+      "available": [
+        "fastball",
+        "curve",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "razor_slider",
+      "k_machine"
+    ],
+    "scoutingReportKo": "익산 2군 피칭랩에서 분당 3,000회전 커브를 완성 중인 아케인즈 투수 사관학교의 차기 비밀병기.",
+    "nemesisLines": {
+      "onStreakBreak": "익산 데이터랩에서 깎은 이 커브 회전수, 1군 타자분들도 처음 보실 겁니다!",
+      "onRematch": "제구 영점까지 완벽히 잡았습니다! 오늘 삼진 잡고 1군 콜업 통보 받겠습니다!",
+      "onAvenged": "회전수만 믿고 높게 들어간 공을 놓치지 않으시는군요 —  한 수 배웠습니다!"
+    }
+  },
+  {
+    "index": 81,
+    "id": "np_kbo_cwn_01_kyle_harper",
+    "nameKo": "카일 하퍼",
+    "nameEn": "Kyle Harper",
+    "nicknameKo": "남해안 탈삼진 좌완 지배자",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_changwon",
+    "proClubId": "kbo_changwon",
+    "mlbClubId": null,
+    "nationality": "USA",
+    "ageOffset": 9,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_slick",
+      "skin": "light",
+      "accessory": "goggles",
+      "jerseyNumber": 30
+    },
+    "baseStats": {
+      "velocity": 220,
+      "control": 234,
+      "breaking": 238,
+      "stamina": 228,
+      "mental": 226
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "changeup",
+        "cutter"
+      ]
+    },
+    "fixedTraits": [
+      "grim_reaper_k_gold",
+      "pinpoint",
+      "lefty_specialist_pit"
+    ],
+    "scoutingReportKo": "장신 좌완 특유의 디셉션과 날카로운 스위퍼성 슬라이더로 KBO 탈삼진·평균자책점 2관왕을 다투는 외인 에이스.",
+    "nemesisLines": {
+      "onStreakBreak": "한국의 ABS 존은 내 칼제구와 스위퍼를 위해 만들어진 무대 같더군. 삼진 추가다.",
+      "onRematch": "지난 대결 비디오를 열 번 돌려 봤다. 네가 헛스윙할 궤적은 이미 설계 완료야.",
+      "onAvenged": "보더라인 밖에서 휘어 들어오는 스위퍼를 받아치다니 —  빅리그에서도 통할 배트 컨트롤이다."
+    }
+  },
+  {
+    "index": 82,
+    "id": "np_kbo_cwn_02_jinyul_ryu",
+    "nameKo": "류진율",
+    "nameEn": "Jinyul Ryu",
+    "nicknameKo": "마산만의 파이어 포크 클로저",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_changwon",
+    "proClubId": "kbo_changwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 6,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 41
+    },
+    "baseStats": {
+      "velocity": 220,
+      "control": 202,
+      "breaking": 222,
+      "stamina": 178,
+      "mental": 222
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "fork_master",
+      "untouchable_ninth"
+    ],
+    "scoutingReportKo": "재활을 이겨내고 151km 직구와 낙차 큰 포크볼로 티라노스 9회를 책임지는 불굴의 우완 마무리.",
+    "nemesisLines": {
+      "onStreakBreak": "두 번의 수술대도 날 못 쓰러뜨렸다. 9회 위기 따위에 흔들릴 심장이 아니야!",
+      "onRematch": "마산 밤바다 바람 타고 떨어지는 내 포크볼, 오늘도 바닥에 방망이 헛돌게 해 주마.",
+      "onAvenged": "낮게 제구된 포크볼을 기술적으로 걷어내다니 —  패배를 인정할 수밖에 없는 타구다."
+    }
+  },
+  {
+    "index": 83,
+    "id": "np_kbo_cwn_03_jaeoh_kim",
+    "nameKo": "김재오",
+    "nameEn": "Jaeoh Kim",
+    "nicknameKo": "방출 신화의 우완 셋업맨",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_changwon",
+    "proClubId": "kbo_changwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 7,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "none",
+      "jerseyNumber": 54
+    },
+    "baseStats": {
+      "velocity": 214,
+      "control": 206,
+      "breaking": 216,
+      "stamina": 186,
+      "mental": 218
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "crisis_escape_blue",
+      "k_machine"
+    ],
+    "scoutingReportKo": "방출의 아픔을 딛고 창원에서 필승 셋업맨으로 만개한 인간 승리 아이콘.",
+    "nemesisLines": {
+      "onStreakBreak": "벼랑 끝에 서 본 놈이 진짜 독한 법이다. 내 홀드 기록을 깨뜨릴 생각은 접어라!",
+      "onRematch": "오늘도 8회 등판이다. 간절함의 무게가 누가 더 무거운지 승부해 보자!",
+      "onAvenged": "간절함만으론 못 막을 완벽한 스윙이었군 —  다음 등판엔 절대 안 맞는다."
+    }
+  },
+  {
+    "index": 84,
+    "id": "np_kbo_cwn_04_brandon_stone",
+    "nameKo": "브랜든 스톤",
+    "nameEn": "Brandon Stone",
+    "nicknameKo": "백악기 괴력 홈런왕",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_changwon",
+    "proClubId": "kbo_changwon",
+    "mlbClubId": null,
+    "nationality": "CAN",
+    "ageOffset": 10,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_beard",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 24
+    },
+    "baseStats": {
+      "contact": 204,
+      "power": 245,
+      "eye": 198,
+      "speed": 162,
+      "defense": 192
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "arch_emperor_gold",
+      "fastball_crusher",
+      "bases_loaded_hero"
+    ],
+    "scoutingReportKo": "단일 시즌 46홈런을 폭발시키는 캐나다 출신 장거리 포격기. 걸리면 마산베이 파크 외야 전광판을 직격한다.",
+    "nemesisLines": {
+      "onStreakBreak": "방금 타구 소리 들었나? 공이 불쌍할 정도로 쪼개져서 밤하늘로 사라졌지!",
+      "onRematch": "어설프게 높은 직구 던지면 오늘도 외야 관중석 선물 공이 될 거다!",
+      "onAvenged": "우와, 그 떨어지는 변화구에 완전히 속았군 —  모자 챙을 만지며 인정하마, 나이스 피칭!"
+    }
+  },
+  {
+    "index": 85,
+    "id": "np_kbo_cwn_05_minyul_park",
+    "nameKo": "박민율",
+    "nameEn": "Minyul Park",
+    "nicknameKo": "창원의 교타자 지휘관",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_changwon",
+    "proClubId": "kbo_changwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 9,
+    "pos": "2B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "necklace",
+      "jerseyNumber": 2
+    },
+    "baseStats": {
+      "contact": 236,
+      "power": 174,
+      "eye": 222,
+      "speed": 226,
+      "defense": 214
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "hit_maestro_gold",
+      "gap_runner_blue",
+      "clutch_hitter_blue"
+    ],
+    "scoutingReportKo": "통산 타율 3할2푼대를 유지하는 KBO 대표 왼손 교타자. 짧은 배트 그립으로 내외야 어디든 안타를 찍어낸다.",
+    "nemesisLines": {
+      "onStreakBreak": "배트 한 마디 짧게 쥐면 네 155km 직구도 내 눈엔 멈춰 있는 것처럼 보인다.",
+      "onRematch": "삼진 잡기는 글렀어. 오늘도 좌익수 앞, 우익수 앞으로 얄밉게 떨어뜨려 주지!",
+      "onAvenged": "짧게 쥔 배트조차 밀려버리는 구위라니 —  오늘 네 공은 치기 정말 까다롭군."
+    }
+  },
+  {
+    "index": 86,
+    "id": "np_kbo_cwn_06_hyeongyul_kim",
+    "nameKo": "김형율",
+    "nameEn": "Hyeongyul Kim",
+    "nicknameKo": "캐논암 거포 안방마님",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_changwon",
+    "proClubId": "kbo_changwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 3,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 25
+    },
+    "baseStats": {
+      "contact": 182,
+      "power": 222,
+      "eye": 190,
+      "speed": 156,
+      "defense": 234
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "cannon_arm",
+      "power_hitter_blue",
+      "k_prone_red"
+    ],
+    "scoutingReportKo": "앉아 쏴 2루 송구로 주자를 저격하고 한 방이면 경기를 뒤집는 국가대표 차세대 대형 포수.",
+    "nemesisLines": {
+      "onStreakBreak": "내 앞에서 도루 시도하는 건 자살행위다. 2루 베이스 위에서 태그 당할 준비나 해라!",
+      "onRematch": "타율은 신경 안 쓴다. 네 실투 하나만 잡아채서 좌월 홈런으로 끝낼 거니까!",
+      "onAvenged": "유인구에 배트가 또 나갔군 —  타석에서의 수싸움은 내가 한발 늦었다."
+    }
+  },
+  {
+    "index": 87,
+    "id": "np_kbo_cwn_07_taeoh_shin",
+    "nameKo": "신태오",
+    "nameEn": "Taeoh Shin",
+    "nicknameKo": "마산 155km 야생마 원석",
+    "tier": "futures_gem",
+    "initialStage": "pro2",
+    "clubId": "kbo_changwon",
+    "proClubId": "kbo_changwon",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 1,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "goggles",
+      "jerseyNumber": 61
+    },
+    "baseStats": {
+      "velocity": 155,
+      "control": 116,
+      "breaking": 144,
+      "stamina": 145,
+      "mental": 135
+    },
+    "variancePct": 0.1,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "k_machine",
+      "walk_risk"
+    ],
+    "scoutingReportKo": "제구만 잡히면 리그를 지배할 155km 강속구와 폭포수 슬라이더를 지닌 티라노스 2군 최고의 미완 대기.",
+    "nemesisLines": {
+      "onStreakBreak": "볼넷 세 개 줘도 타자 세 명 연속 삼진 잡으면 무실점입니다! 제 구위 보셨습니까!",
+      "onRematch": "영점 잡는 훈련 밤새도록 했습니다! 오늘은 스트라이크 존 한복판으로 꽂아 넣겠습니다!",
+      "onAvenged": "볼카운트 몰린 틈을 귀신같이 노려 치시는군요 —  제구부터 다시 깎아 오겠습니다!"
+    }
+  },
+  {
+    "index": 88,
+    "id": "np_kbo_gck_01_taeyul_ahn",
+    "nameKo": "안태율",
+    "nameEn": "Taeyul Ahn",
+    "nicknameKo": "고척돔의 초광속 지배자",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_gocheok",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 41
+    },
+    "baseStats": {
+      "velocity": 242,
+      "control": 224,
+      "breaking": 240,
+      "stamina": 238,
+      "mental": 230
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "splitter",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "grim_reaper_k_gold",
+      "inning_eater_blue"
+    ],
+    "scoutingReportKo": "158km 직구와 146km 고속 슬라이더로 빅리그 스카우트들을 고척돔 본부석에 줄 세우는 KBO 최강 우완 에이스.",
+    "nemesisLines": {
+      "onStreakBreak": "146km 슬라이더 본 적 있나? 직구 타이밍에 나오면 헛스윙이고 변화구 기다리면 루킹 삼진이다.",
+      "onRematch": "미국 가기 전에 KBO에서 내 적수가 없다는 걸 오늘 너를 상대로 다시 입증해 주지.",
+      "onAvenged": "내 158km 직구와 고속 슬라이더 조합을 깨부수다니 —  빅리그에서도 반드시 다시 맞붙자!"
+    }
+  },
+  {
+    "index": 89,
+    "id": "np_kbo_gck_02_seungyul_joo",
+    "nameKo": "주승율",
+    "nameEn": "Seungyul Joo",
+    "nicknameKo": "버건디 돔 클로저",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_gocheok",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 2,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "none",
+      "jerseyNumber": 30
+    },
+    "baseStats": {
+      "velocity": 220,
+      "control": 202,
+      "breaking": 216,
+      "stamina": 180,
+      "mental": 216
+    },
+    "variancePct": 0.08,
+    "signaturePitches": {
+      "primary": "forkball",
+      "available": [
+        "fastball",
+        "forkball",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "untouchable_ninth",
+      "fork_master"
+    ],
+    "scoutingReportKo": "대졸 신인급 패기로 고척돔 마무리 보직을 꿰찬 젊은 수호신. 과감한 승부 근성이 돋보인다.",
+    "nemesisLines": {
+      "onStreakBreak": "돔구장에는 바람도 비도 없다. 오직 내 공의 구위만이 9회 승부를 결정짓지!",
+      "onRematch": "오늘도 마지막 아웃카운트 세 개를 잡으러 올라왔다. 정면으로 붙어 보자!",
+      "onAvenged": "돔구장 외야 깊숙이 타구를 허용하다니 —  아직 다듬어야 할 게 많군."
+    }
+  },
+  {
+    "index": 90,
+    "id": "np_kbo_gck_03_youngyul_ha",
+    "nameKo": "하영율",
+    "nameEn": "Youngyul Ha",
+    "nicknameKo": "고척 불굴의 마당쇠",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_gocheok",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 8,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 50
+    },
+    "baseStats": {
+      "velocity": 208,
+      "control": 212,
+      "breaking": 214,
+      "stamina": 204,
+      "mental": 216
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "cutter",
+      "available": [
+        "fastball",
+        "cutter",
+        "forkball"
+      ]
+    },
+    "fixedTraits": [
+      "groundball_inducer",
+      "inning_eater_blue"
+    ],
+    "scoutingReportKo": "선발과 필승조를 오가며 젊은 센티넬즈 마운드의 버팀목 역할을 해주는 헌신적인 우완 투수.",
+    "nemesisLines": {
+      "onStreakBreak": "화려하진 않아도 내 커터에 걸리면 전부 유격수 정면 땅볼이다. 조용히 이닝을 끝내 주지.",
+      "onRematch": "후배들 기 살려 주려면 너 같은 간판 타자는 내가 직접 막아내야지!",
+      "onAvenged": "커터 코스가 조금 높았군 —  실투 하나를 놓치지 않는 집중력이 무섭다."
+    }
+  },
+  {
+    "index": 91,
+    "id": "np_kbo_gck_04_seongyul_song",
+    "nameKo": "송성율",
+    "nameEn": "Seongyul Song",
+    "nicknameKo": "버건디 캡틴 해결사",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_gocheok",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 6,
+    "pos": "3B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 24
+    },
+    "baseStats": {
+      "contact": 226,
+      "power": 224,
+      "eye": 218,
+      "speed": 210,
+      "defense": 216
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "clutch_hitter_blue",
+      "spray_hitter_blue",
+      "gap_runner_blue"
+    ],
+    "scoutingReportKo": "리빌딩 팀의 주장 완장을 차고 공·수·주 전 부문 커리어 하이를 폭발시킨 빅리그 포스팅 차기 주자.",
+    "nemesisLines": {
+      "onStreakBreak": "우리 팀을 약팀이라고 만만히 봤다면 오산이다. 내가 타석에 서 있는 한 쉽게 이기진 못해!",
+      "onRematch": "고척돔 천장 아래선 내가 왕이다. 오늘도 우중간 가르는 적시 2루타로 경기를 뒤집어 주마!",
+      "onAvenged": "완벽히 노리고 돌렸는데 공 끝에 방망이가 밀렸군 —  에이스라는 이름이 아깝지 않다."
+    }
+  },
+  {
+    "index": 92,
+    "id": "np_kbo_gck_05_hyeyul_kim",
+    "nameKo": "김혜율",
+    "nameEn": "Hyeyul Kim",
+    "nicknameKo": "고척의 혜성 테이블세터",
+    "tier": "kbo_ace",
+    "initialStage": "pro1",
+    "clubId": "kbo_gocheok",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "2B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "necklace",
+      "jerseyNumber": 3
+    },
+    "baseStats": {
+      "contact": 228,
+      "power": 188,
+      "eye": 212,
+      "speed": 245,
+      "defense": 238
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "sonic_stealer_gold",
+      "aegis_defender_gold",
+      "table_setter_blue"
+    ],
+    "scoutingReportKo": "고척 인조잔디 위를 제트기처럼 질주하며 도루왕과 골든글러브를 휩쓰는 MLB 포스팅 1순위 내야수.",
+    "nemesisLines": {
+      "onStreakBreak": "인조잔디 바운드 한 번 튀는 사이에 내 발은 이미 베이스를 밟고 지나간다!",
+      "onRematch": "내가 1루에 나가는 순간 네 볼배합은 망가진다. 오늘도 2루와 3루를 연달아 훔쳐 주지!",
+      "onAvenged": "스타트 타이밍까지 뺏기고 삼진까지 당하다니 —  완벽하게 봉쇄당했군."
+    }
+  },
+  {
+    "index": 93,
+    "id": "np_kbo_gck_06_geonyul_kim",
+    "nameKo": "김건율",
+    "nameEn": "Geonyul Kim",
+    "nicknameKo": "투타 재능 포수 유망주",
+    "tier": "kbo_star",
+    "initialStage": "pro1",
+    "clubId": "kbo_gocheok",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 1,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 12
+    },
+    "baseStats": {
+      "contact": 188,
+      "power": 212,
+      "eye": 184,
+      "speed": 168,
+      "defense": 214
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "cannon_arm",
+      "power_hitter_blue"
+    ],
+    "scoutingReportKo": "투수 겸업 경력이 있을 만큼 시속 150km급 강견과 묵직한 장타력을 지닌 센티넬즈 젊은 주전 포수.",
+    "nemesisLines": {
+      "onStreakBreak": "투수 출신 어깨 앞에서 어설픈 리드폭 넓혔다간 1루 귀루도 못 하고 아웃된다!",
+      "onRematch": "하위 타선에서 터지는 한 방이 제일 무서운 법이지. 직구 하나만 기다리고 있다!",
+      "onAvenged": "강견만 믿다 타석에서 변화구에 무릎이 꺾였군 —  다음 타석엔 안 속는다!"
+    }
+  },
+  {
+    "index": 94,
+    "id": "np_kbo_gck_07_hayul_jang",
+    "nameKo": "장하율",
+    "nameEn": "Hayul Jang",
+    "nicknameKo": "고양의 불꽃 배트 전향 유망주",
+    "tier": "futures_gem",
+    "initialStage": "pro2",
+    "clubId": "kbo_gocheok",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 1,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "goggles",
+      "jerseyNumber": 51
+    },
+    "baseStats": {
+      "contact": 126,
+      "power": 155,
+      "eye": 122,
+      "speed": 148,
+      "defense": 136
+    },
+    "variancePct": 0.1,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "power_hitter_blue",
+      "fastball_crusher",
+      "free_swinger_red"
+    ],
+    "scoutingReportKo": "광속구 투수에서 중견수 거포로 전향해 고양 2군 무대에서 엄청난 타구 속도를 뿜어내는 천부적 하드웨어.",
+    "nemesisLines": {
+      "onStreakBreak": "투수 시절 못 다 푼 한을 배트에 다 실었습니다! 맞으면 무조건 펜스 직격입니다!",
+      "onRematch": "타자 전향한 지 얼마 안 됐다고 얕보지 마십시오! 빠른 공 하나만큼은 누구보다 잘 칩니다!",
+      "onAvenged": "역시 프로 정상급 변화구는 차원이 다르군요 —  선구안부터 피나게 길러 오겠습니다!"
+    }
+  }
+]

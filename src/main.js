@@ -3,6 +3,7 @@
 // i18n: 초기 진입 시 loadLocaleFromStorage 로 사용자 언어 복원, 토글 버튼으로 즉시 전환.
 // 로케일 변경 시 모든 정적 chrome (logo/title/footer)와 현재 뷰를 재렌더한다.
 
+import { ensureMasterDb } from "./data/dataLoader.js";
 import { state, loadGame, hasSave, saveGame } from "./state.js";
 import { renderMenu, renderStart } from "./views/menu.js";
 import { renderWeekly } from "./views/weekly.js";
@@ -387,8 +388,13 @@ function setupModalManager() {
 }
 
 // 초기 진입
-function init() {
+async function init() {
   loadLocaleFromStorage();
+  try {
+    state.masterDb = await ensureMasterDb();
+  } catch (e) {
+    console.warn("masterDb load failed, falling back to legacy pools", e);
+  }
   loadSettings();
   loadRegressionMeta();
   // Firebase Auth/Firestore 부팅 — 포털 iframe 임베드 환경에서는 팝업 차단/검수 준수를 위해 스킵.

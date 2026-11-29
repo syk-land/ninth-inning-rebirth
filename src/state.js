@@ -1,5 +1,7 @@
+import { migrateActiveCareerPlayerState } from "./data/dataLoader.js";
+
 const SAVE_KEY = "ninthinning.save.v1";
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 export const state = {
   player: null,
@@ -18,6 +20,10 @@ export const state = {
   pendingPostseason: null, // null | { bracket, round, opponent, status, completedRounds[] } — 포스트시즌(pro1/mlb)
   pendingToasts: [],     // [{msg, kind}] — UI 매 렌더에서 꺼내 표시
   pendingEvents: [],     // [{key, type, handlerKey, year}] — 시즌 중 이벤트 큐 (seasonEvents.js)
+  pendingClutch: null,   // 9회말 클러치 개입 모달 상태
+  rivals: null,          // 회차별 150인 네임드 라이벌 풀
+  mediaFeed: [],         // 뉴스/커뮤니티 반응 피드
+  masterDb: null,        // 15종 마스터 JSON 캐시 참조
   regression: null,      // 회귀(NewGame+) 메타 — systems/regression.js 가 별도 localStorage 키로 영속화
   cloudUser: null,       // Firebase Auth 사용자 — { uid, isAnonymous, displayName?, email? }. null 이면 미로그인/비활성.
   settings: null,        // 게임 메타 설정 — systems/settings.js 가 별도 localStorage 키로 영속화
@@ -151,6 +157,14 @@ function migrateSave(data) {
     }
   }
 
+  // v3: 구버전 구단명/경찰청 병역 상태/경제 필드 무손실 치유
+  if (data.player) {
+    data.player = migrateActiveCareerPlayerState(data.player);
+  }
+  if (data.league?.stage === "police") {
+    data.league.stage = "sangmu";
+  }
+
   data.saveVersion = SAVE_VERSION;
   return data;
 }
@@ -216,6 +230,9 @@ export function resetState() {
   state.pendingPostseason = null;
   state.pendingToasts = [];
   state.pendingEvents = [];
+  state.pendingClutch = null;
+  state.rivals = null;
+  state.mediaFeed = [];
   // locale 은 게임 리셋과 무관하게 사용자 선택을 유지
 }
 

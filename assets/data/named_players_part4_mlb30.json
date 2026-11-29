@@ -1,0 +1,1458 @@
+[
+  {
+    "index": 121,
+    "id": "np_mlb_121_aaron_titan",
+    "nameKo": "애런 타이탄",
+    "nameEn": "Aaron Titan",
+    "nicknameKo": "브롱크스의 60홈런 대법관",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_ny_bronx",
+    "proClubId": null,
+    "mlbClubId": "mlb_ny_bronx",
+    "nationality": "USA",
+    "ageOffset": 8,
+    "pos": "RF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 99
+    },
+    "baseStats": {
+      "contact": 348,
+      "power": 395,
+      "eye": 372,
+      "speed": 305,
+      "defense": 338
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "arch_emperor_gold",
+      "abs_scanner_gold",
+      "clutch_god_gold"
+    ],
+    "scoutingReportKo": "2m에 육박하는 거구에서 시속 190km 타구를 쏘아 올려 매년 55~60홈런을 폭격하는 뉴욕 엠파이어스의 절대 제왕.",
+    "nemesisLines": {
+      "onStreakBreak": "브롱크스에선 조금만 떠도 담장 밖이다. 특히 내 배트 중심에 걸리면 3층 갑판까지 날아가지.",
+      "onRematch": "엠파이어 스타디움 만원 관중이 기립했다. 에이스라면 볼넷 말고 한복판으로 승부해 봐라!",
+      "onAvenged": "믿을 수 없군. 내 가장 완벽한 스윙 타이밍을 무너뜨린 투수는 빅리그에서도 네가 처음이다."
+    }
+  },
+  {
+    "index": 122,
+    "id": "np_mlb_122_grayson_henderson",
+    "nameKo": "그레이슨 헨더슨",
+    "nameEn": "Grayson Henderson",
+    "nicknameKo": "볼티모어 황금 유격수",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_baltimore",
+    "proClubId": null,
+    "mlbClubId": "mlb_baltimore",
+    "nationality": "USA",
+    "ageOffset": 3,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_long",
+      "skin": "light",
+      "accessory": "necklace",
+      "jerseyNumber": 2
+    },
+    "baseStats": {
+      "contact": 345,
+      "power": 352,
+      "eye": 340,
+      "speed": 358,
+      "defense": 362
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "aegis_defender_gold",
+      "sonic_stealer_gold",
+      "fastball_crusher"
+    ],
+    "scoutingReportKo": "35홈런과 골드글러브급 유격 수비를 동시에 해내는 볼티모어 젊은 왕조의 심장.",
+    "nemesisLines": {
+      "onStreakBreak": "초구 강속구를 노리고 있었다! 브릭야드 우측 창고 건물까지 날아가는 궤적 잘 봤지?",
+      "onRematch": "내야 수비든 리드오프 홈런이든 오늘 경기는 내가 처음부터 끝까지 지배한다!",
+      "onAvenged": "공·수 모두에서 네게 완전히 막혔군 —  다음 시리즈에선 기필코 설욕하겠다."
+    }
+  },
+  {
+    "index": 123,
+    "id": "np_mlb_123_dante_montero",
+    "nameKo": "단테 몬테로",
+    "nameEn": "Dante Montero",
+    "nicknameKo": "토론토 시속 192km 총알 거포",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_toronto",
+    "proClubId": null,
+    "mlbClubId": "mlb_toronto",
+    "nationality": "CAN",
+    "ageOffset": 5,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_dreads",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 27
+    },
+    "baseStats": {
+      "contact": 362,
+      "power": 374,
+      "eye": 338,
+      "speed": 292,
+      "defense": 325
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "hit_maestro_gold",
+      "arch_emperor_gold",
+      "bad_ball_genius"
+    ],
+    "scoutingReportKo": "아버지 대부터 이어진 괴물 유전자로 볼 존 공마저 총알 라인드라이브 홈런으로 만드는 스카이메이플스의 간판.",
+    "nemesisLines": {
+      "onStreakBreak": "머리 높이 공이든 발목 공이든 상관없다! 내 스윙 궤적 안에 들어오면 전부 배럴 타구야!",
+      "onRematch": "스카이센터 지붕이 열렸다. 오늘 네 공을 토론토 밤하늘 밖으로 날려 보낼 준비 완료다!",
+      "onAvenged": "방망이 중심에 맞힐 수가 없는 움직임이군 —  완벽하게 당했다, 브라더!"
+    }
+  },
+  {
+    "index": 124,
+    "id": "np_mlb_124_shane_vance",
+    "nameKo": "셰인 맥클레인",
+    "nameEn": "Shane McClain",
+    "nicknameKo": "탬파베이 마운드 연금술 좌완",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_tampa",
+    "proClubId": null,
+    "mlbClubId": "mlb_tampa",
+    "nationality": "USA",
+    "ageOffset": 6,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 18
+    },
+    "baseStats": {
+      "velocity": 356,
+      "control": 346,
+      "breaking": 368,
+      "stamina": 335,
+      "mental": 350
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "changeup",
+      "available": [
+        "fastball",
+        "changeup",
+        "slider",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "abyss_splitter_gold",
+      "grim_reaper_k_gold",
+      "pinpoint"
+    ],
+    "scoutingReportKo": "100마일 포심과 마법처럼 떨어지는 파워 체인지업으로 AL 사이영상을 거머쥔 스팅어스 에이스.",
+    "nemesisLines": {
+      "onStreakBreak": "직구 궤적에서 15마일 느리게 뚝 떨어지는 체인지업, 빅리그 타자들도 헛스윙밖에 못 한다.",
+      "onRematch": "탬파베이 피칭랩의 결정체가 내 왼팔이다. 오늘 9이닝 동안 1루 베이스 밟을 생각 마라.",
+      "onAvenged": "내 파워 체인지업을 결대로 밀어 넘기다니 —  세이버메트릭스 확률표를 찢어버리는 타자군."
+    }
+  },
+  {
+    "index": 125,
+    "id": "np_mlb_125_rafael_cruz",
+    "nameKo": "라파엘 크루즈",
+    "nameEn": "Rafael Cruz",
+    "nicknameKo": "에메랄드월 파괴자 3루수",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_boston",
+    "proClubId": null,
+    "mlbClubId": "mlb_boston",
+    "nationality": "DOM",
+    "ageOffset": 6,
+    "pos": "3B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "dark",
+      "accessory": "eyeblack",
+      "jerseyNumber": 11
+    },
+    "baseStats": {
+      "contact": 342,
+      "power": 368,
+      "eye": 324,
+      "speed": 298,
+      "defense": 312
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "clutch_god_gold",
+      "bad_ball_genius",
+      "lefty_killer"
+    ],
+    "scoutingReportKo": "보스턴의 거대한 녹색 장벽을 밥 먹듯 넘기며 큰 경기마다 결정타를 치는 스칼렛츠 프랜차이즈 영웅.",
+    "nemesisLines": {
+      "onStreakBreak": "높은 몸쪽 볼로 유인하려 했지? 내 어퍼스윙엔 오히려 가장 맛있는 홈런 코스다!",
+      "onRematch": "보스턴 팬들의 함성이 등 뒤에서 밀어준다. 에메랄드 성벽 너머로 다시 인사시켜 주마!",
+      "onAvenged": "방망이가 나가지도 못할 만큼 칼 같은 제구군 —  오늘은 네 승리를 인정한다."
+    }
+  },
+  {
+    "index": 126,
+    "id": "np_mlb_126_jose_alvarado_s",
+    "nameKo": "호세 메르카도",
+    "nameEn": "Jose Mercado",
+    "nicknameKo": "클리블랜드 영원한 스위치 영웅",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_cleveland",
+    "proClubId": null,
+    "mlbClubId": "mlb_cleveland",
+    "nationality": "DOM",
+    "ageOffset": 10,
+    "pos": "3B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "S",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_perm",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 11
+    },
+    "baseStats": {
+      "contact": 360,
+      "power": 350,
+      "eye": 362,
+      "speed": 346,
+      "defense": 348
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "platoon_destroyer_gold",
+      "sonic_stealer_gold",
+      "immortal_contact_gold"
+    ],
+    "scoutingReportKo": "삼진보다 볼넷이 많으면서 매년 30홈런-30도루를 찍는 아이언쉴즈 최고의 올라운드 스위치 슈퍼스타.",
+    "nemesisLines": {
+      "onStreakBreak": "헬멧이 벗겨질 정도로 뛰어서 단타를 2루타로 만드는 것, 그게 클리블랜드의 야구다!",
+      "onRematch": "좌투든 우투든 내 앞에서는 무의미하다. 오늘도 출루해서 네 멘탈을 흔들어 놓겠다!",
+      "onAvenged": "양쪽 타석 모두에서 공략법을 찾지 못했군 —  올 시즌 상대한 최고의 투수다."
+    }
+  },
+  {
+    "index": 127,
+    "id": "np_mlb_127_byron_storm",
+    "nameKo": "바이런 스톰",
+    "nameEn": "Byron Storm",
+    "nicknameKo": "미네소타 초음속 중견수",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_minnesota",
+    "proClubId": null,
+    "mlbClubId": "mlb_minnesota",
+    "nationality": "USA",
+    "ageOffset": 8,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_short",
+      "skin": "dark",
+      "accessory": "goggles",
+      "jerseyNumber": 25
+    },
+    "baseStats": {
+      "contact": 324,
+      "power": 352,
+      "eye": 320,
+      "speed": 388,
+      "defense": 385
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "aegis_defender_gold",
+      "sonic_stealer_gold",
+      "power_hitter_blue"
+    ],
+    "scoutingReportKo": "외야 담장을 타고 올라가 홈런을 훔쳐내고 인사이드 더 파크 홈런을 치는 경이로운 운동능력의 결정체.",
+    "nemesisLines": {
+      "onStreakBreak": "방금 그 타구가 담장을 넘어갔을 거라 믿었나? 내 점프 높이를 계산에 안 넣었군!",
+      "onRematch": "외야로 공을 띄우는 순간 전부 아웃카운트다. 내 수비 구역에 자비란 없어!",
+      "onAvenged": "담장 위까지 뛰어올랐는데도 그 위로 아득히 날아가다니 —  경이로운 파워다!"
+    }
+  },
+  {
+    "index": 128,
+    "id": "np_mlb_128_tarik_voss",
+    "nameKo": "타릭 보스",
+    "nameEn": "Tarik Voss",
+    "nicknameKo": "디트로이트 트리플크라운 좌완",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_detroit",
+    "proClubId": null,
+    "mlbClubId": "mlb_detroit",
+    "nationality": "USA",
+    "ageOffset": 6,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_beard",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 29
+    },
+    "baseStats": {
+      "velocity": 368,
+      "control": 358,
+      "breaking": 364,
+      "stamina": 352,
+      "mental": 362
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "changeup",
+      "available": [
+        "fastball",
+        "changeup",
+        "slider",
+        "sinker"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "grim_reaper_k_gold",
+      "iron_cy_young_gold"
+    ],
+    "scoutingReportKo": "다승·평균자책점·탈삼진 투수 트리플크라운을 달성한 디트로이트 모터팽스의 압도적 좌완 지배자.",
+    "nemesisLines": {
+      "onStreakBreak": "모터시티의 엔진은 식지 않는다. 9회에도 100마일 포심과 체인지업은 똑같이 꽂힌다!",
+      "onRematch": "리그 최고 투수 타이틀을 걸고 정면으로 붙자. 오늘 탈삼진 신기록의 마지막 장식이 되어라!",
+      "onAvenged": "트리플크라운 에이스의 자존심을 정면에서 무너뜨리다니 —  대단한 타자가 빅리그에 왔군."
+    }
+  },
+  {
+    "index": 129,
+    "id": "np_mlb_129_bobby_sterling",
+    "nameKo": "보비 스털링",
+    "nameEn": "Bobby Sterling",
+    "nicknameKo": "캔자스시티 왕가의 유격 황태자",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_kansascity",
+    "proClubId": null,
+    "mlbClubId": "mlb_kansascity",
+    "nationality": "USA",
+    "ageOffset": 3,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 7
+    },
+    "baseStats": {
+      "contact": 368,
+      "power": 352,
+      "eye": 334,
+      "speed": 386,
+      "defense": 372
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "hit_maestro_gold",
+      "sonic_stealer_gold",
+      "aegis_defender_gold"
+    ],
+    "scoutingReportKo": "초당 30피트 스프린트 속도와 타율 3할3푼·30홈런을 겸비한 소버린즈 프랜차이즈 역사상 최고의 유격수.",
+    "nemesisLines": {
+      "onStreakBreak": "파운틴 스타디움의 광활한 외야에 공이 떨어지면 내가 3루까지 가는 데 10초면 족하다!",
+      "onRematch": "공·수·주 모든 순간에 눈을 떼지 마라. 한순간 방심하면 이미 홈을 훔친 뒤일 테니!",
+      "onAvenged": "내 배트 스피드와 주력을 동시에 잠재운 투수는 네가 처음이다. 대단한 승부였어!"
+    }
+  },
+  {
+    "index": 130,
+    "id": "np_mlb_130_garrett_cole_s",
+    "nameKo": "개럿 크로포드",
+    "nameEn": "Garrett Crawford",
+    "nicknameKo": "사우스사이드 파이어볼 에이스",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_chicago_south",
+    "proClubId": null,
+    "mlbClubId": "mlb_chicago_south",
+    "nationality": "USA",
+    "ageOffset": 4,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_long",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 45
+    },
+    "baseStats": {
+      "velocity": 354,
+      "control": 326,
+      "breaking": 358,
+      "stamina": 322,
+      "mental": 336
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "cutter"
+      ]
+    },
+    "fixedTraits": [
+      "grim_reaper_k_gold",
+      "gyro_sweeper_gold"
+    ],
+    "scoutingReportKo": "리빌딩 중인 시카고 남부 마운드에서 홀로 9이닝당 탈삼진 12.5개를 찍어내는 고독한 좌완 파이어볼러.",
+    "nemesisLines": {
+      "onStreakBreak": "팀 순위가 하위권이라고 내 공까지 우습게 봤다면 착각이다. 타석에선 1대1일 뿐이야!",
+      "onRematch": "오늘만큼은 사우스사이드의 자존심을 걸고 삼진 15개를 채우겠다. 덤벼라!",
+      "onAvenged": "혼자 버티던 마운드마저 너한테 뚫렸군 —  하지만 정말 멋진 정면승부였다."
+    }
+  },
+  {
+    "index": 131,
+    "id": "np_mlb_131_yordan_castro",
+    "nameKo": "요르단 카스트로",
+    "nameEn": "Yordan Castro",
+    "nicknameKo": "휴스턴의 가을 사신 거포",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_houston",
+    "proClubId": null,
+    "mlbClubId": "mlb_houston",
+    "nationality": "CUB",
+    "ageOffset": 6,
+    "pos": "DH",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_short",
+      "skin": "dark",
+      "accessory": "necklace",
+      "jerseyNumber": 44
+    },
+    "baseStats": {
+      "contact": 364,
+      "power": 386,
+      "eye": 360,
+      "speed": 276,
+      "defense": 288
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "clutch_king",
+      "arch_emperor_gold",
+      "platoon_destroyer_gold"
+    ],
+    "scoutingReportKo": "포스트시즌 9회에만 등판하면 전 구장을 침묵시키는 역전 스리런을 쏘아 올리는 오비터스의 괴물 좌타자.",
+    "nemesisLines": {
+      "onStreakBreak": "좌완 원포인트를 올려도 소용없다. 9회 승부처에서 내 스윙은 투수 손을 안 가린다!",
+      "onRematch": "가을야구 무대에서 다시 만났군. 갤럭시파크 우측 2층 상단 관중석을 다시 조준해 주지!",
+      "onAvenged": "승부처에서 내 방망이를 헛돌게 만들다니 —  오늘 밤 주인공은 네 마운드다."
+    }
+  },
+  {
+    "index": 132,
+    "id": "np_mlb_132_corey_vance",
+    "nameKo": "코리 배런",
+    "nameEn": "Corey Baron",
+    "nicknameKo": "텍사스 미스터 옥토버 유격수",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_texas",
+    "proClubId": null,
+    "mlbClubId": "mlb_texas",
+    "nationality": "USA",
+    "ageOffset": 9,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 5
+    },
+    "baseStats": {
+      "contact": 356,
+      "power": 362,
+      "eye": 346,
+      "speed": 302,
+      "defense": 342
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "korean_series_mvp_gold",
+      "first_pitch_ambush",
+      "clutch_god_gold"
+    ],
+    "scoutingReportKo": "초구 스트라이크를 번개같이 걷어 올려 월드시리즈 MVP를 두 번이나 차지한 론스타즈의 심장.",
+    "nemesisLines": {
+      "onStreakBreak": "초구 몸쪽 직구, 내가 가장 기다리던 공이다. 가을의 주인공이 바뀌는 건 한 스윙이면 돼!",
+      "onRematch": "큰 경기 압박감? 난 그 공기 속에서 가장 편안하게 배트를 돌린다. 들어와라!",
+      "onAvenged": "내 초구 노림수와 풀카운트 집중력을 모두 넘어섰군. 챔피언의 자격이 충분하다."
+    }
+  },
+  {
+    "index": 133,
+    "id": "np_mlb_133_julio_reyes_s",
+    "nameKo": "훌리오 산체스",
+    "nameEn": "Julio Sanchez",
+    "nicknameKo": "시애틀 에메랄드 수호별",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_seattle",
+    "proClubId": null,
+    "mlbClubId": "mlb_seattle",
+    "nationality": "DOM",
+    "ageOffset": 3,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_dreads",
+      "skin": "dark",
+      "accessory": "goggles",
+      "jerseyNumber": 44
+    },
+    "baseStats": {
+      "contact": 338,
+      "power": 350,
+      "eye": 322,
+      "speed": 374,
+      "defense": 370
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "aegis_defender_gold",
+      "sonic_stealer_gold",
+      "home_crowd_darling"
+    ],
+    "scoutingReportKo": "투수 지옥인 사운드 파크를 홈으로 쓰면서도 30-30 클럽과 중견수 골드글러브를 휩쓰는 시애틀의 우상.",
+    "nemesisLines": {
+      "onStreakBreak": "시애틀의 차가운 해양 공기도 내 타구 속도와 다리는 멈추지 못한다!",
+      "onRematch": "사운드 파크 중앙 외야 구역은 내 왕국이다. 타석에서도 수비에서도 널 압도해 주지!",
+      "onAvenged": "홈 팬들의 함성 속에서도 흔들림이 없군 —  시애틀의 밤을 지배한 건 오늘 너다."
+    }
+  },
+  {
+    "index": 134,
+    "id": "np_mlb_134_logan_harper_s",
+    "nameKo": "로건 스털링",
+    "nameEn": "Logan Sterling",
+    "nicknameKo": "애너하임 불꽃 완투 에이스",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_anaheim",
+    "proClubId": null,
+    "mlbClubId": "mlb_anaheim",
+    "nationality": "USA",
+    "ageOffset": 5,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 16
+    },
+    "baseStats": {
+      "velocity": 338,
+      "control": 348,
+      "breaking": 352,
+      "stamina": 360,
+      "mental": 342
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "sinker",
+      "available": [
+        "fastball",
+        "sinker",
+        "changeup",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "double_play_king_gold",
+      "iron_cy_young_gold"
+    ],
+    "scoutingReportKo": "무거운 싱커와 체인지업 조합으로 매년 200이닝 이상을 버텨내는 헤일로즈 마운드의 기둥.",
+    "nemesisLines": {
+      "onStreakBreak": "뜬공을 노렸겠지만 내 싱커에 걸리면 내야 잔디만 깊게 패일 뿐이다. 더블플레이!",
+      "onRematch": "오늘도 8회까지는 내 마운드다. 정교한 땅볼 지옥을 다시 맛보게 해 주지.",
+      "onAvenged": "가라앉는 싱커를 발사각 28도로 띄워 올리다니 —  도저히 막을 수 없는 스윙이었다."
+    }
+  },
+  {
+    "index": 135,
+    "id": "np_mlb_135_mason_miller_s",
+    "nameKo": "메이슨 볼트",
+    "nameEn": "Mason Volt",
+    "nicknameKo": "새크라멘토 104마일 종결자",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_athletics_lv",
+    "proClubId": null,
+    "mlbClubId": "mlb_athletics_lv",
+    "nationality": "USA",
+    "ageOffset": 3,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 19
+    },
+    "baseStats": {
+      "velocity": 392,
+      "control": 324,
+      "breaking": 368,
+      "stamina": 280,
+      "mental": 352
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "untouchable_closer_gold",
+      "grim_reaper_k_gold"
+    ],
+    "scoutingReportKo": "인류의 한계에 도전하는 104마일 직구와 90마일 폭포수 슬라이더로 9회를 지워버리는 골드러셔스의 광속 클로저.",
+    "nemesisLines": {
+      "onStreakBreak": "방금 지나간 게 103.8마일이다. 치지 못한 걸 부끄러워할 필요 없어, 아무도 못 치니까!",
+      "onRematch": "9회 마운드에 오른 이상 타석당 공 세 개면 충분하다. 한계 구속을 버텨 봐라!",
+      "onAvenged": "104마일 직구를 정타로 되돌려 보내다니 —  물리 법칙이 오늘 내 눈앞에서 깨졌다!"
+    }
+  },
+  {
+    "index": 136,
+    "id": "np_mlb_136_ronald_estrella",
+    "nameKo": "로날드 에스트레야",
+    "nameEn": "Ronald Estrella",
+    "nicknameKo": "애틀랜타 40-70 전설 리드오프",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_atlanta",
+    "proClubId": null,
+    "mlbClubId": "mlb_atlanta",
+    "nationality": "VEN",
+    "ageOffset": 5,
+    "pos": "RF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_dreads",
+      "skin": "dark",
+      "accessory": "necklace",
+      "jerseyNumber": 13
+    },
+    "baseStats": {
+      "contact": 364,
+      "power": 370,
+      "eye": 350,
+      "speed": 392,
+      "defense": 348
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "sonic_stealer_gold",
+      "arch_emperor_gold",
+      "first_pitch_ambush"
+    ],
+    "scoutingReportKo": "단일 시즌 40홈런-70도루라는 전인미답의 경지를 연 발러즈의 초신성 1번 타자.",
+    "nemesisLines": {
+      "onStreakBreak": "1회 초구 홈런으로 시작하든 볼넷 나가서 2·3루를 훔치든, 1회 1실점은 이미 확정이다!",
+      "onRematch": "피치트리 파크에선 내가 달리는 순간 경기가 끝난다. 오늘도 리드오프 쇼타임이다!",
+      "onAvenged": "초구도 묶이고 발도 묶이다니 —  내 야구 리듬을 이렇게 완벽히 깬 투수는 없었다."
+    }
+  },
+  {
+    "index": 137,
+    "id": "np_mlb_137_zack_mercer",
+    "nameKo": "잭 머서",
+    "nameEn": "Zack Mercer",
+    "nicknameKo": "필라델피아 가을의 수호 에이스",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_philadelphia",
+    "proClubId": null,
+    "mlbClubId": "mlb_philadelphia",
+    "nationality": "USA",
+    "ageOffset": 11,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_beard",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 45
+    },
+    "baseStats": {
+      "velocity": 360,
+      "control": 362,
+      "breaking": 358,
+      "stamina": 368,
+      "mental": 374
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "sinker",
+        "slider",
+        "splitter"
+      ]
+    },
+    "fixedTraits": [
+      "world_series_ace_gold",
+      "iron_cy_young_gold",
+      "rising_cannon_gold"
+    ],
+    "scoutingReportKo": "포스트시즌 통산 WHIP 0.75에 빛나는 리버티벨즈의 절대 1선발. 10월이 오면 누구도 칠 수 없는 공을 던진다.",
+    "nemesisLines": {
+      "onStreakBreak": "필라델피아의 붉은 10월에 온 걸 환영한다. 여기서 내 하이 패스트볼을 넘긴 타자는 없었다.",
+      "onRematch": "단기전 1차전 마운드는 내 자리다. 오늘도 8이닝 무실점으로 시리즈 기선을 가져가마.",
+      "onAvenged": "10월의 내 최고 구위를 깨뜨리다니 —  적이지만 진심으로 경의를 표할 수밖에 없군."
+    }
+  },
+  {
+    "index": 138,
+    "id": "np_mlb_138_juan_pacheco",
+    "nameKo": "후안 파체코",
+    "nameEn": "Juan Pacheco",
+    "nicknameKo": "퀸즈의 타석 지배자",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_ny_queens",
+    "proClubId": null,
+    "mlbClubId": "mlb_ny_queens",
+    "nationality": "DOM",
+    "ageOffset": 4,
+    "pos": "RF",
+    "role": "batter",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 22
+    },
+    "baseStats": {
+      "contact": 362,
+      "power": 376,
+      "eye": 395,
+      "speed": 288,
+      "defense": 302
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "abs_scanner_gold",
+      "arch_emperor_gold",
+      "immortal_contact_gold"
+    ],
+    "scoutingReportKo": "볼 하나 골라낼 때마다 특유의 셔플 스텝으로 투수를 조롱하며 출루율 4할5푼과 40홈런을 찍는 선구안의 신.",
+    "nemesisLines": {
+      "onStreakBreak": "공 반 개 빠졌지? 고개 흔들며 내 눈을 똑똑히 봐라. 다음 승부구는 우측 담장 너머다!",
+      "onRematch": "타석 안의 공간은 내 무대다. 볼넷으로 도망가든가, 정면으로 들어와서 맞든가 골라라!",
+      "onAvenged": "셔플할 틈조차 안 주는 완벽한 보더라인 폭격이군 —  선구안 싸움에서 내가 완패했다."
+    }
+  },
+  {
+    "index": 139,
+    "id": "np_mlb_139_sandy_delgado",
+    "nameKo": "샌디 발렌시아",
+    "nameEn": "Sandy Valencia",
+    "nicknameKo": "마이애미 100마일 완투 머신",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_miami",
+    "proClubId": null,
+    "mlbClubId": "mlb_miami",
+    "nationality": "DOM",
+    "ageOffset": 6,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_short",
+      "skin": "dark",
+      "accessory": "necklace",
+      "jerseyNumber": 22
+    },
+    "baseStats": {
+      "velocity": 364,
+      "control": 344,
+      "breaking": 356,
+      "stamina": 388,
+      "mental": 355
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "sinker",
+      "available": [
+        "fastball",
+        "sinker",
+        "changeup",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "iron_cy_young_gold",
+      "double_play_king_gold",
+      "flame_fastball"
+    ],
+    "scoutingReportKo": "분업화된 현대 야구에서 홀로 시즌 완투 6회를 찍어내는 세일피시의 강철 심장 에이스.",
+    "nemesisLines": {
+      "onStreakBreak": "불펜 문은 닫아 둬라. 9회 마지막 타자까지 내 100마일 싱커로 직접 끝낼 테니까!",
+      "onRematch": "100구가 넘어도 내 구속은 99마일 아래로 안 떨어진다. 체력전이라면 언제든 환영이다!",
+      "onAvenged": "9회 내 회심의 싱커를 통타하다니 —  내 완투 행진을 멈춰 세운 유일한 타자로 기억하마."
+    }
+  },
+  {
+    "index": 140,
+    "id": "np_mlb_140_cj_monroe",
+    "nameKo": "CJ 먼로",
+    "nameEn": "CJ Monroe",
+    "nicknameKo": "포토맥의 번개 유격수",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_washington",
+    "proClubId": null,
+    "mlbClubId": "mlb_washington",
+    "nationality": "USA",
+    "ageOffset": 2,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_dreads",
+      "skin": "dark",
+      "accessory": "goggles",
+      "jerseyNumber": 5
+    },
+    "baseStats": {
+      "contact": 328,
+      "power": 326,
+      "eye": 318,
+      "speed": 376,
+      "defense": 340
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "sonic_stealer_gold",
+      "table_setter_blue",
+      "gap_runner_blue"
+    ],
+    "scoutingReportKo": "워싱턴의 젊은 리빌딩 코어를 이끄는 20홈런-50도루 유격수. 베이스 위에서 투수의 혼을 빼놓는다.",
+    "nemesisLines": {
+      "onStreakBreak": "단타 하나로 나갔는데 정신 차려 보니 3루에 서 있지? 워싱턴의 속도를 얕보지 마라!",
+      "onRematch": "오늘도 1회부터 그라운드를 휘저어 놓을 준비가 됐다. 퀵모션 단단히 준비해라!",
+      "onAvenged": "출루부터 주루까지 모든 길목을 차단당했군 —  숨 막히는 피칭이었다."
+    }
+  },
+  {
+    "index": 141,
+    "id": "np_mlb_141_shota_katsura",
+    "nameKo": "카츠라 쇼타",
+    "nameEn": "Shota Katsura",
+    "nicknameKo": "아이비필드 철학자 좌완",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_chicago_north",
+    "proClubId": null,
+    "mlbClubId": "mlb_chicago_north",
+    "nationality": "JPN",
+    "ageOffset": 8,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 18
+    },
+    "baseStats": {
+      "velocity": 324,
+      "control": 368,
+      "breaking": 366,
+      "stamina": 332,
+      "mental": 360
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "splitter",
+      "available": [
+        "fastball",
+        "splitter",
+        "slider",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "abs_maestro_gold",
+      "abyss_splitter_gold",
+      "deceptive_delivery"
+    ],
+    "scoutingReportKo": "92마일 하이 패스트볼의 놀라운 수직 상승 효과와 스플리터 조합으로 빅리그를 매료시킨 노스사이드 좌완 마에스트로.",
+    "nemesisLines": {
+      "onStreakBreak": "구속이 전부가 아니라는 걸 증명했지. 떠오르는 포심 뒤에 떨어지는 스플리터는 마법과 같다.",
+      "onRematch": "시카고 호수 바람이 불어도 내 제구는 1cm도 흔들리지 않는다. 수싸움의 진수를 보여 주마.",
+      "onAvenged": "내 하이 패스트볼과 스플리터 터널을 완벽히 구분해 내다니 —  경이로운 선구안이다."
+    }
+  },
+  {
+    "index": 142,
+    "id": "np_mlb_142_jackson_chourio_s",
+    "nameKo": "잭슨 벨라스케스",
+    "nameEn": "Jackson Velasquez",
+    "nicknameKo": "밀워키 스무 살의 초신성",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_milwaukee",
+    "proClubId": null,
+    "mlbClubId": "mlb_milwaukee",
+    "nationality": "VEN",
+    "ageOffset": 0,
+    "pos": "LF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 11
+    },
+    "baseStats": {
+      "contact": 340,
+      "power": 346,
+      "eye": 320,
+      "speed": 372,
+      "defense": 356
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "clutch_hitter_blue",
+      "sonic_stealer_gold",
+      "autumn_dna_bat"
+    ],
+    "scoutingReportKo": "빅리그 데뷔 전 장기계약을 맺고 최연소 20-20 클럽을 돌파한 배럴메이커스의 천재 외야수.",
+    "nemesisLines": {
+      "onStreakBreak": "나이가 어리다고 빅리그 공에 주눅 들 줄 알았나? 내 배트 스피드는 이미 리그 최정상이다!",
+      "onRematch": "브루파크의 새로운 주인은 나다. 오늘도 멀티장타로 스포트라이트를 독차지해 주마!",
+      "onAvenged": "노련한 완급조절에 타이밍이 완전히 무너졌군 —  값비싼 수업료를 치렀다!"
+    }
+  },
+  {
+    "index": 143,
+    "id": "np_mlb_143_nolan_vaughn",
+    "nameKo": "놀란 본",
+    "nameEn": "Nolan Vaughn",
+    "nicknameKo": "아치파크 10연속 골드글러브 3루수",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_stlouis",
+    "proClubId": null,
+    "mlbClubId": "mlb_stlouis",
+    "nationality": "USA",
+    "ageOffset": 11,
+    "pos": "3B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 28
+    },
+    "baseStats": {
+      "contact": 336,
+      "power": 348,
+      "eye": 332,
+      "speed": 280,
+      "defense": 392
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "aegis_defender_gold",
+      "clutch_hitter_blue",
+      "cannon_arm"
+    ],
+    "scoutingReportKo": "파울라인 밖에서 맨손 캐치 송구로 아웃을 잡아내는 역사상 최고의 핫코너 수비신이자 클러치 타자.",
+    "nemesisLines": {
+      "onStreakBreak": "3루 선상으로 빠졌다고 두 팔 들긴 이르다! 내 글러브에 스치면 1루에선 무조건 아웃이니까!",
+      "onRematch": "핫코너를 지나는 타구는 오늘 단 한 개도 외야 잔디를 밟지 못할 거다.",
+      "onAvenged": "다이빙 끝에도 잡을 수 없는 완벽한 코스와 속도군 —  저건 신도 못 막는 안타다."
+    }
+  },
+  {
+    "index": 144,
+    "id": "np_mlb_144_elly_lightning",
+    "nameKo": "엘리 라이트닝",
+    "nameEn": "Elly Lightning",
+    "nicknameKo": "신시내티 초전도체 스위치 괴물",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_cincinnati",
+    "proClubId": null,
+    "mlbClubId": "mlb_cincinnati",
+    "nationality": "DOM",
+    "ageOffset": 1,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "S",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_dreads",
+      "skin": "dark",
+      "accessory": "necklace",
+      "jerseyNumber": 44
+    },
+    "baseStats": {
+      "contact": 326,
+      "power": 362,
+      "eye": 312,
+      "speed": 395,
+      "defense": 364
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "sonic_stealer_gold",
+      "cannon_arm",
+      "power_hitter_blue",
+      "k_prone_red"
+    ],
+    "scoutingReportKo": "100마일 내야 송구, 140m 홈런, 시즌 70도루를 동시에 찍는 야구 역사상 가장 경이로운 신체능력의 유격수.",
+    "nemesisLines": {
+      "onStreakBreak": "내 타구 속도, 송구 속도, 주루 속도 전부 빅리그 1위다! 눈 깜짝하면 홈스틸까지 끝난다!",
+      "onRematch": "리버프론트 구장에서 내게 정면승부를 걸다니 용감하군. 오하이오강 너머로 날려 주마!",
+      "onAvenged": "삼진으로 내 발을 1루에조차 못 나가게 묶다니 —  유일한 파훼법을 정확히 찔렸군!"
+    }
+  },
+  {
+    "index": 145,
+    "id": "np_mlb_145_paul_titan_pit",
+    "nameKo": "폴 스틸",
+    "nameEn": "Paul Steele",
+    "nicknameKo": "피츠버그 102마일 스플링커 괴물",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_pittsburgh",
+    "proClubId": null,
+    "mlbClubId": "mlb_pittsburgh",
+    "nationality": "USA",
+    "ageOffset": 1,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_mustache",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 30
+    },
+    "baseStats": {
+      "velocity": 388,
+      "control": 356,
+      "breaking": 382,
+      "stamina": 358,
+      "mental": 366
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "splitter",
+      "available": [
+        "fastball",
+        "splitter",
+        "slider",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "abyss_splitter_gold",
+      "grim_reaper_k_gold"
+    ],
+    "scoutingReportKo": "드래프트 전체 1순위 입단 직후 101마일 직구와 95마일 변종 스플링커로 빅리그를 평정한 코세어스의 세기적 우완.",
+    "nemesisLines": {
+      "onStreakBreak": "95마일로 가라앉는 스플링커는 생전 처음 봤겠지. 방망이가 부러지지 않은 걸 다행으로 여겨라!",
+      "onRematch": "알레게니강 다리 앞에서 다시 만났군. 오늘 내 공은 데뷔 시즌보다 한 단계 더 진화했다!",
+      "onAvenged": "95마일 스플링커를 완벽한 발사각으로 받아치다니 —  내 야구 인생 최고의 라이벌을 만났다!"
+    }
+  },
+  {
+    "index": 146,
+    "id": "np_mlb_146_freddie_grace",
+    "nameKo": "프레디 그레이스",
+    "nameEn": "Freddie Grace",
+    "nicknameKo": "LA의 끝내기 그랜드슬램 신화",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_la",
+    "proClubId": null,
+    "mlbClubId": "mlb_la",
+    "nationality": "CAN",
+    "ageOffset": 12,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 5
+    },
+    "baseStats": {
+      "contact": 382,
+      "power": 356,
+      "eye": 368,
+      "speed": 308,
+      "defense": 345
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "hit_maestro_gold",
+      "clutch_king",
+      "korean_series_mvp_gold"
+    ],
+    "scoutingReportKo": "발목 부상을 안고도 월드시리즈 끝내기 만루홈런을 작렬시킨 블루웨이브스의 살아있는 교과서 1루수.",
+    "nemesisLines": {
+      "onStreakBreak": "아무리 몸이 부서져도 월드시리즈 9회말 초구 몸쪽 실투는 절대 놓치지 않는다!",
+      "onRematch": "캐니언 스타디움의 푸른 파도는 멈추지 않아. 오늘도 좌중간 가르는 2루타 두 개는 기본이다!",
+      "onAvenged": "교과서 같은 스윙 궤적을 완전히 무너뜨리는 마구로군 —  모자를 벗어 존경을 표한다."
+    }
+  },
+  {
+    "index": 147,
+    "id": "np_mlb_147_fernando_solis",
+    "nameKo": "페르난도 솔리스",
+    "nameEn": "Fernando Solis",
+    "nicknameKo": "가스램프 아크로바틱 슈퍼스타",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_sandiego",
+    "proClubId": null,
+    "mlbClubId": "mlb_sandiego",
+    "nationality": "DOM",
+    "ageOffset": 4,
+    "pos": "RF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_dreads",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 23
+    },
+    "baseStats": {
+      "contact": 346,
+      "power": 374,
+      "eye": 330,
+      "speed": 364,
+      "defense": 370
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "arch_emperor_gold",
+      "aegis_defender_gold",
+      "autumn_dna_bat"
+    ],
+    "scoutingReportKo": "우익수 플래티넘 글러브 수비와 폭발적인 빠던 쇼맨십으로 샌디에이고 팬들을 열광시키는 아마다의 간판스타.",
+    "nemesisLines": {
+      "onStreakBreak": "배트 던지는 각도부터 예술이었지? 가스램프 밤하늘을 가르는 아치를 감상해라!",
+      "onRematch": "스포트라이트가 밝을수록 내 피가 끓어오른다! 오늘 밤 하이라이트 필름 주인공은 나야!",
+      "onAvenged": "쇼맨십을 펼칠 틈조차 주지 않는 압도적 삼진이군 —  다음 타석엔 두 눈 크게 뜨고 들어오마!"
+    }
+  },
+  {
+    "index": 148,
+    "id": "np_mlb_148_logan_webster",
+    "nameKo": "로건 웹스터",
+    "nameEn": "Logan Webster",
+    "nicknameKo": "코브파크 싱커 이닝제왕",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_sanfrancisco",
+    "proClubId": null,
+    "mlbClubId": "mlb_sanfrancisco",
+    "nationality": "USA",
+    "ageOffset": 6,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 62
+    },
+    "baseStats": {
+      "velocity": 336,
+      "control": 364,
+      "breaking": 368,
+      "stamina": 382,
+      "mental": 356
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "sinker",
+      "available": [
+        "fastball",
+        "sinker",
+        "changeup",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "double_play_king_gold",
+      "iron_cy_young_gold",
+      "pinpoint"
+    ],
+    "scoutingReportKo": "샌프란시스코의 무거운 해풍을 등에 업고 리그 최다 이닝과 땅볼 유도율 62%를 찍는 베이콜로수스의 에이스.",
+    "nemesisLines": {
+      "onStreakBreak": "코브파크의 바닷바람 속에서 공을 띄우려 했다간 외야 워닝트랙 앞에서 다 잡힌다!",
+      "onRematch": "내 싱커와 체인지업 콤보는 바닥으로 기어 다닌다. 오늘 외야 잔디 구경하긴 힘들 거다.",
+      "onAvenged": "이 차가운 해풍을 뚫고 우측 바다로 스플래시 홈런을 꽂다니 —  믿기지 않는 괴력이다!"
+    }
+  },
+  {
+    "index": 149,
+    "id": "np_mlb_149_corbin_swift",
+    "nameKo": "코빈 스위프트",
+    "nameEn": "Corbin Swift",
+    "nicknameKo": "소노란 사막의 3루타 제트기",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_arizona",
+    "proClubId": null,
+    "mlbClubId": "mlb_arizona",
+    "nationality": "USA",
+    "ageOffset": 2,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_long",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 7
+    },
+    "baseStats": {
+      "contact": 344,
+      "power": 338,
+      "eye": 336,
+      "speed": 390,
+      "defense": 362
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "sonic_stealer_gold",
+      "gap_runner_blue",
+      "table_setter_blue"
+    ],
+    "scoutingReportKo": "단일 시즌 25홈런-50도루-16삼루타를 기록하며 사막의 카오스볼을 이끄는 사이드와인더스의 신형 엔진.",
+    "nemesisLines": {
+      "onStreakBreak": "우중간 틈새로 공이 굴러가는 순간 이미 난 2루를 돌아 3루로 슬라이딩하고 있다!",
+      "onRematch": "데저트 돔 넓은 외야는 내 놀이터다. 오늘도 네 내외야 수비진을 정신없게 흔들어 주지!",
+      "onAvenged": "외야 틈새로 보낼 코스조차 주지 않는 완벽한 제구군 —  두 발이 꽁꽁 묶였다."
+    }
+  },
+  {
+    "index": 150,
+    "id": "np_mlb_150_ezequiel_ridge",
+    "nameKo": "에세키엘 리지",
+    "nameEn": "Ezequiel Ridge",
+    "nicknameKo": "해발 1600m 설산의 유격 지배자",
+    "tier": "mlb_superstar",
+    "initialStage": "mlb",
+    "clubId": "mlb_colorado",
+    "proClubId": null,
+    "mlbClubId": "mlb_colorado",
+    "nationality": "VEN",
+    "ageOffset": 1,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 14
+    },
+    "baseStats": {
+      "contact": 334,
+      "power": 336,
+      "eye": 318,
+      "speed": 348,
+      "defense": 384
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "aegis_defender_gold",
+      "gap_runner_blue",
+      "fastball_crusher"
+    ],
+    "scoutingReportKo": "변화구가 휘지 않는 해발 1,600m 마일하이 구장에서 눈부신 유격 수비와 클러치 장타로 팀을 지탱하는 서밋피크스의 젊은 리더.",
+    "nemesisLines": {
+      "onStreakBreak": "해발 1,600m에선 평범한 변화구가 한가운데 실투로 바뀐다. 고지대의 법칙을 뼈저리게 배웠겠지!",
+      "onRematch": "산소가 부족해 숨이 차오를 때가 바로 우리 홈 팀의 사냥 시간이다!",
+      "onAvenged": "희박한 공기 속에서도 변화구 각도가 전혀 무뎌지지 않다니 —  산신령도 못 칠 마구다!"
+    }
+  }
+]

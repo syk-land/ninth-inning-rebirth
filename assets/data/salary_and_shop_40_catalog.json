@@ -1,0 +1,818 @@
+{
+  "salarySystem": {
+    "currencyRules": {
+      "kboUnit": "만 원",
+      "mlbUnit": "USD (만 달러)",
+      "rookieMinSalaryKbo": 3000,
+      "developmentalSalaryKbo": 3000,
+      "mlbMinSalaryUsd": 76,
+      "minorSplitSalaryUsd": {
+        "mlb_a": 12,
+        "mlb_aa": 24,
+        "mlb_aaa": 45
+      }
+    },
+    "valuationFormula": {
+      "batterWarWeights": {
+        "replacementOps": 0.68,
+        "opsRunScalePerPa": 0.28,
+        "defenseSpeedBaseline": 140,
+        "defenseSpeedScale": 0.06,
+        "positionalAdjustmentRuns": 12,
+        "runsPerWin": 10.0,
+        "kboManWonPerWarNonFa": 8500,
+        "kboManWonPerWarFa": 24000,
+        "mlbUsdManPerWarArb": 280,
+        "mlbUsdManPerWarFa": 620
+      },
+      "pitcherWarWeights": {
+        "replacementEra": 5.1,
+        "eraRunScalePer9Ip": 0.92,
+        "saveBonusWarPerSave": 0.045,
+        "holdBonusWarPerHold": 0.025,
+        "starterReplacementRuns": 6,
+        "runsPerWin": 10.0,
+        "kboManWonPerWarNonFa": 8800,
+        "kboManWonPerWarFa": 25000,
+        "mlbUsdManPerWarArb": 295,
+        "mlbUsdManPerWarFa": 650
+      },
+      "marketTierMultipliers": {
+        "mega": 1.35,
+        "large": 1.15,
+        "mid": 1.0,
+        "small": 0.85
+      },
+      "negotiationOptions": [
+        {
+          "id": "humble_accept",
+          "labelKo": "구단 제시액 흔쾌히 수용",
+          "salaryMult": 1.0,
+          "trustDelta": 8,
+          "holdoutRisk": 0.0,
+          "failPenaltyMult": 1.0
+        },
+        {
+          "id": "data_counter",
+          "labelKo": "세이버메트릭스 공헌도 근거 인상 요구",
+          "salaryMult": 1.15,
+          "trustDelta": -2,
+          "holdoutRisk": 0.15,
+          "failPenaltyMult": 0.95
+        },
+        {
+          "id": "hardball_agent",
+          "labelKo": "특급 에이전트 대동 강경 협상",
+          "salaryMult": 1.32,
+          "trustDelta": -10,
+          "holdoutRisk": 0.35,
+          "failPenaltyMult": 0.9
+        }
+      ]
+    }
+  },
+  "shopItems": [
+    {
+      "index": 1,
+      "id": "gear_01_ash_bat",
+      "category": "gear",
+      "subType": "bat",
+      "nameKo": "보급형 물푸레나무 배트",
+      "nameEn": "Standard Ash Bat",
+      "stageUnlock": "high",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 15,
+      "priceMlbUsdMan": 1,
+      "durationType": "durability_season",
+      "effect": {
+        "contactBonus": 2,
+        "powerBonus": 1
+      },
+      "descKo": "고교·육성선수 시절 부담 없이 휘두르는 기본 원목 배트. 컨택 +2, 파워 +1."
+    },
+    {
+      "index": 2,
+      "id": "gear_02_maple_pro_bat",
+      "category": "gear",
+      "subType": "bat",
+      "nameKo": "북미산 하드메이플 배트",
+      "nameEn": "Hard Maple Pro Bat",
+      "stageUnlock": "pro2",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 120,
+      "priceMlbUsdMan": 2,
+      "durationType": "durability_season",
+      "effect": {
+        "contactBonus": 3,
+        "powerBonus": 5
+      },
+      "descKo": "반발력이 뛰어난 프로 공인 단풍나무 배트. 컨택 +3, 파워 +5."
+    },
+    {
+      "index": 3,
+      "id": "gear_03_torpedo_custom_bat",
+      "category": "gear",
+      "subType": "bat",
+      "nameKo": "장인 맞춤 밸런스 토르페도 배트",
+      "nameEn": "Artisan Custom Torpedo Bat",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 650,
+      "priceMlbUsdMan": 6,
+      "durationType": "durability_season",
+      "effect": {
+        "contactBonus": 6,
+        "powerBonus": 8,
+        "trainEfficiencyPct": 0.03
+      },
+      "descKo": "스윗스팟 질량을 배럴에 집중시킨 최신 공학 커스텀 배트. 컨택 +6, 파워 +8, 타격훈련 효율 +3%."
+    },
+    {
+      "index": 4,
+      "id": "gear_04_mlb_signature_bat",
+      "category": "gear",
+      "subType": "bat",
+      "nameKo": "빅리그 시그니처 카본코어 배트(훈련·실전 세트)",
+      "nameEn": "Big-League Signature Bat Set",
+      "stageUnlock": "mlb_aa",
+      "currency": "USD_MAN",
+      "priceKboManWon": 2200,
+      "priceMlbUsdMan": 18,
+      "durationType": "durability_season",
+      "effect": {
+        "contactBonus": 9,
+        "powerBonus": 11,
+        "trainEfficiencyPct": 0.05
+      },
+      "descKo": "메이저 올스타에게만 전담 공급되는 최고 등급 프라임 원목 세트. 컨택 +9, 파워 +11."
+    },
+    {
+      "index": 5,
+      "id": "gear_05_calfskin_glove",
+      "category": "gear",
+      "subType": "glove",
+      "nameKo": "길들인 송아지가죽 글러브",
+      "nameEn": "Broken-in Calfskin Glove",
+      "stageUnlock": "high",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 35,
+      "priceMlbUsdMan": 1,
+      "durationType": "durability_season",
+      "effect": {
+        "defenseBonus": 3,
+        "controlBonus": 2
+      },
+      "descKo": "손에 착 감기는 입문용 수제 가죽 글러브. 수비 +3, 제구 +2."
+    },
+    {
+      "index": 6,
+      "id": "gear_06_kip_leather_glove",
+      "category": "gear",
+      "subType": "glove",
+      "nameKo": "명장 오더 킵레더 글러브",
+      "nameEn": "Master Kip-Leather Glove",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 580,
+      "priceMlbUsdMan": 5,
+      "durationType": "durability_season",
+      "effect": {
+        "defenseBonus": 8,
+        "controlBonus": 5,
+        "breakingBonus": 3
+      },
+      "descKo": "40년 경력 글러브 장인이 손가락 길이까지 맞춘 최고급 글러브. 수비 +8, 제구 +5, 변화구 +3."
+    },
+    {
+      "index": 7,
+      "id": "gear_07_ultralight_spikes",
+      "category": "gear",
+      "subType": "cleats",
+      "nameKo": "초경량 카본 플레이트 스파이크",
+      "nameEn": "Carbon-Plate Ultralight Cleats",
+      "stageUnlock": "pro2",
+      "currency": "BOTH",
+      "priceKboManWon": 240,
+      "priceMlbUsdMan": 3,
+      "durationType": "durability_season",
+      "effect": {
+        "speedBonus": 6,
+        "defenseBonus": 3,
+        "injuryRiskMult": 0.94
+      },
+      "descKo": "스타트 지면 반력을 높이고 발목 피로를 줄이는 초경량 스파이크. 주력 +6, 수비 +3, 부상률 -6%."
+    },
+    {
+      "index": 8,
+      "id": "gear_08_abs_polarized_goggles",
+      "category": "gear",
+      "subType": "eyewear",
+      "nameKo": "ABS 존 고대비 편광 스포츠 고글",
+      "nameEn": "High-Contrast Polarized Goggles",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 310,
+      "priceMlbUsdMan": 3,
+      "durationType": "durability_season",
+      "effect": {
+        "eyeBonus": 7,
+        "defenseBonus": 2
+      },
+      "descKo": "야간 조명 눈부심을 차단하고 공의 실밥 회전축을 선명하게 보여주는 고글. 선구안 +7, 수비 +2."
+    },
+    {
+      "index": 9,
+      "id": "gear_09_titanium_necklace",
+      "category": "gear",
+      "subType": "accessory",
+      "nameKo": "음이온 티타늄 밸런스 목걸이",
+      "nameEn": "Titanium Balance Necklace",
+      "stageUnlock": "pro2",
+      "currency": "BOTH",
+      "priceKboManWon": 190,
+      "priceMlbUsdMan": 2,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "mentalBonus": 5,
+        "weeklyStaminaRecovery": 2
+      },
+      "descKo": "릴리스와 타격 순간 목·어깨 긴장을 완화하는 프로 선수 필수 아이템. 멘탈 +5, 주간 회복 +2."
+    },
+    {
+      "index": 10,
+      "id": "gear_10_custom_elbow_guard",
+      "category": "gear",
+      "subType": "protective",
+      "nameKo": "충격흡수 성형 암가드 & 풋가드 세트",
+      "nameEn": "Custom Molded Armor Set",
+      "stageUnlock": "pro2",
+      "currency": "BOTH",
+      "priceKboManWon": 160,
+      "priceMlbUsdMan": 2,
+      "durationType": "durability_season",
+      "effect": {
+        "eyeBonus": 3,
+        "mentalBonus": 4,
+        "injuryRiskMult": 0.9
+      },
+      "descKo": "몸쪽 위협구 공포를 지워 과감한 몸쪽 타격을 돕고 사구 부상을 10% 줄인다."
+    },
+    {
+      "index": 11,
+      "id": "gear_11_rapsodo_pitch_tracker",
+      "category": "gear",
+      "subType": "tech",
+      "nameKo": "개인 휴대용 트래킹 레이더 & 고속카메라",
+      "nameEn": "Personal Pitch-Flight Tracker",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 1800,
+      "priceMlbUsdMan": 15,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "breakingBonus": 7,
+        "velocityBonus": 4,
+        "trainEfficiencyPct": 0.06
+      },
+      "descKo": "불펜·배팅 케이지에서 회전효율과 발사각을 실시간 측정한다. 변화구 +7, 구속 +4, 훈련효율 +6%."
+    },
+    {
+      "index": 12,
+      "id": "gear_12_cryo_recovery_boots",
+      "category": "gear",
+      "subType": "recovery",
+      "nameKo": "공기압 냉각 리커버리 부츠",
+      "nameEn": "Cryo Compression Recovery Boots",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 950,
+      "priceMlbUsdMan": 8,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "weeklyStaminaRecovery": 4,
+        "injuryRiskMult": 0.92
+      },
+      "descKo": "경기 직후 하체 젖산을 빠르게 배출해 매주 체력 회복 +4 및 부상 위험 -8% 효과 제공."
+    },
+    {
+      "index": 13,
+      "id": "staff_01_video_analyst",
+      "category": "staff",
+      "subType": "coach",
+      "nameKo": "개인 타격·투구 비디오 분석원",
+      "nameEn": "Personal Video Biomech Analyst",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 2400,
+      "priceMlbUsdMan": 20,
+      "durationType": "season_contract",
+      "effect": {
+        "trainEfficiencyPct": 0.08,
+        "eyeBonus": 5,
+        "controlBonus": 5
+      },
+      "descKo": "상대 구단 볼배합과 내 폼의 미세 흔들림을 매주 교정한다. 주간 훈련효율 +8%, 선구·제구 +5."
+    },
+    {
+      "index": 14,
+      "id": "staff_02_physio_therapist",
+      "category": "staff",
+      "subType": "medical",
+      "nameKo": "전담 스포츠 물리치료사",
+      "nameEn": "Dedicated Sports Physiotherapist",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 3600,
+      "priceMlbUsdMan": 30,
+      "durationType": "season_contract",
+      "effect": {
+        "injuryRiskMult": 0.72,
+        "weeklyStaminaRecovery": 5
+      },
+      "descKo": "연간 전담 동행하며 어깨·팔꿈치·햄스트링 부상 확률을 28% 낮추고 주간 회복 +5를 보장한다."
+    },
+    {
+      "index": 15,
+      "id": "staff_03_sports_nutritionist",
+      "category": "staff",
+      "subType": "nutrition",
+      "nameKo": "프로 전담 스포츠 영양사",
+      "nameEn": "Certified Sports Nutritionist",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 2000,
+      "priceMlbUsdMan": 16,
+      "durationType": "season_contract",
+      "effect": {
+        "weeklyStaminaRecovery": 4,
+        "conditionFloor": "normal"
+      },
+      "descKo": "체지방과 글리코겐을 식단으로 정밀 관리해 슬럼프성 최악 컨디션 추락을 방어하고 주간 회복 +4 제공."
+    },
+    {
+      "index": 16,
+      "id": "staff_04_mental_psychologist",
+      "category": "staff",
+      "subType": "mental",
+      "nameKo": "스포츠 심리·멘탈 전담 박사",
+      "nameEn": "Sports Psychology Doctor",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 2800,
+      "priceMlbUsdMan": 24,
+      "durationType": "season_contract",
+      "effect": {
+        "mentalBonus": 10,
+        "redTraitCureBonusPct": 45
+      },
+      "descKo": "입스·새가슴·9회 트라우마 등 적특(붉은 약점) 치료 진행도를 +45% 가속하고 멘탈 +10 부여."
+    },
+    {
+      "index": 17,
+      "id": "staff_05_driveline_specialist",
+      "category": "staff",
+      "subType": "coach",
+      "nameKo": "미국 바이오메카닉스 오프시즌 특훈 코치",
+      "nameEn": "Biomechanics Velocity/Launch Specialist",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 5500,
+      "priceMlbUsdMan": 45,
+      "durationType": "season_contract",
+      "effect": {
+        "velocityBonus": 8,
+        "powerBonus": 8,
+        "trainEfficiencyPct": 0.1
+      },
+      "descKo": "첨단 지면반력·회전수 개조 프로그램으로 구속 +8, 파워 +8 및 훈련 효율 +10%를 끌어올린다."
+    },
+    {
+      "index": 18,
+      "id": "staff_06_domestic_top_agent",
+      "category": "staff",
+      "subType": "agent",
+      "nameKo": "국내 프로야구 전문 에이전트",
+      "nameEn": "Certified KBO Player Agent",
+      "stageUnlock": "pro1",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 1500,
+      "priceMlbUsdMan": 12,
+      "durationType": "season_contract",
+      "effect": {
+        "salaryNegotiationBonusPct": 12,
+        "holdoutRiskMult": 0.6
+      },
+      "descKo": "세이버메트릭스 고과 자료집을 준비해 연봉·FA 제시액을 +12% 높이고 협상 결렬 위험을 40% 낮춘다."
+    },
+    {
+      "index": 19,
+      "id": "staff_07_global_super_agent",
+      "category": "staff",
+      "subType": "agent",
+      "nameKo": "글로벌 메이저 슈퍼 에이전트",
+      "nameEn": "Global Mega-Agency Representative",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 9000,
+      "priceMlbUsdMan": 75,
+      "durationType": "season_contract",
+      "effect": {
+        "salaryNegotiationBonusPct": 24,
+        "postingScoutBonus": 10,
+        "holdoutRiskMult": 0.5
+      },
+      "descKo": "한·미 포스팅 및 빅리그 대형 FA 협상에서 총액을 +24% 끌어올리고 포스팅 평가치 +10을 가산한다."
+    },
+    {
+      "index": 20,
+      "id": "staff_08_bilingual_interpreter",
+      "category": "staff",
+      "subType": "support",
+      "nameKo": "빅리그 현지 전담 통역 & 라이프 매니저",
+      "nameEn": "MLB Bilingual Interpreter & Manager",
+      "stageUnlock": "mlb_a",
+      "currency": "USD_MAN",
+      "priceKboManWon": 3200,
+      "priceMlbUsdMan": 22,
+      "durationType": "season_contract",
+      "effect": {
+        "awayFatigueMult": 0.82,
+        "mentalBonus": 8,
+        "redTraitCureBonusPct": 25
+      },
+      "descKo": "미국 마이너·메이저 생활의 언어·식단·원정 스트레스를 해소해 원정 피로 -18%, 멘탈 +8 부여."
+    },
+    {
+      "index": 21,
+      "id": "life_01_club_dorm",
+      "category": "lifestyle",
+      "subType": "housing",
+      "nameKo": "구단 2군 합숙소 (기본 제공)",
+      "nameEn": "Club Futures Dormitory",
+      "stageUnlock": "pro2",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 0,
+      "priceMlbUsdMan": 0,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "weeklyStaminaRecovery": 0
+      },
+      "descKo": "2군·신인 시절 머무는 기본 2인 1실 합숙소. 추가 유지비 없음."
+    },
+    {
+      "index": 22,
+      "id": "life_02_stadium_studio",
+      "category": "lifestyle",
+      "subType": "housing",
+      "nameKo": "구장 도보 5분 풀옵션 원룸",
+      "nameEn": "Stadium-Side Studio Apartment",
+      "stageUnlock": "pro2",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 1200,
+      "priceMlbUsdMan": 10,
+      "durationType": "season_contract",
+      "effect": {
+        "weeklyStaminaRecovery": 3,
+        "trainEfficiencyPct": 0.03
+      },
+      "descKo": "출퇴근 시간을 줄이고 독립 수면 공간을 확보해 주간 체력 회복 +3, 훈련 집중도 +3% 상승."
+    },
+    {
+      "index": 23,
+      "id": "life_03_luxury_officetel",
+      "category": "lifestyle",
+      "subType": "housing",
+      "nameKo": "도심 하이엔드 복층 오피스텔",
+      "nameEn": "High-End Duplex Officetel",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 4500,
+      "priceMlbUsdMan": 36,
+      "durationType": "season_contract",
+      "effect": {
+        "weeklyStaminaRecovery": 6,
+        "mentalBonus": 4,
+        "fameGainPct": 0.05
+      },
+      "descKo": "사우나와 피트니스 라운지가 갖춰진 주거 공간. 주간 체력 회복 +6, 멘탈 +4, 명성 획득 +5%."
+    },
+    {
+      "index": 24,
+      "id": "life_04_riverview_penthouse",
+      "category": "lifestyle",
+      "subType": "housing",
+      "nameKo": "한강/센트럴파크 리버뷰 펜트하우스(개인 웨이트룸 포함)",
+      "nameEn": "Riverview Penthouse with Home Gym",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 28000,
+      "priceMlbUsdMan": 220,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "weeklyStaminaRecovery": 10,
+        "trainEfficiencyPct": 0.08,
+        "fameGainPct": 0.12
+      },
+      "descKo": "개인 수중치료조와 홈짐을 갖춘 슈퍼스타의 성채. 주간 체력 회복 +10, 훈련효율 +8%, 명성 +12%."
+    },
+    {
+      "index": 25,
+      "id": "life_05_mlb_charter_suite",
+      "category": "lifestyle",
+      "subType": "housing",
+      "nameKo": "빅리그 구장 직결 VVIP 레지던스",
+      "nameEn": "MLB Ballpark VVIP Residence",
+      "stageUnlock": "mlb",
+      "currency": "USD_MAN",
+      "priceKboManWon": 65000,
+      "priceMlbUsdMan": 480,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "weeklyStaminaRecovery": 14,
+        "injuryRiskMult": 0.88,
+        "fameGainPct": 0.18
+      },
+      "descKo": "메이저 정점 스타만을 위한 최상급 회복·보안 레지던스. 주간 회복 +14, 부상 위험 -12%."
+    },
+    {
+      "index": 26,
+      "id": "life_06_used_compact_car",
+      "category": "lifestyle",
+      "subType": "vehicle",
+      "nameKo": "중고 준중형 해치백",
+      "nameEn": "Used Compact Hatchback",
+      "stageUnlock": "pro2",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 900,
+      "priceMlbUsdMan": 8,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "awayFatigueMult": 0.95,
+        "weeklyStaminaRecovery": 1
+      },
+      "descKo": "대중교통 이동의 고단함을 덜어주는 첫 자가용. 이동 피로도 -5%, 주간 회복 +1."
+    },
+    {
+      "index": 27,
+      "id": "life_07_domestic_grand_sedan",
+      "category": "lifestyle",
+      "subType": "vehicle",
+      "nameKo": "국산 플래그십 정숙 세단",
+      "nameEn": "Flagship Comfort Sedan",
+      "stageUnlock": "pro1",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 5200,
+      "priceMlbUsdMan": 42,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "awayFatigueMult": 0.88,
+        "weeklyStaminaRecovery": 3
+      },
+      "descKo": "야간 경기 퇴근길 피로를 부드럽게 잡아주는 정숙 세단. 원정·이동 피로 -12%, 주간 회복 +3."
+    },
+    {
+      "index": 28,
+      "id": "life_08_premium_fullsize_suv",
+      "category": "lifestyle",
+      "subType": "vehicle",
+      "nameKo": "프리미엄 에어서스펜션 대형 SUV",
+      "nameEn": "Premium Air-Suspension Fullsize SUV",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 13500,
+      "priceMlbUsdMan": 105,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "awayFatigueMult": 0.82,
+        "injuryRiskMult": 0.95,
+        "fameGainPct": 0.06
+      },
+      "descKo": "장거리 원정과 장비 적재에 최적화된 최고급 SUV. 이동 피로 -18%, 부상 위험 -5%, 명성 +6%."
+    },
+    {
+      "index": 29,
+      "id": "life_09_chauffeur_limo_van",
+      "category": "lifestyle",
+      "subType": "vehicle",
+      "nameKo": "전담 수행기사 리클라이닝 리무진 밴",
+      "nameEn": "Chauffeured Recliner Limousine Van",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 19000,
+      "priceMlbUsdMan": 150,
+      "durationType": "season_contract",
+      "effect": {
+        "awayFatigueMult": 0.74,
+        "weeklyStaminaRecovery": 5,
+        "mentalBonus": 5
+      },
+      "descKo": "직접 운전할 필요 없이 이동 중 수면·마사지를 취한다. 원정 피로 -26%, 주간 회복 +5."
+    },
+    {
+      "index": 30,
+      "id": "life_10_us_continental_jet_membership",
+      "category": "lifestyle",
+      "subType": "vehicle",
+      "nameKo": "북미 대륙 횡단 프라이빗 제트 멤버십",
+      "nameEn": "Continental Private Jet Membership",
+      "stageUnlock": "mlb",
+      "currency": "USD_MAN",
+      "priceKboManWon": 48000,
+      "priceMlbUsdMan": 350,
+      "durationType": "season_contract",
+      "effect": {
+        "awayFatigueMult": 0.65,
+        "weeklyStaminaRecovery": 7,
+        "fameGainPct": 0.15
+      },
+      "descKo": "서부-동부 시차 이동 피로를 획기적으로 줄이는 빅리그 최상위 멤버십. 원정 피로 -35%."
+    },
+    {
+      "index": 31,
+      "id": "phil_01_futures_korean_beef_dinner",
+      "category": "philanthropy",
+      "subType": "team_dinner",
+      "nameKo": "2군 퓨처스 후배 전원 특등심 한우 회식",
+      "nameEn": "Futures Roster Korean Beef Feast",
+      "stageUnlock": "pro1",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 600,
+      "priceMlbUsdMan": 5,
+      "durationType": "consumable_event",
+      "effect": {
+        "teamStrengthDelta": 0.4,
+        "clubTrustDelta": 6,
+        "fameGainPct": 0.04
+      },
+      "descKo": "배고픈 2군 후배들의 사기를 끌어올려 소속팀 뎁스 전력 +0.4, 구단 신뢰도 +6 상승."
+    },
+    {
+      "index": 32,
+      "id": "phil_02_pro1_victory_buffet",
+      "category": "philanthropy",
+      "subType": "team_dinner",
+      "nameKo": "1군 선수단 연승 기원 호텔 출장 뷔페",
+      "nameEn": "First-Team Clubhouse Hotel Buffet",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 1800,
+      "priceMlbUsdMan": 15,
+      "durationType": "consumable_event",
+      "effect": {
+        "teamStrengthDelta": 0.8,
+        "clubTrustDelta": 8,
+        "mentalBonus": 3
+      },
+      "descKo": "더그아웃 케미스트리를 결속시켜 당해 시즌 팀 전력 +0.8 및 구단 신뢰도 +8 상승."
+    },
+    {
+      "index": 33,
+      "id": "phil_03_fan_coffee_food_truck",
+      "category": "philanthropy",
+      "subType": "fan_service",
+      "nameKo": "홈구장 직관 팬 1,000명 역조공 커피·츄러스 트럭",
+      "nameEn": "1,000-Fan Coffee & Churros Truck",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 850,
+      "priceMlbUsdMan": 7,
+      "durationType": "consumable_event",
+      "effect": {
+        "fameGainPct": 0.12,
+        "clubTrustDelta": 5
+      },
+      "descKo": "야구 커뮤니티에 미담이 도배되며 올스타 팬투표 지지율과 명성 획득량 +12% 상승."
+    },
+    {
+      "index": 34,
+      "id": "phil_04_alma_mater_pitching_machine",
+      "category": "philanthropy",
+      "subType": "donation",
+      "nameKo": "모교 고교 야구부 최신 3구종 피칭머신 & 야구공 기증",
+      "nameEn": "Alma Mater Pitching Machine Donation",
+      "stageUnlock": "pro1",
+      "currency": "KRW_MAN",
+      "priceKboManWon": 2500,
+      "priceMlbUsdMan": 20,
+      "durationType": "consumable_event",
+      "effect": {
+        "fameGainPct": 0.15,
+        "clubTrustDelta": 7,
+        "teamStrengthDelta": 0.3
+      },
+      "descKo": "모교 후배 유망주 수준이 향상되고 전국구 미담 기사로 명성 +15% 상승."
+    },
+    {
+      "index": 35,
+      "id": "phil_05_children_hospital_hr_pledge",
+      "category": "philanthropy",
+      "subType": "donation",
+      "nameKo": "소아암 환아 1홈런·1승당 기부 협약 캠페인",
+      "nameEn": "Pediatric Hospital Per-HR/Win Pledge",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 4000,
+      "priceMlbUsdMan": 32,
+      "durationType": "season_contract",
+      "effect": {
+        "mentalBonus": 8,
+        "fameGainPct": 0.2,
+        "clubTrustDelta": 10
+      },
+      "descKo": "타석과 마운드에 서는 사명감이 깊어져 멘탈 +8, 시즌 명성 획득량 +20% 상승."
+    },
+    {
+      "index": 36,
+      "id": "phil_06_bullpen_rolex_gift",
+      "category": "philanthropy",
+      "subType": "team_dinner",
+      "nameKo": "우승·타이틀 조력 포수 및 불펜진 명품 시계 선물",
+      "nameEn": "Luxury Watches for Catchers & Bullpen",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 7500,
+      "priceMlbUsdMan": 60,
+      "durationType": "consumable_event",
+      "effect": {
+        "teamStrengthDelta": 1.3,
+        "clubTrustDelta": 12
+      },
+      "descKo": "배터리와 불펜 동료들의 충성심이 극대화되어 소속팀 시즌 전력 +1.3 급상승."
+    },
+    {
+      "index": 37,
+      "id": "phil_07_youth_baseball_scholarship",
+      "category": "philanthropy",
+      "subType": "donation",
+      "nameKo": "연고지 유소년 야구 장학재단 설립 출연",
+      "nameEn": "Local Youth Baseball Foundation",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 15000,
+      "priceMlbUsdMan": 120,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "fameGainPct": 0.25,
+        "clubTrustDelta": 18,
+        "retiredNumberScoreBonus": 25
+      },
+      "descKo": "연고지 영구결번 심사 공헌 점수를 +25점 영구 가산하고 프랜차이즈 성인 반열에 오른다."
+    },
+    {
+      "index": 38,
+      "id": "phil_08_club_weight_room_sponsor",
+      "category": "philanthropy",
+      "subType": "donation",
+      "nameKo": "소속 약팀 2군 클럽하우스 최신 웨이트 시설 기부",
+      "nameEn": "Clubhouse Weight-Room Modernization",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 12000,
+      "priceMlbUsdMan": 95,
+      "durationType": "permanent_upgrade",
+      "effect": {
+        "teamStrengthDelta": 1.8,
+        "trainEfficiencyPct": 0.05,
+        "clubTrustDelta": 15
+      },
+      "descKo": "만년 약팀 동료들의 기본 피지컬을 끌어올려 구단 기초 전력 +1.8 영구 보강!"
+    },
+    {
+      "index": 39,
+      "id": "phil_09_winter_okinawa_mini_camp",
+      "category": "philanthropy",
+      "subType": "team_dinner",
+      "nameKo": "비시즌 자비 주최 오키나와·애리조나 후배 동반 미니캠프",
+      "nameEn": "Self-Funded Offseason Mini-Camp",
+      "stageUnlock": "pro1",
+      "currency": "BOTH",
+      "priceKboManWon": 9500,
+      "priceMlbUsdMan": 75,
+      "durationType": "consumable_event",
+      "effect": {
+        "teamStrengthDelta": 1.4,
+        "trainEfficiencyPct": 0.07
+      },
+      "descKo": "후배 유망주 3명과 자비 전지훈련을 떠나 팀 전력 +1.4 및 내 훈련 효율 +7% 동시 달성."
+    },
+    {
+      "index": 40,
+      "id": "phil_10_korean_heritage_night_mlb",
+      "category": "philanthropy",
+      "subType": "fan_service",
+      "nameKo": "MLB 홈구장 코리안 헤리티지 나이트 전 좌석 후원",
+      "nameEn": "MLB Korean Heritage Night Sponsorship",
+      "stageUnlock": "mlb",
+      "currency": "USD_MAN",
+      "priceKboManWon": 24000,
+      "priceMlbUsdMan": 180,
+      "durationType": "consumable_event",
+      "effect": {
+        "fameGainPct": 0.3,
+        "clubTrustDelta": 16,
+        "mentalBonus": 10
+      },
+      "descKo": "메이저 홈구장을 태극기와 한국 응원가로 물들이며 한·미 양국 명성 +30% 및 구단 입지 공고화."
+    }
+  ]
+}

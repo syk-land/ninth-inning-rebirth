@@ -1,0 +1,360 @@
+{
+  "retiredNumberRules": {
+    "kboRetiredNumberCriteria": {
+      "minSeasonsWithClub": 8,
+      "mustRetireWithClubOrSpend85PctCareer": true,
+      "majorAchievementRequirement": "소속 구단 한국시리즈 우승 1회 이상 OR 정규시즌 MVP·골든글러브 합산 3회 이상",
+      "minClubContributionScore": 260,
+      "contributionScoreFormula": "clubSeasons * 10 + clubWarTotal * 4.2 + clubChampionships * 45 + clubMvps * 40 + goldenGloves * 18 + philanthropyRetiredBonus"
+    },
+    "mlbRetiredNumberCriteria": {
+      "minSeasonsWithClub": 7,
+      "majorAchievementRequirement": "소속 구단 월드시리즈 우승 1회 이상 OR 사이영상·MVP·올-MLB 퍼스트팀 합산 3회 이상",
+      "minClubContributionScore": 310,
+      "contributionScoreFormula": "mlbClubSeasons * 12 + mlbClubWarTotal * 5.0 + worldSeriesTitles * 60 + mlbMajorAwards * 50"
+    },
+    "ceremonyAndStorageSpec": {
+      "storagePath": "regression.hallOfRecords[clubId].retiredNumbers",
+      "recordFields": [
+        "runNumber",
+        "playerName",
+        "jerseyNumber",
+        "role",
+        "archetype",
+        "careerWar",
+        "championships",
+        "signatureTraitId",
+        "baseBlueTraitId",
+        "primaryPitchKey",
+        "inductedYear"
+      ],
+      "rebirthPointBonusKbo": 180,
+      "rebirthPointBonusMlb": 350
+    },
+    "sameNumberSuccessionRule": {
+      "trigger": "새 회차 캐릭터 생성 또는 구단 입단 시 해당 구단 retiredNumbers에 등재된 내 전생 등번호를 선택할 경우",
+      "modalPromptKo": "이 구단 외야 동판에 영구결번으로 새겨진 전생의 전설 [{pastPlayerName} · #{jerseyNumber}]의 등번호입니다. 구단의 허락을 받아 전설의 등번호와 의지를 공식 계승하시겠습니까?",
+      "onAcceptEffect": {
+        "initialClubTrustBonus": 15,
+        "initialFameBonus": 25,
+        "mediaExpectationPressure": 1.15,
+        "unlockSpecialMentorChain": true
+      }
+    }
+  },
+  "legacyMentorEvents": [
+    {
+      "index": 1,
+      "id": "leg_01_hs_coach_shadow",
+      "minRunCount": 2,
+      "triggerStage": "high",
+      "titleKo": "고교 은사로 서 있는 전생의 그림자",
+      "storyKo": "고교 야구부 감독실 문을 열자, 어딘가 낯익은 노감독이 전생에 내가 평생 쥐었던 손때 묻은 배트·글러브 파지법을 무심코 시범 보인다.",
+      "rewardType": "contact_or_control_boost",
+      "statDeltas": {
+        "contact": 6,
+        "control": 6,
+        "mental": 4
+      },
+      "grantedTraitId": "two_strike_fighter",
+      "resultTextKo": "전생의 손감각이 근육 기억처럼 깨어나며 기본기 스탯 +6과 커트 장인 기질을 물려받았다."
+    },
+    {
+      "index": 2,
+      "id": "leg_02_stadium_plaque_resonance",
+      "minRunCount": 2,
+      "triggerStage": "pro2",
+      "titleKo": "외야 영구결번 동판 앞에서의 새벽 공명",
+      "storyKo": "아무도 없는 홈구장 외야 펜스에 걸린 전생 레전드의 황금 동판 앞에 서자, 잊혔던 구장의 바람길과 거리감이 머릿속에 선명히 그려진다.",
+      "rewardType": "home_park_mastery",
+      "statDeltas": {
+        "eye": 6,
+        "power": 5,
+        "velocity": 5
+      },
+      "grantedTraitId": "home_crowd_darling",
+      "resultTextKo": "홈구장 공간 지각력이 각성되어 안방마님 스타 특능과 핵심 능력치를 계승했다."
+    },
+    {
+      "index": 3,
+      "id": "leg_03_futures_hitting_guru",
+      "minRunCount": 2,
+      "triggerStage": "pro2",
+      "titleKo": "2군 순회 타격고문의 비밀 노트",
+      "storyKo": "구단 전설 출신 순회 고문이 내 스윙을 보더니 '예전에 나와 똑같은 버릇이 있군'이라며 낡은 수첩 한 권을 건네준다.",
+      "rewardType": "batter_blue_to_gold_hint",
+      "statDeltas": {
+        "contact": 7,
+        "power": 7
+      },
+      "grantedTraitId": "clutch_hitter_blue",
+      "resultTextKo": "전생에 완성했던 노림수 비전이 전수되어 타격 능력치 상승과 찬스 장인 특능을 획득했다."
+    },
+    {
+      "index": 4,
+      "id": "leg_04_futures_pitching_grip",
+      "minRunCount": 2,
+      "triggerStage": "pro2",
+      "titleKo": "불펜 구석 전설 투수코치의 검지 그립",
+      "storyKo": "퓨처스 불펜에서 공을 던지던 내 손을 전설의 투수코치가 말없이 잡아채 실밥 위 손가락 간격을 딱 3mm 벌려 준다.",
+      "rewardType": "pitch_mastery_unlock",
+      "statDeltas": {
+        "breaking": 9,
+        "control": 5
+      },
+      "grantedTraitId": "fork_master",
+      "resultTextKo": "전생의 주무기였던 마구 스플리터 궤적이 그 자리에서 완벽히 재현되었다!"
+    },
+    {
+      "index": 5,
+      "id": "leg_05_sangmu_drill_instructor",
+      "minRunCount": 2,
+      "triggerStage": "sangmu",
+      "titleKo": "문경 연병장을 찾은 예비역 전설의 특강",
+      "storyKo": "상무 부대 초빙 강연자로 온 대선배가 수많은 병사들 중 내 눈을 정확히 마주치며 군 복무기 코어 단련 비법을 따로 일러준다.",
+      "rewardType": "military_peak_inheritance",
+      "statDeltas": {
+        "stamina": 8,
+        "power": 6,
+        "velocity": 6
+      },
+      "grantedTraitId": "iron_man_blue",
+      "resultTextKo": "전생의 무부상 관리 비결이 스며들어 강철 체질 특능과 피지컬 급성장을 얻었다."
+    },
+    {
+      "index": 6,
+      "id": "leg_06_pro1_number_succession_ceremony",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "개막전 영구결번 후계자 공식 수여식",
+      "storyKo": "만원 관중 개막전 시구자로 나선 구단 전설이 마운드 위에서 자신의 영구결번이 적힌 유니폼을 내 어깨에 직접 입혀 준다!",
+      "rewardType": "gold_trait_seed",
+      "statDeltas": {
+        "mental": 10,
+        "power": 5,
+        "velocity": 5
+      },
+      "grantedTraitId": "clutch_god_gold",
+      "resultTextKo": "전설의 등번호가 지닌 압도적 기운을 이어받아 초특능 [찬스의 신] 각성 조건을 단숨에 개방했다!"
+    },
+    {
+      "index": 7,
+      "id": "leg_07_tv_commentator_insight",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "중계석 해설위원의 송곳 같은 한마디",
+      "storyKo": "슬럼프 기미가 보이던 날, 방송 해설위원으로 변신한 전생의 레전드가 중계 중 내 하체 리듬 해법을 정확히 짚어 주었다.",
+      "rewardType": "cure_and_eye_boost",
+      "statDeltas": {
+        "eye": 8,
+        "control": 8
+      },
+      "grantedTraitId": "hawk_eye_blue",
+      "resultTextKo": "해설 클립을 돌려보며 무릎을 탁 쳤다! 적특 징후가 사라지고 매의 선구안을 체득했다."
+    },
+    {
+      "index": 8,
+      "id": "leg_08_artisan_workshop_heirloom",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "40년 노포 장인 공방에 보관된 전설의 금형",
+      "storyKo": "장비점 장인이 금고 깊숙한 곳에서 '옛날 이 팀 최고의 전설이 쓰던 배트·글러브 본(型)인데 자네 손에 딱 맞네'라며 새 장비를 깎아 준다.",
+      "rewardType": "heirloom_gear_stat",
+      "statDeltas": {
+        "contact": 8,
+        "defense": 8,
+        "breaking": 6
+      },
+      "grantedTraitId": "spray_hitter_blue",
+      "resultTextKo": "전생의 손에 맞춰진 완벽한 장비 밸런스로 컨택·수비·변화구와 부챗살 타법을 얻었다."
+    },
+    {
+      "index": 9,
+      "id": "leg_09_nemesis_dossier_handover",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "구단 단장이 건넨 전생 숙적 파훼 바인더",
+      "storyKo": "단장실 서랍에 대대로 내려오던 상대 에이스·4번 타자 공략 비망록을 넘겨받았다. 놀랍게도 내 전생 필체와 똑 닮아 있다!",
+      "rewardType": "nemesis_edge_unlock",
+      "statDeltas": {
+        "mental": 9,
+        "eye": 6
+      },
+      "grantedTraitId": "nemesis_slayer_blue",
+      "resultTextKo": "전생 숙적들의 볼배합 약점이 완전히 읽히며 [숙적 분쇄자] 특능이 활성화되었다!"
+    },
+    {
+      "index": 10,
+      "id": "leg_10_allstar_legends_duel",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "올스타전 레전드 시범 타석의 전율",
+      "storyKo": "올스타전 특별 이벤트로 마운드·타석에 선 은퇴 레전드와 단 1구 진검승부를 나누는 순간, 시간을 초월한 전율이 등줄기를 관통했다.",
+      "rewardType": "velocity_or_power_surge",
+      "statDeltas": {
+        "velocity": 9,
+        "power": 9
+      },
+      "grantedTraitId": "rising_cannon_gold",
+      "resultTextKo": "전생 정점 시절의 구위·타구 임팩트를 깨달아 초특능 [라이징 캐논볼] 비전을 전수받았다!"
+    },
+    {
+      "index": 11,
+      "id": "leg_11_autumn_locker_speech",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "가을야구 1차전 라커룸을 울린 전설의 방문",
+      "storyKo": "포스트시즌 긴장감에 얼어붙은 더그아웃에 과거 암흑기를 끝냈던 우승 주역 레전드가 찾아와 짧고 굵은 격려를 남긴다.",
+      "rewardType": "postseason_gold_awaken",
+      "statDeltas": {
+        "mental": 12,
+        "contact": 5,
+        "control": 5
+      },
+      "grantedTraitId": "autumn_ace_blue",
+      "resultTextKo": "팀 전체 사기가 상승(+1.2)하고 큰 경기를 지배하는 가을 유전자가 개화했다!"
+    },
+    {
+      "index": 12,
+      "id": "leg_12_abs_master_clinic",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "스프링캠프 인스트럭터의 보더라인 강의",
+      "storyKo": "해외 스프링캠프 특별 인스트럭터로 합류한 전생 레전드가 ABS 존 네 모서리 잔상 훈련법을 2주간 밀착 지도한다.",
+      "rewardType": "abs_gold_hint",
+      "statDeltas": {
+        "control": 9,
+        "eye": 9
+      },
+      "grantedTraitId": "abs_maestro_gold",
+      "resultTextKo": "보더라인 1cm를 꿰뚫는 감각이 이식되어 초특능 [ABS 정밀지배자]의 경지에 도달했다!"
+    },
+    {
+      "index": 13,
+      "id": "leg_13_national_team_coach_mantle",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "국가대표팀 코치로 재회한 전생의 영웅",
+      "storyKo": "태극마크 합숙 훈련장, 대표팀 코치를 맡은 전생의 분신이 국제대회 결승전 9회 호흡법을 귓속말로 일러준다.",
+      "rewardType": "intl_boss_killer",
+      "statDeltas": {
+        "mental": 10,
+        "breaking": 7,
+        "power": 7
+      },
+      "grantedTraitId": "world_series_ace_gold",
+      "resultTextKo": "국제대회 보스들을 상대할 강심장과 초특능 [가을의 전설] 잠재력이 깨어났다!"
+    },
+    {
+      "index": 14,
+      "id": "leg_14_posting_pioneer_dinner",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "미국 진출 확정 밤, 선구자 선배의 만찬 초대",
+      "storyKo": "포스팅 공시 직후 한·미 통산 전설을 썼던 대선배가 자택으로 초대해 마이너 버스와 빅리그 공인구 적응 비책을 전수한다.",
+      "rewardType": "mlb_adaptation_shield",
+      "statDeltas": {
+        "stamina": 8,
+        "mental": 8,
+        "breaking": 6
+      },
+      "grantedTraitId": "fastball_crusher",
+      "resultTextKo": "미국 진출 초기 적응 페널티가 완전히 면제되고 강속구 사냥꾼 특능을 얻었다!"
+    },
+    {
+      "index": 15,
+      "id": "leg_15_milb_roving_coordinator",
+      "minRunCount": 2,
+      "triggerStage": "mlb_aaa",
+      "titleKo": "트리플A 구장에 나타난 동양인 특별 고문",
+      "storyKo": "외로운 트리플A 원정길, 빅리그 구단 프런트 고문으로 일하던 전생 레전드가 찾아와 내 콜업 추천서에 직접 서명해 준다!",
+      "rewardType": "callup_score_and_sweeper",
+      "statDeltas": {
+        "breaking": 10,
+        "contact": 8
+      },
+      "grantedTraitId": "gyro_sweeper_gold",
+      "resultTextKo": "빅리그 콜업 평가치 급상승과 함께 초특능 [차원이탈 스위퍼] 궤적을 완성했다!"
+    },
+    {
+      "index": 16,
+      "id": "leg_16_mlb_clubhouse_locker_plate",
+      "minRunCount": 2,
+      "triggerStage": "mlb",
+      "titleKo": "빅리그 라커룸 옛 주인의 명패",
+      "storyKo": "메이저 콜업 후 배정받은 구석 라커 안쪽에 과거 이 구단을 월드시리즈로 이끌었던 전생 코리안 레전드의 격언 스티커가 붙어 있다.",
+      "rewardType": "mlb_clutch_inheritance",
+      "statDeltas": {
+        "power": 8,
+        "velocity": 8,
+        "mental": 8
+      },
+      "grantedTraitId": "clutch_king",
+      "resultTextKo": "전생이 남긴 불굴의 투지가 이어지며 초특능 [9회말의 지배자]를 계승했다!"
+    },
+    {
+      "index": 17,
+      "id": "leg_17_two_way_secret_regimen",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "이도류 한계를 넘는 전생의 밸런스 일지",
+      "storyKo": "투수와 타자 겸업 피로에 부딪힌 순간, 전생에 이도류를 개척했던 비밀 회복·피칭 배분 노트를 손에 넣었다.",
+      "rewardType": "two_way_stamina_mastery",
+      "statDeltas": {
+        "stamina": 12,
+        "contact": 6,
+        "velocity": 6
+      },
+      "grantedTraitId": "iron_cy_young_gold",
+      "resultTextKo": "투타 겸업 주간 피로도가 25% 경감되고 초특능 [금강불괴 완투왕]을 터득했다!"
+    },
+    {
+      "index": 18,
+      "id": "leg_18_golden_glove_footwork",
+      "minRunCount": 2,
+      "triggerStage": "pro1",
+      "titleKo": "수비의 신이 남긴 첫발 스타트 비기",
+      "storyKo": "비시즌 수비 캠프에서 구단 역대 최고 수비수로 꼽히는 전생 레전드가 타구음만으로 첫발을 떼는 비법을 전수한다.",
+      "rewardType": "defense_speed_gold",
+      "statDeltas": {
+        "defense": 12,
+        "speed": 8
+      },
+      "grantedTraitId": "aegis_defender_gold",
+      "resultTextKo": "그라운드 위 수비 범위가 극대화되며 초특능 [이지스 수비신]이 각성되었다!"
+    },
+    {
+      "index": 19,
+      "id": "leg_19_arch_emperor_launch_angle",
+      "minRunCount": 2,
+      "triggerStage": "mlb",
+      "titleKo": "빅리그 배팅 케이지의 발사각 29도 비전",
+      "storyKo": "월드시리즈를 앞두고 구단 초청으로 배팅 케이지를 찾은 전생 홈런왕이 임팩트 순간 왼벽 고정 비결을 짚어 준다.",
+      "rewardType": "slugger_gold_awaken",
+      "statDeltas": {
+        "power": 12,
+        "eye": 6
+      },
+      "grantedTraitId": "arch_emperor_gold",
+      "resultTextKo": "빗맞은 타구조차 담장을 넘기는 초특능 [아치티스트 황제]를 완전히 체화했다!"
+    },
+    {
+      "index": 20,
+      "id": "leg_20_cooperstown_and_jamsil_echo",
+      "minRunCount": 2,
+      "triggerStage": "mlb",
+      "titleKo": "한·미 명예의 전당을 잇는 마지막 전언",
+      "storyKo": "커리어 정점을 향하는 밤, 꿈속처럼 스쳐 간 전생의 모든 기억이 하나로 합쳐지며 야구라는 경기가 손바닥 안처럼 느리게 보이기 시작한다.",
+      "rewardType": "ultimate_rebirth_awakening",
+      "statDeltas": {
+        "contact": 8,
+        "power": 8,
+        "velocity": 8,
+        "control": 8,
+        "mental": 10
+      },
+      "grantedTraitId": "hit_maestro_gold",
+      "resultTextKo": "수차례 환생 끝에 축적된 구도자의 경지! 전 스탯 고른 상승과 함께 [안타 제조 장인] 초특능에 도달했다!"
+    }
+  ]
+}
