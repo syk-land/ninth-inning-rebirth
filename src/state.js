@@ -21,6 +21,8 @@ export const state = {
   pendingToasts: [],     // [{msg, kind}] — UI 매 렌더에서 꺼내 표시
   pendingEvents: [],     // [{key, type, handlerKey, year}] — 시즌 중 이벤트 큐 (seasonEvents.js)
   pendingClutch: null,   // 9회말 클러치 개입 모달 상태
+  pendingDilemma: null,  // 60종 딜레마 이벤트 모달
+  pendingMentor: null,   // 20종 전생 멘토 이벤트 모달
   rivals: null,          // 회차별 150인 네임드 라이벌 풀
   mediaFeed: [],         // 뉴스/커뮤니티 반응 피드
   masterDb: null,        // 15종 마스터 JSON 캐시 참조
@@ -68,6 +70,8 @@ export function saveGame() {
       rivals: state.rivals ?? null,
       mediaFeed: (state.mediaFeed ?? []).slice(0, 20),
       pendingClutch: state.pendingClutch ?? null,
+      pendingDilemma: state.pendingDilemma ?? null,
+      pendingMentor: state.pendingMentor ?? null,
       lastPitchTelemetry: state.lastPitchTelemetry ?? null,
     };
     const serialized = JSON.stringify(payload);
@@ -235,6 +239,8 @@ export function resetState() {
   state.pendingToasts = [];
   state.pendingEvents = [];
   state.pendingClutch = null;
+  state.pendingDilemma = null;
+  state.pendingMentor = null;
   state.lastPitchTelemetry = null;
   state.rivals = null;
   state.mediaFeed = [];

@@ -19,10 +19,12 @@ import { maybeShowSeasonAd } from "./ads.js";
 import { updateClubStrengthByContribution } from "./career.js";
 import { ensureRunRivals, recordNemesisEncounter, resolveNemesisAvenged } from "./rivals.js";
 import { pickClutchScenario } from "./clutchAtBat.js";
-import { generateMediaReaction } from "./seasonEvents.js";
+import { generateMediaReaction, pickDilemmaEvent } from "./seasonEvents.js";
 import { evaluateSeasonTraitProgression } from "./traitEffects.js";
 import { updateFaRegistrationDays } from "./faAndPosting.js";
 import { loadRegressionMeta, saveRegressionMeta, addBalance } from "./regression.js";
+import { getEquippedShopBonuses } from "./economy.js";
+import { pickLegacyMentorEvent } from "./hallOfFame.js";
 
 export function createSeason(stage) {
   return {
@@ -81,9 +83,10 @@ export function endWeek() {
   const { player, league, season } = state;
   if (season.dayIndex < 5) return { ok: false, reason: "midweek" };
 
-  // 주말 컨디션/부상 갱신 + 체력 회복
+  // 주말 컨디션/부상 갱신 + 체력 회복 (상점 스태프/숙면 보정 포함)
   tickConditionWeekly(player);
-  player.stamina = Math.min(player.maxStamina, player.stamina + 50);
+  const shopStam = getEquippedShopBonuses(player).weeklyStaminaRecovery ?? 0;
+  player.stamina = Math.min(player.maxStamina, player.stamina + 50 + shopStam);
 
   // NPC 부상 카운터 감소 — 게임 시뮬레이션 *전에* 처리해서, 이번 주에 새로
   // 발생한 부상은 다음 주 endWeek 부터 깎이도록.
@@ -217,6 +220,26 @@ export function endWeek() {
   // 시즌 중 이벤트 (올스타/올림픽/WBC 등 — 현재는 카탈로그 비어있음, 인프라만)
   checkScheduledEvents(player, state.gameDate);
 
+  // 시즌 중 딜레마(60종) & 2회차+ 전생 멘토(20종) 이벤트 트리거
+  if (state.masterDb && !state.settings?.skipFinalsModal && season.weekIndex < league.weeksPerSeason) {
+    if (!season.dilemmaTriggered && !state.pendingDilemma && !state.pendingClutch && !state.pendingFinal
+        && season.weekIndex >= 3 && Math.random() < 0.10) {
+      const dil = pickDilemmaEvent(player, player.stage);
+      if (dil) {
+        state.pendingDilemma = { event: dil };
+        season.dilemmaTriggered = true;
+      }
+    }
+    if ((state.regression?.runs ?? 0) >= 1 && !season.mentorTriggered && !state.pendingMentor
+        && !state.pendingDilemma && season.weekIndex >= 2 && Math.random() < 0.14) {
+      const men = pickLegacyMentorEvent(player, state.regression);
+      if (men) {
+        state.pendingMentor = { event: men };
+        season.mentorTriggered = true;
+      }
+    }
+  }
+
   // 시즌 종료 체크
   if (season.weekIndex >= league.weeksPerSeason) {
     season.finished = true;
@@ -331,6 +354,10 @@ export function advanceToNextSeason() {
   // KBO 서비스 연수 — 포스팅(7시즌)/해외FA(9시즌) 자격용. KBO(1군/2군) 시즌만 누적.
   if (!servedMidSeasonMilitary && (player.stage === "pro1" || player.stage === "pro2")) {
     player.kboSeasons = (player.kboSeasons ?? 0) + 1;
+  }
+  if (!servedMidSeasonMilitary) {
+    if (player.stage === "pro2") player.pro2Seasons = (player.pro2Seasons ?? 0) + 1;
+    else player.pro2Seasons = 0;
   }
   if (!servedMidSeasonMilitary) {
     ageUp(player);

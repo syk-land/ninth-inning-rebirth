@@ -219,9 +219,43 @@ with sync_playwright() as p:
     pg3.click("#early-sangmu-btn")
     pg3.wait_for_selector(".dashboard-grid")
     assert pg3.evaluate("window.__gameState.player.militaryAttemptedThisSeason") is True
+
+  # Test Settings modal Esc self-heal & speed sync + Pro Season-End Salary Negotiation
+  pg3.click("#locale-toggle")
+  pg3.wait_for_selector(".modal-backdrop")
+  pg3.keyboard.press("Escape")
+  pg3.wait_for_timeout(120)
+  pg3.click("#locale-toggle")
+  pg3.wait_for_selector(".modal-backdrop", timeout=5000)
+  pg3.locator(".modal-backdrop button:has-text('4x')").click()
+  assert pg3.locator("[data-speed-ms='125'].active").count() == 1, "Settings 4x speed failed to sync topbar pill"
+  pg3.locator(".modal-backdrop .modal-close").click()
+
+  apply_state_and_return_weekly(pg3, """() => {
+    const s = window.__gameState;
+    s.player.stage = 'pro1';
+    s.player.money = 1000;
+    s.player.seasonStats.pa = 500;
+    s.player.seasonStats.ab = 430;
+    s.player.seasonStats.h = 145;
+    s.player.seasonStats.tb = 240;
+    s.pendingFinal = null;
+    s.pendingPostseason = null;
+    s.season.finished = true;
+    s.season.salaryResolved = false;
+  }""")
+  pg3.wait_for_selector(".season-end-grid")
+  pg3.locator(".season-end-grid button:has-text('확인')").click()
+  pg3.wait_for_selector("dialog[data-modal='salary'][open]", timeout=8000)
+  pg3.screenshot(path="/tmp/e2e_salary_modal.png")
+  pg3.click("[data-salary-stance='humble_accept']")
+  pg3.wait_for_selector("dialog[data-modal='salary'] button:has-text('계속')")
+  assert pg3.evaluate("window.__gameState.player.money") > 1000
+  pg3.locator("dialog[data-modal='salary'] button:has-text('계속')").click()
+  pg3.wait_for_selector(".modal-backdrop .modal-dialog")
   assert not e3 and not c3, (e3, c3)
   ctx3.close()
-  print("SCENARIO_3_OK: hs_grad_draft_pro_shop_sangmu")
+  print("SCENARIO_3_OK: hs_grad_draft_pro_shop_sangmu_settings_salary")
 
   # ── SCENARIO 4: 9th-Inning Clutch Live 3S-4B Duel & Spacebar Pause Lock Check ──
   ctx4 = browser.new_context(viewport={"width": 844, "height": 390}, locale="ko-KR")
@@ -258,9 +292,22 @@ with sync_playwright() as p:
   pg4.locator("dialog[data-modal='clutch'] button:has-text('계속')").click()
   assert pg4.locator("dialog[data-modal='clutch']").count() == 0
   assert pg4.evaluate("window.__gameState.pendingClutch") is None
+
+  # Also test In-Season Dilemma modal wiring
+  apply_state_and_return_weekly(pg4, """() => {
+    const s = window.__gameState;
+    const dil = s.masterDb.events.dilemmas[0];
+    s.pendingDilemma = { event: dil };
+  }""")
+  pg4.wait_for_selector("dialog[data-modal='dilemma'][open]", timeout=8000)
+  pg4.screenshot(path="/tmp/e2e_dilemma_modal.png")
+  pg4.locator("dialog[data-modal='dilemma'] button").first.click()
+  pg4.wait_for_selector("dialog[data-modal='dilemma'] button:has-text('계속')")
+  pg4.locator("dialog[data-modal='dilemma'] button:has-text('계속')").click()
+  assert pg4.locator("dialog[data-modal='dilemma']").count() == 0
   assert not e4 and not c4, (e4, c4)
   ctx4.close()
-  print("SCENARIO_4_OK: clutch_live_3s4b_spacebar_isolated")
+  print("SCENARIO_4_OK: clutch_live_3s4b_spacebar_isolated_and_dilemma")
 
   # ── SCENARIO 5: Retirement -> HoF & 1200x630 Share Canvas -> Rebirth Shop -> Run 2 ──
   ctx5 = browser.new_context(viewport={"width": 1280, "height": 720}, locale="ko-KR")

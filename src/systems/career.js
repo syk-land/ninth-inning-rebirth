@@ -359,6 +359,7 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
 
   player.stage = targetStage;
   player.grade = 1;
+  if (targetStage === "univ") player.enteredViaUniv = true;
   player.teamName = picked?.name ?? teamNameOverride;
   player.clubId = picked?.parentClubId ?? picked?.clubId ?? player.clubId;
   if (opts.isDevelopmental !== undefined) player.isDevelopmental = Boolean(opts.isDevelopmental);
@@ -434,6 +435,7 @@ export function applyFreeAgencyDecision(player, decision, newTeamName = null) {
   player.faCount = (player.faCount ?? 0) + 1;
   player.kboQualifiedSeasonsSinceLastFa = 0;
   player.isFaEligible = false;
+  player.isFaSigned = true;
   if (decision === "stay") {
     player.contract = { yearsLeft: 4 };
     player._faJustResolved = true;

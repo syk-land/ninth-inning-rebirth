@@ -4,7 +4,7 @@
 // 어디서든 호출 가능: openSettingsModal(route). closeSettingsModal() 로 닫음.
 // 모달 외부 클릭 또는 X 버튼으로도 닫힘.
 
-import { state } from "../state.js";
+import { state, saveGame } from "../state.js";
 import { t, toggleLocale, localeToggleLabel } from "../i18n/index.js";
 import { setSetting, getSetting } from "../systems/settings.js";
 import { applyAudioSettings, sfx } from "../assets/audio.js";
@@ -19,7 +19,8 @@ const SPEEDS = [
 let backdrop = null;
 
 export function openSettingsModal(route) {
-  if (backdrop) return;  // 중복 방지
+  if (backdrop && backdrop.isConnected) return;  // 중복 방지
+  backdrop = null;
 
   backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
@@ -69,10 +70,16 @@ export function openSettingsModal(route) {
     b.addEventListener("click", () => {
       if (!gameActive) return;
       state.tickSpeed = sp.ms;
+      saveGame();
       for (const x of speedWrap.children) x.classList.remove("primary");
       b.classList.add("primary");
       const speedBtn = document.getElementById("speed-toggle");
       if (speedBtn) speedBtn.textContent = sp.label;
+      for (const pill of document.querySelectorAll("[data-speed-ms]")) {
+        const active = Number(pill.dataset.speedMs) === sp.ms;
+        pill.classList.toggle("active", active);
+        pill.setAttribute("aria-pressed", String(active));
+      }
     });
     speedWrap.appendChild(b);
   }

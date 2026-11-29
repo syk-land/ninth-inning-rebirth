@@ -2,6 +2,7 @@
 
 import { getMasterDb } from "../data/dataLoader.js";
 import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
+import { getEquippedShopBonuses } from "./economy.js";
 
 export function computeHallOfFameScore(player) {
   const cs = player.careerStats ?? {};
@@ -72,7 +73,8 @@ export function checkClubRetiredNumberEligibility(player, clubHistory = null, me
   const awards = player.awards ?? [];
   const mvps = awards.filter((a) => /mvp|cy/i.test(String(a.key ?? a))).length;
   const ggs = awards.filter((a) => /golden|gold/i.test(String(a.key ?? a))).length;
-  const philanthropy = Number(player.philanthropyRetiredBonus ?? 0);
+  const philanthropy = Number(player.philanthropyRetiredBonus ?? 0)
+    + Number(getEquippedShopBonuses(player).retiredNumberScoreBonus ?? 0);
 
   if (leagueType === "mlb") {
     const contributionScore = +(clubSeasons * 12 + clubWarTotal * 5.0 + championships.length * 60 + mvps * 50).toFixed(1);

@@ -10,6 +10,7 @@ import { capBonusForStat, maxCapBonus, STARTING_STAT_PRESETS, TRAITS as REGRESSI
 import { effectMultiplier, effectAdd, hasTraitFlag } from "./traitEffects.js";
 import { assignPitches, decodeMainHand } from "./pitches.js";
 import { unlockItem } from "./regression.js";
+import { getEquippedShopBonuses } from "./economy.js";
 
 // severe 부상 회복 시 회귀 도전과제 해금 (severe_recovered).
 function unlockSevereRecoveredIf(player, justHealedSeverity) {
@@ -182,7 +183,8 @@ function pickStartingFame(traitKeys, relicKeys) {
 // 양수일 때만 multiplier 적용 (군 입대 등 음수 패널티는 그대로 깎임).
 export function addFame(player, amount) {
   if (!player || !Number.isFinite(amount) || amount === 0) return 0;
-  const m = amount > 0 ? effectMultiplier(player, "fameGain") : 1;
+  const shopMult = amount > 0 ? 1 + (getEquippedShopBonuses(player).fameGainPct ?? 0) / 100 : 1;
+  const m = amount > 0 ? effectMultiplier(player, "fameGain") * shopMult : 1;
   const delta = Math.round(amount * m);
   player.fame = (player.fame ?? 0) + delta;
   return delta;
@@ -331,7 +333,8 @@ export function applyTraining(player, trainingKey, forcedStat = null) {
     ? effectMultiplier(player, "firstSeasonTrainBoost")
     : 1;
   // 훈련 효율 배수 — mentor_letter (멘토의 편지). 모든 훈련 획득량에 곱연산.
-  const trainEff = effectMultiplier(player, "trainEfficiency");
+  const shopBonuses = getEquippedShopBonuses(player);
+  const trainEff = effectMultiplier(player, "trainEfficiency") * (1 + (shopBonuses.trainEfficiencyPct ?? 0) / 100);
   const gained = {};
   const trainStats = forcedStat ? [forcedStat] : tr.stats;
   for (const stat of trainStats) {
@@ -347,9 +350,9 @@ export function applyTraining(player, trainingKey, forcedStat = null) {
     gained[stat] = delta;
   }
   player.stamina = Math.max(0, player.stamina + tr.stamina);
-  // 부상 체크 — 주인공은 MAIN_INJURY_LUCK(0.4x) + injuryChance 효과(steel_mental ×0.5) + 컨디션 보정.
+  // 부상 체크 — 주인공은 MAIN_INJURY_LUCK(0.4x) + injuryChance 효과(steel_mental ×0.5) + 상점 보정 + 컨디션 보정.
   const lowStamina = player.stamina < 25 ? 0.02 : 0;
-  const injuryMult = effectMultiplier(player, "injuryChance");  // 기본 1, steel_mental 0.5
+  const injuryMult = effectMultiplier(player, "injuryChance") * (shopBonuses.injuryRiskMult ?? 1.0);
   const condMult = conditionInjuryMultiplier(player.condition);
   if (Math.random() < (tr.injuryRisk + lowStamina) * MAIN_INJURY_LUCK * injuryMult * condMult) {
     applyInjury(player);

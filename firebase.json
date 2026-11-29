@@ -5,6 +5,8 @@
     "ignore": [
       "firebase.json",
       ".firebaserc",
+      "package.json",
+      "docs/**",
       ".git/**",
       "scripts/**",
       "**/.*",

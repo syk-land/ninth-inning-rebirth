@@ -37,8 +37,10 @@ import { randomName } from "../data/names.js";
 import { getTeamPool } from "../data/teams.js";
 import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "../systems/military.js";
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
-import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket } from "../systems/seasonEvents.js";
-import { computeHallOfFameScore, hofRank, inductClubRetiredNumber } from "../systems/hallOfFame.js";
+import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
+import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
+import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage } from "../systems/economy.js";
+import { offerPreFaMultiYearExtension, acceptPreFaMultiYearExtension, checkBiennialSecondaryDraft } from "../systems/faAndPosting.js";
 import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem } from "../systems/regression.js";
 import { generateChallengeProofCode, renderRetirementShareCard, exportOrShareCareerCard } from "../systems/shareAndChallenge.js";
 import { getCardTierSpec } from "../render/playerCard.js";
@@ -209,8 +211,11 @@ export function renderWeekly(root, route, opts = {}) {
   showFinalModalIfNeeded(route);
   // 시즌 중 이벤트 모달 (올스타전 등) — pendingEvents 큐 첫 항목
   showSeasonEventModalIfNeeded(route);
-  // 9회말 클러치 4택 개입 모달
+  // 9회말 클러치 4택 / 직접 승부 개입 모달
   showClutchModalIfNeeded(route);
+  // 시즌 중 딜레마 (60종) 및 2회차+ 전생 멘토 (20종) 모달
+  showDilemmaModalIfNeeded(route);
+  showMentorModalIfNeeded(route);
 }
 
 let activeMobileTab = "center";
@@ -557,6 +562,157 @@ function showClutchModalIfNeeded(route) {
     dialog.showModal();
   }
   sfx("clutchHeartbeatStart");
+}
+
+function showDilemmaModalIfNeeded(route) {
+  const pending = state.pendingDilemma;
+  const ev = pending?.event;
+  if (!ev) return;
+  if (document.querySelector("dialog[data-modal='dilemma']") || document.querySelector("dialog[open]")) return;
+
+  if (pending._wasPaused == null) pending._wasPaused = state.paused;
+  state.paused = true;
+  const isKo = getLocale() === "ko";
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "nir-modal";
+  dialog.dataset.modal = "dilemma";
+  dialog.setAttribute("aria-labelledby", "dilemma-modal-title");
+
+  const h = document.createElement("h2");
+  h.id = "dilemma-modal-title";
+  h.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
+  h.textContent = isKo ? (ev.titleKo || "시즌 중 돌발 딜레마") : (ev.titleEn || `Season Dilemma (${t("stage." + state.player.stage)})`);
+  dialog.appendChild(h);
+
+  const story = document.createElement("p");
+  story.className = "small";
+  story.style.cssText = "margin:0 0 10px; line-height:1.45;";
+  story.textContent = isKo
+    ? (ev.storyKo || "")
+    : (ev.storyEn || "A high-impact clubhouse turning point has arrived. Choose your response!");
+  dialog.appendChild(story);
+
+  const optsWrap = document.createElement("div");
+  optsWrap.className = "stack";
+  optsWrap.style.gap = "6px";
+
+  const resultBox = document.createElement("div");
+  resultBox.hidden = true;
+  resultBox.style.cssText = "padding:10px; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); margin-top:8px;";
+
+  const choices = Array.isArray(ev.choices) ? ev.choices : [];
+  choices.forEach((ch, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.style.cssText = "text-align:left; padding:9px 10px; font-weight:700;";
+    btn.textContent = isKo
+      ? (ch.labelKo || `선택 ${idx + 1}`)
+      : (ch.labelEn || (idx === 0 ? "Commit All-Out" : "Play It Safe"));
+    btn.addEventListener("click", () => {
+      const res = applyDilemmaOutcome(state.player, ev, idx);
+      sfx(res.tier === "bad" ? "out" : "good");
+      optsWrap.hidden = true;
+      resultBox.hidden = false;
+      const changesTxt = Object.entries(res.statChanges || {})
+        .map(([k, v]) => `${t("stat." + k)} ${v > 0 ? `+${v}` : v}`)
+        .join(" · ");
+      const tierColor = res.tier === "great" ? "var(--good)" : res.tier === "bad" ? "var(--bad)" : "var(--accent-2)";
+      const headline = res.tier === "great"
+        ? (isKo ? "대성공!" : "Great Outcome!")
+        : res.tier === "bad"
+          ? (isKo ? "악재 발생" : "Setback")
+          : (isKo ? "무난한 결과" : "Steady Outcome");
+      resultBox.innerHTML = `<div style="font-weight:800; color:${tierColor}">${headline}</div>`
+        + `<div class="small" style="margin-top:4px">${isKo ? (res.resultTextKo || "") : (changesTxt || "Outcome applied.")}</div>`
+        + (changesTxt ? `<div class="small muted" style="margin-top:4px">${changesTxt}</div>` : "");
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "primary";
+      closeBtn.style.cssText = "width:100%; margin-top:8px;";
+      closeBtn.textContent = isKo ? "계속" : "Continue";
+      closeBtn.addEventListener("click", () => {
+        const restorePaused = pending._wasPaused ?? true;
+        state.pendingDilemma = null;
+        state.paused = restorePaused;
+        if (dialog.open && typeof dialog.close === "function") dialog.close("done");
+        dialog.remove();
+        saveGame();
+        route("weekly");
+      });
+      resultBox.appendChild(closeBtn);
+    });
+    optsWrap.appendChild(btn);
+  });
+
+  dialog.appendChild(optsWrap);
+  dialog.appendChild(resultBox);
+  dialog.addEventListener("cancel", () => {
+    const restorePaused = pending._wasPaused ?? true;
+    state.pendingDilemma = null;
+    state.paused = restorePaused;
+  });
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === "function") dialog.showModal();
+}
+
+function showMentorModalIfNeeded(route) {
+  const pending = state.pendingMentor;
+  const ev = pending?.event;
+  if (!ev) return;
+  if (document.querySelector("dialog[data-modal='mentor']") || document.querySelector("dialog[open]")) return;
+
+  if (pending._wasPaused == null) pending._wasPaused = state.paused;
+  state.paused = true;
+  const isKo = getLocale() === "ko";
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "nir-modal";
+  dialog.dataset.modal = "mentor";
+
+  const h = document.createElement("h2");
+  h.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
+  h.textContent = isKo ? (ev.titleKo || "전생의 스승과 조우") : (ev.titleEn || "Legacy Mentor Encounter");
+  dialog.appendChild(h);
+
+  const story = document.createElement("p");
+  story.className = "small";
+  story.style.cssText = "margin:0 0 12px; line-height:1.45;";
+  story.textContent = isKo
+    ? (ev.storyKo || "")
+    : (ev.storyEn || "A veteran coach shares timeless wisdom passed down from your past life.");
+  dialog.appendChild(story);
+
+  const acceptBtn = document.createElement("button");
+  acceptBtn.type = "button";
+  acceptBtn.className = "primary";
+  acceptBtn.style.cssText = "width:100%; padding:10px; font-weight:800;";
+  acceptBtn.textContent = isKo ? "전생의 가르침 계승하기" : "Receive Legacy Blessing";
+  acceptBtn.addEventListener("click", () => {
+    const res = applyLegacyMentorEvent(state.player, ev);
+    sfx("good");
+    const msg = Object.entries(res.statChanges || {})
+      .map(([k, v]) => `${t("stat." + k)} +${v}`)
+      .join(", ");
+    if (msg) pushToast(`${isKo ? "전생 특훈" : "Legacy"}: ${msg}`, "good");
+    const restorePaused = pending._wasPaused ?? true;
+    state.pendingMentor = null;
+    state.paused = restorePaused;
+    if (dialog.open && typeof dialog.close === "function") dialog.close("done");
+    dialog.remove();
+    saveGame();
+    route("weekly");
+  });
+  dialog.appendChild(acceptBtn);
+
+  dialog.addEventListener("cancel", () => {
+    const restorePaused = pending._wasPaused ?? true;
+    state.pendingMentor = null;
+    state.paused = restorePaused;
+  });
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === "function") dialog.showModal();
 }
 
 // 토너먼트 결승 모달 — state.pendingFinal 이 있고 아직 모달 안 띄웠으면 발동
@@ -2970,7 +3126,7 @@ function renderSeasonEnd(root, route) {
     btn.style.fontWeight = "700";
     btn.addEventListener("pointerdown", e => {
       e.preventDefault();
-      const continueOffseason = () => {
+      const continueAfterSalary = () => {
         const fa = checkFreeAgency(state.player);
         if (fa) {
           showFreeAgencyModal(fa, route, () => showOffseasonModal(route));
@@ -2988,6 +3144,49 @@ function renderSeasonEnd(root, route) {
           return;
         }
         showOffseasonModal(route);
+      };
+      const continueOffseason = () => {
+        const isKo = getLocale() === "ko";
+        if (!state.season.secDraftChecked) {
+          state.season.secDraftChecked = true;
+          const sec = checkBiennialSecondaryDraft(state.player, state.gameDate?.year, state.league);
+          if (sec) {
+            state.player.clubId = sec.toClubId;
+            state.player.teamName = sec.toTeamName;
+            state.player.pro2Seasons = 0;
+            pushToast(
+              isKo ? `2차 드래프트 지명! ${sec.toTeamName} 구단으로 이적` : `Rule 5 2nd Draft: Transferred to ${sec.toTeamName}`,
+              "good"
+            );
+          }
+        }
+        const runSalaryStep = () => {
+          const sal = evaluateAnnualSalary(state.player);
+          if (!state.season.salaryResolved && sal.recommendedSalary > 0) {
+            state.season.salaryResolved = true;
+            if (state.settings?.skipFinalsModal) {
+              const neg = resolveSalaryNegotiation(state.player, "humble_accept", sal.recommendedSalary);
+              pushToast(
+                isKo ? `연봉 협상 타결: ${neg.agreedSalary.toLocaleString()}` : `Salary Agreed: ${neg.agreedSalary.toLocaleString()}`,
+                "good"
+              );
+              continueAfterSalary();
+              return;
+            }
+            showSalaryNegotiationModal(sal, route, continueAfterSalary);
+            return;
+          }
+          continueAfterSalary();
+        };
+        if (!state.season.preFaChecked) {
+          state.season.preFaChecked = true;
+          const ext = offerPreFaMultiYearExtension(state.player, getClubById(state.player.clubId));
+          if (ext && !state.settings?.skipFinalsModal) {
+            showPreFaExtensionModal(ext, route, runSalaryStep);
+            return;
+          }
+        }
+        runSalaryStep();
       };
       const mlb = checkMLBChallenge(state.player);
       if (mlb && mlb.offers.length > 0) {
@@ -3018,6 +3217,136 @@ function renderSeasonEnd(root, route) {
   endGrid.appendChild(endRight);
   wrap.appendChild(endGrid);
   root.appendChild(wrap);
+}
+
+// ─── 연봉 협상 & 비FA 다년계약 모달 ────────────────────────────────
+function showPreFaExtensionModal(offer, route, onDone) {
+  state.paused = true;
+  const isKo = getLocale() === "ko";
+  const dialog = document.createElement("dialog");
+  dialog.className = "nir-modal";
+  dialog.dataset.modal = "preFa";
+
+  const h = document.createElement("h2");
+  h.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
+  h.textContent = isKo ? "비FA 다년계약 제안" : "Pre-FA Multi-Year Extension";
+  dialog.appendChild(h);
+
+  const p = document.createElement("p");
+  p.className = "small";
+  p.style.cssText = "margin:0 0 12px; line-height:1.45;";
+  p.textContent = isKo
+    ? `${offer.clubName} 구단이 FA 1년 전 ${offer.years}년 연봉 ${offer.annualSalaryManWon.toLocaleString()}만원(계약금 ${offer.signingBonusManWon.toLocaleString()}만원) 다년계약을 제시했습니다.`
+    : `${offer.clubName} offered a ${offer.years}-year pre-FA extension (${offer.annualSalaryManWon.toLocaleString()} / yr).`;
+  dialog.appendChild(p);
+
+  const yesBtn = document.createElement("button");
+  yesBtn.type = "button";
+  yesBtn.className = "primary";
+  yesBtn.style.cssText = "width:100%; padding:10px; margin-bottom:6px; font-weight:800;";
+  yesBtn.textContent = isKo ? "5년 다년계약 체결" : "Sign 5-Year Extension";
+  yesBtn.addEventListener("click", () => {
+    acceptPreFaMultiYearExtension(state.player, offer);
+    state.season.salaryResolved = true;
+    sfx("good");
+    pushToast(isKo ? "비FA 다년계약 체결!" : "Pre-FA Extension Signed!", "good");
+    saveGame();
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    onDone?.();
+  });
+
+  const noBtn = document.createElement("button");
+  noBtn.type = "button";
+  noBtn.style.cssText = "width:100%; padding:9px;";
+  noBtn.textContent = isKo ? "FA 시장 테스트 (단년 계약 진행)" : "Decline & Test FA";
+  noBtn.addEventListener("click", () => {
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    onDone?.();
+  });
+
+  dialog.appendChild(yesBtn);
+  dialog.appendChild(noBtn);
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === "function") dialog.showModal();
+}
+
+function showSalaryNegotiationModal(sal, route, onDone) {
+  state.paused = true;
+  const isKo = getLocale() === "ko";
+  const unit = sal.currency === "USD_MAN" ? (isKo ? "만$" : "0K$") : (isKo ? "만원" : "0KW");
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "nir-modal";
+  dialog.dataset.modal = "salary";
+
+  const h = document.createElement("h2");
+  h.style.cssText = "margin:0 0 6px; color:var(--accent-2); font-size:16px;";
+  h.textContent = isKo ? "연봉 고과 평가 및 협상" : "Annual Salary Negotiation";
+  dialog.appendChild(h);
+
+  const summary = document.createElement("div");
+  summary.className = "small";
+  summary.style.cssText = "margin:0 0 10px; padding:8px; border-radius:6px; background:var(--panel-2); border:1px solid var(--border); line-height:1.45;";
+  summary.textContent = isKo
+    ? `추정 시즌 WAR: ${sal.estimatedWar} · 구단 제시 기준액: ${sal.recommendedSalary.toLocaleString()}${unit}`
+    : `Est. WAR: ${sal.estimatedWar} · Club Base Offer: ${sal.recommendedSalary.toLocaleString()} ${unit}`;
+  dialog.appendChild(summary);
+
+  const optsWrap = document.createElement("div");
+  optsWrap.className = "stack";
+  optsWrap.style.gap = "6px";
+
+  const resBox = document.createElement("div");
+  resBox.hidden = true;
+  resBox.style.cssText = "padding:10px; border-radius:8px; background:var(--panel-2); border:1px solid var(--border);";
+
+  const stances = [
+    { id: "humble_accept", ko: "구단 제시 수용 (×1.00 · 신뢰도 +8)", en: "Accept Offer (1.00x · Trust +8)" },
+    { id: "data_counter", ko: "세이버 데이터 역제안 (×1.15 · 결렬위험 15%)", en: "Data Counteroffer (1.15x · 15% Holdout)" },
+    { id: "hardball_agent", ko: "에이전트 강경 협상 (×1.32 · 결렬위험 35%)", en: "Hardball Agent (1.32x · 35% Holdout)" },
+  ];
+
+  for (const st of stances) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.salaryStance = st.id;
+    b.style.cssText = "text-align:left; padding:9px 10px; font-weight:700;";
+    b.textContent = isKo ? st.ko : st.en;
+    b.addEventListener("click", () => {
+      const neg = resolveSalaryNegotiation(state.player, st.id, sal.recommendedSalary);
+      sfx(neg.failed ? "out" : "good");
+      optsWrap.hidden = true;
+      resBox.hidden = false;
+      resBox.innerHTML = `<div style="font-weight:800; color:${neg.failed ? "var(--warn)" : "var(--good)"}">${
+        isKo
+          ? (neg.failed ? `협상 난항 후 조정 타결: ${neg.agreedSalary.toLocaleString()}${unit}` : `계약 타결: ${neg.agreedSalary.toLocaleString()}${unit}`)
+          : (neg.failed ? `Adjusted Deal: ${neg.agreedSalary.toLocaleString()} ${unit}` : `Agreed: ${neg.agreedSalary.toLocaleString()} ${unit}`)
+      }</div><div class="small muted" style="margin-top:4px">${
+        isKo ? `구단 신뢰도 변화: ${neg.trustDelta >= 0 ? `+${neg.trustDelta}` : neg.trustDelta}` : `Trust Delta: ${neg.trustDelta}`
+      }</div>`;
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "primary";
+      nextBtn.style.cssText = "width:100%; margin-top:8px;";
+      nextBtn.textContent = isKo ? "계속" : "Continue";
+      nextBtn.addEventListener("click", () => {
+        if (dialog.open) dialog.close("done");
+        dialog.remove();
+        saveGame();
+        onDone?.();
+      });
+      resBox.appendChild(nextBtn);
+    });
+    optsWrap.appendChild(b);
+  }
+
+  dialog.appendChild(optsWrap);
+  dialog.appendChild(resBox);
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === "function") dialog.showModal();
 }
 
 // ─── FA 모달 ──────────────────────────────────────────────────────
@@ -3064,6 +3393,23 @@ function showFreeAgencyModal(fa, route, onClose) {
     finish();
   });
   dialog.appendChild(stayBtn);
+
+  if (fa.preFaExtension) {
+    const isKo = getLocale() === "ko";
+    const extBtn = document.createElement("button");
+    extBtn.className = "gold";
+    extBtn.style.cssText = "width:100%; padding:9px; margin-bottom:6px; font-weight:700;";
+    extBtn.textContent = isKo
+      ? `${fa.preFaExtension.years}년 장기 연장 (${fa.preFaExtension.annualSalaryManWon.toLocaleString()}만원)`
+      : `${fa.preFaExtension.years}Y Extension (${fa.preFaExtension.annualSalaryManWon.toLocaleString()})`;
+    extBtn.addEventListener("click", () => {
+      acceptPreFaMultiYearExtension(state.player, fa.preFaExtension);
+      state.player._faJustResolved = true;
+      pushToast(isKo ? "장기 연장 계약 체결!" : "Extension Signed!", "good");
+      finish();
+    });
+    dialog.appendChild(extBtn);
+  }
 
   // 오퍼 리스트
   if (fa.offers && fa.offers.length > 0) {

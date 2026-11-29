@@ -1,0 +1,15 @@
+{
+  "name": "ninth-inning-rebirth",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "9th Inning Rebirth - 16-bit Pixel Baseball Career & Rebirth Sim",
+  "scripts": {
+    "test:unit": "node scripts/test_m1_data.mjs && node scripts/test_m2_balance.mjs && node scripts/test_m3_kbo_rules.mjs && node scripts/test_m4_sim_clutch.mjs && node scripts/test_m5_uniform_render.mjs && node scripts/test_m6_legacy.mjs && node scripts/test_m7_unit_duel_and_ui.mjs",
+    "test:integration": "node scripts/test_m8_integration.mjs",
+    "test:e2e": "node scripts/verify_e2e_playwright.mjs",
+    "test:scenarios": "node scripts/test_m9_e2e_scenarios.mjs",
+    "test:balance": "node scripts/balance_ci.mjs",
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e && npm run test:scenarios"
+  }
+}

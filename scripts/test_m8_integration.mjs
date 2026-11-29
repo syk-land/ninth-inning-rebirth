@@ -173,14 +173,27 @@ assert.equal(state.player.stage, "pro1");
 
 runOneFullSeasonTicks({ skipClutch: true });
 
-// Salary & Career Shop
+// Salary, Career Shop direct stat & philanthropy wiring
 const salEval = evaluateAnnualSalary(state.player);
 assert.ok(salEval.recommendedSalary > 0);
 const negRes = resolveSalaryNegotiation(state.player, "gentle_smile", salEval.recommendedSalary, () => 0.5);
 assert.ok(negRes.agreedSalary > 0);
-state.player.money = 50000;
+state.player.money = 100000;
+const contactBeforeBuy = state.player.batter.contact;
 const buyRes = purchaseCareerShopItem(state.player, "gear_01_ash_bat");
 assert.equal(buyRes.ok, true);
+assert.equal(state.player.batter.contact, +(contactBeforeBuy + 2).toFixed(1), "gear_01_ash_bat must directly raise batter.contact by +2");
+const philRes = purchaseCareerShopItem(state.player, "phil_07_youth_baseball_scholarship");
+assert.equal(philRes.ok, true);
+
+// Univ flag & pro2Seasons tracking check on temporary helper transitions
+const savedStage = state.player.stage;
+transitionToStage("univ", "서울대학교");
+assert.equal(state.player.enteredViaUniv, true, "univ entry should set enteredViaUniv=true");
+transitionToStage("pro2", getClubById("kbo_busan").nameKo, { clubId: "kbo_busan", jerseyNumber: 17 });
+advanceToNextSeason();
+assert.equal(state.player.pro2Seasons, 1, "pro2 season should increment pro2Seasons");
+transitionToStage(savedStage, getClubById("kbo_busan").nameKo, { clubId: "kbo_busan", jerseyNumber: 17 });
 
 // Tournament Final & Postseason simulation integration
 const oppClub = state.league.teams.find((tm) => !tm.isPlayerTeam);
@@ -208,6 +221,7 @@ const fa = checkFreeAgency(state.player);
 assert.ok(fa && Array.isArray(fa.offers));
 applyFreeAgencyDecision(state.player, "stay");
 assert.ok(state.player.contract.yearsLeft >= 1);
+assert.equal(state.player.isFaSigned, true, "FA decision should set isFaSigned=true");
 
 // MLB Stage transition & Retirement -> HoF -> Rebirth Upgrade -> Run 2 Succession
 for (const k of BATTER_STATS) state.player.batter[k] = 280;

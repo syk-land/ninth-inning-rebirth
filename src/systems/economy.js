@@ -166,6 +166,18 @@ export function purchaseCareerShopItem(player, itemId) {
   player.ownedShopItems.push(itemId);
 
   const eff = item.effect ?? {};
+  const batStatMap = { contactBonus: "contact", powerBonus: "power", eyeBonus: "eye", speedBonus: "speed", defenseBonus: "defense" };
+  const pitStatMap = { velocityBonus: "velocity", controlBonus: "control", breakingBonus: "breaking", mentalBonus: "mental" };
+  for (const [bKey, statKey] of Object.entries(batStatMap)) {
+    if (typeof eff[bKey] === "number" && player.batter?.[statKey] != null) {
+      player.batter[statKey] = +Math.min(450, Math.max(20, player.batter[statKey] + eff[bKey])).toFixed(1);
+    }
+  }
+  for (const [bKey, statKey] of Object.entries(pitStatMap)) {
+    if (typeof eff[bKey] === "number" && player.pitcher?.[statKey] != null) {
+      player.pitcher[statKey] = +Math.min(450, Math.max(20, player.pitcher[statKey] + eff[bKey])).toFixed(1);
+    }
+  }
   if (eff.clubTrustDelta) {
     player.clubTrust = Math.max(0, Math.min(100, (player.clubTrust ?? 50) + eff.clubTrustDelta));
   }
