@@ -18,6 +18,7 @@ const {
 } = await import("../src/render/finalAnim.js");
 const { advanceBases } = await import("../src/views/homerunDerby.js");
 const {
+  IMAGES,
   GENERATED_EMBLEM_IDS,
   GENERATED_ARCHETYPES,
   getClubEmblemAsset,
@@ -62,7 +63,14 @@ for (const iconKey of [
   assetRelPaths.add(getIconAsset(iconKey));
 }
 
-assert.ok(assetRelPaths.size >= 58, `Expected >= 58 manifest assets, got ${assetRelPaths.size}`);
+assert.equal(IMAGES.titleHero.landscapeSrc, "assets/img/title-hero-landscape.webp");
+assetRelPaths.add(IMAGES.titleHero.src);
+assetRelPaths.add(IMAGES.titleHero.landscapeSrc);
+for (const k of Object.keys(IMAGES)) {
+  if (k.startsWith("event")) assetRelPaths.add(IMAGES[k].src);
+}
+
+assert.ok(assetRelPaths.size >= 72, `Expected >= 72 manifest assets, got ${assetRelPaths.size}`);
 for (const rel of assetRelPaths) {
   const abs = path.resolve(REPO_ROOT, rel);
   const st = await fs.stat(abs);

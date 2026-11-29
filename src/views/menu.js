@@ -131,12 +131,14 @@ function buildStartMenu(root, route) {
   const screen = document.createElement("div");
   screen.className = "start-screen";
 
-  // 1) 배경 이미지 (없으면 그라데이션 폴백). object-fit:cover 로 전면.
+  // 1) 배경 이미지 (없으면 그라데이션 폴백). object-fit:cover 로 전면, <picture> 로 세로/가로 분기.
   const bg = createImage("titleHero", {
     alt: t("app.logo"),
     className: "start-bg",
-    // createImage 가 인라인으로 height:auto 를 주므로 imgStyle 로 height:100%+cover 를 덮어씀(인라인 우선).
-    imgStyle: "height:100%; object-fit:cover;",
+    eager: true,
+    fetchPriority: "high",
+    // createImage 가 인라인으로 height:auto 를 주므로 imgStyle 로 width/height:100%+cover 를 덮어씀(인라인 우선).
+    imgStyle: "width:100%; height:100%; object-fit:cover;",
     fallback: () => {
       const d = document.createElement("div");
       d.style.cssText = "position:absolute; inset:0; background:radial-gradient(120% 80% at 50% 0%, #1b2940 0%, #0e1116 70%);";

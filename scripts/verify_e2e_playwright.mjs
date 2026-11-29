@@ -86,7 +86,7 @@ with sync_playwright() as p:
     def on_resp(res):
       if res.status >= 400:
         bad_responses.append((res.status, res.url))
-      if "/src/" in res.url and res.url.endswith(".js") and "v=20261129h" not in res.url:
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261130a" not in res.url:
         unversioned_src.append(res.url)
     page.on("response", on_resp)
 
@@ -95,7 +95,24 @@ with sync_playwright() as p:
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow <= 0, f"Start horizontal overflow {overflow}px at {w}x{h} ({loc})"
 
+    page.wait_for_function("(() => { const img = document.querySelector('.start-bg img'); return Boolean(img && img.complete && img.naturalWidth > 0); })()")
+    hero_info = page.evaluate("(() => { const img = document.querySelector('.start-bg img'); return { src: img.currentSrc || img.src, nw: img.naturalWidth, nh: img.naturalHeight }; })()")
+    is_landscape_view = w >= 900 or (w > h and w >= 480)
     is_portrait_phone = h > w and w < 640
+    if is_landscape_view:
+      assert hero_info["src"].endswith("title-hero-landscape.webp"), f"Expected landscape hero at {w}x{h}, got {hero_info}"
+      assert (hero_info["nw"], hero_info["nh"]) == (960, 540), f"Unexpected landscape hero size at {w}x{h}: {hero_info}"
+    else:
+      assert hero_info["src"].endswith("title-hero.webp"), f"Expected portrait hero at {w}x{h}, got {hero_info}"
+      assert (hero_info["nw"], hero_info["nh"]) == (540, 960), f"Unexpected portrait hero size at {w}x{h}: {hero_info}"
+
+    if w == 1280 and h == 720 and loc == "en":
+      page.screenshot(path="/tmp/e2e_start_landscape_1280x720.png")
+    elif w == 844 and h == 390 and loc == "ko":
+      page.screenshot(path="/tmp/e2e_start_landscape_844x390.png")
+    elif w == 390 and h == 844 and loc == "ko":
+      page.screenshot(path="/tmp/e2e_start_portrait_390x844.png")
+
     if is_portrait_phone:
       page.wait_for_selector("#landscape-prompt-banner:not([hidden])")
       banner_txt = page.locator("#landscape-prompt-banner").inner_text()
@@ -114,7 +131,6 @@ with sync_playwright() as p:
           page.click(".kairo-tut-btn[data-act='next']")
       assert page.locator("#kairo-tut-backdrop").count() == 0, "Tutorial failed to close"
 
-    is_landscape_view = w >= 900 or (w > h and w >= 480)
     if is_landscape_view:
       ss_disp = page.evaluate("getComputedStyle(document.querySelector('.start-screen')).display")
       assert ss_disp == "grid", f"Start screen should be grid on {w}x{h}, got {ss_disp}"

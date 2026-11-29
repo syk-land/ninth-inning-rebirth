@@ -17,6 +17,7 @@ export function createImage(key, opts = {}) {
     imgStyle = "",
     onload = null,
     eager = false,
+    fetchPriority = "",
   } = opts;
   const wrap = document.createElement("div");
   if (className) wrap.className = className;
@@ -32,6 +33,10 @@ export function createImage(key, opts = {}) {
   img.alt = alt;
   img.decoding = "async";
   img.loading = (eager || def.preload) ? "eager" : "lazy";
+  const fp = fetchPriority || def.fetchPriority;
+  if (fp) img.fetchPriority = fp;
+  if (def.width) img.width = def.width;
+  if (def.height) img.height = def.height;
   // imgStyle: <img> 전용 추가 스타일 (예: transform:scaleX(-1) 손방향 반전). 폴백 노드엔 미적용.
   img.style.cssText = "display:block; width:100%; height:auto;" + imgStyle;
   img.addEventListener("error", () => {
@@ -40,7 +45,22 @@ export function createImage(key, opts = {}) {
   });
   if (onload) img.addEventListener("load", () => onload(img, wrap));
   img.src = def.src;
-  wrap.appendChild(img);
+
+  if (def.landscapeSrc) {
+    const picture = document.createElement("picture");
+    picture.style.cssText = "display:block; width:100%; height:100%;";
+    const source = document.createElement("source");
+    source.media = def.landscapeMedia || "(orientation: landscape)";
+    source.srcset = def.landscapeSrc;
+    source.type = "image/webp";
+    if (def.landscapeWidth) source.width = def.landscapeWidth;
+    if (def.landscapeHeight) source.height = def.landscapeHeight;
+    picture.appendChild(source);
+    picture.appendChild(img);
+    wrap.appendChild(picture);
+  } else {
+    wrap.appendChild(img);
+  }
   return wrap;
 }
 
@@ -48,10 +68,17 @@ export function createImage(key, opts = {}) {
 export function preloadImages() {
   for (const k of Object.keys(IMAGES)) {
     const def = IMAGES[k];
-    if (!def.preload || preloadedCache.has(def.src)) continue;
+    if (!def.preload) continue;
+    let targetSrc = def.src;
+    if (def.landscapeSrc) {
+      const useLandscape = typeof window !== "undefined"
+        && window.matchMedia?.(def.landscapeMedia || "(orientation: landscape)")?.matches;
+      targetSrc = useLandscape ? def.landscapeSrc : def.src;
+    }
+    if (preloadedCache.has(targetSrc)) continue;
     const im = new Image();
     im.decoding = "async";
-    im.src = def.src;
-    preloadedCache.set(def.src, im);
+    im.src = targetSrc;
+    preloadedCache.set(targetSrc, im);
   }
 }

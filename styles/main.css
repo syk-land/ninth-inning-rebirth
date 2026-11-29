@@ -230,10 +230,16 @@ html, body {
   inset: 0;
   z-index: 0;
 }
+.start-bg picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .start-bg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 38%;
   display: block;
 }
 /* 하단 가독성 — 이미지 위로 어두운 그라데이션 */
@@ -1410,6 +1416,12 @@ canvas, img, svg {
     gap: 18px;
     padding: 12px 20px;
   }
+  .start-overlay {
+    background: linear-gradient(180deg, rgba(10, 20, 14, 0.06) 0%, rgba(10, 20, 14, 0.24) 100%);
+  }
+  .start-bg img {
+    object-position: center 68%;
+  }
   .start-title {
     text-align: left;
     padding: 12px 16px;
@@ -1788,6 +1800,9 @@ dialog.nir-modal::backdrop {
   }
   .start-auth-desc {
     display: none;
+  }
+  .nir-event-cut {
+    max-width: 240px !important;
   }
 
   /* Create Screen Ultra-Compact 2-Col down to 270px height */
@@ -2421,6 +2436,7 @@ dialog.nir-modal::backdrop {
   }
   .minigame-grid .pov-stage {
     height: 168px !important;
+    max-width: 299px !important;
   }
   .minigame-big-btn {
     min-block-size: 38px;

@@ -27,10 +27,11 @@ import { createImage } from "../assets/images.js";
 
 // 이벤트 컷 삽입 헬퍼 — 에셋 있으면 일러스트, 없으면(파일 X) 아무것도 안 그림.
 function eventCut(key) {
-  // 세로로 긴 이벤트 이미지가 모달을 넘기지 않도록 높이 상한 + 가운데 크롭(object-fit cover).
+  // 16:9 가로 픽셀아트 일러스트를 비율 유지 상태로 표시해 크롭 방지.
   return createImage(key, {
-    style: "max-width:300px; max-height:180px; margin:0 auto 10px; border-radius:8px; overflow:hidden;",
-    imgStyle: "max-height:180px; object-fit:cover;",
+    className: "nir-event-cut",
+    style: "width:100%; max-width:320px; aspect-ratio:16 / 9; margin:0 auto 10px; border-radius:8px; overflow:hidden; border:2px solid #4a3321;",
+    imgStyle: "width:100%; height:100%; object-fit:cover;",
   });
 }
 import { randomName } from "../data/names.js";
@@ -1372,11 +1373,11 @@ function createDiamondSVG() {
   svg.setAttribute("class", "kairo-match-diamond");
   svg.setAttribute("width", "260");
   svg.setAttribute("height", "146");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  svg.setAttribute("viewBox", "-39 0 178 100");
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.setAttribute("style", "overflow:hidden; border:3px solid #4a3321; border-radius:8px; box-shadow:0 3px 0 #4a3321; background:#4ca842; image-rendering:pixelated;");
   svg.innerHTML = `
-    <image href="assets/img/field-stadium.webp" x="-36" y="-4" width="172" height="108" preserveAspectRatio="xMidYMid slice" />
+    <image href="assets/img/field-stadium.webp" x="-39" y="0" width="178" height="100" preserveAspectRatio="none" />
     <polygon points="50,36 74,60 50,84 26,60" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-dasharray="2 2"/>
     <rect data-base="1" x="71" y="57" width="6" height="6" transform="rotate(45 74 60)" fill="#fff9ea" stroke="#4a3321" stroke-width="1.2" />
     <rect data-base="2" x="47" y="33" width="6" height="6" transform="rotate(45 50 36)" fill="#fff9ea" stroke="#4a3321" stroke-width="1.2" />

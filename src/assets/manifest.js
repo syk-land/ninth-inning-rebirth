@@ -8,22 +8,32 @@
 // 생성된 에셋을 아래 경로/파일명에 맞춰 넣으면 즉시 반영된다.
 
 export const IMAGES = {
-  titleHero:     { src: "assets/img/title-hero.webp",     preload: true },  // 타이틀 — 석양 타자
-  fieldStadium:  { src: "assets/img/field-stadium.webp",  preload: true },  // 라이브 픽셀 야구장
-  fieldPractice: { src: "assets/img/field-practice.webp", preload: true },  // 라이브 픽셀 연습장
-  eventChampion: { src: "assets/img/event-champion.webp" },               // 우승 트로피 세리머니
-  eventHof:      { src: "assets/img/event-hof.webp" },                    // 명예의 전당 헌액
-  eventDraft:    { src: "assets/img/event-draft.webp" },                  // 드래프트 입단
-  eventIntl:     { src: "assets/img/event-intl.webp" },                   // 국제대회 금메달(대표팀)
-  eventAllstar:  { src: "assets/img/event-allstar.webp" },                // 올스타전
-  eventMilitary: { src: "assets/img/event-military.webp" },               // 군 입대
-  eventTraining: { src: "assets/img/event-training.webp" },               // 특훈/재활
-  eventAward:    { src: "assets/img/event-award.webp" },                  // 시상식
-  eventInjury:   { src: "assets/img/event-injury.webp" },                 // 부상
-  eventRetire:   { src: "assets/img/event-retire.webp" },                 // 은퇴(일반)
-  eventDemote:   { src: "assets/img/event-demote.webp" },                 // 강등
-  eventFa:       { src: "assets/img/event-fa.webp" },                     // FA 계약
-  eventTrade:    { src: "assets/img/event-trade.webp" },                  // 트레이드
+  titleHero: {
+    src: "assets/img/title-hero.webp",
+    landscapeSrc: "assets/img/title-hero-landscape.webp",
+    landscapeMedia: "(min-width: 900px), ((orientation: landscape) and (min-width: 480px))",
+    width: 540,
+    height: 960,
+    landscapeWidth: 960,
+    landscapeHeight: 540,
+    preload: true,
+    fetchPriority: "high",
+  },
+  fieldStadium:  { src: "assets/img/field-stadium.webp",  width: 960, height: 540, preload: true },  // 라이브 픽셀 야구장
+  fieldPractice: { src: "assets/img/field-practice.webp", width: 960, height: 540, preload: true },  // 라이브 픽셀 연습장
+  eventChampion: { src: "assets/img/event-champion.webp", width: 960, height: 540 },               // 우승 트로피 세리머니
+  eventHof:      { src: "assets/img/event-hof.webp",      width: 960, height: 540 },               // 명예의 전당 헌액
+  eventDraft:    { src: "assets/img/event-draft.webp",    width: 960, height: 540 },               // 드래프트 입단
+  eventIntl:     { src: "assets/img/event-intl.webp",     width: 960, height: 540 },               // 국제대회 금메달(대표팀)
+  eventAllstar:  { src: "assets/img/event-allstar.webp",  width: 960, height: 540 },               // 올스타전
+  eventMilitary: { src: "assets/img/event-military.webp", width: 960, height: 540 },               // 군 입대
+  eventTraining: { src: "assets/img/event-training.webp", width: 960, height: 540 },               // 특훈/재활
+  eventAward:    { src: "assets/img/event-award.webp",    width: 960, height: 540 },               // 시상식
+  eventInjury:   { src: "assets/img/event-injury.webp",   width: 960, height: 540 },               // 부상
+  eventRetire:   { src: "assets/img/event-retire.webp",   width: 960, height: 540 },               // 은퇴(일반)
+  eventDemote:   { src: "assets/img/event-demote.webp",   width: 960, height: 540 },               // 강등
+  eventFa:       { src: "assets/img/event-fa.webp",       width: 960, height: 540 },               // FA 계약
+  eventTrade:    { src: "assets/img/event-trade.webp",    width: 960, height: 540 },               // 트레이드
 
   // 캐릭터 생성 미리보기 — 얼굴 6종(avatars FACES) × 포즈 2(타자/투수). 우투/우타 기준, 좌측은 CSS scaleX(-1).
   charBatF1: { src: "assets/img/char-bat-f1.webp" },   charPitchF1: { src: "assets/img/char-pitch-f1.webp" },
@@ -34,7 +44,7 @@ export const IMAGES = {
   charBatF6: { src: "assets/img/char-bat-f6.webp" },   charPitchF6: { src: "assets/img/char-pitch-f6.webp" },
 
   // 결승 POV — 배경(앞=상대) + 전경 소품(투명 누끼, 내 방망이/던지는팔). 모션은 CSS 리깅.
-  povBgBat:  { src: "assets/img/pov-bg-bat.webp" },    povBgPitch:  { src: "assets/img/pov-bg-pitch.webp" },
+  povBgBat:  { src: "assets/img/pov-bg-bat.webp",  width: 960, height: 540 },    povBgPitch:  { src: "assets/img/pov-bg-pitch.webp", width: 960, height: 540 },
   povFgBat:  { src: "assets/img/pov-fg-bat.webp" },    povFgPitch:  { src: "assets/img/pov-fg-pitch.webp" },
 };
 
