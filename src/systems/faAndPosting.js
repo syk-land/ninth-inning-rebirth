@@ -12,15 +12,22 @@ export function updateFaRegistrationDays(player, daysOnPro1Roster, ilDays = 0, i
 
   player.kboQualifiedSeasons = Number(player.kboQualifiedSeasons ?? 0);
   player.bankedPartialFaDays = Number(player.bankedPartialFaDays ?? 0);
+  let seasonsAdded = 0;
 
   if (recognizedDays >= 145) {
+    seasonsAdded += 1;
     player.kboQualifiedSeasons += 1;
   } else {
     player.bankedPartialFaDays += recognizedDays;
     while (player.bankedPartialFaDays >= 145) {
+      seasonsAdded += 1;
       player.kboQualifiedSeasons += 1;
       player.bankedPartialFaDays -= 145;
     }
+  }
+
+  if ((player.faCount ?? 0) > 0 && seasonsAdded > 0) {
+    player.kboQualifiedSeasonsSinceLastFa = Number(player.kboQualifiedSeasonsSinceLastFa ?? 0) + seasonsAdded;
   }
 
   const requiredSeasons = player.enteredViaUniv ? 7 : 8;

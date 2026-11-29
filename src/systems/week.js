@@ -284,12 +284,16 @@ export function advanceToNextSeason() {
     age: player.age,
     grade: player.grade,
     stage: player.stage,
+    clubId: player.clubId ?? null,
     teamName: player.teamName,
     overall: overallScore(player),
     stats: { ...player.seasonStats },
     teamRecord: getPlayerTeam(league)?.record ? { ...getPlayerTeam(league).record } : null,
     standings: standings(league).slice(0, 5).map(t => ({ name: t.name, w: t.record.w, l: t.record.l })),
   });
+  const servedMidSeasonMilitary = Boolean(player._skipEndOfSeasonCredit);
+  delete player._skipEndOfSeasonCredit;
+  delete player.militaryAttemptedThisSeason;
   // 약팀 동반 성장: 1군/MLB 활약에 비례해 소속 구단 strength 가산 + 시즌 특능 진화 + FA 등록일수 누적
   const ss = player.seasonStats ?? {};
   const ab = Math.max(1, ss.ab ?? 0);
@@ -316,16 +320,18 @@ export function advanceToNextSeason() {
     kRate: (ss.pa ?? 0) > 0 ? (ss.k ?? 0) / ss.pa : 0.2,
     walkRate: (ss.pa ?? 0) > 0 ? (ss.bb ?? 0) / ss.pa : 0.08,
   });
-  if (player.stage === "pro1") {
+  if (!servedMidSeasonMilitary && player.stage === "pro1") {
     updateFaRegistrationDays(player, Math.min(160, (ss.games ?? 0) * 6), 0, 0);
   }
   // 리셋
   player.seasonStats = emptyStatsLike(player.seasonStats);
   // KBO 서비스 연수 — 포스팅(7시즌)/해외FA(9시즌) 자격용. KBO(1군/2군) 시즌만 누적.
-  if (player.stage === "pro1" || player.stage === "pro2") {
+  if (!servedMidSeasonMilitary && (player.stage === "pro1" || player.stage === "pro2")) {
     player.kboSeasons = (player.kboSeasons ?? 0) + 1;
   }
-  ageUp(player);
+  if (!servedMidSeasonMilitary) {
+    ageUp(player);
+  }
   // 계약 연차 감소 (프로/MLB 단계만). 단, 이번 휴식기에 FA 로 막 재계약했으면(_faJustResolved) 깎지 않음
   // (재계약 4년이 같은 휴식기에 3년으로 줄던 버그 방지). 다음 시즌부터 정상 감소.
   if (player._faJustResolved) {

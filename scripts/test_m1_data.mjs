@@ -11,7 +11,8 @@ const {
   migrateRegressionSaveV1ToV2,
   migrateActiveCareerPlayerState,
 } = await import("../src/data/dataLoader.js");
-const { loadRegressionMeta, REGRESSION_KEY } = await import("../src/systems/regression.js");
+const { loadRegressionMeta, saveRegressionMeta, REGRESSION_KEY } = await import("../src/systems/regression.js");
+const { recordNemesisEncounter } = await import("../src/systems/rivals.js");
 const { loadGame, state } = await import("../src/state.js");
 
 // 1. Load & cache MasterDB cleanly without node:* imports
@@ -64,8 +65,23 @@ assert.equal(migratedMeta.favoriteClubId, "kbo_busan");
 assert.deepEqual(migratedMeta.permanentPurchases.ownedTraits, ["clutch", "clutch_hitter_blue"]);
 assert.deepEqual(migratedMeta.loadout.traits, ["clutch"]);
 assert.equal(migratedMeta.permanentPurchases.relicLevels.lucky_bat, 2);
-assert.ok(Array.isArray(migratedMeta.nemesisLedger));
+assert.ok(migratedMeta.nemesisLedger && !Array.isArray(migratedMeta.nemesisLedger) && typeof migratedMeta.nemesisLedger === "object");
 assert.equal(typeof migratedMeta.hallOfRecords, "object");
+
+// Verify reloading v2 meta does NOT corrupt statCaps >= 15 and persists nemesisLedger
+recordNemesisEncounter({
+  meta: migratedMeta,
+  rivalId: "np_hs_01_kang_taehoon",
+  streakBrokenType: "scoreless",
+  streakValue: 12,
+  stage: "high",
+  year: 2026,
+});
+migratedMeta.permanentPurchases.statCaps.power = 20;
+saveRegressionMeta();
+const reloadedV2 = loadRegressionMeta();
+assert.equal(reloadedV2.permanentPurchases.statCaps.power, 20);
+assert.ok(reloadedV2.nemesisLedger["np_hs_01_kang_taehoon"]);
 
 // 4. Career save loadGame() heals police militaryBranch and resolves homage clubId
 const oldSave = {
@@ -89,8 +105,8 @@ assert.equal(state.player.stage, "sangmu");
 assert.equal(state.player.clubId, "kbo_daejeon");
 assert.equal(state.player.kboQualifiedSeasons, 4);
 
-const nyYankeesHealed = migrateActiveCareerPlayerState({ teamName: "뉴욕 양키스", stage: "mlb" });
-assert.equal(nyYankeesHealed.clubId, "mlb_ny_bronx");
+const nyEmpiresHealed = migrateActiveCareerPlayerState({ teamName: "브롱크스 엠파이어스", stage: "mlb" });
+assert.equal(nyEmpiresHealed.clubId, "mlb_ny_bronx");
 
 // Sanity direct call on loadMasterGameDatabase
 const directDb = await loadMasterGameDatabase({ fetchJsonFn: nodeFetchJson });

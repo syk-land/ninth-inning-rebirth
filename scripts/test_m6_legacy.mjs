@@ -71,6 +71,10 @@ assert.equal(kboElig.leagueType, "kbo");
 assert.ok(kboElig.contributionScore >= 260);
 assert.equal(kboElig.bonusPts, 180);
 
+// Non-club high school seasons without clubId must NOT count toward KBO club retired number gate
+const hsOnly = Array.from({ length: 10 }, (_, i) => ({ age: 16 + i, stage: "high", teamName: "Seoul HS", war: 8.0 }));
+assert.equal(checkClubRetiredNumberEligibility(kboLegend, hsOnly, meta).eligible, false);
+
 const inducted = inductClubRetiredNumber(kboLegend, clubHistory, meta);
 assert.equal(inducted.inducted, true);
 assert.equal(meta.hallOfRecords.kbo_gwangju.retiredNumbers.length, 1);
@@ -200,9 +204,14 @@ const missingInEn = [...koKeys].filter((k) => !enKeys.has(k));
 const missingInKo = [...enKeys].filter((k) => !koKeys.has(k));
 assert.deepEqual(missingInEn, [], `Keys missing in en.js: ${missingInEn.join(", ")}`);
 assert.deepEqual(missingInKo, [], `Keys missing in ko.js: ${missingInKo.join(", ")}`);
-for (const reqKey of ["v2.dreamClub", "v2.retiredPlaque", "v2.shareCard", "v2.weeklyChallenge", "v2.careerShop", "v2.clutchModal"]) {
+for (const reqKey of [
+  "v2.dreamClub", "v2.retiredPlaque", "v2.shareCard", "v2.weeklyChallenge",
+  "v2.careerShop", "v2.clutchModal", "military.option.active_bulk", "military.deferred",
+]) {
   assert.ok(enKeys.has(reqKey) && koKeys.has(reqKey), `Missing v2 i18n key ${reqKey}`);
 }
+assert.equal("police" in ko.military.option, false);
+assert.equal("police" in en.military.option, false);
 
 // 7. Zero real-world KBO/MLB club trademarks in src/ or assets/data/
 const FORBIDDEN_RE = /\b(KIA Tigers|Samsung Lions|LG Twins|Doosan Bears|Lotte Giants|Hanwha Eagles|SSG Landers|KT Wiz|NC Dinos|Kiwoom Heroes|New York Yankees|Los Angeles Dodgers|Boston Red Sox)\b|기아 타이거즈|삼성 라이온즈|엘지 트윈스|두산 베어스|롯데 자이언츠|한화 이글스|랜더스|키움 히어로즈/;

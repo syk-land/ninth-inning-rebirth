@@ -107,8 +107,11 @@ assert.equal(repeatAvenge.bonusRebirthPts, 0);
 // 2. 70-trait evaluator + legacy exports + seasonal progression
 const p = createPlayer({ name: "Tester", talent: "two_way", favoriteClubId: "kbo_gwangju" });
 p.traits = ["clutch"];
+p.relics = ["lucky_bat"];
+p.relicLevels = { lucky_bat: 3 };
 p.catalogTraits = ["clutch_hitter_blue", "lefty_killer", "choker_red"];
 assert.equal(effectMultiplier(p, "walkoffChance"), 2.0);
+assert.equal(effectAdd(p, "walkoffChance", "flatAddPct"), 7);
 assert.equal(effectAdd(p, "fameGain"), 0);
 assert.equal(hasTraitFlag(p, "clutch"), false);
 

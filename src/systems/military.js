@@ -97,6 +97,7 @@ export function checkMilitaryTrigger(player, opts = {}) {
 export function applyMilitaryService(player, optionKey, opts = {}) {
   const opt = MILITARY_OPTIONS[optionKey];
   if (!opt || !player) return null;
+  player.militaryAttemptedThisSeason = true;
 
   const rng = opts.rng ?? Math.random;
   if (optionKey === "sangmu") {
@@ -153,6 +154,9 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
   player.militaryState = MILITARY_STATE.DISCHARGED;
   player.militaryBranch = optionKey;
   player.militaryReturnMonth = opt.returnMonth;
+  if (opts.midSeason) {
+    player._skipEndOfSeasonCredit = true;
+  }
   player.militaryRecord = {
     option: optionKey,
     startYear: state.gameDate?.year ?? null,

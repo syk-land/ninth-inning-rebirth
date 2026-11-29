@@ -196,9 +196,20 @@ for (const { ovr, expected } of tierThresholds) {
   }
 }
 
-// Signature unlock via MVP award even below OVR 220
+// Custom appearance persisted via createPlayer + Signature unlock via object award [{ key: "mvp" }]
+const customPlayer = createPlayer({
+  name: "CustomStar",
+  talent: "contact",
+  skinTone: "tan",
+  hair: "long_flow",
+  accessory: "goggles",
+});
+assert.equal(customPlayer.skinTone, "tan");
+assert.equal(customPlayer.hair, "long_flow");
+assert.equal(customPlayer.accessory, "goggles");
+
 const mvpPlayer = createPlayer({ name: "MvpStar", talent: "contact" });
-mvpPlayer.awards = ["pro1_mvp"];
+mvpPlayer.awards = [{ key: "mvp", year: 2030 }];
 assert.equal(getCardTierSpec(mvpPlayer, db).tier, "signature");
 
 // 4. Asset manifest resolvers

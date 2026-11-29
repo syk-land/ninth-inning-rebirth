@@ -646,15 +646,16 @@ export const en = {
     title: "Military Service",
     desc:  "Pro players must fulfill their military duty. How will you serve?",
     option: {
-      sangmu:         "Sangmu (Armed Forces team)",
-      police:         "Police Baseball Team",
+      sangmu:         "Sangmu Phoenix (Armed Forces)",
+      active_bulk:    "Active Duty + Bulk Program",
       public_service: "Public Service",
     },
     optionDesc: {
-      sangmu:         "First-team level training. Light penalty. 2-season tour.",
-      police:         "Pro-style training environment. Light penalty. 2-season tour.",
-      public_service: "Limited training. Heavier stat loss and reputation hit. 2 seasons.",
+      sangmu:         "18-month service, July return. Maintains game sharpness, 0 FA days credited.",
+      active_bulk:    "18-month active duty weight bulk (+Power/+Vel, slight Contact/Ctrl dip).",
+      public_service: "Evening rehab training. Injury recovery edge with steeper stat loss.",
     },
+    deferred:  "Did not pass Sangmu selection this cycle; service deferred to next year.",
     reason: {
       olympics_gold:    "Olympic Gold",
       olympics_bronze:  "Olympic Bronze+",

@@ -25,7 +25,7 @@ export function findRivalById(rivalId, state = null) {
 }
 
 export function getNemesisEntry(meta, rivalId) {
-  if (!meta?.nemesisLedger || !rivalId) return null;
+  if (!meta?.nemesisLedger || !rivalId || Array.isArray(meta.nemesisLedger)) return null;
   return meta.nemesisLedger[rivalId] ?? null;
 }
 
@@ -40,7 +40,13 @@ export function recordNemesisEncounter({
   year = 2026,
 } = {}) {
   if (!meta || !rivalId) return null;
-  if (!meta.nemesisLedger || typeof meta.nemesisLedger !== "object") {
+  if (Array.isArray(meta.nemesisLedger)) {
+    const converted = {};
+    for (const item of meta.nemesisLedger) {
+      if (item?.rivalId) converted[item.rivalId] = item;
+    }
+    meta.nemesisLedger = converted;
+  } else if (!meta.nemesisLedger || typeof meta.nemesisLedger !== "object") {
     meta.nemesisLedger = {};
   }
   const dbRival = findRivalById(rivalId);

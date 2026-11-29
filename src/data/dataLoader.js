@@ -27,8 +27,8 @@ export const LEGACY_REGION_PREFIX_RULES = [
   { keywords: ["인천", "문학", "보야저스", "incheon"], clubId: "kbo_incheon" },
   { keywords: ["수원", "경기", "아케인즈", "suwon"], clubId: "kbo_suwon" },
   { keywords: ["창원", "마산", "티라노스", "changwon"], clubId: "kbo_changwon" },
-  { keywords: ["브롱크스", "뉴욕 양키스", "엠파이어스", "yankees", "empires"], clubId: "mlb_ny_bronx" },
-  { keywords: ["다저스", "로스앤젤레스", "할리우드", "dodgers"], clubId: "mlb_la" },
+  { keywords: ["브롱크스", "엠파이어스", "bronx", "empires"], clubId: "mlb_ny_bronx" },
+  { keywords: ["로스앤젤레스", "할리우드", "블루웨이브", "bluewaves", "los angeles"], clubId: "mlb_la" },
   { keywords: ["보스턴", "boston"], clubId: "mlb_boston" },
   { keywords: ["샌프란시스코", "san francisco"], clubId: "mlb_sanfrancisco" },
   { keywords: ["샌디에이고", "san diego"], clubId: "mlb_sandiego" },
@@ -210,11 +210,14 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
   const oldPerm = src.permanentPurchases ?? {};
   const oldCaps = oldPerm.statCaps ?? {};
 
+  const isAlreadyV2 = Number(src.schemaVersion ?? 1) >= 2;
   const normalizedCaps = {};
   for (const key of ALL_TEN_STATS) {
     if (oldCaps[key] == null) continue;
     const val = Number(oldCaps[key] ?? 0);
-    normalizedCaps[key] = val >= 15 && val % 5 === 0 ? Math.round(val / 5) : Math.max(0, Math.round(val));
+    normalizedCaps[key] = !isAlreadyV2 && val >= 15 && val % 5 === 0
+      ? Math.round(val / 5)
+      : Math.max(0, Math.round(val));
   }
 
   const catalogTraitIds = new Set(db ? db.traits.all.map((t) => t.id) : []);
@@ -269,6 +272,15 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
   const runs = Math.max(0, Number(src.runs ?? src.runCount ?? src.rebirthCount ?? 0));
   const unlockedItems = Array.isArray(src.unlockedItems) ? [...src.unlockedItems] : [];
 
+  let nemesisLedger = {};
+  if (Array.isArray(src.nemesisLedger)) {
+    for (const entry of src.nemesisLedger) {
+      if (entry && entry.rivalId) nemesisLedger[entry.rivalId] = structuredClone(entry);
+    }
+  } else if (src.nemesisLedger && typeof src.nemesisLedger === "object") {
+    nemesisLedger = structuredClone(src.nemesisLedger);
+  }
+
   return {
     schemaVersion: 2,
     migratedFromV1: src.schemaVersion !== 2,
@@ -291,7 +303,7 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
       traits: loadoutTraits,
       relics: loadoutRelics,
     },
-    nemesisLedger: Array.isArray(src.nemesisLedger) ? structuredClone(src.nemesisLedger) : [],
+    nemesisLedger,
     hallOfRecords,
   };
 }

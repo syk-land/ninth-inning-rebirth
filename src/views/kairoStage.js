@@ -603,7 +603,7 @@ export function updateKairoStage(box, player, league, season) {
   }
   if (tickEl) {
     const yr = player?.grade ?? 1;
-    const lg = league?.name || "BASEBALL CLUB";
+    const lg = myClub?.shortNameEn || myClub?.nameEn || player?.teamName || league?.name || "CLUB";
     tickEl.textContent = `${lg} · Y${yr} W${week}`;
   }
 }

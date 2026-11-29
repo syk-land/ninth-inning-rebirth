@@ -17,7 +17,7 @@ export const HIGH_SCHOOL_TEAMS_EN = [
   { name: "Hoover HS",     region: "Sunridge",   strength: 46 },
 ];
 
-// 국내리그 팀 — 지명 없이 닉네임만 (요청: "타이거즈/트윈스" 식, 지명 미표기).
+// Domestic league clubs - homage club nicknames without city collisions.
 export const PRO_TEAMS_EN = [
   { name: "Pioneers",  region: "Seattle",     strength: 78 },
   { name: "Outlaws",   region: "Houston",     strength: 75 },

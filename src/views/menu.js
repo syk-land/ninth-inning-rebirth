@@ -229,12 +229,14 @@ function renderStartButtons(route) {
         talents: draft.talents,
         hand: "right",
         faceId: "f1",
+        favoriteClubId: draft.favoriteClubId,
         startingStat: loadout.startingStat,
         traits: loadout.traits,
         relics: loadout.relics,
         relicLevels: loadout.relicLevels,
       });
       startHighSchoolCareer(name, "all_round", null);
+      ensureRunRivals(state);
       state.gameDate = createGameDate();
       state.autoMode = "two_way";
       state.paused = false;
@@ -263,6 +265,9 @@ function renderStartButtons(route) {
   const challengeBtn = button(`${t("v2.weeklyChallenge")}: ${getLocale() === "ko" ? wkCfg.titleKo : wkCfg.titleEn}`, "", () => {
     sfx("good");
     const name = randomName(getLocale());
+    const loadout = state.regression
+      ? consumeLoadoutForCharacter()
+      : { startingStat: null, traits: [], relics: [] };
     resetState();
     state.player = createPlayer({
       name,
@@ -270,9 +275,14 @@ function renderStartButtons(route) {
       favoriteClubId: wkCfg.clubId,
       jerseyNumber: wkCfg.jersey,
       archetype: wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way",
+      startingStat: loadout.startingStat,
+      traits: loadout.traits,
+      relics: loadout.relics,
+      relicLevels: loadout.relicLevels,
     });
     state.player.challengeThemeId = wkCfg.id;
     state.player.challengeWeekKey = wkCfg.isoWeekKey;
+    state.player.isDevelopmental = wkCfg.startStatus === "developmental";
     startHighSchoolCareer(name, state.player.talent, null);
     ensureRunRivals(state);
     state.gameDate = createGameDate();

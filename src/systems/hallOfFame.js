@@ -61,7 +61,11 @@ export function checkClubRetiredNumberEligibility(player, clubHistory = null, me
   const isMlb = String(clubId).startsWith("mlb_") || player.stage === "mlb";
   const leagueType = isMlb ? "mlb" : "kbo";
 
-  const matchingSeasons = hist.filter((h) => !h.clubId || h.clubId === clubId || h.stage === (isMlb ? "mlb" : "pro1"));
+  const matchingSeasons = hist.filter((h) => {
+    if (h.clubId) return h.clubId === clubId;
+    const clubName = player.teamName;
+    return h.stage === (isMlb ? "mlb" : "pro1") && (!clubName || h.teamName === clubName);
+  });
   const clubSeasons = matchingSeasons.length;
   const clubWarTotal = matchingSeasons.reduce((acc, s) => acc + Number(s.war ?? 3.5), 0);
   const championships = (player.championships ?? []).filter((c) => !isMlb ? c.stage !== "mlb" : c.stage === "mlb");
@@ -114,7 +118,7 @@ export function inductClubRetiredNumber(player, clubHistory = null, meta = {}) {
   }
 
   const plaque = {
-    runNumber: Number(meta.runCount ?? 1),
+    runNumber: Number(meta?.runs ?? meta?.runCount ?? 1),
     playerName: player.name,
     jerseyNumber: num,
     role: player.role || (player.archetype === "fireballer" || player.archetype === "finesse_pit" ? "pitcher" : "batter"),
@@ -160,7 +164,7 @@ export function pickLegacyMentorEvent(player, meta = {}, rng = Math.random) {
   const db = getMasterDb();
   const events = db?.legacy?.legacyMentorEvents ?? [];
   if (events.length === 0) return null;
-  const runs = Math.max(1, Number(meta?.runCount ?? 2));
+  const runs = Math.max(1, Number(meta?.runs ?? meta?.runCount ?? 1));
   const stage = player?.stage || "high";
   let pool = events.filter((ev) => runs >= (ev.minRunCount ?? 2) && (!ev.triggerStage || ev.triggerStage === stage));
   if (pool.length === 0) {

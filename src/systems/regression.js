@@ -42,7 +42,7 @@ export function defaultRegressionMeta() {
       traits: [],                                   // 최대 3 — 장착 trait 키
       relics: [],                                   // 최대 2 — 장착 relic 키
     },
-    nemesisLedger: [],                              // 전생 숙적 및 설욕 기록장
+    nemesisLedger: {},                              // 전생 숙적 및 설욕 기록장 (rivalId -> record map)
     hallOfRecords: {},                              // 구단별 영구결번·레전드 헌액 기록
   };
 }

@@ -342,15 +342,18 @@ function renderV2QuickActionsBar(player, route, isKo) {
   btnGroup.appendChild(shopBtn);
 
   const milCheck = checkMilitaryTrigger(player, { allowEarlyVolunteer: true });
-  if (milCheck.eligible && !player.militaryDone && player.stage !== "sangmu") {
+  if (milCheck.eligible && !player.militaryDone && !player.militaryAttemptedThisSeason && player.stage !== "sangmu") {
     const milBtn = document.createElement("button");
     milBtn.type = "button";
     milBtn.id = "early-sangmu-btn";
-    milBtn.textContent = isKo ? "상무 조기입대" : "Apply Sangmu";
+    milBtn.textContent = t("v2.applySangmu");
     milBtn.style.cssText = "font-size:11px; padding:5px 8px; border-color:var(--accent-2); color:var(--accent-2);";
     milBtn.addEventListener("click", () => {
-      const res = applyMilitaryService(player, "sangmu");
-      pushToast(isKo ? `병역 처리: ${res.option}` : `Military duty: ${res.option}`, res.passed === false ? "warn" : "good");
+      const res = applyMilitaryService(player, "sangmu", { midSeason: true });
+      const msg = res?.passed === false
+        ? t("military.deferred")
+        : t("military.completed", { option: t("military.option." + (res?.option || "sangmu")) });
+      pushToast(msg, res?.passed === false ? "warn" : "good");
       saveGame();
       route("weekly");
     });
@@ -426,7 +429,7 @@ function showClutchModalIfNeeded(route) {
       closeBtn.textContent = isKo ? "계속" : "Continue";
       closeBtn.addEventListener("click", () => {
         state.pendingClutch = null;
-        dialog.close("done");
+        if (dialog.open && typeof dialog.close === "function") dialog.close("done");
         dialog.remove();
         saveGame();
         route("weekly");
@@ -3470,7 +3473,7 @@ function renderCareerEndedPanel(route) {
     clubNameEn: club?.nameEn || state.player.teamName,
     jerseyNumber: state.player.jerseyNumber ?? 7,
     cardTier: spec.tier,
-    runNumber: state.regression?.runCount ?? 1,
+    runNumber: state.regression?.runs ?? state.regression?.runCount ?? 1,
     careerYears: (state.player.careerHistory ?? []).length || 1,
     totalWar: +Math.max(0, (hof.total || 0) / 5).toFixed(1),
     peakOvr: Math.round(overallScore(state.player)),
@@ -3639,9 +3642,9 @@ function renderCareerPathPanel(route) {
 //   mlb    → 오퍼 팀 선택 모달 → 수락 시 시작 stage 결정 (마이너 단계)
 //   retire → 은퇴
 function chooseCareerPath(key, eligible, route) {
-  const proceed = (stage, teamOverride = null) => {
+  const proceed = (stage, teamOverride = null, extraOpts = {}) => {
     advanceToNextSeason();
-    transitionToStage(stage, teamOverride);
+    transitionToStage(stage, teamOverride, extraOpts);
     state.offseason = null;
     state.paused = true;
     saveGame();
@@ -3655,7 +3658,11 @@ function chooseCareerPath(key, eligible, route) {
   if (key === "kbo") {
     openDraftLiveModal(state.player, (draft) => {
       if (!draft.picked) proceed("retire");
-      else               proceed(draft.stage, draft.teamName);
+      else proceed(draft.stage, draft.teamName, {
+        clubId: draft.clubId,
+        isDevelopmental: draft.isDevelopmental,
+        jerseyNumber: draft.jerseyNumber,
+      });
     });
     return;
   }
@@ -3665,25 +3672,29 @@ function chooseCareerPath(key, eligible, route) {
         // 거절 → KBO 드래프트 라이브 모달로 fallback
         openDraftLiveModal(state.player, (draft) => {
           if (!draft.picked) proceed("retire");
-          else               proceed(draft.stage, draft.teamName);
+          else proceed(draft.stage, draft.teamName, {
+            clubId: draft.clubId,
+            isDevelopmental: draft.isDevelopmental,
+            jerseyNumber: draft.jerseyNumber,
+          });
         });
       } else {
         const startStage = determineMLBStartStage(nationalTeamRating(state.player));
-        proceed(startStage, chosenTeam.name);
+        proceed(startStage, chosenTeam.name, { clubId: chosenTeam.clubId });
       }
     });
   }
 }
 
 // KBO 드래프트 라이브 모달 — 라운드별 픽 라인 누적 → 본인 호명 → 결과 카드.
-// onClose 콜백에 { picked, stage, round, signingBonus, teamName } 전달.
+// onClose 콜백에 { picked, stage, round, signingBonus, teamName, clubId, isDevelopmental, jerseyNumber } 전달.
 function openDraftLiveModal(player, onClose) {
   const draft = kboDraft(player);
   const locale = getLocale();
   const teamPool = getTeamPool("pro1", locale);
   const teamNames = teamPool.map(t => t.name);
   const myTeamName = draft.picked
-    ? teamNames[Math.floor(Math.random() * teamNames.length)]
+    ? (draft.teamName || teamNames[Math.floor(Math.random() * teamNames.length)])
     : null;
 
   const backdrop = document.createElement("div");
@@ -3758,6 +3769,31 @@ function openDraftLiveModal(player, onClose) {
         onClose({ ...draft, teamName: myTeamName });
       });
       dialog.appendChild(btn);
+
+      if (!draft.picked && draft.developmentalOffer) {
+        const dev = draft.developmentalOffer;
+        const devBtn = document.createElement("button");
+        devBtn.type = "button";
+        devBtn.style.cssText = "width:100%; padding:10px; margin-top:6px; border-color:var(--accent-2); color:var(--accent-2); font-weight:700;";
+        devBtn.textContent = locale === "ko"
+          ? `${dev.teamName} 육성선수 입단 (#${dev.jerseyNumber})`
+          : `Join ${dev.teamName} as Developmental (#${dev.jerseyNumber})`;
+        devBtn.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          backdrop.remove();
+          onClose({
+            picked: true,
+            stage: dev.stage,
+            round: null,
+            signingBonus: 0,
+            teamName: dev.teamName,
+            clubId: dev.clubId,
+            isDevelopmental: true,
+            jerseyNumber: dev.jerseyNumber,
+          });
+        });
+        dialog.appendChild(devBtn);
+      }
     }
   }
 

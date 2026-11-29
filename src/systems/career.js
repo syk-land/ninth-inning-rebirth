@@ -10,6 +10,7 @@ import { t, getLocale } from "../i18n/index.js";
 import { resetGameDateForNewSeason } from "./tick.js";
 import { overallScore, addFame, nationalTeamRating } from "./player.js";
 import { effectAdd } from "./traitEffects.js";
+import { classifyFaGrade, offerPreFaMultiYearExtension, calcPostingFeeUsdMan } from "./faAndPosting.js";
 
 export function startHighSchoolCareer(playerName, talent, schoolName) {
   // 학교가 명시 안되면 현재 locale의 고교 풀에서 무작위 배정
@@ -189,7 +190,12 @@ export function checkMLBChallenge(player) {
   if (seasons >= MLB_FA_SEASONS) type = "fa";
   else if (seasons >= MLB_POSTING_SEASONS) type = "posting";
   if (!type) return null;
-  return { type, offers: getMLBOffers({ ...player, kboSeasons: seasons }), kboSeasons: seasons };
+  return {
+    type,
+    offers: getMLBOffers({ ...player, kboSeasons: seasons }),
+    kboSeasons: seasons,
+    postingFeeEstimateUsdMan: type === "posting" ? calcPostingFeeUsdMan(5000) : 0,
+  };
 }
 
 export function determineMLBStartStage(score) {
@@ -417,28 +423,33 @@ export function checkFreeAgency(player) {
   else if (score >= 100) offers = sorted.slice(0, Math.max(4, Math.ceil(n / 2)));  // 상위 절반(최소 4)
   else if (score >= 80)  offers = pickRandom(sorted, Math.min(3, n));              // 3팀
   else offers = [];
-  return { offers, canStay: true, score };
+  const faGrade = player.stage === "pro1" ? classifyFaGrade(player, []) : "C";
+  const preFaExtension = player.stage === "pro1" ? offerPreFaMultiYearExtension(player, getClubById(player.clubId)) : null;
+  return { offers, canStay: true, score, faGrade, preFaExtension };
 }
 
 // FA 결정 적용 — stay: 같은 팀 4년 재계약 / leave: 새 팀 4년 계약.
 // 새 팀은 같은 stage 의 다른 팀. 명성/계약금 보너스도 같이 부여.
 export function applyFreeAgencyDecision(player, decision, newTeamName = null) {
-  // _faJustResolved: 이번 휴식기에 새로 4년 계약을 맺었으니, 같은 휴식기의 advanceToNextSeason
-  // 에서 yearsLeft 를 깎지 않게 한다(재계약이 즉시 3년으로 줄던 버그 방지). advanceToNextSeason 에서 소비·해제.
+  player.faCount = (player.faCount ?? 0) + 1;
+  player.kboQualifiedSeasonsSinceLastFa = 0;
+  player.isFaEligible = false;
   if (decision === "stay") {
     player.contract = { yearsLeft: 4 };
     player._faJustResolved = true;
-    addFame(player, 5);  // 잔류 — 작은 명성 보너스
-    return { stayed: true, teamName: player.teamName };
+    addFame(player, 5);
+    return { stayed: true, teamName: player.teamName, clubId: player.clubId };
   }
-  // leave — 새 팀 이적
-  player.teamName = newTeamName ?? player.teamName;
+  const targetName = newTeamName ?? player.teamName;
+  const pool = getTeamPool(player.stage, getLocale());
+  const matched = pool.find((tm) => tm.name === targetName) ?? findClubByTeamName(targetName);
+  player.teamName = targetName;
+  player.clubId = matched?.clubId ?? matched?.id ?? player.clubId;
   player.contract = { yearsLeft: 4 };
   player._faJustResolved = true;
-  addFame(player, 12);  // 이적 — 큰 명성 보너스
-  // 새 팀으로 league 재구성. 메인 stage 동일.
-  state.league = createLeague(player.stage, player.teamName);
-  return { stayed: false, teamName: player.teamName };
+  addFame(player, 12);
+  state.league = createLeague(player.stage, player.teamName, { player });
+  return { stayed: false, teamName: player.teamName, clubId: player.clubId };
 }
 
 // 트레이드 동의권 임계 명성 — 이 값 미만이면 선수 동의 없이 구단이 일방 트레이드(자동 이적).
@@ -467,9 +478,12 @@ export function maybeTradeOffer(player) {
 
 // 트레이드 수락 — 새 팀 이적, 계약 잔여 인수, 명성 +5, league 재구성.
 export function applyTradeAccept(player, newTeamName) {
+  const pool = getTeamPool(player.stage, getLocale());
+  const matched = pool.find((tm) => tm.name === newTeamName) ?? findClubByTeamName(newTeamName);
   player.teamName = newTeamName;
+  player.clubId = matched?.clubId ?? matched?.id ?? player.clubId;
   // contract.yearsLeft 그대로 유지 — 계약 인수
-  state.league = createLeague(player.stage, player.teamName);
+  state.league = createLeague(player.stage, player.teamName, { player });
   addFame(player, 5);
 }
 

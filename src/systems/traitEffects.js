@@ -14,7 +14,9 @@ function iterLegacyEffects(player) {
   }
   for (const r of player.relics ?? []) {
     const key = typeof r === "string" ? r : r.key;
-    const lvl = typeof r === "string" ? 1 : (r.level ?? 1);
+    const lvl = typeof r === "string"
+      ? (player.relicLevels?.[key] ?? 1)
+      : (r.level ?? player.relicLevels?.[key] ?? 1);
     const eff = relicResolvedEffect(key, lvl);
     if (eff) out.push(eff);
   }

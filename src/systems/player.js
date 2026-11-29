@@ -70,6 +70,9 @@ export function createPlayer({
   favoriteClubId = "kbo_busan",
   jerseyNumber = 7,
   archetype = null,
+  skinTone = "medium",
+  hair = "short_crop",
+  accessory = "none",
 }) {
   const talentList = Array.isArray(talents) && talents.length > 0 ? [...talents] : [talent];
   // 시작 스탯: 평균(50) 살짝 위 — 16세 유망주가 동급 또래보다 약간 두각. 회귀 시스템으로 더 높은 값에서 시작하는 안도 지원.
@@ -125,6 +128,9 @@ export function createPlayer({
     favoriteClubId: favoriteClubId || "kbo_busan",
     jerseyNumber: Math.max(0, Math.min(199, Number(jerseyNumber ?? 7))),
     archetype: archetype || talentList[0],
+    skinTone: skinTone || "medium",
+    hair: hair || "short_crop",
+    accessory: accessory || "none",
     isDevelopmental: false,
     batter,
     pitcher,

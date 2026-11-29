@@ -650,15 +650,16 @@ export const ko = {
     title: "병역 의무",
     desc:  "프로 선수도 병역 의무를 다해야 한다. 어떤 방식으로 복무할 것인가?",
     option: {
-      sangmu:         "상무 (국군체육부대)",
-      police:         "경찰 야구단",
+      sangmu:         "상무 피닉스 (국군체육부대)",
+      active_bulk:    "현역 병역 + 웨이트 벌크업",
       public_service: "사회복무요원",
     },
     optionDesc: {
-      sangmu:         "1군 수준의 훈련량 유지. 능력치 페널티 낮음. 2시즌 복무.",
-      police:         "프로팀과 비슷한 훈련 환경. 페널티 낮음. 2시즌 복무.",
-      public_service: "훈련량 부족. 능력치 페널티 크고 명성 손실. 2시즌 복무.",
+      sangmu:         "18개월 복무 후 7월 전역. 실전 감각 유지, FA 등록일수 0일 산입.",
+      active_bulk:    "18개월 현역 복무 중 벌크업 집중(파워/구속 상승, 정교함/제구 소폭 감소).",
+      public_service: "퇴근 후 개인 재활·훈련 병행. 부상 회복 유리, 능력치 페널티 존재.",
     },
+    deferred:  "상무 1차 선발에서 탈락하여 다음 시즌으로 병역을 유예했습니다.",
     reason: {
       olympics_gold:    "올림픽 금메달",
       olympics_bronze:  "올림픽 동메달 이상",

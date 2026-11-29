@@ -112,7 +112,7 @@ export function getCardTierSpec(player, db = null) {
   const resolvedDb = db || getMasterDb();
   const tiers = resolvedDb?.visuals?.cardTiers?.length ? resolvedDb.visuals.cardTiers : DEFAULT_TIERS;
   const awards = Array.isArray(player?.awards) ? player.awards : [];
-  const hasSignatureAward = awards.some((a) => /mvp|hall|retired|cy/i.test(String(a))) || Boolean(player?.isRetiredNumberInducted);
+  const hasSignatureAward = awards.some((a) => /mvp|hall|retired|cy/i.test(String(a?.key ?? a))) || Boolean(player?.isRetiredNumberInducted);
 
   if (hasSignatureAward) {
     return tiers[tiers.length - 1];
