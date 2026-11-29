@@ -215,9 +215,28 @@ export function renderPlayerCardElement({
   nameEl.textContent = player?.name || "Rookie";
 
   const clubName = localizedField(club, "name", locale) || player?.teamName || "Free Agent";
+  const handKey = player?.hand || "right";
+  const HAND_LABELS_KO = { right: "우투우타", left: "좌투좌타", mixed: "우투좌타", lefty_rb: "좌투우타" };
+  const HAND_LABELS_EN = { right: "R/R", left: "L/L", mixed: "R/L", lefty_rb: "L/R" };
+  const handLabel = locale === "ko"
+    ? (HAND_LABELS_KO[handKey] || HAND_LABELS_KO.right)
+    : (HAND_LABELS_EN[handKey] || HAND_LABELS_EN.right);
+
   const subEl = d.createElement("div");
   subEl.className = "nir-card-sub";
-  subEl.textContent = `${clubName}${nemesisCount > 0 ? ` · ${locale === "ko" ? `숙적 ${nemesisCount}` : `Rivals ${nemesisCount}`}` : ""}`;
+  const clubSpan = d.createElement("span");
+  clubSpan.textContent = `${clubName} · `;
+  const handSpan = d.createElement("span");
+  handSpan.className = "nir-card-hand";
+  handSpan.dataset.cardHand = handKey;
+  handSpan.textContent = handLabel;
+  subEl.appendChild(clubSpan);
+  subEl.appendChild(handSpan);
+  if (nemesisCount > 0) {
+    const rivalSpan = d.createElement("span");
+    rivalSpan.textContent = ` · ${locale === "ko" ? `숙적 ${nemesisCount}` : `Rivals ${nemesisCount}`}`;
+    subEl.appendChild(rivalSpan);
+  }
 
   footer.appendChild(nameEl);
   footer.appendChild(subEl);

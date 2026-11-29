@@ -9,8 +9,6 @@ import { startHighSchoolCareer } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
 import { saveToCloud, loadFromCloud, getCloudSaveMeta, deleteFromCloud } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud } from "../cloud/auth.js";
-import { FACES, createFaceSVG } from "../render/avatars.js";
-import { createCharacterSVG } from "../render/character.js";
 import { createGameDate } from "../systems/tick.js";
 import { t, getLocale } from "../i18n/index.js";
 import { randomName } from "../data/names.js";
@@ -271,6 +269,7 @@ function renderStartButtons(route) {
     sfx("good");
     route("homerunderby");
   });
+  derbyBtn.id = "open-minigame-btn";
   derbyBtn.style.cssText = "width:100%; padding:9px 6px; font-size:12px; font-weight:700;";
   subGrid.appendChild(derbyBtn);
 
@@ -794,7 +793,6 @@ function renderCreatePanel(route) {
 
   formCol.appendChild(renderDreamClubSelector());
   formCol.appendChild(renderCustomRow());
-  formCol.appendChild(renderFaceGallery());
   if (totalTalentSlots() > 1) {
     formCol.appendChild(renderTalentField({ extraOnly: true }));
   }
@@ -960,30 +958,6 @@ function renderCustomRow() {
   });
   archBox.appendChild(archSel);
 
-  // Accessory / Skin
-  const accBox = document.createElement("div");
-  accBox.appendChild(label(isKo ? "액세서리" : "Gear"));
-  const accSel = document.createElement("select");
-  accSel.style.width = "100%";
-  const accs = [
-    ["none", isKo ? "기본" : "None"],
-    ["eyeblack", isKo ? "아이블랙" : "Eye Black"],
-    ["goggles", isKo ? "스포츠 고글" : "Sport Goggles"],
-    ["necklace", isKo ? "파워 목걸이" : "Power Necklace"],
-  ];
-  for (const [k, lbl] of accs) {
-    const o = document.createElement("option");
-    o.value = k;
-    o.textContent = lbl;
-    accSel.appendChild(o);
-  }
-  accSel.value = draft.accessory;
-  accSel.addEventListener("change", (e) => {
-    draft.accessory = e.target.value;
-    refreshPreview();
-  });
-  accBox.appendChild(accSel);
-
   // Primary Talent Type (slot 0)
   const talentBox = document.createElement("div");
   talentBox.appendChild(label(t("menu.fieldTalent")));
@@ -991,7 +965,6 @@ function renderCustomRow() {
 
   wrap.appendChild(numBox);
   wrap.appendChild(archBox);
-  wrap.appendChild(accBox);
   wrap.appendChild(talentBox);
   return wrap;
 }
@@ -1042,61 +1015,6 @@ function renderNameField() {
     refreshPreview();
   });
   wrap.appendChild(input);
-  return wrap;
-}
-
-function renderFaceGallery() {
-  const wrap = document.createElement("div");
-  wrap.appendChild(label(t("menu.fieldFace")));
-
-  // 6개 한 줄 (모바일 폭 ~360px 기준 카드당 ~55px)
-  const row = document.createElement("div");
-  row.style.display = "grid";
-  row.style.gridTemplateColumns = "repeat(6, minmax(0, 1fr))";
-  row.style.gap = "4px";
-
-  for (const face of FACES) {
-    const cell = document.createElement("div");
-    cell.className = "create-face-cell";
-    cell.style.background = "var(--panel-2)";
-    cell.style.border = "1.5px solid var(--border)";
-    cell.style.borderRadius = "6px";
-    cell.style.padding = "2px 1px";
-    cell.style.cursor = "pointer";
-    cell.style.transition = "border-color 120ms";
-    cell.style.textAlign = "center";
-    cell.style.minWidth = "0";
-    if (draft.faceId === face.id) cell.style.borderColor = "var(--accent)";
-
-    const svgWrap = document.createElement("div");
-    svgWrap.className = "create-face-svg";
-    svgWrap.style.display = "flex";
-    svgWrap.style.justifyContent = "center";
-    svgWrap.appendChild(createFaceSVG(face.id, 36));
-    cell.appendChild(svgWrap);
-
-    const lbl = document.createElement("div");
-    lbl.className = "small muted create-face-lbl";
-    lbl.style.marginTop = "2px";
-    lbl.style.fontSize = "10px";
-    lbl.style.lineHeight = "1.1";
-    lbl.style.overflow = "hidden";
-    lbl.style.textOverflow = "ellipsis";
-    lbl.style.whiteSpace = "nowrap";
-    lbl.textContent = t("face." + face.id);
-    cell.appendChild(lbl);
-
-    cell.addEventListener("click", () => {
-      draft.faceId = face.id;
-      refreshPreview();
-      for (const el of row.children) {
-        el.style.borderColor = "var(--border)";
-      }
-      cell.style.borderColor = "var(--accent)";
-    });
-    row.appendChild(cell);
-  }
-  wrap.appendChild(row);
   return wrap;
 }
 

@@ -86,7 +86,7 @@ with sync_playwright() as p:
     def on_resp(res):
       if res.status >= 400:
         bad_responses.append((res.status, res.url))
-      if "/src/" in res.url and res.url.endswith(".js") and "v=20261129e" not in res.url:
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261129f" not in res.url:
         unversioned_src.append(res.url)
     page.on("response", on_resp)
 
@@ -127,6 +127,11 @@ with sync_playwright() as p:
     page.wait_for_selector("#create-start-btn")
     overflow_create = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow_create <= 0, f"Create overflow {overflow_create}px at {w}x{h} ({loc})"
+    assert page.locator(".create-face-cell").count() == 0, "Dead face gallery should be removed"
+    assert page.locator(".create-mid-row select").count() == 2, f"Expected 2 selects (archetype+talent), got {page.locator('.create-mid-row select').count()}"
+    assert page.locator("[data-card-hand]").get_attribute("data-card-hand") == "right"
+    if w == 844 and h == 390 and loc == "ko":
+      page.screenshot(path="/tmp/e2e_create.png")
 
     if is_landscape_view:
       cg_disp = page.evaluate("getComputedStyle(document.querySelector('.create-grid-desktop')).display")
@@ -217,6 +222,78 @@ with sync_playwright() as p:
   assert not ko_errors and not ko_console, (ko_errors, ko_console)
   ctx_ko.close()
   print("E2E_CASE_OK: first_visit_ko_5step_tour")
+
+  # Season-End Summary + 3S-4B Shrinking-Circle Batter & Pitcher Minigame (844x390 ko)
+  ctx_feat = browser.new_context(viewport={"width": 844, "height": 390}, locale="ko-KR")
+  ctx_feat.add_init_script("localStorage.setItem('ninthinning.locale.v1', 'ko'); localStorage.setItem('ninth_inning_tutorial_seen_v2', '1');")
+  pg = ctx_feat.new_page()
+  feat_errors = []
+  feat_console = []
+  pg.on("pageerror", lambda e: feat_errors.append(str(e)))
+  pg.on("console", lambda m: feat_console.append(m.text) if m.type == "error" else None)
+
+  # 1) Season-End Summary check
+  pg.goto(base_url, wait_until="networkidle")
+  pg.click("[data-tutorial-target='start-quick']")
+  pg.wait_for_selector(".dashboard-grid")
+  pg.evaluate("""() => {
+    window.__gameState.pendingFinal = null;
+    window.__gameState.pendingPostseason = null;
+    window.__gameState.season.finished = true;
+  }""")
+  pg.click("#lang-quick-toggle")
+  pg.click("#lang-quick-toggle")
+  pg.wait_for_selector(".season-end-grid")
+  end_text = pg.locator(".season-end-grid").inner_text()
+  assert "커리어 하이" in end_text, f"Missing Career High panel on season-end: {end_text[:120]}"
+  assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "Season-end horizontal overflow"
+  pg.screenshot(path="/tmp/e2e_season_end.png")
+
+  # 2) Standalone 3S-4B Shrinking-Ring Minigame (Batter + Pitcher)
+  pg.goto(base_url, wait_until="networkidle")
+  pg.wait_for_selector("#open-minigame-btn")
+  pg.click("#open-minigame-btn")
+  pg.wait_for_selector("#minigame-lobby")
+  assert pg.evaluate("getComputedStyle(document.querySelector('.minigame-lobby')).display") == "grid"
+
+  # Batter mode
+  pg.click("#minigame-mode-bat")
+  pg.click("#minigame-start-btn")
+  pg.wait_for_selector("#minigame-arena")
+  pg.wait_for_selector("[data-bso-board='1']")
+  pg.wait_for_selector("[data-timing-core='1']")
+  pg.wait_for_selector("[data-timing-ring='1']")
+  assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "Minigame bat horizontal overflow"
+  r1 = float(pg.locator("[data-timing-ring='1']").get_attribute("r"))
+  pg.wait_for_timeout(260)
+  r2 = float(pg.locator("[data-timing-ring='1']").get_attribute("r"))
+  assert r2 < r1, f"Shrinking ring did not shrink in batter mode: r1={r1}, r2={r2}"
+  pg.screenshot(path="/tmp/e2e_minigame_bat.png")
+  pg.click("#minigame-take-btn")
+  pg.wait_for_timeout(500)
+  # Should still be alive in 3S-4B game (either next count B/S or new PA, not instant game-over)
+  assert pg.locator("#minigame-arena").count() == 1, "Take on pitch 1 should not trigger instant game over"
+
+  # Pitcher mode
+  pg.click("#minigame-arena button:has-text('←')")
+  pg.wait_for_selector("#minigame-lobby")
+  pg.click("#minigame-mode-pit")
+  pg.click("#minigame-start-btn")
+  pg.wait_for_selector("#minigame-arena")
+  pg.wait_for_selector("[data-pitch-choice='slider']")
+  pg.wait_for_selector("[data-intent-choice='chase']")
+  pg.wait_for_selector("[data-timing-ring='1']")
+  pr1 = float(pg.locator("[data-timing-ring='1']").get_attribute("r"))
+  pg.wait_for_timeout(260)
+  pr2 = float(pg.locator("[data-timing-ring='1']").get_attribute("r"))
+  assert pr2 < pr1, f"Shrinking ring did not shrink in pitcher mode: r1={pr1}, r2={pr2}"
+  pg.screenshot(path="/tmp/e2e_minigame_pit.png")
+  pg.click("#minigame-action-btn")
+  pg.wait_for_timeout(500)
+
+  assert not feat_errors and not feat_console, (feat_errors, feat_console)
+  ctx_feat.close()
+  print("E2E_CASE_OK: season_end_and_3s4b_minigame")
 
   browser.close()
 print("PLAYWRIGHT_E2E_PASS")

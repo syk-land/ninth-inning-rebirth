@@ -21,7 +21,7 @@ import { formatGameDate, t, getLocale } from "../i18n/index.js";
 import { createKairoStage, updateKairoStage } from "./kairoStage.js";
 import { getActiveTournaments } from "../data/tournaments.js";
 import { simulateFinal, applyFinalReward } from "../systems/finals.js";
-import { createPOVScene, pulseDiamondHome } from "../render/finalAnim.js";
+import { createPOVScene, runInteractiveAtBat, pulseDiamondHome } from "../render/finalAnim.js";
 import { sfx } from "../assets/audio.js";
 import { createImage } from "../assets/images.js";
 
@@ -419,9 +419,114 @@ function showClutchModalIfNeeded(route) {
   optsWrap.className = "stack";
   optsWrap.style.gap = "6px";
 
+  const liveStageWrap = document.createElement("div");
+  liveStageWrap.id = "clutch-live-stage";
+  liveStageWrap.hidden = true;
+  liveStageWrap.style.marginBottom = "8px";
+
   const resultBox = document.createElement("div");
   resultBox.hidden = true;
   resultBox.style.cssText = "padding:10px; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); margin-top:8px;";
+
+  const applyClutchOutcomeAndShow = (outcome) => {
+    sfx("clutchHeartbeatStop");
+    sfx(outcome.audioCue || (outcome.success ? "good" : "out"));
+    for (const [k, delta] of Object.entries(outcome.statDelta || {})) {
+      const grp = BATTER_STATS.includes(k) ? "batter" : PITCHER_STATS.includes(k) ? "pitcher" : null;
+      if (grp && state.player[grp]?.[k] != null) {
+        const cap = getPlayerStatCap(state.player, k);
+        state.player[grp][k] = +Math.min(cap, state.player[grp][k] + delta).toFixed(1);
+      }
+    }
+    if (outcome.fameDelta) addFame(state.player, outcome.fameDelta);
+    optsWrap.hidden = true;
+    liveStageWrap.hidden = true;
+    resultBox.hidden = false;
+    resultBox.innerHTML = `<div style="font-weight:800; color:${outcome.success ? "var(--good)" : "var(--bad)"}">${outcome.headline}</div><div class="small muted" style="margin-top:4px">${outcome.playByPlay}</div>`;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "primary";
+    closeBtn.style.cssText = "width:100%; margin-top:8px;";
+    closeBtn.textContent = isKo ? "계속" : "Continue";
+    closeBtn.addEventListener("click", () => {
+      state.pendingClutch = null;
+      if (dialog.open && typeof dialog.close === "function") dialog.close("done");
+      dialog.remove();
+      saveGame();
+      route("weekly");
+    });
+    resultBox.appendChild(closeBtn);
+  };
+
+  const liveBtn = document.createElement("button");
+  liveBtn.type = "button";
+  liveBtn.id = "clutch-play-live-btn";
+  liveBtn.className = "primary";
+  liveBtn.style.cssText = "text-align:center; padding:9px 12px; font-weight:800;";
+  liveBtn.textContent = t("homerunDerby.directClutchBtn");
+  liveBtn.addEventListener("click", async () => {
+    optsWrap.hidden = true;
+    liveStageWrap.hidden = false;
+    liveStageWrap.innerHTML = "";
+    const duelMode = scen.role === "pitcher" ? "pit" : "bat";
+    const scene = createPOVScene(duelMode, {
+      player: state.player,
+      showOuts: true,
+      showInlineControls: true,
+    });
+    liveStageWrap.appendChild(scene.el);
+    const paRes = await runInteractiveAtBat({
+      scene,
+      mode: duelMode,
+      player: state.player,
+      initialBalls: 0,
+      initialStrikes: 0,
+      outs: scen.outs ?? 0,
+      showOuts: true,
+      showInlineControls: true,
+      allowQuickSkip: true,
+      autoFallbackResult: scen.role === "pitcher" ? "K" : "1B",
+    });
+    scene.destroy();
+    const outType = paRes.outcomeType || "OUT";
+    const isPitcher = duelMode === "pit";
+    const success = isPitcher
+      ? (outType === "K" || outType === "OUT")
+      : (outType === "HR" || outType === "3B" || outType === "2B" || outType === "1B" || outType === "BB");
+    const statDelta = {};
+    if (success) {
+      if (isPitcher) {
+        statDelta.mental = 2;
+        statDelta.control = 1.5;
+      } else {
+        statDelta.contact = 1.5;
+        if (outType === "HR" || outType === "2B" || outType === "3B") statDelta.power = 2;
+        if (outType === "BB") statDelta.eye = 2;
+      }
+    } else {
+      statDelta.mental = 0.5;
+    }
+    const headline = isKo
+      ? (success ? (scen.heroHeadlineKo || scen.titleKo) : (scen.failHeadlineKo || scen.titleKo))
+      : `${scen.titleEn || "Clutch Showdown"}: ${success ? "CLUTCH HERO" : "HEARTBREAK"} (${outType})`;
+    const playByPlay = isKo
+      ? `직접 승부 결과 [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown}구)`
+      : `Live Duel Result [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown} pitches)`;
+    const audioCue = success
+      ? (outType === "HR" ? "hrFanfare" : isPitcher ? "strikeoutSiren" : "batCrack")
+      : (outType === "K" ? "strikeoutSiren" : "brokenBat");
+    applyClutchOutcomeAndShow({
+      success,
+      outcomeType: outType,
+      statDelta,
+      fameDelta: success ? 8 : -1,
+      audioCue,
+      headline,
+      playByPlay,
+    });
+  });
+  optsWrap.appendChild(liveBtn);
 
   for (const opt of scen.tacticalOptions) {
     const btn = document.createElement("button");
@@ -430,38 +535,13 @@ function showClutchModalIfNeeded(route) {
     btn.textContent = isKo ? `${opt.labelKo} — ${opt.riskDescKo}` : `${opt.styleKey.replace(/_/g, " ").toUpperCase()} (${Math.round((opt.baseSuccessProb || 0.35) * 100)}% base)`;
     btn.addEventListener("click", () => {
       const outcome = resolveClutchDecision(scen, opt.id, state.player, rival, Math.random, isKo ? "ko" : "en");
-      sfx("clutchHeartbeatStop");
-      sfx(outcome.audioCue);
-      for (const [k, delta] of Object.entries(outcome.statDelta || {})) {
-        const grp = BATTER_STATS.includes(k) ? "batter" : PITCHER_STATS.includes(k) ? "pitcher" : null;
-        if (grp && state.player[grp]?.[k] != null) {
-          const cap = getPlayerStatCap(state.player, k);
-          state.player[grp][k] = +Math.min(cap, state.player[grp][k] + delta).toFixed(1);
-        }
-      }
-      if (outcome.fameDelta) addFame(state.player, outcome.fameDelta);
-      optsWrap.hidden = true;
-      resultBox.hidden = false;
-      resultBox.innerHTML = `<div style="font-weight:800; color:${outcome.success ? "var(--good)" : "var(--bad)"}">${outcome.headline}</div><div class="small muted" style="margin-top:4px">${outcome.playByPlay}</div>`;
-
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.className = "primary";
-      closeBtn.style.cssText = "width:100%; margin-top:8px;";
-      closeBtn.textContent = isKo ? "계속" : "Continue";
-      closeBtn.addEventListener("click", () => {
-        state.pendingClutch = null;
-        if (dialog.open && typeof dialog.close === "function") dialog.close("done");
-        dialog.remove();
-        saveGame();
-        route("weekly");
-      });
-      resultBox.appendChild(closeBtn);
+      applyClutchOutcomeAndShow(outcome);
     });
     optsWrap.appendChild(btn);
   }
 
   dialog.appendChild(optsWrap);
+  dialog.appendChild(liveStageWrap);
   dialog.appendChild(resultBox);
   dialog.addEventListener("cancel", () => {
     sfx("clutchHeartbeatStop");
@@ -501,6 +581,7 @@ function showFinalModalIfNeeded(route) {
     }
     state.pendingFinal = null;
     saveGame();
+    if (state.season?.finished) route("weekly");
     return;
   }
 
@@ -2805,6 +2886,16 @@ function renderSeasonEnd(root, route) {
   summary.textContent = `${s.games} ${t("weekly.statG")} · ${t("weekly.statBa")} ${ba} · ${s.hr} ${t("weekly.statHr")} · ${t("weekly.statEra")} ${era}`
     + (team ? ` · ${t("weekly.teamRecordVal", { w: team.record.w, l: team.record.l })}` : "");
   headerPanel.appendChild(summary);
+
+  const careerPanel = document.createElement("section");
+  careerPanel.className = "panel";
+  careerPanel.style.padding = "10px 12px";
+  const chTitle = document.createElement("h3");
+  chTitle.style.cssText = "margin:0 0 6px; font-size:13px;";
+  chTitle.textContent = t("weekly.careerHigh");
+  careerPanel.appendChild(chTitle);
+  careerPanel.appendChild(renderCareerHighGrid(player));
+
   const endGrid = document.createElement("div");
   endGrid.className = "season-end-grid";
   const endLeft = document.createElement("div");
@@ -4172,17 +4263,14 @@ function autoRunPostseason(ps) {
 }
 
 // announce → result 반복 (라운드별). 우승 시 다음 라운드, 패배 시 종료.
-let _postseasonModalShown = false;
 function showPostseasonModalIfNeeded(route) {
   const ps = state.pendingPostseason;
-  if (!ps || _postseasonModalShown) return;
-  _postseasonModalShown = true;
+  if (!ps || document.querySelector("[data-modal='postseason']")) return;
 
   // skipFinalsModal ON → 모든 시리즈/라운드 자동 시뮬 + 보상 적용 후 모달 없이 종료.
   if (state.settings?.skipFinalsModal) {
     autoRunPostseason(ps);
     state.pendingPostseason = null;
-    _postseasonModalShown = false;
     saveGame();
     route("weekly");
     return;
@@ -4193,6 +4281,7 @@ function showPostseasonModalIfNeeded(route) {
 
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
+  backdrop.dataset.modal = "postseason";
   const dialog = document.createElement("div");
   dialog.className = "modal-dialog";
   dialog.style.position = "relative";
@@ -4374,7 +4463,6 @@ function showPostseasonModalIfNeeded(route) {
           e.preventDefault();
           pushPostseasonRecord(state.player, ps.stage, ps.round, myWonSeries && isFinalRound);
           state.pendingPostseason = null;
-          _postseasonModalShown = false;
           saveGame();
           backdrop.remove();
           route("weekly");
