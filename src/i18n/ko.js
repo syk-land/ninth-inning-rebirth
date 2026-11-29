@@ -1105,4 +1105,17 @@ export const ko = {
     titleWithTeamGrade: "{name} — {team} {grade}학년",
     titleWithTeamLevel: "{name} — {team} {level}",
   },
+
+  v2: {
+    dreamClub: "드림 구단",
+    retiredPlaque: "구단 영구결번 동판 헌액",
+    shareCard: "은퇴 기념 카드 저장 (1200x630)",
+    weeklyChallenge: "이번 주 약팀 챌린지",
+    careerShop: "구단 상점 (40종)",
+    clutchModal: "9회말 클러치 승부",
+    applySangmu: "상무 조기입대",
+    absReady: "ABS 대기 중",
+    mediaWire: "구단 뉴스 & 팬 반응",
+    successHeir: "전설의 등번호 #{num} 계승 확정!",
+  },
 };

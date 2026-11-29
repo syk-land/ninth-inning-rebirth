@@ -3,7 +3,7 @@
 // i18n: 사용자 표시 문자열은 모두 t() 호출.
 // 캐릭터 이름은 사용자 입력 그대로 저장 (locale 토글해도 변경되지 않음).
 
-import { state, hasSave, loadGame, deleteSave, saveGame, resetState, resetAllData, getLocalSavedAt } from "../state.js";
+import { state, hasSave, loadGame, deleteSave, saveGame, resetState, resetAllData, getLocalSavedAt, pushToast } from "../state.js";
 import { createPlayer, TALENTS } from "../systems/player.js";
 import { startHighSchoolCareer } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
@@ -20,6 +20,8 @@ import { resetWeeklyCarousel } from "./weekly.js";
 import { getKboFanClubs, getClubById } from "../data/teams.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
 import { ensureRunRivals } from "../systems/rivals.js";
+import { getWeeklyChallengeConfig } from "../systems/shareAndChallenge.js";
+import { checkSameNumberSuccession, applySameNumberSuccession } from "../systems/hallOfFame.js";
 
 // 신규 게임 입력 상태 (라이브 갱신용)
 // talents: 회귀 talentSlots 확장 시 추가 슬롯 키 — 첫번째는 draft.talent, 그 외는 talents[1..N].
@@ -244,6 +246,7 @@ function renderStartButtons(route) {
     startPanel.appendChild(quickBtn);
 
     const customBtn = button(t("menu.customCreateBtn"), "", () => { sfx("click"); route("menu"); });
+    customBtn.id = "custom-create-btn";
     customBtn.style.cssText = "width:100%; padding:10px; font-size:13px;";
     startPanel.appendChild(customBtn);
   }
@@ -255,6 +258,33 @@ function renderStartButtons(route) {
   });
   derbyBtn.style.cssText = "width:100%; padding:11px; font-size:14px; font-weight:700; margin-top:8px;";
   startPanel.appendChild(derbyBtn);
+
+  const wkCfg = getWeeklyChallengeConfig();
+  const challengeBtn = button(`${t("v2.weeklyChallenge")}: ${getLocale() === "ko" ? wkCfg.titleKo : wkCfg.titleEn}`, "", () => {
+    sfx("good");
+    const name = randomName(getLocale());
+    resetState();
+    state.player = createPlayer({
+      name,
+      talent: wkCfg.role === "pitcher" ? "fireball" : wkCfg.role === "batter" ? "power" : "all_round",
+      favoriteClubId: wkCfg.clubId,
+      jerseyNumber: wkCfg.jersey,
+      archetype: wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way",
+    });
+    state.player.challengeThemeId = wkCfg.id;
+    state.player.challengeWeekKey = wkCfg.isoWeekKey;
+    startHighSchoolCareer(name, state.player.talent, null);
+    ensureRunRivals(state);
+    state.gameDate = createGameDate();
+    state.autoMode = "two_way";
+    state.paused = true;
+    resetWeeklyCarousel();
+    saveGame();
+    route("weekly");
+  });
+  challengeBtn.id = "weekly-challenge-btn";
+  challengeBtn.style.cssText = "width:100%; padding:9px; font-size:12px; font-weight:700; margin-top:6px;";
+  startPanel.appendChild(challengeBtn);
 
   return startPanel;
 }
@@ -766,6 +796,11 @@ function renderCreatePanel(route) {
     });
     startHighSchoolCareer(name, draft.talent, null);
     ensureRunRivals(state);
+    const heirPlaque = checkSameNumberSuccession(state.player, state.regression);
+    if (heirPlaque) {
+      applySameNumberSuccession(state.player, heirPlaque);
+      pushToast(t("v2.successHeir", { num: state.player.jerseyNumber }), "good");
+    }
     state.gameDate = createGameDate();
     state.autoMode = "two_way";
     state.paused = true;
@@ -794,11 +829,12 @@ function renderDreamClubSelector() {
   grid.className = "club-grid";
 
   for (const club of clubs) {
+    const cid = club.clubId ?? club.id;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "club-chip";
-    btn.dataset.clubId = club.id;
-    btn.setAttribute("aria-pressed", String(draft.favoriteClubId === club.id));
+    btn.dataset.clubId = cid;
+    btn.setAttribute("aria-pressed", String(draft.favoriteClubId === cid));
 
     const sw = document.createElement("span");
     sw.className = "club-swatch";
@@ -808,14 +844,14 @@ function renderDreamClubSelector() {
     txt.style.overflow = "hidden";
     txt.style.textOverflow = "ellipsis";
     txt.style.whiteSpace = "nowrap";
-    txt.textContent = isKo ? club.nameKo : club.nameEn;
+    txt.textContent = isKo ? (club.nameKo || club.name) : (club.nameEn || club.name);
 
     btn.appendChild(sw);
     btn.appendChild(txt);
     btn.addEventListener("click", () => {
-      draft.favoriteClubId = club.id;
+      draft.favoriteClubId = cid;
       for (const b of grid.children) {
-        b.setAttribute("aria-pressed", String(b.dataset.clubId === club.id));
+        b.setAttribute("aria-pressed", String(b.dataset.clubId === cid));
       }
       sfx("click");
       refreshPreview();

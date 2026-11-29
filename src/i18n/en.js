@@ -1099,4 +1099,17 @@ export const en = {
     titleWithTeamGrade: "{name} — {team} Year {grade}",
     titleWithTeamLevel: "{name} — {team} {level}",
   },
+
+  v2: {
+    dreamClub: "Dream KBO Club",
+    retiredPlaque: "Club Retired Number Plaque",
+    shareCard: "Download Career Share Card (1200x630)",
+    weeklyChallenge: "Weekly Underdog Challenge",
+    careerShop: "Career Shop (40 Items)",
+    clutchModal: "9th-Inning Clutch Showdown",
+    applySangmu: "Apply Sangmu Early",
+    absReady: "ABS Zone Ready",
+    mediaWire: "Clubhouse Wire & Fan Buzz",
+    successHeir: "Inherited Retired Legend Number #{num}!",
+  },
 };

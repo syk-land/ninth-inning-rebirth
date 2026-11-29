@@ -38,8 +38,10 @@ import { getTeamPool } from "../data/teams.js";
 import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "../systems/military.js";
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
 import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket } from "../systems/seasonEvents.js";
-import { computeHallOfFameScore, hofRank } from "../systems/hallOfFame.js";
-import { recordRun, loadRegressionMeta, unlockItem } from "../systems/regression.js";
+import { computeHallOfFameScore, hofRank, inductClubRetiredNumber } from "../systems/hallOfFame.js";
+import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem } from "../systems/regression.js";
+import { generateChallengeProofCode, renderRetirementShareCard, exportOrShareCareerCard } from "../systems/shareAndChallenge.js";
+import { getCardTierSpec } from "../render/playerCard.js";
 import { saveToCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser } from "../cloud/auth.js";
 import { saveSettings } from "../systems/settings.js";
@@ -3386,8 +3388,14 @@ function renderCareerEndedPanel(route) {
 
   // 회귀 점수 적립 — 캐릭터당 1회. recordRun 이 멱등이 아니므로 player 플래그로 가드.
   if (!state.regression) loadRegressionMeta();
+  let retiredRes = null;
   if (!state.player.regressionScored) {
     recordRun(hof.total);
+    retiredRes = inductClubRetiredNumber(state.player, state.player.careerHistory, state.regression);
+    if (retiredRes?.inducted && !retiredRes.duplicate && retiredRes.bonusPts > 0) {
+      addBalance(retiredRes.bonusPts);
+      saveRegressionMeta();
+    }
     state.player.regressionScored = true;
     // 명예의 전당 헌액 시 회귀 도전과제 해금. rank === "hof" 만 (300+ 점수).
     if (rank === "hof") {
@@ -3441,7 +3449,60 @@ function renderCareerEndedPanel(route) {
   regressionBox.appendChild(balLine);
   panel.appendChild(regressionBox);
 
-  // ☁️ 클라우드 저장 — Google 로그인(비익명)일 때만 노출 (익명 uid 는 기기 종속이라 동기화 불가).
+  // V2: Club Retired Number Plaque + 1200x630 Share Card preview & PNG export
+  if (state.player.isRetiredNumberInducted || retiredRes?.inducted) {
+    const plaqueBadge = document.createElement("div");
+    plaqueBadge.className = "panel";
+    plaqueBadge.style.cssText = "border:2px solid #facc15; background:rgba(250,204,21,0.12); padding:8px; margin-bottom:10px; text-align:center; font-weight:800; color:#fde047;";
+    plaqueBadge.textContent = `${t("v2.retiredPlaque")} · #${state.player.jerseyNumber ?? 7}`;
+    panel.appendChild(plaqueBadge);
+  }
+
+  const cs = state.player.careerStats ?? {};
+  const club = getClubById(state.player.clubId || state.player.favoriteClubId);
+  const db = getMasterDb();
+  const pal = club?.id ? db?.visuals?.palettesByClubId?.[club.id] : null;
+  const spec = getCardTierSpec(state.player, db);
+  const shareSummary = {
+    playerName: state.player.name,
+    clubId: club?.id || state.player.clubId || "kbo_gwangju",
+    clubNameKo: club?.nameKo || state.player.teamName,
+    clubNameEn: club?.nameEn || state.player.teamName,
+    jerseyNumber: state.player.jerseyNumber ?? 7,
+    cardTier: spec.tier,
+    runNumber: state.regression?.runCount ?? 1,
+    careerYears: (state.player.careerHistory ?? []).length || 1,
+    totalWar: +Math.max(0, (hof.total || 0) / 5).toFixed(1),
+    peakOvr: Math.round(overallScore(state.player)),
+    hits: cs.h ?? 0,
+    hr: cs.hr ?? 0,
+    wins: cs.w ?? 0,
+    strikeouts: cs.pK ?? 0,
+    kboRings: (state.player.championships ?? []).filter((c) => c.stage !== "mlb").length,
+    wsRings: (state.player.championships ?? []).filter((c) => c.stage === "mlb").length,
+    mvpCount: (state.player.awards ?? []).filter((a) => /mvp/i.test(String(a.key ?? a))).length,
+    isRetiredNumber: Boolean(state.player.isRetiredNumberInducted || retiredRes?.inducted),
+    earnedRebirthPts: (hof.total ?? 0) + (retiredRes?.bonusPts ?? 0),
+  };
+  shareSummary.proofCode = generateChallengeProofCode(shareSummary);
+
+  const shareCanvas = document.createElement("canvas");
+  shareCanvas.id = "retirement-share-canvas";
+  shareCanvas.style.cssText = "width:100%; height:auto; aspect-ratio:1200 / 630; border-radius:8px; border:1px solid var(--border); margin-bottom:8px;";
+  renderRetirementShareCard(shareCanvas, shareSummary, pal || {}, getLocale());
+  panel.appendChild(shareCanvas);
+
+  const shareBtn = document.createElement("button");
+  shareBtn.type = "button";
+  shareBtn.id = "download-share-card-btn";
+  shareBtn.textContent = t("v2.shareCard");
+  shareBtn.style.cssText = "width:100%; padding:10px; margin-bottom:10px;";
+  shareBtn.addEventListener("click", () => {
+    exportOrShareCareerCard(shareCanvas).catch(() => {});
+  });
+  panel.appendChild(shareBtn);
+
+  // Cloud save - shown only for non-anonymous Google sign-in.
   // 은퇴 시점 = 캐릭터 종료 + 회귀 메타 적립. 영구 메타 보호 위해 cloud 백업이 유용.
   if (isSignedIn() && !isAnonymousUser()) {
     const cloudBtn = document.createElement("button");

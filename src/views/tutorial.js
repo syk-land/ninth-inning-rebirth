@@ -1,47 +1,45 @@
-// 9th Inning Career Sim - Kairosoft-Style Spotlight Tutorial (KO/EN auto-sync)
+// 9th Inning Rebirth v2.0 - Spotlight 3-Step Tutorial (EN/KO auto-sync, prefers-reduced-motion safe)
 (function () {
-  const STORAGE_KEY = "ninth_inning_tutorial_seen_v1";
+  const STORAGE_KEY = "ninth_inning_tutorial_seen_v2";
 
   function isKo() {
     try {
-      const saved = localStorage.getItem("locale") || localStorage.getItem("ninth_locale") || "";
+      const saved = localStorage.getItem("ninthinning.locale.v1") || localStorage.getItem("locale") || "";
       if (saved === "ko") return true;
       if (saved === "en") return false;
-      const btn = document.querySelector(".locale-toggle");
-      if (btn && btn.textContent && btn.textContent.includes("EN")) return true;
+      const lang = document.documentElement.getAttribute("lang");
+      if (lang === "ko") return true;
+      if (lang === "en") return false;
     } catch {}
-    return /^ko\b/i.test(navigator.language || "");
+    return false;
   }
 
   function getSteps() {
     if (isKo()) {
       return [
         {
-          title: "1. 주간 스케줄 & 야구부 특훈",
-          img: "assets/img/field-practice.webp",
-          body: "매주 훈련·경기·휴식을 조합해 투수/타자 능력치를 키우세요. 컨디션과 체력을 관리하면 부상을 막고 성장 효율이 올라갑니다.",
-          hint: "그라운드에 흘린 땀방울이 기적을 만든다...",
-          target: ".kairo-stage-card",
-          cta: "다음 →",
+          title: "1. 드림 구단 & 진화하는 6등급 카드",
+          img: "assets/img/event-draft.webp",
+          body: "KBO 10개 오마주 드림 구단과 등번호, 아키타입을 고르세요. OVR 상승과 MVP 수상에 따라 노말에서 시그니처 카드까지 진화합니다.",
+          hint: "전생의 등번호를 계승하면 구단 신뢰와 명성 보너스를 얻습니다.",
+          cta: "다음",
           skip: "건너뛰기",
           prev: "이전",
         },
         {
-          title: "2. 실시간 경기 중계 & 결승전",
+          title: "2. 3단 스타디움 · ABS · 구단 상점",
           img: "assets/img/field-stadium.webp",
-          body: "경기 주간과 토너먼트 결승에서는 16-bit 야구장 라이브 중계가 펼쳐집니다. 배속 버튼(0.5x~4x)으로 원하는 템포로 관전하세요.",
-          hint: "9회말 2아웃, 타석에 들어설 시간이다...",
-          target: null,
-          cta: "다음 →",
+          body: "실시간 16-bit 구장과 ABS 스트라이크 탄착군, 팬 커뮤니티 피드를 확인하며 훈련과 휴식을 배분하세요. 상점(40종) 장비와 상무 조기입대 전략도 활용하세요.",
+          hint: "병역 복무 시즌은 FA 등록 일수에 산입되지 않습니다.",
+          cta: "다음",
           skip: "건너뛰기",
           prev: "이전",
         },
         {
-          title: "3. 드래프트 · MLB · 명예의 전당",
-          img: "assets/img/event-champion.webp",
-          body: "고교 우승과 프로 드래프트, FA 계약, 국제대회를 거쳐 최종 목표인 명예의 전당(HOF) 영구결번에 도전하세요!",
-          hint: "전설의 등번호를 야구 역사에 새겨라.",
-          target: null,
+          title: "3. 9회말 클러치 · 숙적 설욕 · 영구결번",
+          img: "assets/img/event-hof.webp",
+          body: "접전 9회말 4택 클러치 승부를 직접 지휘하고, 이전 회차에 내 연속 기록을 끊은 숙적에게 설욕하세요. 은퇴 시 구단 영구결번 동판과 1200x630 기념 카드를 남길 수 있습니다!",
+          hint: "전설의 등번호를 다음 회차로 이어가세요.",
           cta: "플레이볼!",
           skip: "건너뛰기",
           prev: "이전",
@@ -50,31 +48,28 @@
     }
     return [
       {
-        title: "1. Weekly Schedule & Club Drills",
-        img: "assets/img/field-practice.webp",
-        body: "Balance Training, Matches, and Rest each week to build your pitcher or batter stats. Keep stamina high to prevent injuries and maximize growth.",
-        hint: "Every drop of sweat on the practice dirt counts...",
-        target: ".kairo-stage-card",
-        cta: "Next →",
+        title: "1. Dream Club & 6-Tier Evolvable Card",
+        img: "assets/img/event-draft.webp",
+        body: "Pick your dream KBO homage club, jersey number, and player archetype. Evolve your card from Normal all the way to Hologram Signature!",
+        hint: "Reusing a retired legend number unlocks special club trust bonuses.",
+        cta: "Next",
         skip: "Skip",
         prev: "Prev",
       },
       {
-        title: "2. Live 16-Bit Match & Finals",
+        title: "2. Live Stadium, ABS Zone & Career Shop",
         img: "assets/img/field-stadium.webp",
-        body: "Watch live 16-bit stadium play-by-play and tournament finals with pitcher/batter POV action. Adjust playback speed (0.5x–4x) anytime.",
-        hint: "Bottom of the 9th, two outs. Step up to the plate...",
-        target: null,
-        cta: "Next →",
+        body: "Track live pitch locations on the KBO ABS Zone HUD, read clubhouse media buzz, upgrade gear across 40 shop items, or apply for Sangmu duty.",
+        hint: "Balance stamina and pitch clock pressure every week.",
+        cta: "Next",
         skip: "Skip",
         prev: "Prev",
       },
       {
-        title: "3. Draft, FA & Hall of Fame",
-        img: "assets/img/event-champion.webp",
-        body: "Win high school championships, enter the Pro Draft, negotiate FA contracts, and chase the ultimate goal: Hall of Fame immortality!",
-        hint: "Carve your jersey number into baseball history.",
-        target: null,
+        title: "3. 9th-Inning Clutch, Rivals & Retired Plaques",
+        img: "assets/img/event-hof.webp",
+        body: "Call critical 4-option clutch plays, settle cross-run grudges against 150 named rivals, and immortalize your jersey in club history with a 1200x630 share card!",
+        hint: "Step into the box and rewrite your legacy.",
         cta: "Play Ball!",
         skip: "Skip",
         prev: "Prev",
@@ -87,10 +82,8 @@
     const st = document.createElement("style");
     st.id = "kairo-tut-style";
     st.textContent = `
-      .kairo-tut-help-btn{position:fixed;right:12px;bottom:52px;z-index:9990;width:34px;height:34px;border-radius:8px;border:2px solid #4a3321;background:#ffe259;color:#3b2412;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #4a3321;display:flex;align-items:center;justify-content:center}
-      .kairo-tut-help-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4a3321}
-      .kairo-tut-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(20,38,18,.74);display:flex;align-items:center;justify-content:center;padding:16px}
-      .kairo-tut-card{width:100%;max-width:340px;background:#fff9ea;border:3px solid #4a3321;border-radius:10px;padding:14px;color:#2f1f14;box-shadow:0 5px 0 #4a3321,0 12px 28px rgba(0,0,0,.45);animation:kTutFloat 2.4s ease-in-out infinite}
+      .kairo-tut-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(4,9,18,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+      .kairo-tut-card{width:100%;max-width:380px;background:#fff9ea;border:3px solid #4a3321;border-radius:10px;padding:14px;color:#2f1f14;box-shadow:0 5px 0 #4a3321,0 12px 28px rgba(0,0,0,.45)}
       .kairo-tut-img{width:100%;height:132px;object-fit:cover;border-radius:6px;border:2px solid #4a3321;margin-bottom:10px;image-rendering:pixelated}
       .kairo-tut-title{font-size:15px;font-weight:900;color:#1d522b;margin:0 0 6px;border-bottom:2px dashed #d6c39c;padding-bottom:5px}
       .kairo-tut-body{font-size:13px;line-height:1.5;color:#2f1f14;margin:0 0 8px}
@@ -117,22 +110,24 @@
     const bd = document.createElement("div");
     bd.id = "kairo-tut-backdrop";
     bd.className = "kairo-tut-backdrop";
+    bd.setAttribute("role", "dialog");
+    bd.setAttribute("aria-modal", "true");
     document.body.appendChild(bd);
 
     function render() {
       const step = STEPS[idx];
       bd.innerHTML = `
         <div class="kairo-tut-card">
-          <img class="kairo-tut-img" src="${step.img}" onerror="this.style.display='none'" alt="" />
+          <img class="kairo-tut-img" src="${step.img}" alt="" />
           <h3 class="kairo-tut-title">${step.title}</h3>
           <p class="kairo-tut-body">${step.body}</p>
           <p class="kairo-tut-hint">${step.hint}</p>
           <div class="kairo-tut-footer">
             <div class="kairo-tut-dots">${STEPS.map((_, i) => `<span class="kairo-tut-dot ${i === idx ? "active" : ""}"></span>`).join("")}</div>
             <div class="kairo-tut-btns">
-              <button class="kairo-tut-btn" data-act="skip">${step.skip}</button>
-              ${idx > 0 ? `<button class="kairo-tut-btn" data-act="prev">${step.prev}</button>` : ""}
-              <button class="kairo-tut-btn primary" data-act="next">${step.cta}</button>
+              <button type="button" class="kairo-tut-btn" data-act="skip">${step.skip}</button>
+              ${idx > 0 ? `<button type="button" class="kairo-tut-btn" data-act="prev">${step.prev}</button>` : ""}
+              <button type="button" class="kairo-tut-btn primary" data-act="next">${step.cta}</button>
             </div>
           </div>
         </div>
@@ -155,18 +150,13 @@
 
   function init() {
     injectStyles();
-    if (!document.getElementById("kairo-tut-help-btn")) {
-      const btn = document.createElement("button");
-      btn.id = "kairo-tut-help-btn";
-      btn.className = "kairo-tut-help-btn";
-      btn.title = "Tutorial / Guide";
-      btn.textContent = "?";
-      btn.onclick = () => openTutorial(0);
-      document.body.appendChild(btn);
+    const topHelpBtn = document.getElementById("tutorial-help-btn");
+    if (topHelpBtn) {
+      topHelpBtn.addEventListener("click", () => openTutorial(0));
     }
     try {
       if (!localStorage.getItem(STORAGE_KEY)) {
-        setTimeout(() => openTutorial(0), 500);
+        setTimeout(() => openTutorial(0), 400);
       }
     } catch {}
   }
