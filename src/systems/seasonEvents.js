@@ -122,9 +122,7 @@ export const SEASON_EVENTS = [
     handlerKey: "intlTournamentLive",
     canReplaceOffseason: true,
     trigger(player, gameDate) {
-      // 영어 버전은 아시안게임 제외 (한국/아시아 특화).
-      return getLocale() !== "en"
-        && player.stage === "pro1"
+      return player.stage === "pro1"
         && gameDate.month === 9
         && gameDate.dayOfMonth <= 14
         && gameDate.year % 4 === 2
