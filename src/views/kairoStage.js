@@ -3,9 +3,12 @@
 // particle/bubble caps, prefers-reduced-motion support, and real stat/match burst feedback.
 
 import { sfx } from "../assets/audio.js";
+import { getClubById } from "../data/teams.js";
 
 const NW = 320;
 const NH = 152;
+const CW = 512;
+const CH = 256;
 const MAX_SPARKS = 48;
 const MAX_BUBBLES = 6;
 const MAX_RINGS = 6;
@@ -50,22 +53,27 @@ export function createKairoStage(player, league, season) {
   box.appendChild(hud);
 
   const canvas = document.createElement("canvas");
-  canvas.className = "kairo-stage-canvas";
+  canvas.className = "kairo-stage-canvas pixel-canvas";
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(NW * dpr);
-  canvas.height = Math.round(NH * dpr);
+  canvas.width = Math.round(CW * dpr);
+  canvas.height = Math.round(CH * dpr);
+  canvas.style.aspectRatio = "2 / 1";
   box.appendChild(canvas);
 
   const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(dpr * (CW / NW), 0, 0, dpr * (CH / NH), 0, 0);
   ctx.imageSmoothingEnabled = false;
 
+  const initClub = getClubById(player?.clubId);
   const st = {
     mode: "practice", // "game" | "practice" | "rest"
     label: "TRAINING",
     face: 1,
     isPitcher: false,
     hotStreak: false,
+    clubColors: initClub?.colors ?? { primary: "#1e6bd6", secondary: "#0f172a", accent: "#f5b942" },
+    stadiumType: initClub?.stadium?.type ?? "open_modern",
+    oppColors: { primary: "#d63b3b", secondary: "#1e293b", accent: "#facc15" },
     tick: 0,
     lastTs: 0,
     ball: { x: 160, y: 78, vx: 0, vy: 0, active: false, hit: false },
@@ -249,10 +257,27 @@ export function createKairoStage(player, league, season) {
     const bg = st.mode === "game" ? stadiumImg : practiceImg;
     if (bg && bg.complete && bg.naturalWidth > 0) {
       ctx.drawImage(bg, 0, 0, NW, NH);
+      if (st.mode === "game") {
+        // Club-specific stadium architectural accent banner along upper outfield fence
+        ctx.fillStyle = st.clubColors.primary || "#1d4ed8";
+        ctx.fillRect(0, 0, NW, 8);
+        ctx.fillStyle = st.clubColors.accent || "#facc15";
+        ctx.fillRect(0, 8, NW, 2);
+      }
     } else {
       for (let i = 0; i < 16; i++) {
         ctx.fillStyle = i % 2 === 0 ? "#58b84c" : "#4ca842";
         ctx.fillRect(0, i * 10, NW, 10);
+      }
+      if (st.stadiumType === "dome") {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.fillRect(0, 0, NW, 18);
+      } else if (st.stadiumType === "coastal") {
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(0, 0, NW, 14);
+      } else if (st.stadiumType === "open_octagon") {
+        ctx.fillStyle = st.clubColors.primary || "#1d4ed8";
+        ctx.fillRect(24, 6, NW - 48, 8);
       }
       ctx.fillStyle = "#d99b52";
       ctx.beginPath();
@@ -267,6 +292,10 @@ export function createKairoStage(player, league, season) {
     const reduced = prefersReducedMotion();
     const bounce = reduced ? 0 : Math.abs(Math.sin(st.tick * 0.16)) * 2.5;
     const stepPhase = Math.floor(st.tick / 10) % 2;
+    const myCap = st.clubColors?.primary || "#1e6bd6";
+    const myTrim = st.clubColors?.accent || "#f5b942";
+    const oppCap = st.oppColors?.primary || "#d63b3b";
+    const oppTrim = st.oppColors?.accent || "#f8fafc";
 
     if (st.mode === "game") {
       const px = 116;
@@ -283,9 +312,9 @@ export function createKairoStage(player, league, season) {
 
       drawKairoPlayer(px, py - bounce * 0.4, {
         flipX: false,
-        capColor: st.isPitcher ? "#1e6bd6" : "#d63b3b",
+        capColor: st.isPitcher ? myCap : oppCap,
         jerseyColor: "#ffffff",
-        trimColor: st.isPitcher ? "#1e6bd6" : "#d63b3b",
+        trimColor: st.isPitcher ? myTrim : oppTrim,
         role: "pitcher",
         phase: stepPhase,
         swing: false,
@@ -293,9 +322,9 @@ export function createKairoStage(player, league, season) {
       });
       drawKairoPlayer(bx, by - bounce * 0.5, {
         flipX: true,
-        capColor: st.isPitcher ? "#d63b3b" : "#1e6bd6",
+        capColor: st.isPitcher ? oppCap : myCap,
         jerseyColor: "#fffdf5",
-        trimColor: st.isPitcher ? "#d63b3b" : "#1e6bd6",
+        trimColor: st.isPitcher ? oppTrim : myTrim,
         role: "batter",
         phase: stepPhase,
         swing: swinging,
@@ -462,7 +491,12 @@ export function updateKairoStage(box, player, league, season) {
   if (!box || !box._kairoState) return;
   const st = box._kairoState;
   st.face = (player?.avatar?.face ?? 0) + 1;
-  st.isPitcher = player?.role === "pitcher";
+  st.isPitcher = player?.role === "pitcher" || (player?.archetype === "fireballer" || player?.archetype === "finesse_pit");
+  const myClub = getClubById(player?.clubId);
+  if (myClub) {
+    st.clubColors = myClub.colors ?? st.clubColors;
+    st.stadiumType = myClub.stadium?.type ?? st.stadiumType;
+  }
 
   const week = (season?.weekIndex ?? 0) + 1;
   const actions = season?.weekActions ?? [];

@@ -42,3 +42,24 @@ export const BGM = {
   menu: { src: "assets/audio/bgm-menu.wav", loop: true },   // 타이틀/메뉴 (차분)
   game: { src: "assets/audio/bgm-game.wav", loop: true },   // 경기(weekly) (경쾌)
 };
+
+export function getClubEmblemAsset(clubId = "kbo_gwangju") {
+  const safeId = String(clubId || "kbo_gwangju").replace(/[^a-zA-Z0-9_-]/g, "");
+  return `assets/img/emblems/${safeId}.webp`;
+}
+
+export function getStadiumAsset(stadiumType = "open_modern") {
+  const safeType = String(stadiumType || "open_modern").replace(/[^a-zA-Z0-9_-]/g, "");
+  return `assets/img/stadiums/stadium_${safeType}.webp`;
+}
+
+export function getArchetypeSpriteAsset(archetype = "slugger", pose = "fullbody_front") {
+  const arch = String(archetype || "slugger").replace(/[^a-zA-Z0-9_-]/g, "");
+  const p = String(pose || "fullbody_front").replace(/[^a-zA-Z0-9_-]/g, "");
+  return `assets/img/sprites/${arch}_${p}.webp`;
+}
+
+export function getIconAsset(iconKey = "trait_default") {
+  const safeKey = String(iconKey || "trait_default").replace(/[^a-zA-Z0-9_-]/g, "");
+  return `assets/img/icons/${safeKey}.webp`;
+}
