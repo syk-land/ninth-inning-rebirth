@@ -4,7 +4,8 @@
 import { state, pushLog } from "../state.js";
 import { createLeague, ageUpLeague } from "./league.js";
 import { createSeason } from "./week.js";
-import { getTeamPool } from "../data/teams.js";
+import { getTeamPool, getClubById, findClubByTeamName } from "../data/teams.js";
+import { localizedField } from "../data/dataLoader.js";
 import { t, getLocale } from "../i18n/index.js";
 import { resetGameDateForNewSeason } from "./tick.js";
 import { overallScore, addFame, nationalTeamRating } from "./player.js";
@@ -12,15 +13,17 @@ import { effectAdd } from "./traitEffects.js";
 
 export function startHighSchoolCareer(playerName, talent, schoolName) {
   // 학교가 명시 안되면 현재 locale의 고교 풀에서 무작위 배정
-  if (!schoolName) {
-    const pool = getTeamPool("high", getLocale());
-    schoolName = pool[Math.floor(Math.random() * pool.length)].name;
+  const pool = getTeamPool("high", getLocale());
+  let picked = pool.find((tm) => tm.name === schoolName || tm.clubId === schoolName);
+  if (!picked && pool.length > 0) {
+    picked = pool[Math.floor(Math.random() * pool.length)];
   }
-  state.player.teamName = schoolName;
+  state.player.teamName = picked?.name ?? schoolName;
+  state.player.clubId = picked?.clubId ?? null;
   state.player.stage = "high";
-  state.league = createLeague("high", schoolName);
+  state.league = createLeague("high", state.player.teamName, { player: state.player });
   state.season = createSeason("high");
-  pushLog({ msg: t("log.careerStart", { school: schoolName }), kind: "good" });
+  pushLog({ msg: t("log.careerStart", { school: state.player.teamName }), kind: "good" });
 }
 
 // 시즌 종료 후 다음 시즌 시작 (Phase 1: 고교 내에서만)
@@ -44,17 +47,20 @@ export function transitionAfterSeason() {
     return { awaitingPath: true };
   }
 
-  // 콜업 체크 (KBO 2군 → 1군 / MLB 마이너 각 단계 → 다음 단계)
+  // 콜업 체크 (KBO 2군/상무 → 1군 / MLB 마이너 각 단계 → 다음 단계)
   const promotion = checkPromotion(player);
   if (promotion) {
     const fromStage = player.stage;
     const pool = getTeamPool(promotion, getLocale());
     player.stage = promotion;
-    player.teamName = teamForStageKeeping(pool, player);   // 같은 구단 풀이면 팀 유지 (2군→1군 등)
+    const keepClub = teamForStageKeeping(pool, player);
+    player.teamName = keepClub.name;
+    player.clubId = keepClub.parentClubId ?? keepClub.clubId ?? player.clubId;
+    player.isDevelopmental = false;
     player.gamesSinceLastPitch = 99;
     player.injury = null;
     resetGameDateForNewSeason(state.gameDate);
-    state.league = createLeague(promotion, player.teamName);
+    state.league = createLeague(promotion, player.teamName, { player });
     state.season = createSeason(promotion);
     pushLog({
       msg: t("log.promoted", { stage: t("stage." + promotion), team: player.teamName }),
@@ -69,11 +75,13 @@ export function transitionAfterSeason() {
     const fromStage = player.stage;
     const pool = getTeamPool(demotion, getLocale());
     player.stage = demotion;
-    player.teamName = teamForStageKeeping(pool, player);   // 같은 구단 풀이면 팀 유지 (1군→2군 등)
+    const keepClub = teamForStageKeeping(pool, player);
+    player.teamName = keepClub.name;
+    player.clubId = keepClub.parentClubId ?? keepClub.clubId ?? player.clubId;
     player.gamesSinceLastPitch = 99;
     player.injury = null;
     resetGameDateForNewSeason(state.gameDate);
-    state.league = createLeague(demotion, player.teamName);
+    state.league = createLeague(demotion, player.teamName, { player });
     state.season = createSeason(demotion);
     pushLog({
       msg: t("log.demoted", { stage: t("stage." + demotion), team: player.teamName }),
@@ -151,84 +159,145 @@ export function teamFame(team) {
 
 export function getMLBOffers(player) {
   const score = nationalTeamRating(player);
-  if (score < 110) return [];                       // 자격 — 역할기반 rating 110+
+  const isKbo = player?.stage === "pro1" || player?.stage === "pro2";
+  // KBO 포스팅/FA 경로는 KBO 7시즌+ & rating 165+, 아마추어 직행은 다회차 초인급(210+)만 허용.
+  if (isKbo) {
+    if ((player.kboSeasons ?? 0) < 7 && (player.kboQualifiedSeasons ?? 0) < 7) return [];
+    if (score < 165) return [];
+  } else if (score < 210) {
+    return [];
+  }
   const pool = getTeamPool("mlb", getLocale());
   if (!pool || pool.length === 0) return [];
-  // 팀 명성 > 주인공 명성이면 오퍼 안 함(콧대 높은 명문은 무명을 안 부름).
   const pfame = player.fame ?? 0;
-  const sorted = [...pool].filter(t => teamFame(t) <= pfame).sort((a, b) => b.strength - a.strength);
-  if (sorted.length === 0) return [];
-  // 풀 크기에 비례한 구간 (MLB 풀이 작아도 동작) — rating 높을수록 상위팀.
+  const eligible = pool.filter(t => teamFame(t) <= pfame);
+  const basePool = eligible.length > 0 ? eligible : pool.slice(-6);
+  const sorted = [...basePool].sort((a, b) => b.strength - a.strength);
   const n = sorted.length;
-  if (score >= 165) return pickRandom(sorted.slice(0, Math.max(1, Math.ceil(n * 0.4))), 3);  // 상위권 강팀
-  if (score >= 145) return pickRandom(sorted.slice(0, Math.max(1, Math.ceil(n * 0.6))), 3);
-  if (score >= 128) return pickRandom(sorted.slice(Math.floor(n * 0.3)), 2);                 // 중위권
-  return pickRandom(sorted.slice(Math.floor(n * 0.5)), 1);                                   // 하위권 1팀
+  if (score >= 245) return pickRandom(sorted.slice(0, Math.max(1, Math.ceil(n * 0.4))), 3);
+  if (score >= 205) return pickRandom(sorted.slice(0, Math.max(1, Math.ceil(n * 0.6))), 3);
+  if (score >= 180) return pickRandom(sorted.slice(Math.floor(n * 0.3)), 2);
+  return pickRandom(sorted.slice(Math.floor(n * 0.5)), 1);
 }
 
-// KBO→MLB 도전 자격 (실제 규정 모델):
-//   해외 FA(9시즌+): 자유계약으로 MLB 직행 가능(구단 동의 불필요).
-//   포스팅(7~8시즌): 구단 포스팅으로 도전(구단 동의는 단순화 — 항상 허용). 실력(getMLBOffers)에 따라 관심 구단.
-//   KBO 1군(pro1) 에서만. offers 비면(저실력) 관심 구단 없음 → 도전 불가.
-//   서비스 연수: player.kboSeasons (advanceToNextSeason 에서 KBO 시즌마다 누적).
 export const MLB_POSTING_SEASONS = 7;
-export const MLB_FA_SEASONS = 9;
+export const MLB_FA_SEASONS = 8;
 export function checkMLBChallenge(player) {
   if (!player || player.stage !== "pro1") return null;
-  // +1: 방금 끝난 시즌은 휴식기 후 advanceToNextSeason 에서 kboSeasons 에 더해진다. 이 체크는 그 전에
-  // 일어나므로 방금 끝난 시즌을 포함해 판정(7시즌째 휴식기에 포스팅, 9시즌째에 해외FA).
   const seasons = (player.kboSeasons ?? 0) + 1;
   let type = null;
   if (seasons >= MLB_FA_SEASONS) type = "fa";
   else if (seasons >= MLB_POSTING_SEASONS) type = "posting";
   if (!type) return null;
-  return { type, offers: getMLBOffers(player), kboSeasons: seasons };
+  return { type, offers: getMLBOffers({ ...player, kboSeasons: seasons }), kboSeasons: seasons };
 }
 
-// MLB 입단 시작 stage — promotionScore 에 따라 마이너 단계에서 시작.
-// determineMLBStartStage 는 호출자가 이미 점수 계산했을 수 있어 score 직접 받음.
-// 명성 영향 받지 않도록 호출지에서 promotionScore(player) 결과를 넘겨야 함.
-// score 인자 = nationalTeamRating(player) 결과를 호출지에서 넘김.
 export function determineMLBStartStage(score) {
-  if (score >= 165) return "mlb";       // 메이저 직행 — 특출난 수준 (HS/대학 졸업으론 사실상 불가)
-  if (score >= 145) return "mlb_aaa";
-  if (score >= 128) return "mlb_aa";
+  if (score >= 245) return "mlb";
+  if (score >= 205) return "mlb_aaa";
+  if (score >= 175) return "mlb_aa";
   return "mlb_a";
 }
 
-// KBO 드래프트 결과 — 실력 점수(promotionScore) 기반 1군 / 2군 / 미지명 분기.
-// round / signingBonus 는 라이브 모달용. signingBonus 단위는 만원.
-//
-// 회귀 효과 draftRound (calling_card 유물): round 가 N 칸 좋아짐 (숫자 감소). 1라운드 미만은 없으니 1 이 하한.
-// 2군 round 도 동일하게 좋아져 1군 진입 가능 (round 1~2 면 자동 1군 승격).
-export function kboDraft(player) {
-  const score = nationalTeamRating(player);
-  let stage = null, round = null, signingBonus = 0;
-  // 역할기반 rating(특출=강한쪽 / 쓸만=양방향). HS 졸업 rating: 무회귀 ~92, 풀투자 ~118.
-  // 현실 반영: 신인은 거의 전원 2군 시작, 특출난 즉시전력만 1군 직행 → 2군서 콜업(113)으로 승격.
-  if (score >= 128)      { stage = "pro1"; round = 1; signingBonus = 50000; }  // 초특급 즉시전력 (매우 드묾)
-  else if (score >= 114) { stage = "pro1"; round = 2; signingBonus = 30000; }  // 특출 — 1군 직행 (풀투자급)
-  else if (score >= 100) { stage = "pro2"; round = 1; signingBonus = 18000; }  // 상위 지명 — 곧 콜업 후보
-  else if (score >= 86)  { stage = "pro2"; round = 3 + Math.floor(Math.random() * 2); signingBonus = 10000; }
-  else if (score >= 76)  { stage = "pro2"; round = 6 + Math.floor(Math.random() * 3); signingBonus = 5000; }
+// KBO 신인 드래프트 역순 배정 (최하위 구단 1순위) + 응원 구단 육성선수 입단 경로 제공
+export function resolveKboDraftOffer({
+  player,
+  playerScore = null,
+  favoriteClubId = null,
+  leagueStandings = null,
+  isRunBonus = 0,
+  rng = Math.random,
+} = {}) {
+  const locale = getLocale();
+  const score = playerScore ?? nationalTeamRating(player) + isRunBonus;
+  const kboPool = getTeamPool("pro1", locale);
+  const favId = favoriteClubId || player?.favoriteClubId || "kbo_busan";
+  const favClub = kboPool.find((c) => c.clubId === favId) || getClubById(favId) || kboPool[0];
+  const favName = favClub ? (favClub.name || localizedField(favClub, "name", locale)) : "";
 
-  // calling_card: round 가 좋아짐 (N 칸 감소). 1 라운드가 하한.
-  const roundBoost = effectAdd(player, "draftRound", "boost");
+  let stage = null, round = null, signingBonus = 0;
+  if (score >= 145)      { stage = "pro1"; round = 1; signingBonus = 50000; }
+  else if (score >= 122) { stage = "pro1"; round = 2; signingBonus = 30000; }
+  else if (score >= 102) { stage = "pro2"; round = 1; signingBonus = 18000; }
+  else if (score >= 88)  { stage = "pro2"; round = 3 + Math.floor(rng() * 2); signingBonus = 10000; }
+  else if (score >= 78)  { stage = "pro2"; round = 6 + Math.floor(rng() * 3); signingBonus = 5000; }
+
+  const roundBoost = player ? effectAdd(player, "draftRound", "boost") : 0;
   if (stage && round !== null && roundBoost > 0) {
     round = Math.max(1, round - roundBoost);
-    // 2군이 round 1~2 로 들어오면 1군 진입 — 명함의 "한 단계 위" 의미
-    if (stage === "pro2" && round <= 3) {
+    if (stage === "pro2" && round <= 2) {
       stage = "pro1";
       signingBonus = Math.max(signingBonus, 10000);
     }
   }
 
+  // 전년도 순위 역순(최하위 약팀이 1순위) 정렬
+  let orderedWeakFirst = [...kboPool].sort((a, b) => a.strength - b.strength);
+  if (Array.isArray(leagueStandings) && leagueStandings.length > 0) {
+    const revNames = [...leagueStandings].reverse().map((s) => s.clubId || s.name);
+    orderedWeakFirst.sort((a, b) => {
+      const ia = revNames.indexOf(a.clubId);
+      const ib = revNames.indexOf(b.clubId);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+  }
+
+  let pickedClub = null;
+  if (stage) {
+    const pickIdx = round === 1 ? 0 : Math.min(orderedWeakFirst.length - 1, round - 1);
+    pickedClub = orderedWeakFirst[pickIdx];
+    const favIdx = orderedWeakFirst.findIndex((c) => c.clubId === favId);
+    const favIsBottomHalf = favIdx !== -1 && favIdx < Math.ceil(orderedWeakFirst.length / 2);
+    if (favIdx !== -1 && round <= 2 && (favIsBottomHalf || roundBoost > 0 || rng() < 0.75)) {
+      pickedClub = orderedWeakFirst[favIdx];
+    }
+  }
+
+  const developmentalOffer = {
+    status: "developmental",
+    stage: "pro2",
+    clubId: favId,
+    teamName: favName,
+    jerseyNumber: Math.max(100, Number(player?.jerseyNumber ?? 7) + 100),
+    signingBonus: 0,
+    salaryManWon: 3000,
+    canPromoteAfterWeek: 8,
+  };
+
   return {
     picked: stage != null,
+    status: stage ? "drafted" : "undrafted",
     stage,
     round,
+    overallPick: round ? (round - 1) * 10 + 1 : null,
     signingBonus,
+    clubId: pickedClub?.clubId ?? null,
+    teamName: pickedClub?.name ?? null,
+    developmentalOffer,
   };
+}
+
+export function kboDraft(player) {
+  return resolveKboDraftOffer({ player });
+}
+
+export function updateClubStrengthByContribution(clubId, playerSeasonWar, player = null) {
+  const club = getClubById(clubId);
+  const base = club?.baseStrength ?? 70;
+  if (!player) return base;
+  if (!player.clubStrengthBoosts) player.clubStrengthBoosts = {};
+  const curBoost = Number(player.clubStrengthBoosts[clubId] ?? 0);
+  let delta = 0;
+  if (playerSeasonWar >= 3.0) {
+    delta = Math.min(3.8, 0.7 + (playerSeasonWar - 2.5) * 0.68);
+  } else if (playerSeasonWar <= 0.2) {
+    delta = -0.5;
+  }
+  const maxTotal = club?.league === "mlb" ? 93 : 86;
+  const maxBoost = Math.max(0, maxTotal - base);
+  const nextBoost = Math.max(-4, Math.min(maxBoost, +(curBoost + delta).toFixed(2)));
+  player.clubStrengthBoosts[clubId] = nextBoost;
+  return +(base + nextBoost).toFixed(2);
 }
 
 function pickRandom(pool, n) {
@@ -260,9 +329,9 @@ export function eligibleCareerPaths(player) {
 }
 
 // 진로 선택 → stage 전환. 새 league + season 생성.
-// targetStage: "univ" | "mlb" | "mlb_aaa" | "mlb_aa" | "mlb_a" | "pro1" | "pro2" | "retire"
-// teamNameOverride: MLB 오퍼 수락 시 특정 팀 이름 직접 지정
-export function transitionToStage(targetStage, teamNameOverride = null) {
+// targetStage: "univ" | "mlb" | "mlb_aaa" | "mlb_aa" | "mlb_a" | "pro1" | "pro2" | "sangmu" | "retire"
+// teamNameOverride: MLB 오퍼 수락 또는 응원 구단 선택 시 직접 지정
+export function transitionToStage(targetStage, teamNameOverride = null, opts = {}) {
   const { player } = state;
   if (targetStage === "retire") {
     state.career = { ended: true, reason: "retired" };
@@ -270,27 +339,33 @@ export function transitionToStage(targetStage, teamNameOverride = null) {
     return;
   }
 
-  let chosenTeamName;
-  if (teamNameOverride) {
-    chosenTeamName = teamNameOverride;
-  } else {
-    const pool = getTeamPool(targetStage, getLocale());
-    const pick = pickTeamForStage(pool, player);
-    chosenTeamName = pick.name;
+  const pool = getTeamPool(targetStage, getLocale());
+  let picked = null;
+  if (opts.clubId) {
+    picked = pool.find((tm) => tm.clubId === opts.clubId || tm.parentClubId === opts.clubId) ?? null;
+  }
+  if (!picked && teamNameOverride) {
+    picked = pool.find((tm) => tm.name === teamNameOverride) ?? { name: teamNameOverride, clubId: findClubByTeamName(teamNameOverride)?.id ?? null };
+  }
+  if (!picked && pool.length > 0) {
+    picked = pickTeamForStage(pool, player);
   }
 
   player.stage = targetStage;
   player.grade = 1;
-  player.teamName = chosenTeamName;
+  player.teamName = picked?.name ?? teamNameOverride;
+  player.clubId = picked?.parentClubId ?? picked?.clubId ?? player.clubId;
+  if (opts.isDevelopmental !== undefined) player.isDevelopmental = Boolean(opts.isDevelopmental);
+  if (opts.jerseyNumber !== undefined) player.jerseyNumber = opts.jerseyNumber;
   player.gamesSinceLastPitch = 99;
   player.injury = null;
   // 프로/MLB 진입 시 4년 계약. 학생(univ) 진학은 계약 없음.
-  if (targetStage !== "univ" && targetStage !== "retire") {
+  if (targetStage !== "univ" && targetStage !== "sangmu" && targetStage !== "retire") {
     player.contract = { yearsLeft: 4 };
   }
 
   resetGameDateForNewSeason(state.gameDate);
-  state.league = createLeague(targetStage, player.teamName);
+  state.league = createLeague(targetStage, player.teamName, { player });
   state.season = createSeason(targetStage);
   state.career = null;
 
@@ -300,11 +375,12 @@ export function transitionToStage(targetStage, teamNameOverride = null) {
   });
 }
 
-// 단계 이동 시 팀 결정 — 현재 팀이 새 단계의 팀 풀에 있으면 그대로 유지(같은 구단),
-// 없으면(다른 리그로 이동 등) 새로 배정. KBO 2군↔1군 / MLB 마이너↔메이저는 같은 풀이라 구단 유지.
+// 단계 이동 시 팀 결정 — 같은 구단 조직(clubId/parentClubId) 유지 우선
 function teamForStageKeeping(pool, player) {
-  const same = pool.find(t => t.name === player.teamName);
-  return (same ?? pickTeamForStage(pool, player)).name;
+  const curId = player.clubId ?? findClubByTeamName(player.teamName)?.id;
+  const sameById = curId ? pool.find((tm) => tm.parentClubId === curId || tm.clubId === curId) : null;
+  const sameByName = pool.find((tm) => tm.name === player.teamName);
+  return sameById ?? sameByName ?? pickTeamForStage(pool, player);
 }
 
 function pickTeamForStage(pool, player) {
@@ -401,21 +477,18 @@ export function applyTradeAccept(player, newTeamName) {
 // flat 평균 대신 "강한 포지션 + 양방향 프리미엄" — 특화 선수(한쪽만 탁월)도 강점으로 승격.
 // rating 궤적: pro2 ~102-112 / pro1 115→174 / 마이너는 단계별로 더 높은 벽.
 const PROMOTION_LADDER = {
-  pro2:    { next: "pro1",    minScore: 113 },  // 1군 — 쓸만한 수준이면 콜업
-  mlb_a:   { next: "mlb_aa",  minScore: 128 },
-  mlb_aa:  { next: "mlb_aaa", minScore: 145 },
-  mlb_aaa: { next: "mlb",     minScore: 165 },  // 메이저 — 특출난 수준
+  pro2:    { next: "pro1",    minScore: 128 },
+  sangmu:  { next: "pro1",    minScore: 132 },
+  mlb_a:   { next: "mlb_aa",  minScore: 155 },
+  mlb_aa:  { next: "mlb_aaa", minScore: 185 },
+  mlb_aaa: { next: "mlb",     minScore: 225 },
 };
 
-// 강등 사다리 — 노쇠 등으로 rating 이 "유지 임계" 아래로 떨어지면 한 단계 강등.
-// 핑퐁 방지: 유지 임계(minKeep) < 콜업 임계(PROMOTION_LADDER.minScore) — 둘 사이는 정체(유지).
-//   예: 1군은 113 이상이어야 콜업되고, 95 미만으로 떨어져야 2군 강등 (113↔95 hysteresis).
-// 최하위(pro2 / mlb_a)는 강등 없음 (방출 대신 은퇴는 사용자 선택).
 const DEMOTION_LADDER = {
-  pro1:    { down: "pro2",    minKeep: 95  },
-  mlb:     { down: "mlb_aaa", minKeep: 147 },
-  mlb_aaa: { down: "mlb_aa",  minKeep: 127 },
-  mlb_aa:  { down: "mlb_a",   minKeep: 110 },
+  pro1:    { down: "pro2",    minKeep: 102 },
+  mlb:     { down: "mlb_aaa", minKeep: 195 },
+  mlb_aaa: { down: "mlb_aa",  minKeep: 160 },
+  mlb_aa:  { down: "mlb_a",   minKeep: 135 },
 };
 
 export function checkDemotion(player) {

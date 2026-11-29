@@ -4,6 +4,7 @@ import { randomName } from "../data/names.js";
 import { BATTER_STATS, PITCHER_STATS, emptyStats } from "./player.js";
 import { getLocale } from "../i18n/index.js";
 import { assignPitches, rollNpcBats, rollNpcThrows } from "./pitches.js";
+import { localizedField } from "../data/dataLoader.js";
 
 const POSITIONS_BATTER = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"];
 // 포지션별 능력치 가중치 (생성 시)
@@ -28,6 +29,7 @@ const NPC_STAT_CAP_BY_STAGE = {
   high:    100,   // 고교 그대로
   univ:    121,   // 110²/100
   pro2:    169,   // 130²/100
+  sangmu:  175,   // 상무 피닉스 퓨처스 정예
   pro1:    256,   // 160²/100
   mlb_a:   169,   // 130²/100
   mlb_aa:  225,   // 150²/100
@@ -110,37 +112,68 @@ function createPitcher(strength, ageRange = [19, 35], cap = 150) {
   };
 }
 
-// 마이너/2군 NPC dummy 이름용 단축 라벨
-const DUMMY_STAGE_LABEL = {
-  pro2:    "2nd",
-  mlb_a:   "A",
-  mlb_aa:  "AA",
-  mlb_aaa: "AAA",
-};
-export function isDummyStage(stage) {
-  return stage in DUMMY_STAGE_LABEL;
+export function isDummyStage() {
+  return false;
 }
-function dummyName(teamName, stage, role, idx) {
-  const tag = DUMMY_STAGE_LABEL[stage] ?? stage;
-  const r = role === "batter" ? "B" : "P";
-  return `${teamName}-${tag}-${r}${idx + 1}`;
+
+export function buildNamedRivalNpc(tpl, stage, locale = "en") {
+  const cap = getNpcStatCap(stage);
+  const srcStats = tpl.stats ?? tpl.baseStats ?? {};
+  const isPitcher = tpl.role === "pitcher";
+  const keys = isPitcher ? PITCHER_STATS : BATTER_STATS;
+  const stageScaleRatio = stage === "pro2" ? 0.68 : stage === "mlb_a" ? 0.65 : stage === "mlb_aa" ? 0.78 : stage === "mlb_aaa" ? 0.90 : 1.0;
+  const statBlock = {};
+  for (const k of keys) {
+    const raw = Number(srcStats[k] ?? 75);
+    const scaled = tpl.initialStage === stage ? raw : Math.round(raw * stageScaleRatio);
+    statBlock[k] = Math.max(25, Math.min(cap, scaled));
+  }
+  const npc = {
+    id: _npcIdCounter++,
+    rivalId: tpl.id,
+    isNamedRival: true,
+    name: localizedField(tpl, "name", locale),
+    nameKo: tpl.nameKo,
+    nameEn: tpl.nameEn,
+    nicknameKo: tpl.nicknameKo ?? "",
+    role: tpl.role,
+    pos: tpl.pos || (isPitcher ? "SP" : "CF"),
+    age: Math.max(17, Math.min(39, 20 + Number(tpl.ageOffset ?? 2))),
+    archetype: tpl.archetype ?? null,
+    fixedTraits: [...(tpl.fixedTraits ?? [])],
+    nemesisLines: tpl.nemesisLines ?? null,
+    scoutingReportKo: tpl.scoutingReportKo ?? "",
+    batter: isPitcher ? null : statBlock,
+    pitcher: isPitcher ? statBlock : null,
+    seasonStats: emptyStats(),
+    injury: null,
+  };
+  if (isPitcher) {
+    npc.throws = tpl.throws || "R";
+    npc.pitches = tpl.signaturePitches
+      ? { available: [...(tpl.signaturePitches.available ?? ["fastball"])], primary: tpl.signaturePitches.primary ?? "fastball" }
+      : assignPitches(statBlock);
+    npc.gamesSinceLastPitch = 99;
+  } else {
+    npc.bats = tpl.bats || "R";
+  }
+  return npc;
 }
 
 export function createRoster(strength, ageRange, opts = {}) {
-  const { stage, teamName } = opts;
+  const { stage, namedInjections = [] } = opts;
   const cap = getNpcStatCap(stage);
-  const dummy = stage && teamName && isDummyStage(stage);
-  // 25명: 12명 야수 + 13명 투수
+  const locale = getLocale();
+  const namedBatters = namedInjections.filter((n) => n.role === "batter").map((n) => buildNamedRivalNpc(n, stage, locale));
+  const namedPitchers = namedInjections.filter((n) => n.role === "pitcher").map((n) => buildNamedRivalNpc(n, stage, locale));
+
+  // 25명: 12명 야수 + 13명 투수 (네임드 라이벌 우선 편성 후 나머지 일반 신예 충원)
   const roster = [];
   for (let i = 0; i < 12; i++) {
-    const n = createBatter(strength, ageRange, cap);
-    if (dummy) { n.isDummy = true; n.name = dummyName(teamName, stage, "batter", i); }
-    roster.push(n);
+    roster.push(namedBatters[i] ?? createBatter(strength, ageRange, cap));
   }
   for (let i = 0; i < 13; i++) {
-    const n = createPitcher(strength, ageRange, cap);
-    if (dummy) { n.isDummy = true; n.name = dummyName(teamName, stage, "pitcher", i); }
-    roster.push(n);
+    roster.push(namedPitchers[i] ?? createPitcher(strength, ageRange, cap));
   }
   assignBullpenRoles(roster);
   return roster;
@@ -199,6 +232,7 @@ export const STAGE_AGE_RANGE = {
   high:    [16, 18],
   univ:    [19, 22],
   pro2:    [19, 30],
+  sangmu:  [20, 27],
   pro1:    [20, 38],
   mlb_a:   [18, 25],
   mlb_aa:  [20, 28],
@@ -214,28 +248,23 @@ export function ageUpRoster(roster, stage, strength, teamName = null) {
   const ageRange = stageAgeRange(stage);
   const maxAge = ageRange[1];
   const cap = getNpcStatCap(stage);
-  const dummy = teamName && isDummyStage(stage);
 
   for (const npc of roster) {
     npc.age += 1;
     growNPC(npc, cap);
     npc.seasonStats = emptyStats();
   }
-  // 졸업/은퇴
+  // 졸업/은퇴 (고정 네임드 라이벌은 회차 내내 은퇴 연령 완화해 라이벌 대결 유지)
   const remaining = roster.filter(p => p.age <= maxAge);
 
   // 신인 합류 — 빈 슬롯만큼 (야수 12 / 투수 13 유지)
   const currentBatters = remaining.filter(p => p.role === "batter").length;
   const currentPitchers = remaining.filter(p => p.role === "pitcher").length;
   for (let i = currentBatters; i < 12; i++) {
-    const n = createBatter(strength, [ageRange[0], ageRange[0]], cap);
-    if (dummy) { n.isDummy = true; n.name = dummyName(teamName, stage, "batter", i); }
-    remaining.push(n);
+    remaining.push(createBatter(strength, [ageRange[0], ageRange[0]], cap));
   }
   for (let i = currentPitchers; i < 13; i++) {
-    const n = createPitcher(strength, [ageRange[0], ageRange[0]], cap);
-    if (dummy) { n.isDummy = true; n.name = dummyName(teamName, stage, "pitcher", i); }
-    remaining.push(n);
+    remaining.push(createPitcher(strength, [ageRange[0], ageRange[0]], cap));
   }
   assignBullpenRoles(remaining);
   return remaining;

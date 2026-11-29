@@ -16,6 +16,7 @@ import { detectMilestones } from "./milestones.js";
 import { checkPostseasonAdvance } from "./postseason.js";
 import { directionTargets, clampStatsToDirection } from "./autoTrain.js";
 import { maybeShowSeasonAd } from "./ads.js";
+import { updateClubStrengthByContribution } from "./career.js";
 
 export function createSeason(stage) {
   return {
@@ -234,6 +235,17 @@ export function advanceToNextSeason() {
     teamRecord: getPlayerTeam(league)?.record ? { ...getPlayerTeam(league).record } : null,
     standings: standings(league).slice(0, 5).map(t => ({ name: t.name, w: t.record.w, l: t.record.l })),
   });
+  // 약팀 동반 성장: 1군/MLB 활약에 비례해 소속 구단 strength 가산
+  if ((player.stage === "pro1" || player.stage === "mlb") && player.clubId) {
+    const ss = player.seasonStats ?? {};
+    const ab = Math.max(1, ss.ab ?? 0);
+    const ops = ((ss.h ?? 0) + (ss.bb ?? 0) + (ss.hbp ?? 0)) / Math.max(1, ss.pa ?? ab) + ((ss.tb ?? 0) / ab);
+    const batWar = (ss.pa ?? 0) > 20 ? ((ops - 0.68) * 0.28 * (ss.pa ?? 0)) / 10 : 0;
+    const ip = (ss.ipOuts ?? 0) / 3;
+    const era = ip > 0 ? ((ss.er ?? 0) * 9) / ip : 5.0;
+    const pitWar = ip > 10 ? (((5.0 - era) / 9) * ip) / 10 : 0;
+    updateClubStrengthByContribution(player.clubId, Math.max(0, batWar + pitWar), player);
+  }
   // 리셋
   player.seasonStats = emptyStatsLike(player.seasonStats);
   // KBO 서비스 연수 — 포스팅(7시즌)/해외FA(9시즌) 자격용. KBO(1군/2군) 시즌만 누적.

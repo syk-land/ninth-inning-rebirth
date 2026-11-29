@@ -67,6 +67,9 @@ export function createPlayer({
   traits = [],
   relics = [],
   relicLevels = {},
+  favoriteClubId = "kbo_busan",
+  jerseyNumber = 7,
+  archetype = null,
 }) {
   const talentList = Array.isArray(talents) && talents.length > 0 ? [...talents] : [talent];
   // 시작 스탯: 평균(50) 살짝 위 — 16세 유망주가 동급 또래보다 약간 두각. 회귀 시스템으로 더 높은 값에서 시작하는 안도 지원.
@@ -118,6 +121,11 @@ export function createPlayer({
     grade: 1,
     stage: "high",
     teamName: null,
+    clubId: null,
+    favoriteClubId: favoriteClubId || "kbo_busan",
+    jerseyNumber: Math.max(0, Math.min(199, Number(jerseyNumber ?? 7))),
+    archetype: archetype || talentList[0],
+    isDevelopmental: false,
     batter,
     pitcher,
     pitches: assignPitches(pitcher),    // 메인 투수 stat 기반 구종 풀
@@ -131,6 +139,10 @@ export function createPlayer({
     // legend_heir / startingFame add — 합산
     fame: pickStartingFame(traitList, relicList),
     money: 0,
+    kboQualifiedSeasons: 0,
+    bankedPartialFaDays: 0,
+    clubTrust: 50,
+    clubStrengthBoosts: {},
     contract: null,
     careerHistory: [],
     seasonStats: emptyStats(),
@@ -138,6 +150,8 @@ export function createPlayer({
     awards: [],
     startingStat: startingStat ?? null,
     traits: traitList,
+    catalogTraits: [],
+    ownedShopItems: [],
     relics: relicList,
     relicLevels: { ...relicLevels },   // 장착 유물 레벨 — traitEffects 가 효과 스케일에 사용
   };
@@ -237,6 +251,7 @@ const PLAYER_STAT_CAP_BY_STAGE = {
   high:    150,   // NPC 100 + 50
   univ:    171,   // 121 + 50
   pro2:    219,   // 169 + 50
+  sangmu:  225,   // 175 + 50
   pro1:    306,   // 256 + 50
   mlb_a:   219,   // 169 + 50
   mlb_aa:  275,   // 225 + 50
@@ -247,7 +262,7 @@ const PLAYER_STAT_CAP_BY_STAGE = {
 // 능력치 표시값은 이 배수만큼 커졌지만, 시뮬레이터 타석공식·OVR 임계비교 등 "내부 계산" 은
 // 이 값으로 나눠 원래 0~150 스케일에서 동작시킨다(공식/임계 재튜닝 불필요). 고교=1.0(불변).
 const STAT_SCALE_BY_STAGE = {
-  high: 1.0, univ: 1.1, pro2: 1.3, pro1: 1.6,
+  high: 1.0, univ: 1.1, pro2: 1.3, sangmu: 1.35, pro1: 1.6,
   mlb_a: 1.3, mlb_aa: 1.5, mlb_aaa: 1.8, mlb: 2.0,
 };
 export function statScale(stage) {
