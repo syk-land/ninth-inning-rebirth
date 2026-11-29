@@ -3,6 +3,7 @@
 // 동점/연장은 리그별 규정에 따름 — STAGE_RULES 참조.
 
 import { getTeamById } from "./league.js";
+import { getClubById } from "../data/teams.js";
 import { npcOverall } from "./npc.js";
 import { getEffectiveBatter, getEffectivePitcher, BATTER_STATS, PITCHER_STATS, emptyStats, MAIN_INJURY_LUCK, conditionInjuryMultiplier, statScale } from "./player.js";
 
@@ -10,8 +11,45 @@ import { getEffectiveBatter, getEffectivePitcher, BATTER_STATS, PITCHER_STATS, e
 // 타석/도루/투수피로 공식이 스탯을 이 값으로 나눠 원래 0~150 스케일에서 동작(공식 재튜닝 불필요).
 // 경기는 순차 실행이라 모듈 변수로 안전.
 let SIM_SCALE = 1;
-import { effectMultiplier, effectAdd } from "./traitEffects.js";
+import { effectMultiplier, effectAdd, evaluateMatchupTraitModifiers } from "./traitEffects.js";
 import { pickPitch, handMatchupPenalty } from "./pitches.js";
+
+export const ABS_ZONE_SPEC = {
+  plateHalfWidthCm: 21.6,
+  clipRadiusMm: 36,
+  minPct: 0.2704,
+  maxPct: 0.5635,
+  verticalTolPct: 0.025,
+};
+
+export const PITCH_CLOCK_SEC = {
+  basesEmpty: 18,
+  withRunners: 23,
+};
+
+export function evaluateAbsPitchCall(pitchLoc = {}, batterHeightCm = 180) {
+  const xCm = Number(pitchLoc.xCm ?? 0);
+  const zPct = Number(pitchLoc.zPct ?? 0.42);
+  const halfW = ABS_ZONE_SPEC.plateHalfWidthCm;
+  const expandCm = ABS_ZONE_SPEC.clipRadiusMm / 10;
+  const minZ = ABS_ZONE_SPEC.minPct;
+  const maxZ = ABS_ZONE_SPEC.maxPct;
+  const zTol = ABS_ZONE_SPEC.verticalTolPct;
+
+  const absX = Math.abs(xCm);
+  const inXExpanded = absX <= halfW + expandCm;
+  const inZExpanded = zPct >= minZ - zTol && zPct <= maxZ + zTol;
+  const isStrike = inXExpanded && inZExpanded;
+  const isBorderlineClip = isStrike && (absX > halfW || zPct < minZ || zPct > maxZ);
+
+  return {
+    isStrike,
+    isBorderlineClip,
+    xNorm: +(clamp(xCm / (halfW + expandCm), -1.4, 1.4)).toFixed(2),
+    zNorm: +(clamp(((zPct - (minZ + maxZ) / 2) / ((maxZ - minZ) / 2)), -1.4, 1.4)).toFixed(2),
+    batterHeightCm,
+  };
+}
 
 // HBP 부상 — 실제 야구에서 사구로 부상 가는 비율은 매우 낮음(<<1% per HBP).
 // 게임은 박진감을 위해 5% 베이스, 단 주인공은 MAIN_INJURY_LUCK(0.4x) 적용해 실효 2%.
@@ -32,7 +70,7 @@ function rollHbpSeverity() {
 //   tieAllowed:     true면 maxExtra 후 동점 시 무승부 인정
 //   mercyRule:      콜드게임 임계 — [{ afterInning, diff }, ...] 또는 null.
 //                   해당 이닝 종료 시점 점수차가 diff 이상이면 즉시 종료.
-const STAGE_RULES = {
+export const STAGE_RULES = {
   // 한국 고교 — 본 게임은 토너먼트 진행이므로 사실상 결승 외에도 무승부 없음.
   // 단, league.schedule 의 일반 경기는 주말리그(권역 풀리그) 시뮬레이션으로 무승부 허용.
   // 한국 고교야구는 5회 10점, 7회 7점 콜드게임 (KBSA 규정 단순화).
@@ -44,8 +82,9 @@ const STAGE_RULES = {
   // KBO 1군 — 2026 시즌 부터 10~12회 승부치기, 12회 후 무승부. 콜드게임 없음.
   pro1:        { regulation: 9, maxExtra: 3,        tiebreaker: { fromInning: 10, runners: [true, true, false] }, tieAllowed: true,  mercyRule: null },
   pro1_final:  { regulation: 9, maxExtra: 6,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
-  // KBO 퓨처스 (2군) — 연장 없이 9회 후 즉시 무승부.
+  // KBO 퓨처스 (2군) 및 상무 피닉스 — 연장 없이 9회 후 즉시 무승부.
   pro2:        { regulation: 9, maxExtra: 0,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
+  sangmu:      { regulation: 9, maxExtra: 0,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
   // MLB — 10회부터 2루 ghost runner, 무승부 없음.
   mlb:         { regulation: 9, maxExtra: Infinity, tiebreaker: { fromInning: 10, runners: [false, true, false] }, tieAllowed: false, mercyRule: null },
   mlb_final:   { regulation: 9, maxExtra: Infinity, tiebreaker: null,                                              tieAllowed: false, mercyRule: null },
@@ -81,62 +120,62 @@ function getStageRule(stage) {
 // opts.leverage:  고압 상황도(0~1). 투수 mental(클러치) 발동 강도. 0이면 멘탈 무영향.
 // opts.pitcherPA: 현재 등판 투수가 이 타석 전까지 상대한 누적 타자수. 투수 stamina(지구력) 감쇄용.
 function simulateAtBat(batter, pitcher, opts = {}) {
-  const { walkoffMult = 1, walkoffAddPct = 0, handPenalty = 0, leverage = 0, pitcherPA = 0 } = opts;
+  const {
+    walkoffMult = 1,
+    walkoffAddPct = 0,
+    handPenalty = 0,
+    leverage = 0,
+    pitcherPA = 0,
+    traitMods = null,
+    parkFactor = null,
+  } = opts;
   const b = batter;
   const p = pitcher;
-  // 매치업 스탯(타자 vs 투수 격차)은 raw 유지 — NPC 능력치가 실제로 커진 만큼 더 강한 상대가 됨.
-  // (큰 격차는 softDiff 가 옛날부터 평탄화. 깨지는 건 절대기준 stamina/mental 뿐 → 아래서만 정규화.)
-  const contact = (b.contact ?? 50) + handPenalty;  // 같은 손이면 contact 살짝 감쇄
+  const effHandPenalty = handPenalty - clamp((traitMods?.handPenaltyAdd ?? 0) * 0.25, -4, 4);
+  const contact = (b.contact ?? 50) + effHandPenalty;
   const power   = b.power ?? 50;
   const eye     = b.eye ?? 50;
-  const speed   = b.speed ?? 50;   // 3루타(주력 의존) 산출용
+  const speed   = b.speed ?? 50;
   const velocity = p.velocity ?? 50;
   const control  = p.control ?? 50;
   const breaking = p.breaking ?? 50;
 
-  // 투수 stamina(지구력) — 등판 후 누적 타자수가 스태미나 기반 용량을 넘으면 구위·제구 저하.
-  //   capacity: stamina 50=18타자, 100=27, 150=36. 초과분 12타자에 걸쳐 overwork 0→1.
-  //   fatiguePenalty: stuffAvg·control 에서 최대 -12 (지친 투수는 안타·볼넷·사구 ↑).
-  // stamina 절대기준(용량) — 스케일업분 정규화해야 캡 커져도 적정 타자수에서 지침.
   const stamina = (p.stamina ?? 50) / SIM_SCALE;
   const capacity = 18 + (stamina - 50) * 0.18;
   const overwork = clamp((pitcherPA - capacity) / 12, 0, 1);
-  const fatiguePenalty = overwork * 12;
+  const fatiguePenalty = Math.max(0, overwork * 12 + (traitMods?.fatiguePenaltyAdd ?? 0) * 0.35);
 
-  // 투수 mental(클러치) — 고압 상황(leverage)에서만 위기관리로 작동.
-  //   고멘탈: 안타/홈런/볼넷 억제(침착). 저멘탈: 멘탈붕괴로 실점↑. leverage=0 이면 무영향.
-  // mental 절대기준(클러치) — 스케일업분 정규화.
   const mental = (p.mental ?? 50) / SIM_SCALE;
-  const mentalEdge = leverage > 0 ? (mental - 50) * leverage : 0;
+  const mentalEdge = leverage > 0
+    ? (mental - 50) * leverage + (traitMods?.mentalEdgeAdd ?? 0) * 0.35 * leverage
+    : 0;
 
   const stuffAvg   = (velocity + breaking) / 2 - fatiguePenalty;
   const effControl = control - fatiguePenalty;
-  // 큰 격차일수록 추가 감쇄 — 30 OVR 차이가 비현실적 ERA 폭증 만들던 문제 완화.
-  // softDiff(x): |x|>15 부터 점점 평탄화. 30 격차도 효과 18 정도로 묶임.
   function softDiff(x) {
     const sign = x < 0 ? -1 : 1;
     const a = Math.abs(x);
     if (a <= 15) return x;
     return sign * (15 + (a - 15) * 0.4);
   }
-  const contactDiff = softDiff(contact - stuffAvg);
-  const eyeDiff     = softDiff(eye - effControl);
+  const contactDiff = softDiff(contact - stuffAvg) + (traitMods?.contactDiffAdd ?? 0) * 0.35;
+  const eyeDiff     = softDiff(eye - effControl) + (traitMods?.eyeDiffAdd ?? 0) * 0.35;
 
   const r = Math.random() * 100;
 
-  // 계수 감쇄 — 실제 야구 매치업 spread 에 가깝게. (기초타율 보정: kChance 22→21, inPlay 30→33 으로 50v50 AVG ~.250)
-  // mentalEdge: 고압 상황에서 고멘탈 투수는 볼넷↓ (clamp 전 가산).
-  const kChance = clamp(21 - contactDiff * 0.28 - eyeDiff * 0.10, 5, 38);
-  const bbChance = clamp(9 + eyeDiff * 0.22 - mentalEdge * 0.04, 3, 22);
+  const kChance = clamp(21 - contactDiff * 0.28 - eyeDiff * 0.10 + (traitMods?.kAddPct ?? 0) * 0.5, 5, 38);
+  const bbChance = clamp(9 + eyeDiff * 0.22 - mentalEdge * 0.04 + (traitMods?.bbAddPct ?? 0) * 0.5, 3, 22);
   const hbpChance = clamp(1.0 - (effControl - 50) * 0.03, 0.3, 3.0);
 
   if (r < kChance) return { type: "K" };
   if (r < kChance + bbChance) return { type: "BB" };
   if (r < kChance + bbChance + hbpChance) return { type: "HBP" };
 
-  // 끝내기 부스트 — clutch ×2 (multiplier) + lucky_bat +5%p (flat). 9회+ 메인 home batter 한정.
-  // mentalEdge: 고압 상황에서 고멘탈 투수는 인플레이 안타 억제.
-  let inPlayHitChance = clamp(33 + contactDiff * 0.24 - mentalEdge * 0.08, 20, 55);
+  const hitMult = parkFactor?.hitMult ?? 1;
+  const hrMult = parkFactor?.hrMult ?? 1;
+  const xbhMult = parkFactor?.doubleTripleMult ?? 1;
+
+  let inPlayHitChance = clamp((33 + contactDiff * 0.24 - mentalEdge * 0.08 + (traitMods?.inPlayHitAddPct ?? 0) * 0.5) * hitMult, 20, 58);
   if (walkoffMult !== 1 || walkoffAddPct !== 0) {
     inPlayHitChance = clamp(inPlayHitChance * walkoffMult + walkoffAddPct, 20, 95);
   }
@@ -144,11 +183,9 @@ function simulateAtBat(batter, pitcher, opts = {}) {
   if (r2 < inPlayHitChance) {
     const r3 = Math.random() * 100;
     const powerDiff = softDiff(power - velocity);
-    // mentalEdge: 고압 상황에서 고멘탈 투수는 장타(홈런) 억제.
-    const hrChance = clamp(powerDiff * 0.30 + 4 - mentalEdge * 0.04, 1, 18);
-    // 3루타 — 주력 의존(현실에서 가장 발 빠른 타구). 느림 0.5% ~ 빠름 ~4%.
-    const tripleChance = clamp((speed - 50) * 0.04 + 0.9, 0.3, 4);
-    const doubleChance = clamp(powerDiff * 0.22 + 10, 5, 20);
+    const hrChance = clamp((powerDiff * 0.30 + 4 - mentalEdge * 0.04 + (traitMods?.hrAddPct ?? 0) * 0.5) * hrMult, 1, 20);
+    const tripleChance = clamp(((speed - 50) * 0.04 + 0.9 + (traitMods?.tripleAddPct ?? 0) * 0.4) * xbhMult, 0.3, 4.5);
+    const doubleChance = clamp((powerDiff * 0.22 + 10 + (traitMods?.doubleAddPct ?? 0) * 0.5) * xbhMult, 5, 22);
     if (r3 < hrChance) return { type: "HR" };
     if (r3 < hrChance + tripleChance) return { type: "3B" };
     if (r3 < hrChance + tripleChance + doubleChance) return { type: "2B" };
@@ -391,6 +428,16 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
 
   const rule = getStageRule(league.stage);
   const maxInning = rule.regulation + (rule.maxExtra === Infinity ? 999 : rule.maxExtra);
+  const homeClub = getClubById(home.clubId);
+  const parkFactor = homeClub?.stadium?.parkFactor ?? home.parkFactor ?? { hrMult: 1, hitMult: 1, doubleTripleMult: 1 };
+  const simMeta = {
+    parkFactor,
+    isPostseason: String(league?.stage ?? "").includes("final"),
+    lastPitchTelemetry: evaluateAbsPitchCall({ xCm: 0, zPct: 0.42 }, 180),
+    rivalEncounters: [],
+  };
+  simMeta.lastPitchTelemetry.pitchClockSec = PITCH_CLOCK_SEC.basesEmpty;
+  simMeta.lastPitchTelemetry.pitchType = "fastball";
   // 수비팀 평균 defense — 실책(E) 굴림에 사용
   const homeDefense = teamDefenseRating(homeLineup);
   const awayDefense = teamDefenseRating(awayLineup);
@@ -411,7 +458,7 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     // away 공격 = home 수비. defending mound = homeMound, defSide = "home".
     const awayRuns = playHalfInning(awayLS, homeMound, myBoxBatter, myBoxPitcher, events,
        inning, [...initialBases], homeDefense, "home", () => ({ home: homeScore, away: awayScore }),
-       mainTeamSide, mainPlayer, rule);
+       mainTeamSide, mainPlayer, rule, simMeta);
     awayScore += awayRuns;
     awayInnings.push(awayRuns);
     recordLead(leadHistory, inning, homeScore, awayScore, homeMound, awayMound);
@@ -425,7 +472,7 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     // home 공격 = away 수비. defending mound = awayMound, defSide = "away".
     const homeRuns = playHalfInning(homeLS, awayMound, myBoxBatter, myBoxPitcher, events,
        inning, [...initialBases], awayDefense, "away", () => ({ home: homeScore, away: awayScore }),
-       mainTeamSide, mainPlayer, rule);
+       mainTeamSide, mainPlayer, rule, simMeta);
     const homeScoreBeforeBottom = homeScore;
     homeScore += homeRuns;
     homeInnings.push(homeRuns);
@@ -505,6 +552,9 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     winner: winner ? winner.name : null,
     coldGame,
     usedNpcPitcherIds,
+    lastPitchTelemetry: simMeta.lastPitchTelemetry,
+    rivalEncounters: simMeta.rivalEncounters,
+    parkFactor: simMeta.parkFactor,
     mainPlayer: (roles.bat || roles.pitch) ? {
       roles,
       // 메인 참여 형태 — UI 표시용.
@@ -858,7 +908,7 @@ function tryReplace(mound, inning, leadDiff, isWinning, trigger, events) {
 
 function playHalfInning(ls, mound, myBox, myPbox, events,
                        inning, initialBases, defenseRating, defSide, getScores,
-                       mainTeamSide = null, mainPlayer = null, rule = null) {
+                       mainTeamSide = null, mainPlayer = null, rule = null, simMeta = null) {
   let outs = 0;
   let runs = 0;
   let bases = initialBases ? [...initialBases] : [null, null, null];
@@ -936,11 +986,57 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
     const leverage  = clamp(lateness * (closeness + risp), 0, 1);
     // 현재 등판 투수가 이 타석 전까지 상대한 누적 타자수 — stamina(지구력) 감쇄용.
     const pitcherPA = getPstats(mound).paFaced;
+    const isHomeBatting = defSide === "away";
+    const pitchTelemetry = evaluateAbsPitchCall({
+      xCm: (Math.random() * 2 - 1) * 26,
+      zPct: 0.24 + Math.random() * 0.36,
+    });
+    const runnersPresent = Boolean(bases[0] || bases[1] || bases[2]);
+    pitchTelemetry.pitchClockSec = runnersPresent ? PITCH_CLOCK_SEC.withRunners : PITCH_CLOCK_SEC.basesEmpty;
+    pitchTelemetry.pitchType = pitchType;
+    if (simMeta) simMeta.lastPitchTelemetry = pitchTelemetry;
 
-    const raw = simulateAtBat(bStats, pStats, { walkoffMult, walkoffAddPct, handPenalty, leverage, pitcherPA });
+    const traitMods = (isMainBat || isMainPit)
+      ? evaluateMatchupTraitModifiers(
+          isMainBat ? mainPlayer : batter,
+          isMainPit ? mainPlayer : pitcher,
+          {
+            runners: bases.map(Boolean),
+            inning,
+            leadDiff: battingLeadDiff(),
+            pitchType,
+            pitchCount: pitcherPA * 4,
+            pitcherPA,
+            isHomeGame: isHomeBatting,
+            isPostseason: Boolean(simMeta?.isPostseason),
+            isBorderline: pitchTelemetry.isBorderlineClip,
+          }
+        )
+      : null;
+
+    const raw = simulateAtBat(bStats, pStats, {
+      walkoffMult,
+      walkoffAddPct,
+      handPenalty,
+      leverage,
+      pitcherPA,
+      traitMods,
+      parkFactor: simMeta?.parkFactor,
+    });
     const resolvedType = raw.type === "OUT"
       ? classifyOut(bStats, bases, outs, defenseRating, { errorMult })
       : raw.type;
+
+    if (simMeta && ((isMainBat && pitcher?.rivalId) || (isMainPit && batter?.rivalId))) {
+      const oppRival = isMainBat ? pitcher : batter;
+      simMeta.rivalEncounters.push({
+        rivalId: oppRival.rivalId,
+        rivalName: oppRival.name,
+        inning,
+        mainRole: isMainBat ? "batter" : "pitcher",
+        outcomeType: resolvedType,
+      });
+    }
 
     // 만루 여부 — 만루 홈런 검출용. applyResult 호출 전 캡처.
     const basesLoadedBeforeAB = !!(bases[0] && bases[1] && bases[2]);

@@ -10,6 +10,7 @@
 
 import { getSetting } from "../systems/settings.js";
 import { BGM } from "./manifest.js";
+import { ProceduralBaseballAudio } from "../audio/proceduralAudio.js";
 
 let ctx = null;
 let unlocked = false;
@@ -17,10 +18,18 @@ let currentBgm = null;        // { key, el } — el 은 실제 재생 준비 시
 const bgmCache = {};          // key -> HTMLAudioElement
 let unlockWired = false;
 let adPaused = false;
+let procAudio = null;
+
+export function getProceduralAudio() {
+  if (!procAudio) {
+    procAudio = new ProceduralBaseballAudio();
+  }
+  return procAudio;
+}
 
 function audioCtx() {
   if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (AC) ctx = new AC();
   }
   return ctx;
@@ -112,11 +121,56 @@ function whiteNoise(c, dur) {
   return src;
 }
 
-export function sfx(name) {
-  if (isMuted() || document.hidden || adPaused) return;
+export function sfx(name, opts = {}) {
+  const pa = getProceduralAudio();
+  pa.setMuted(isMuted());
+  pa.setVolume(sfxVol());
+  if (name === "clutchHeartbeatStop") {
+    pa.stopClutchHeartbeat();
+    return;
+  }
+  if (isMuted() || (typeof document !== "undefined" && document.hidden) || adPaused) return;
   const vol = sfxVol();
   if (vol <= 0.001) return;
   const c = audioCtx();
+  if (c) pa.ctx = c;
+
+  switch (name) {
+    case "absBeep":
+      pa.playAbsStrikeBeep(Boolean(opts.isBorderlineClip));
+      return;
+    case "pitchClockTick":
+      pa.playPitchClockWarning(opts.secondsLeft ?? 3);
+      return;
+    case "brokenBat":
+      pa.playBrokenBat();
+      return;
+    case "mittPop":
+      pa.playMittPop(opts.velocityKmh ?? 152);
+      return;
+    case "clutchHeartbeatStart":
+      pa.startClutchHeartbeat(opts.bpm ?? 96);
+      return;
+    case "nemesisSting":
+      pa.playNemesisWarningSting();
+      return;
+    case "cardUpgrade":
+      pa.playCardTierUpgrade();
+      return;
+    case "crowdCheer":
+      pa.playCrowdCheer(opts.durationSec ?? 0.8);
+      return;
+    case "batCrack":
+      pa.playBatCrack(opts.exitVeloKmh ?? 165);
+      return;
+    case "strikeoutSiren":
+      pa.playStrikeoutSiren();
+      return;
+    case "hrFanfare":
+      pa.playHomeRunFanfare();
+      return;
+  }
+
   if (!c) return;
   if (c.state === "suspended") c.resume().catch(() => {});
   const t = c.currentTime;

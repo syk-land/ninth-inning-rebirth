@@ -3,7 +3,7 @@
 // i18n: 사용자 표시 문자열은 모두 t() 호출.
 // 캐릭터 이름은 사용자 입력 그대로 저장 (locale 토글해도 변경되지 않음).
 
-import { state, hasSave, loadGame, deleteSave, saveGame, resetState, resetAllData, getLocalSavedAt } from "../state.js";
+import { state, hasSave, loadGame, deleteSave, saveGame, resetState, resetAllData, getLocalSavedAt, pushToast } from "../state.js";
 import { createPlayer, TALENTS } from "../systems/player.js";
 import { startHighSchoolCareer } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
@@ -17,6 +17,11 @@ import { randomName } from "../data/names.js";
 import { createImage } from "../assets/images.js";
 import { sfx } from "../assets/audio.js";
 import { resetWeeklyCarousel } from "./weekly.js";
+import { getKboFanClubs, getClubById } from "../data/teams.js";
+import { renderPlayerCardElement } from "../render/playerCard.js";
+import { ensureRunRivals } from "../systems/rivals.js";
+import { getWeeklyChallengeConfig } from "../systems/shareAndChallenge.js";
+import { checkSameNumberSuccession, applySameNumberSuccession } from "../systems/hallOfFame.js";
 
 // 신규 게임 입력 상태 (라이브 갱신용)
 // talents: 회귀 talentSlots 확장 시 추가 슬롯 키 — 첫번째는 draft.talent, 그 외는 talents[1..N].
@@ -26,6 +31,12 @@ const draft = {
   talents: ["all_round"],
   hand: "right",
   faceId: "f1",
+  favoriteClubId: "kbo_gwangju",
+  jerseyNumber: 7,
+  archetype: "two_way",
+  skinTone: "medium",
+  hair: "short_crop",
+  accessory: "none",
 };
 
 // 회귀 메타 기준 현재 총 재능 슬롯 수 (기본 1 + 영구 구매 N).
@@ -218,12 +229,14 @@ function renderStartButtons(route) {
         talents: draft.talents,
         hand: "right",
         faceId: "f1",
+        favoriteClubId: draft.favoriteClubId,
         startingStat: loadout.startingStat,
         traits: loadout.traits,
         relics: loadout.relics,
         relicLevels: loadout.relicLevels,
       });
       startHighSchoolCareer(name, "all_round", null);
+      ensureRunRivals(state);
       state.gameDate = createGameDate();
       state.autoMode = "two_way";
       state.paused = false;
@@ -235,17 +248,53 @@ function renderStartButtons(route) {
     startPanel.appendChild(quickBtn);
 
     const customBtn = button(t("menu.customCreateBtn"), "", () => { sfx("click"); route("menu"); });
+    customBtn.id = "custom-create-btn";
     customBtn.style.cssText = "width:100%; padding:10px; font-size:13px;";
     startPanel.appendChild(customBtn);
   }
 
   // 홈런 더비 실시간 타이밍 미니게임 바로가기
-  const derbyBtn = button("⚾ " + t("homerunDerby.title"), "gold", () => {
+  const derbyBtn = button(t("homerunDerby.title"), "gold", () => {
     sfx("good");
     route("homerunderby");
   });
   derbyBtn.style.cssText = "width:100%; padding:11px; font-size:14px; font-weight:700; margin-top:8px;";
   startPanel.appendChild(derbyBtn);
+
+  const wkCfg = getWeeklyChallengeConfig();
+  const challengeBtn = button(`${t("v2.weeklyChallenge")}: ${getLocale() === "ko" ? wkCfg.titleKo : wkCfg.titleEn}`, "", () => {
+    sfx("good");
+    const name = randomName(getLocale());
+    const loadout = state.regression
+      ? consumeLoadoutForCharacter()
+      : { startingStat: null, traits: [], relics: [] };
+    resetState();
+    state.player = createPlayer({
+      name,
+      talent: wkCfg.role === "pitcher" ? "fireball" : wkCfg.role === "batter" ? "power" : "all_round",
+      favoriteClubId: wkCfg.clubId,
+      jerseyNumber: wkCfg.jersey,
+      archetype: wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way",
+      startingStat: loadout.startingStat,
+      traits: loadout.traits,
+      relics: loadout.relics,
+      relicLevels: loadout.relicLevels,
+    });
+    state.player.challengeThemeId = wkCfg.id;
+    state.player.challengeWeekKey = wkCfg.isoWeekKey;
+    state.player.isDevelopmental = wkCfg.startStatus === "developmental";
+    startHighSchoolCareer(name, state.player.talent, null);
+    ensureRunRivals(state);
+    state.gameDate = createGameDate();
+    state.autoMode = "two_way";
+    state.paused = true;
+    resetWeeklyCarousel();
+    saveGame();
+    route("weekly");
+  });
+  challengeBtn.id = "weekly-challenge-btn";
+  challengeBtn.style.cssText = "width:100%; padding:9px; font-size:12px; font-weight:700; margin-top:6px;";
+  startPanel.appendChild(challengeBtn);
 
   return startPanel;
 }
@@ -704,32 +753,36 @@ function showConfirmModal({ title, message, confirmLabel, cancelLabel, danger, o
 
 function renderCreatePanel(route) {
   const panel = panelEl(t("menu.newGameTitle"));
-  panel.style.padding = "10px";          // 한 화면 절약 — 기본 패널 패딩 축소
+  panel.style.padding = "12px";
   const h = panel.querySelector("h2");
-  if (h) h.style.cssText = "margin:0 0 2px; font-size:14px;";
+  if (h) h.style.cssText = "margin:0 0 8px; font-size:16px;";
 
-  // 안드로이드 portrait(~412px) 기준 — 세로 stack
-  // 순서: 이름 → 얼굴 → 자세 → 재능 → 캐릭터 미리보기 → 시작
-  const col = document.createElement("div");
-  col.className = "stack";
-  col.style.gap = "4px"; // 한 화면 안에 들어오도록 간격 축소
+  const grid = document.createElement("div");
+  grid.className = "create-grid-desktop";
 
-  col.appendChild(renderNameField());
-  col.appendChild(renderFaceGallery());
-  col.appendChild(renderHandField());
-  col.appendChild(renderTalentField());
+  const formCol = document.createElement("div");
+  formCol.className = "stack";
+  formCol.style.gap = "8px";
 
-  // 캐릭터 미리보기 (선택 결과를 한 눈에 — refreshPreview 가 갱신)
+  formCol.appendChild(renderNameField());
+  formCol.appendChild(renderDreamClubSelector());
+  formCol.appendChild(renderCustomRow());
+  formCol.appendChild(renderFaceGallery());
+  formCol.appendChild(renderHandField());
+  formCol.appendChild(renderTalentField());
+
+  const previewCol = document.createElement("div");
+  previewCol.className = "stack";
+  previewCol.style.gap = "8px";
+
   const previewWrap = document.createElement("div");
   previewWrap.id = "preview-col";
   previewWrap.appendChild(renderPreview());
-  col.appendChild(previewWrap);
+  previewCol.appendChild(previewWrap);
 
-  // 시작 버튼 (가로 100%)
   const startBtn = button(t("menu.startBtn"), "primary", () => {
     const name = draft.name.trim() || t("menu.defaultName");
     syncDraftTalents();
-    // 회귀 로드아웃 — 캐릭터당 1회용. 생성 직전 snapshot 뜨고 resetLoadout 실행.
     const loadout = state.regression
       ? consumeLoadoutForCharacter()
       : { startingStat: null, traits: [], relics: [] };
@@ -740,12 +793,24 @@ function renderCreatePanel(route) {
       talents: draft.talents,
       hand: draft.hand,
       faceId: draft.faceId,
+      favoriteClubId: draft.favoriteClubId,
+      jerseyNumber: draft.jerseyNumber,
+      archetype: draft.archetype,
+      skinTone: draft.skinTone,
+      hair: draft.hair,
+      accessory: draft.accessory,
       startingStat: loadout.startingStat,
       traits: loadout.traits,
       relics: loadout.relics,
       relicLevels: loadout.relicLevels,
     });
     startHighSchoolCareer(name, draft.talent, null);
+    ensureRunRivals(state);
+    const heirPlaque = checkSameNumberSuccession(state.player, state.regression);
+    if (heirPlaque) {
+      applySameNumberSuccession(state.player, heirPlaque);
+      pushToast(t("v2.successHeir", { num: state.player.jerseyNumber }), "good");
+    }
     state.gameDate = createGameDate();
     state.autoMode = "two_way";
     state.paused = true;
@@ -753,14 +818,137 @@ function renderCreatePanel(route) {
     saveGame();
     route("weekly");
   });
-  startBtn.style.marginTop = "4px";
+  startBtn.id = "create-start-btn";
   startBtn.style.width = "100%";
-  startBtn.style.padding = "9px";
+  startBtn.style.padding = "11px";
   startBtn.style.fontSize = "15px";
-  col.appendChild(startBtn);
+  previewCol.appendChild(startBtn);
 
-  panel.appendChild(col);
+  grid.appendChild(formCol);
+  grid.appendChild(previewCol);
+  panel.appendChild(grid);
   return panel;
+}
+
+function renderDreamClubSelector() {
+  const wrap = document.createElement("div");
+  const isKo = getLocale() === "ko";
+  wrap.appendChild(label(isKo ? "드림 구단 (1라운드 1차 희망팀)" : "Dream KBO Club (Draft Priority)"));
+  const clubs = getKboFanClubs();
+  const grid = document.createElement("div");
+  grid.className = "club-grid";
+
+  for (const club of clubs) {
+    const cid = club.clubId ?? club.id;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "club-chip";
+    btn.dataset.clubId = cid;
+    btn.setAttribute("aria-pressed", String(draft.favoriteClubId === cid));
+
+    const sw = document.createElement("span");
+    sw.className = "club-swatch";
+    sw.style.background = club.colors?.primary || "#38bdf8";
+
+    const txt = document.createElement("span");
+    txt.style.overflow = "hidden";
+    txt.style.textOverflow = "ellipsis";
+    txt.style.whiteSpace = "nowrap";
+    txt.textContent = isKo ? (club.nameKo || club.name) : (club.nameEn || club.name);
+
+    btn.appendChild(sw);
+    btn.appendChild(txt);
+    btn.addEventListener("click", () => {
+      draft.favoriteClubId = cid;
+      for (const b of grid.children) {
+        b.setAttribute("aria-pressed", String(b.dataset.clubId === cid));
+      }
+      sfx("click");
+      refreshPreview();
+    });
+    grid.appendChild(btn);
+  }
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+function renderCustomRow() {
+  const wrap = document.createElement("div");
+  const isKo = getLocale() === "ko";
+  wrap.style.display = "grid";
+  wrap.style.gridTemplateColumns = "90px 1fr 1fr";
+  wrap.style.gap = "6px";
+
+  // Jersey number
+  const numBox = document.createElement("div");
+  numBox.appendChild(label(isKo ? "등번호" : "Jersey #"));
+  const numInput = document.createElement("input");
+  numInput.type = "number";
+  numInput.min = "0";
+  numInput.max = "99";
+  numInput.value = String(draft.jerseyNumber);
+  numInput.style.width = "100%";
+  numInput.addEventListener("input", (e) => {
+    const v = Math.max(0, Math.min(99, parseInt(e.target.value || "7", 10) || 0));
+    draft.jerseyNumber = v;
+    refreshPreview();
+  });
+  numBox.appendChild(numInput);
+
+  // Archetype
+  const archBox = document.createElement("div");
+  archBox.appendChild(label(isKo ? "아키타입" : "Archetype"));
+  const archSel = document.createElement("select");
+  archSel.style.width = "100%";
+  const archs = [
+    ["two_way", isKo ? "이도류 에이스" : "Two-Way Ace"],
+    ["slugger", isKo ? "거포 슬러거" : "Power Slugger"],
+    ["technician", isKo ? "교타 테크니션" : "Contact Technician"],
+    ["speedster", isKo ? "준족 리드오프" : "Speedster"],
+    ["fireballer", isKo ? "파이어볼러" : "Fireballer"],
+    ["finesse_pit", isKo ? "제구 마에스트로" : "Finesse Ace"],
+  ];
+  for (const [k, lbl] of archs) {
+    const o = document.createElement("option");
+    o.value = k;
+    o.textContent = lbl;
+    archSel.appendChild(o);
+  }
+  archSel.value = draft.archetype;
+  archSel.addEventListener("change", (e) => {
+    draft.archetype = e.target.value;
+    refreshPreview();
+  });
+  archBox.appendChild(archSel);
+
+  // Accessory / Skin
+  const accBox = document.createElement("div");
+  accBox.appendChild(label(isKo ? "액세서리" : "Gear"));
+  const accSel = document.createElement("select");
+  accSel.style.width = "100%";
+  const accs = [
+    ["none", isKo ? "기본" : "None"],
+    ["eyeblack", isKo ? "아이블랙" : "Eye Black"],
+    ["goggles", isKo ? "스포츠 고글" : "Sport Goggles"],
+    ["necklace", isKo ? "파워 목걸이" : "Power Necklace"],
+  ];
+  for (const [k, lbl] of accs) {
+    const o = document.createElement("option");
+    o.value = k;
+    o.textContent = lbl;
+    accSel.appendChild(o);
+  }
+  accSel.value = draft.accessory;
+  accSel.addEventListener("change", (e) => {
+    draft.accessory = e.target.value;
+    refreshPreview();
+  });
+  accBox.appendChild(accSel);
+
+  wrap.appendChild(numBox);
+  wrap.appendChild(archBox);
+  wrap.appendChild(accBox);
+  return wrap;
 }
 
 function refreshPreview() {
@@ -771,41 +959,27 @@ function refreshPreview() {
 }
 
 function renderPreview() {
-  const card = document.createElement("div");
-  card.style.background = "var(--panel-2)";
-  card.style.border = "1px solid var(--border)";
-  card.style.borderRadius = "8px";
-  card.style.padding = "3px";
-  card.style.textAlign = "center";
-
-  // 캐릭터 일러스트(얼굴별 타자 그림) — 없으면 기존 파라메트릭 SVG 폴백.
-  //   좌타(hand=left/mixed)는 img 만 scaleX(-1) 반전(폴백 SVG 는 내부에서 손방향 처리하므로 미적용).
-  //   idle 미세 흔들림(nir-idle)은 wrap 에만 적용 → flip 과 충돌 없음.
-  ensureSpinnerStyle();
-  const battingLeft = draft.hand === "left" || draft.hand === "mixed";
-  // 높이 70px 고정 — 생성 화면 1스크린 맞춤(이전 96px도 살짝 넘쳐 더 축소). width:auto 로 비율 보존.
-  const charImg = createImage("charBat" + draft.faceId.toUpperCase(), {
-    style: "animation:nir-idle 3.2s ease-in-out infinite;",
-    imgStyle: `height:70px; width:auto; margin:0 auto;${battingLeft ? " transform:scaleX(-1);" : ""}`,
-    fallback: () => createCharacterSVG(draft.faceId, draft.hand, { w: 60, h: 72 }),
+  const club = getClubById(draft.favoriteClubId);
+  const previewPlayer = createPlayer({
+    name: draft.name || t("menu.defaultName"),
+    talent: draft.talent,
+    talents: draft.talents,
+    hand: draft.hand,
+    faceId: draft.faceId,
+    favoriteClubId: draft.favoriteClubId,
+    jerseyNumber: draft.jerseyNumber,
+    archetype: draft.archetype,
+    skinTone: draft.skinTone,
+    hair: draft.hair,
+    accessory: draft.accessory,
   });
-  card.appendChild(charImg);
-
-  const name = document.createElement("div");
-  name.style.marginTop = "4px";
-  name.style.fontSize = "14px";
-  name.style.fontWeight = "600";
-  name.textContent = draft.name || t("menu.defaultName");
-  card.appendChild(name);
-
-  const meta = document.createElement("div");
-  meta.className = "muted small";
-  meta.style.marginTop = "2px";
-  meta.style.fontSize = "11px";
-  meta.textContent = t("menu.previewMeta", { talent: t("talent." + draft.talent) });
-  card.appendChild(meta);
-
-  return card;
+  previewPlayer.stage = "pro1";
+  return renderPlayerCardElement({
+    player: previewPlayer,
+    club,
+    nemesisCount: 0,
+    locale: getLocale(),
+  });
 }
 
 function renderNameField() {

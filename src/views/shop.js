@@ -13,11 +13,12 @@
 //
 // 효과 적용은 P3 (createPlayer 분기) 에서 다룬다 — 여기서는 메타만 갱신.
 
-import { state } from "../state.js";
-import { t } from "../i18n/index.js";
+import { state, saveGame } from "../state.js";
+import { t, getLocale } from "../i18n/index.js";
+import { localizedField } from "../data/dataLoader.js";
 import {
-  loadRegressionMeta, saveRegressionMeta,
-  spendBalance, addBalance,
+  loadRegressionMeta,
+  spendBalance,
   purchasePermanent, setStartingStat, setTraits, setRelics,
   purchaseTrait, purchaseRelic,
 } from "../systems/regression.js";
@@ -25,13 +26,26 @@ import {
   TALENT_SLOTS_TIERS, STAT_KEYS, STAT_CAP_STEP, statCapCost,
   STARTING_STAT_PRESETS, TRAITS, RELICS, isTraitUnlocked, relicCost, relicEffectValue,
 } from "../data/shopCatalog.js";
+import {
+  getCareerShopCatalog,
+  getItemPriceForStage,
+  purchaseCareerShopItem,
+  isMlbCurrencyStage,
+} from "../systems/economy.js";
 
+let shopMode = "rebirth"; // "rebirth" | "career"
 let activeTab = "talent";
+let careerCategory = "gear";
 let routeRef = null;
+
+export function setShopMode(mode) {
+  shopMode = mode === "career" ? "career" : "rebirth";
+}
 
 export function renderShop(root, route) {
   routeRef = route;
   if (!state.regression) loadRegressionMeta();
+  if (!state.player && shopMode === "career") shopMode = "rebirth";
 
   root.innerHTML = "";
   const wrap = document.createElement("div");
@@ -50,21 +64,52 @@ function renderHeader() {
   panel.style.padding = "10px";
 
   const top = document.createElement("div");
-  top.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;";
+  top.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;";
 
   const title = document.createElement("h2");
   title.style.cssText = "margin:0; font-size:15px;";
-  title.textContent = t("shop.title");
+  title.textContent = shopMode === "career"
+    ? (getLocale() === "ko" ? "연봉 상점 (장비 · 스태프 · 라이프 · 기부)" : "Career Cash Shop (40 Items)")
+    : t("shop.title");
   top.appendChild(title);
+
+  const controls = document.createElement("div");
+  controls.style.cssText = "display:flex; gap:6px; align-items:center;";
+  if (state.player) {
+    const modeBtn = document.createElement("button");
+    modeBtn.type = "button";
+    modeBtn.style.cssText = "padding:6px 10px; font-size:11px;";
+    modeBtn.textContent = shopMode === "career"
+      ? (getLocale() === "ko" ? "회귀 상점 전환" : "Rebirth Shop")
+      : (getLocale() === "ko" ? "연봉 상점 전환" : "Career Cash Shop");
+    modeBtn.addEventListener("click", () => {
+      shopMode = shopMode === "career" ? "rebirth" : "career";
+      renderShop(document.getElementById("view-root"), routeRef);
+    });
+    controls.appendChild(modeBtn);
+  }
 
   const backBtn = document.createElement("button");
   backBtn.type = "button";
-  backBtn.textContent = t("shop.backToMenu");
+  backBtn.textContent = state.player && state.season
+    ? (getLocale() === "ko" ? "경기 화면으로" : "Back to Clubhouse")
+    : t("shop.backToMenu");
   backBtn.style.cssText = "padding:6px 10px; font-size:11px;";
-  backBtn.addEventListener("click", () => routeRef("menu"));
-  top.appendChild(backBtn);
+  backBtn.addEventListener("click", () => routeRef(state.player && state.season ? "weekly" : "menu"));
+  controls.appendChild(backBtn);
+  top.appendChild(controls);
 
   panel.appendChild(top);
+
+  if (shopMode === "career" && state.player) {
+    const isMlb = isMlbCurrencyStage(state.player.stage);
+    const unit = isMlb ? (getLocale() === "ko" ? "만$" : "0K USD") : (getLocale() === "ko" ? "만원" : "0K KRW");
+    const cashBar = document.createElement("div");
+    cashBar.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px; display:flex; justify-content:space-between; font-size:12px;";
+    cashBar.innerHTML = `<span>${getLocale() === "ko" ? "보유 자산" : "Cash"}: <strong>${Math.round(state.player.money ?? 0).toLocaleString()} ${unit}</strong></span><span>${getLocale() === "ko" ? "구단 신뢰도" : "Club Trust"}: <strong>${state.player.clubTrust ?? 50}</strong></span>`;
+    panel.appendChild(cashBar);
+    return panel;
+  }
 
   // 잔액 / 누적 / 회귀 횟수
   const m = state.regression;
@@ -92,6 +137,30 @@ function renderTabBar() {
   panel.style.padding = "6px";
 
   const row = document.createElement("div");
+  if (shopMode === "career") {
+    row.style.cssText = "display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;";
+    const cats = [
+      { key: "gear", ko: "장비(12)", en: "Gear (12)" },
+      { key: "staff", ko: "스태프(8)", en: "Staff (8)" },
+      { key: "lifestyle", ko: "주거/차량(10)", en: "Lifestyle (10)" },
+      { key: "philanthropy", ko: "기부/회식(10)", en: "Charity (10)" },
+    ];
+    for (const c of cats) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = getLocale() === "ko" ? c.ko : c.en;
+      btn.style.cssText = "padding:8px 4px; font-size:11px; min-width:0;";
+      if (careerCategory === c.key) btn.classList.add("primary");
+      btn.addEventListener("click", () => {
+        careerCategory = c.key;
+        renderShop(document.getElementById("view-root"), routeRef);
+      });
+      row.appendChild(btn);
+    }
+    panel.appendChild(row);
+    return panel;
+  }
+
   row.style.cssText = "display:grid; grid-template-columns:repeat(5, 1fr); gap:3px;";
 
   const tabs = [
@@ -118,12 +187,43 @@ function renderTabBar() {
 }
 
 function renderTabContent() {
+  if (shopMode === "career") return renderCareerShopTab();
   if (activeTab === "talent") return renderTalentTab();
   if (activeTab === "cap")    return renderCapTab();
   if (activeTab === "start")  return renderStartTab();
   if (activeTab === "trait")  return renderTraitTab();
   if (activeTab === "relic")  return renderRelicTab();
   return renderTalentTab();
+}
+
+function renderCareerShopTab() {
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.style.padding = "10px";
+  const p = state.player;
+  if (!p) return panel;
+  const loc = getLocale();
+  const items = getCareerShopCatalog(p.stage, careerCategory);
+  for (const item of items) {
+    const owned = item.durationType !== "consumable_event" && (p.ownedShopItems ?? []).includes(item.id);
+    const { price, currency } = getItemPriceForStage(item, p.stage);
+    const canBuy = !owned && (p.money ?? 0) >= price;
+    const costLabel = `${price.toLocaleString()} ${currency === "USD_MAN" ? (loc === "ko" ? "만$" : "0K$") : (loc === "ko" ? "만원" : "0KW")}`;
+    panel.appendChild(makeShopCard({
+      title: localizedField(item, "name", loc),
+      desc: loc === "ko" ? (item.descKo || "") : `${item.subType?.toUpperCase() || item.category} (${costLabel})`,
+      cost: costLabel,
+      state: owned ? "owned" : (canBuy ? "buyable" : "insufficient"),
+      onClick: () => {
+        const res = purchaseCareerShopItem(p, item.id);
+        if (res.ok) {
+          saveGame();
+          renderShop(document.getElementById("view-root"), routeRef);
+        }
+      },
+    }));
+  }
+  return panel;
 }
 
 // ── 재능 슬롯 탭 ──────────────────────────────────────────────────

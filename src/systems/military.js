@@ -1,119 +1,178 @@
-// 군 입대 시스템 — 한국 프로(pro1/pro2) 단계에서 만 27세 도달 시 트리거.
-//
-// 흐름:
-//   1. 시즌 종료 후 휴식기 종료 시점에 checkMilitaryTrigger() 호출
-//   2. player.militaryExempt 가 있으면 자동 면제 + 토스트, 다음 시즌 진행
-//   3. 없으면 모달로 옵션 선택 (상무 / 경찰청 / 사회복무)
-//   4. 선택 시 applyMilitaryService() — 2시즌 분량의 페널티 + careerHistory 에 2시즌 기록
-//
-// 면제 자격은 offseason.js 의 olympic_run / asian_games_run 이벤트에서
-// 결과 굴림(great/ok) 시 player.militaryExempt = { reason, year } 부여.
+// 2025-2026 KBO Military Engine: Sangmu Phoenix competitive selection,
+// early voluntary enlistment (19-26), active-duty weight bulk-up, 18-month July return,
+// and strict exclusion of military service time from KBO FA registration days.
 
 import { state, pushLog, pushToast } from "../state.js";
-import { t, getLocale } from "../i18n/index.js";
-import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
+import { t } from "../i18n/index.js";
+import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame, nationalTeamRating } from "./player.js";
+
+export const MILITARY_STATE = {
+  UNSERVED: "unserved",
+  APPLIED_SANGMU: "applied",
+  SERVING_SANGMU: "sangmu",
+  SERVING_ACTIVE: "active",
+  SERVING_SOCIAL: "social",
+  EXEMPT: "exempt",
+  DISCHARGED: "discharged",
+};
 
 const MILITARY_AGE = 27;
-const MILITARY_SEASONS = 2;
 
 export const MILITARY_OPTIONS = {
-  // 상무 — 1군 수준 훈련. 페널티 가벼움.
   sangmu: {
-    statMult: 0.97,
-    fameDelta: +5,
-    mentalDelta: +5,
+    statMult: 1.01,
+    fameDelta: 6,
+    mentalDelta: 6,
+    staminaDelta: 4,
+    serviceMonths: 18,
+    returnMonth: 7,
   },
-  // 경찰청 — 상무와 유사
-  police: {
-    statMult: 0.97,
-    fameDelta: +3,
-    mentalDelta: +5,
+  active_bulk: {
+    statMult: 0.94,
+    powerAdd: 10,
+    velocityAdd: 8,
+    staminaAdd: 8,
+    fameDelta: 2,
+    mentalDelta: 6,
+    serviceMonths: 18,
+    returnMonth: 7,
   },
-  // 사회복무요원 — 훈련 부족. 페널티 크고 명성 감소.
   public_service: {
-    statMult: 0.92,
-    fameDelta: -5,
-    mentalDelta: +3,
+    statMult: 0.93,
+    fameDelta: -4,
+    mentalDelta: 3,
+    serviceMonths: 21,
+    returnMonth: 9,
   },
 };
 
-// 트리거 여부 — true 면 외부(UI)에서 모달을 띄워야 함.
-// 면제 자격이 있으면 여기서 즉시 자동 처리하고 false 반환.
-export function checkMilitaryTrigger(player) {
-  if (!player) return false;
-  // 영어 버전은 한국 특화 요소(병역) 제거 — 군 복무 트리거 없음.
-  if (getLocale() === "en") return false;
-  if (player.militaryDone) return false;
-  if (player.age < MILITARY_AGE) return false;
-  if (player.stage !== "pro1" && player.stage !== "pro2") return false;
+export function calcSangmuPassProb(player) {
+  if (!player) return 0.25;
+  const nt = nationalTeamRating(player);
+  const agePenalty = player.age >= 26 ? -0.10 : player.age <= 21 ? 0.08 : 0.0;
+  const raw = 0.22 + (nt - 105) * 0.008 + agePenalty;
+  return Math.max(0.15, Math.min(0.95, +raw.toFixed(3)));
+}
 
+export function assessMilitaryEligibility(player) {
+  if (!player || player.militaryDone) {
+    return { eligible: false, mandatory: false, canVolunteer: false, sangmuPassProb: 0 };
+  }
+  const inKbo = player.stage === "pro1" || player.stage === "pro2";
+  if (!inKbo) {
+    return { eligible: false, mandatory: false, canVolunteer: false, sangmuPassProb: 0 };
+  }
+  if (player.militaryExempt) {
+    return { eligible: false, mandatory: false, canVolunteer: false, exempt: true, sangmuPassProb: 0 };
+  }
+  const mandatory = (player.age ?? 0) >= MILITARY_AGE;
+  const canVolunteer = (player.age ?? 0) >= 19 && (player.age ?? 0) < MILITARY_AGE;
+  return {
+    eligible: mandatory || canVolunteer,
+    mandatory,
+    canVolunteer,
+    sangmuPassProb: calcSangmuPassProb(player),
+  };
+}
+
+// Default 1-arg call returns boolean for end-of-season mandatory trigger at age >= 27.
+export function checkMilitaryTrigger(player, opts = {}) {
+  if (!player || player.militaryDone) return opts.allowEarlyVolunteer ? { eligible: false, mandatory: false } : false;
+  if (player.stage !== "pro1" && player.stage !== "pro2") {
+    return opts.allowEarlyVolunteer ? { eligible: false, mandatory: false } : false;
+  }
   if (player.militaryExempt) {
     player.militaryDone = true;
+    player.militaryState = MILITARY_STATE.EXEMPT;
     const reason = t("military.reason." + player.militaryExempt.reason);
     pushToast(t("military.exempt", { reason }), "good");
     pushLog({ msg: t("military.exempt", { reason }), kind: "good" });
-    return false;
+    return opts.allowEarlyVolunteer ? { eligible: false, mandatory: false, exempt: true } : false;
   }
-  return true;
+  const info = assessMilitaryEligibility(player);
+  if (opts.allowEarlyVolunteer) return info;
+  return info.mandatory;
 }
 
-// 옵션 선택 적용 — 2시즌 분량의 페널티 + careerHistory 에 군 복무 시즌 기록.
-// 시즌/리그 전환은 외부 UI 가 transitionAfterSeason 흐름으로 처리.
-export function applyMilitaryService(player, optionKey) {
+export function applyMilitaryService(player, optionKey, opts = {}) {
   const opt = MILITARY_OPTIONS[optionKey];
-  if (!opt) return null;
+  if (!opt || !player) return null;
+  player.militaryAttemptedThisSeason = true;
+
+  const rng = opts.rng ?? Math.random;
+  if (optionKey === "sangmu") {
+    const passProb = calcSangmuPassProb(player);
+    const passed = opts.forcePass === true ? true : rng() < passProb;
+    if (!passed && (player.age ?? 0) < MILITARY_AGE && !opts.forceFallbackActive) {
+      player.militaryState = MILITARY_STATE.UNSERVED;
+      return { option: "sangmu", passed: false, deferred: true, passProb };
+    }
+  }
 
   const STAT_MIN = 20;
   for (const s of BATTER_STATS) {
     if (player.batter[s] === undefined) continue;
     const cap = getPlayerStatCap(player, s);
-    const after = Math.max(STAT_MIN, Math.min(cap, player.batter[s] * opt.statMult));
-    player.batter[s] = +after.toFixed(1);
+    let val = player.batter[s] * opt.statMult;
+    if (optionKey === "active_bulk" && s === "power") val = player.batter[s] + opt.powerAdd;
+    player.batter[s] = +Math.max(STAT_MIN, Math.min(cap, val)).toFixed(1);
   }
   for (const s of PITCHER_STATS) {
     if (player.pitcher[s] === undefined) continue;
     const cap = getPlayerStatCap(player, s);
-    const after = Math.max(STAT_MIN, Math.min(cap, player.pitcher[s] * opt.statMult));
-    player.pitcher[s] = +after.toFixed(1);
+    let val = player.pitcher[s] * opt.statMult;
+    if (optionKey === "active_bulk") {
+      if (s === "velocity") val = player.pitcher[s] + opt.velocityAdd;
+      else if (s === "stamina") val = player.pitcher[s] + opt.staminaAdd;
+    }
+    if (s === "mental" && opt.mentalDelta) val += opt.mentalDelta;
+    if (s === "stamina" && opt.staminaDelta) val += opt.staminaDelta;
+    player.pitcher[s] = +Math.max(STAT_MIN, Math.min(cap, val)).toFixed(1);
   }
+
   addFame(player, opt.fameDelta);
-  if (player.pitcher.mental !== undefined) {
-    player.pitcher.mental = Math.min(getPlayerStatCap(player, "mental"), +(player.pitcher.mental + opt.mentalDelta).toFixed(1));
-  }
 
-  // careerHistory 에 군 복무 시즌 2개 push (통계는 비어있음)
   player.careerHistory = player.careerHistory ?? [];
-  for (let i = 0; i < MILITARY_SEASONS; i++) {
-    player.careerHistory.push({
-      age: player.age + i,
-      grade: player.grade + i,
-      stage: "military",
-      teamName: t("military.option." + optionKey),
-      overall: 0,
-      stats: {},
-      teamRecord: null,
-      standings: [],
-      military: true,
-      optionKey,
-    });
-  }
+  const seasonsSkipped = 1; // 18개월 복무: 익년 풀시즌 + 내후년 7월 후반기 복귀
+  player.careerHistory.push({
+    age: player.age,
+    grade: player.grade,
+    stage: optionKey === "sangmu" ? "sangmu" : "military",
+    teamName: t("military.option." + optionKey),
+    overall: 0,
+    stats: {},
+    teamRecord: null,
+    standings: [],
+    military: true,
+    optionKey,
+  });
 
-  player.age += MILITARY_SEASONS;
-  player.grade += MILITARY_SEASONS;
-  // 상무/경찰 복무 기간(퓨처스 리그)도 KBO 서비스 연수로 인정 — 포스팅/해외FA 자격에 반영.
-  if (player.stage === "pro1" || player.stage === "pro2") {
-    player.kboSeasons = (player.kboSeasons ?? 0) + MILITARY_SEASONS;
-  }
+  player.age += seasonsSkipped;
+  player.grade += seasonsSkipped;
+  // 군 보류 기간은 KBO FA 등록일수(kboQualifiedSeasons)에 절대 가산하지 않는다.
   player.militaryDone = true;
+  player.militaryState = MILITARY_STATE.DISCHARGED;
+  player.militaryBranch = optionKey;
+  player.militaryReturnMonth = opt.returnMonth;
+  if (opts.midSeason) {
+    player._skipEndOfSeasonCredit = true;
+  }
   player.militaryRecord = {
     option: optionKey,
     startYear: state.gameDate?.year ?? null,
-    seasons: MILITARY_SEASONS,
+    seasons: seasonsSkipped,
+    returnMonth: opt.returnMonth,
   };
 
   pushLog({
     msg: t("military.completed", { option: t("military.option." + optionKey) }),
     kind: "info",
   });
-  return { option: optionKey, seasons: MILITARY_SEASONS };
+  return {
+    option: optionKey,
+    passed: true,
+    seasons: seasonsSkipped,
+    returnMonth: opt.returnMonth,
+    returnWeek: 10,
+  };
 }

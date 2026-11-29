@@ -1,0 +1,1191 @@
+{
+  "cardTiers": [
+    {
+      "tier": "normal",
+      "labelKo": "노말",
+      "minOvr": 0,
+      "maxOvr": 74,
+      "specialUnlockRule": "초기 입학·육성선수 기본 등급",
+      "cssSpec": {
+        "border": "2px solid #64748B",
+        "backgroundGradient": "linear-gradient(145deg, #1E293B 0%, #334155 100%)",
+        "boxShadow": "0 4px 10px rgba(15, 23, 42, 0.45)",
+        "ovrBadgeColor": "#CBD5E1",
+        "particlePreset": "none",
+        "particleCount": 0,
+        "maxTiltDeg": 0,
+        "showMascotWatermark": false
+      }
+    },
+    {
+      "tier": "rare",
+      "labelKo": "레어",
+      "minOvr": 75,
+      "maxOvr": 99,
+      "specialUnlockRule": "고교 주전 및 퓨처스 유망주 진입",
+      "cssSpec": {
+        "border": "2px solid #3B82F6",
+        "backgroundGradient": "linear-gradient(145deg, #0F172A 0%, #1D4ED8 65%, #1E3A8A 100%)",
+        "boxShadow": "0 0 14px rgba(59, 130, 246, 0.40)",
+        "ovrBadgeColor": "#60A5FA",
+        "particlePreset": "soft_blue_glint",
+        "particleCount": 6,
+        "maxTiltDeg": 4,
+        "showMascotWatermark": false
+      }
+    },
+    {
+      "tier": "special",
+      "labelKo": "스페셜",
+      "minOvr": 100,
+      "maxOvr": 129,
+      "specialUnlockRule": "고교 초고교급 또는 KBO 2군 정식 등록 돌파",
+      "cssSpec": {
+        "border": "2px solid #10B981",
+        "backgroundGradient": "linear-gradient(145deg, #064E3B 0%, #047857 55%, #94A3B8 100%)",
+        "boxShadow": "0 0 18px rgba(16, 185, 129, 0.50)",
+        "ovrBadgeColor": "#34D399",
+        "particlePreset": "emerald_silver_spark",
+        "particleCount": 12,
+        "maxTiltDeg": 6,
+        "showMascotWatermark": true
+      }
+    },
+    {
+      "tier": "elite",
+      "labelKo": "엘리트",
+      "minOvr": 130,
+      "maxOvr": 169,
+      "specialUnlockRule": "KBO 1군 레귤러 주전 및 올스타 선정",
+      "cssSpec": {
+        "border": "3px solid #EF4444",
+        "backgroundGradient": "linear-gradient(145deg, #450A0A 0%, #B91C1C 55%, #7F1D1D 100%)",
+        "boxShadow": "0 0 24px rgba(239, 68, 68, 0.65), inset 0 0 12px rgba(252, 165, 165, 0.35)",
+        "ovrBadgeColor": "#FCA5A5",
+        "particlePreset": "crimson_lightning_arc",
+        "particleCount": 20,
+        "maxTiltDeg": 9,
+        "showMascotWatermark": true
+      }
+    },
+    {
+      "tier": "black",
+      "labelKo": "블랙",
+      "minOvr": 170,
+      "maxOvr": 219,
+      "specialUnlockRule": "KBO 타이틀홀더·골든글러브 또는 MLB 마이너 상위/콜업",
+      "cssSpec": {
+        "border": "3px solid #D97706",
+        "backgroundGradient": "linear-gradient(145deg, #09090B 0%, #18181B 60%, #78350F 100%)",
+        "boxShadow": "0 0 30px rgba(245, 158, 11, 0.60), inset 0 0 16px rgba(250, 204, 21, 0.30)",
+        "ovrBadgeColor": "#FACC15",
+        "particlePreset": "obsidian_gold_dust",
+        "particleCount": 28,
+        "maxTiltDeg": 12,
+        "showMascotWatermark": true
+      }
+    },
+    {
+      "tier": "signature",
+      "labelKo": "시그니처",
+      "minOvr": 220,
+      "maxOvr": 999,
+      "specialUnlockRule": "OVR 220 이상 OR 정규시즌/시리즈 MVP 수상 OR 구단 영구결번 헌액",
+      "cssSpec": {
+        "border": "3px solid #FDE047",
+        "backgroundGradient": "conic-gradient(from 135deg at 50% 50%, #0F172A, #3B0764, #B91C1C, #D97706, #065F46, #1D4ED8, #0F172A)",
+        "boxShadow": "0 0 38px rgba(250, 204, 21, 0.85), 0 0 64px rgba(56, 189, 248, 0.45)",
+        "ovrBadgeColor": "#FEF08A",
+        "particlePreset": "prism_hologram_golden_flame",
+        "particleCount": 42,
+        "maxTiltDeg": 15,
+        "showMascotWatermark": true
+      }
+    }
+  ],
+  "compositeLayerSpec": {
+    "canvasResolution": {
+      "width": 256,
+      "height": 256,
+      "pixelGrid": 64,
+      "scaleFactor": 4,
+      "upscaleFilter": "nearest-neighbor"
+    },
+    "skinTonePalettes": {
+      "light": {
+        "highlight": "#FFE4D6",
+        "mid": "#F5C6AA",
+        "shadow": "#D49B7E"
+      },
+      "medium": {
+        "highlight": "#F3C69F",
+        "mid": "#E0A97B",
+        "shadow": "#B87E52"
+      },
+      "tan": {
+        "highlight": "#DFA373",
+        "mid": "#C68652",
+        "shadow": "#965E32"
+      },
+      "dark": {
+        "highlight": "#9C6644",
+        "mid": "#7F4F24",
+        "shadow": "#582F0E"
+      }
+    },
+    "layers": [
+      {
+        "layerIndex": 0,
+        "key": "aura_and_watermark",
+        "zIndex": 0,
+        "anchor": {
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 256
+        },
+        "blendMode": "screen",
+        "rule": "카드 티어 배경 오라 렌더링 후 우상단(x:132, y:16, w:108, h:108)에 구단 엠블럼 투명도 18% 워터마크 합성"
+      },
+      {
+        "layerIndex": 1,
+        "key": "archetype_base_body",
+        "zIndex": 10,
+        "anchor": {
+          "x": 24,
+          "y": 20,
+          "w": 208,
+          "h": 228
+        },
+        "blendMode": "source-over",
+        "archetypes": [
+          "slugger",
+          "technician",
+          "speedster",
+          "fireballer",
+          "finesse_pit",
+          "two_way"
+        ],
+        "rule": "마젠타 키 채널(#FF00FF/#CC00CC/#990099)을 선택한 skinTonePalettes 3단 명암으로 픽셀 치환"
+      },
+      {
+        "layerIndex": 2,
+        "key": "club_jersey_and_cap_base",
+        "zIndex": 20,
+        "anchor": {
+          "x": 24,
+          "y": 20,
+          "w": 208,
+          "h": 228
+        },
+        "blendMode": "multiply_lut",
+        "patterns": [
+          "solid",
+          "pinstripe",
+          "shoulder_trim",
+          "classic_two_tone"
+        ],
+        "rule": "중립 그레이 마스크(#E0E0E0/#B0B0B0/#787878)에 구단 primary 컬러 및 패턴 텍스처(핀스트라이프 4px 간격 1px 세로선 등) 합성"
+      },
+      {
+        "layerIndex": 3,
+        "key": "club_trim_belt_socks",
+        "zIndex": 30,
+        "anchor": {
+          "x": 24,
+          "y": 20,
+          "w": 208,
+          "h": 228
+        },
+        "blendMode": "source-over",
+        "rule": "언더셔츠·모자 챙·벨트 영역에 secondary 컬러, 옷깃 파이핑·양말 줄무늬에 accent 컬러 적용"
+      },
+      {
+        "layerIndex": 4,
+        "key": "pixel_jersey_number",
+        "zIndex": 40,
+        "anchorByPose": {
+          "closeup_chest": {
+            "x": 146,
+            "y": 158,
+            "fontHeightPx": 24
+          },
+          "fullbody_front": {
+            "x": 134,
+            "y": 132,
+            "fontHeightPx": 16
+          },
+          "developmental_3digit_scale": 0.78
+        },
+        "blendMode": "source-over",
+        "rule": "00~99는 기본 5x7 도트 폰트 4배율 렌더링, 육성선수(100~129)는 3자리 폭 맞춤 0.78배 자간 압축 렌더링"
+      },
+      {
+        "layerIndex": 5,
+        "key": "face_hair_and_accessories",
+        "zIndex": 50,
+        "anchor": {
+          "x": 64,
+          "y": 18,
+          "w": 128,
+          "h": 128
+        },
+        "blendMode": "source-over",
+        "hairAutoOverride": {
+          "high": "hs_buzz",
+          "sangmu": "mil_buzz",
+          "militaryActive": "mil_buzz"
+        },
+        "accessories": [
+          "none",
+          "goggles",
+          "eyeblack",
+          "necklace"
+        ],
+        "rule": "고교 재학 및 상무/현역 복무 중에는 자유 헤어를 반삭으로 강제 오버라이드하고 전역·프로 입단 시 개인 커스텀 헤어 복원"
+      }
+    ]
+  },
+  "clubPalettes": {
+    "kbo_gwangju": {
+      "nameKo": "광주 세이버즈",
+      "league": "kbo",
+      "primary": "#B91C1C",
+      "secondary": "#0F172A",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#B91C1C",
+      "capVisor": "#0F172A",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "kbo_daegu": {
+      "nameKo": "대구 모나크스",
+      "league": "kbo",
+      "primary": "#1D4ED8",
+      "secondary": "#E2E8F0",
+      "accent": "#38BDF8",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#E2E8F0",
+      "numberFill": "#38BDF8",
+      "numberStroke": "#09090B"
+    },
+    "kbo_seoul_jamsil_red": {
+      "nameKo": "서울 제미니스",
+      "league": "kbo",
+      "primary": "#BE123C",
+      "secondary": "#111827",
+      "accent": "#F8FAFC",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#BE123C",
+      "capVisor": "#111827",
+      "numberFill": "#F8FAFC",
+      "numberStroke": "#09090B"
+    },
+    "kbo_seoul_jamsil_navy": {
+      "nameKo": "서울 그리즐리스",
+      "league": "kbo",
+      "primary": "#1E293B",
+      "secondary": "#F8FAFC",
+      "accent": "#DC2626",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E293B",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#DC2626",
+      "numberStroke": "#09090B"
+    },
+    "kbo_busan": {
+      "nameKo": "부산 타이탄즈",
+      "league": "kbo",
+      "primary": "#0F172A",
+      "secondary": "#DC2626",
+      "accent": "#38BDF8",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F172A",
+      "capVisor": "#DC2626",
+      "numberFill": "#38BDF8",
+      "numberStroke": "#09090B"
+    },
+    "kbo_daejeon": {
+      "nameKo": "대전 피닉스",
+      "league": "kbo",
+      "primary": "#EA580C",
+      "secondary": "#18181B",
+      "accent": "#FDE047",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#EA580C",
+      "capVisor": "#18181B",
+      "numberFill": "#FDE047",
+      "numberStroke": "#09090B"
+    },
+    "kbo_incheon": {
+      "nameKo": "인천 보야저스",
+      "league": "kbo",
+      "primary": "#DC2626",
+      "secondary": "#991B1B",
+      "accent": "#F59E0B",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#DC2626",
+      "capVisor": "#991B1B",
+      "numberFill": "#F59E0B",
+      "numberStroke": "#09090B"
+    },
+    "kbo_suwon": {
+      "nameKo": "수원 아케인즈",
+      "league": "kbo",
+      "primary": "#09090B",
+      "secondary": "#EF4444",
+      "accent": "#E4E4E7",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#09090B",
+      "capVisor": "#EF4444",
+      "numberFill": "#E4E4E7",
+      "numberStroke": "#09090B"
+    },
+    "kbo_changwon": {
+      "nameKo": "창원 티라노스",
+      "league": "kbo",
+      "primary": "#1E3A8A",
+      "secondary": "#D97706",
+      "accent": "#2DD4BF",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E3A8A",
+      "capVisor": "#D97706",
+      "numberFill": "#2DD4BF",
+      "numberStroke": "#09090B"
+    },
+    "kbo_gocheok": {
+      "nameKo": "서울 센티넬즈",
+      "league": "kbo",
+      "primary": "#7F1D1D",
+      "secondary": "#F5F5F4",
+      "accent": "#D97706",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#7F1D1D",
+      "capVisor": "#F5F5F4",
+      "numberFill": "#D97706",
+      "numberStroke": "#09090B"
+    },
+    "sangmu_phoenix": {
+      "nameKo": "문경 상무 피닉스",
+      "league": "futures_military",
+      "primary": "#365314",
+      "secondary": "#1C1917",
+      "accent": "#EAB308",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#365314",
+      "capVisor": "#1C1917",
+      "numberFill": "#EAB308",
+      "numberStroke": "#09090B"
+    },
+    "korea_nt": {
+      "nameKo": "대한민국 국가대표팀",
+      "league": "international",
+      "primary": "#1E3A8A",
+      "secondary": "#FFFFFF",
+      "accent": "#DC2626",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E3A8A",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#DC2626",
+      "numberStroke": "#09090B"
+    },
+    "hs_seoul_01": {
+      "nameKo": "서울 왕십리학원고",
+      "league": "high",
+      "primary": "#1D4ED8",
+      "secondary": "#F8FAFC",
+      "accent": "#FACC15",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "hs_seoul_02": {
+      "nameKo": "서울 잠원체육고",
+      "league": "high",
+      "primary": "#0F172A",
+      "secondary": "#E2E8F0",
+      "accent": "#38BDF8",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F172A",
+      "capVisor": "#E2E8F0",
+      "numberFill": "#38BDF8",
+      "numberStroke": "#09090B"
+    },
+    "hs_seoul_03": {
+      "nameKo": "서울 여의나루고",
+      "league": "high",
+      "primary": "#B91C1C",
+      "secondary": "#1F2937",
+      "accent": "#FDE047",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#B91C1C",
+      "capVisor": "#1F2937",
+      "numberFill": "#FDE047",
+      "numberStroke": "#09090B"
+    },
+    "hs_seoul_04": {
+      "nameKo": "서울 안양천고",
+      "league": "high",
+      "primary": "#047857",
+      "secondary": "#F8FAFC",
+      "accent": "#F59E0B",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#047857",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#F59E0B",
+      "numberStroke": "#09090B"
+    },
+    "hs_gyeonggi_01": {
+      "nameKo": "수원 정조대왕고",
+      "league": "high",
+      "primary": "#18181B",
+      "secondary": "#DC2626",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#18181B",
+      "capVisor": "#DC2626",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "hs_gyeonggi_02": {
+      "nameKo": "인천 월미해양고",
+      "league": "high",
+      "primary": "#0369A1",
+      "secondary": "#F8FAFC",
+      "accent": "#F97316",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0369A1",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#F97316",
+      "numberStroke": "#09090B"
+    },
+    "hs_gyeonggi_03": {
+      "nameKo": "고양 일산호수고",
+      "league": "high",
+      "primary": "#4F46E5",
+      "secondary": "#EEF2FF",
+      "accent": "#22D3EE",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#4F46E5",
+      "capVisor": "#EEF2FF",
+      "numberFill": "#22D3EE",
+      "numberStroke": "#09090B"
+    },
+    "hs_chungcheong_01": {
+      "nameKo": "천안 호서제일고",
+      "league": "high",
+      "primary": "#D97706",
+      "secondary": "#1C1917",
+      "accent": "#FEF08A",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#D97706",
+      "capVisor": "#1C1917",
+      "numberFill": "#FEF08A",
+      "numberStroke": "#09090B"
+    },
+    "hs_chungcheong_02": {
+      "nameKo": "대전 보문산고",
+      "league": "high",
+      "primary": "#EA580C",
+      "secondary": "#27272A",
+      "accent": "#FAFAFA",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#EA580C",
+      "capVisor": "#27272A",
+      "numberFill": "#FAFAFA",
+      "numberStroke": "#09090B"
+    },
+    "hs_yeongnam_01": {
+      "nameKo": "부산 해운대항고",
+      "league": "high",
+      "primary": "#1E3A8A",
+      "secondary": "#F8FAFC",
+      "accent": "#EF4444",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E3A8A",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#EF4444",
+      "numberStroke": "#09090B"
+    },
+    "hs_yeongnam_02": {
+      "nameKo": "부산 영도등대고",
+      "league": "high",
+      "primary": "#0F172A",
+      "secondary": "#38BDF8",
+      "accent": "#FACC15",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F172A",
+      "capVisor": "#38BDF8",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "hs_yeongnam_03": {
+      "nameKo": "대구 팔공산고",
+      "league": "high",
+      "primary": "#2563EB",
+      "secondary": "#F1F5F9",
+      "accent": "#1E293B",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#2563EB",
+      "capVisor": "#F1F5F9",
+      "numberFill": "#1E293B",
+      "numberStroke": "#09090B"
+    },
+    "hs_yeongnam_04": {
+      "nameKo": "창원 합포만고",
+      "league": "high",
+      "primary": "#1E40AF",
+      "secondary": "#FBBF24",
+      "accent": "#FFFFFF",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E40AF",
+      "capVisor": "#FBBF24",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "hs_honam_01": {
+      "nameKo": "광주 무등제일고",
+      "league": "high",
+      "primary": "#991B1B",
+      "secondary": "#111827",
+      "accent": "#FBBF24",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#991B1B",
+      "capVisor": "#111827",
+      "numberFill": "#FBBF24",
+      "numberStroke": "#09090B"
+    },
+    "hs_honam_02": {
+      "nameKo": "군산 금강하구고",
+      "league": "high",
+      "primary": "#1E3A8A",
+      "secondary": "#FFFFFF",
+      "accent": "#DC2626",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E3A8A",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#DC2626",
+      "numberStroke": "#09090B"
+    },
+    "hs_gangwon_01": {
+      "nameKo": "강릉 동해솔밭고",
+      "league": "high",
+      "primary": "#065F46",
+      "secondary": "#ECFDF5",
+      "accent": "#10B981",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#065F46",
+      "capVisor": "#ECFDF5",
+      "numberFill": "#10B981",
+      "numberStroke": "#09090B"
+    },
+    "univ_01": {
+      "nameKo": "신촌 독수리대학교",
+      "league": "univ",
+      "primary": "#1D4ED8",
+      "secondary": "#FFFFFF",
+      "accent": "#93C5FD",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#93C5FD",
+      "numberStroke": "#09090B"
+    },
+    "univ_02": {
+      "nameKo": "안암 호랑이대학교",
+      "league": "univ",
+      "primary": "#9F1239",
+      "secondary": "#FFFFFF",
+      "accent": "#FDE047",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#9F1239",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#FDE047",
+      "numberStroke": "#09090B"
+    },
+    "univ_03": {
+      "nameKo": "성수 공과대학교",
+      "league": "univ",
+      "primary": "#1E40AF",
+      "secondary": "#E5E7EB",
+      "accent": "#F59E0B",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E40AF",
+      "capVisor": "#E5E7EB",
+      "numberFill": "#F59E0B",
+      "numberStroke": "#09090B"
+    },
+    "univ_04": {
+      "nameKo": "송파 올림픽체육대학교",
+      "league": "univ",
+      "primary": "#0F766E",
+      "secondary": "#F8FAFC",
+      "accent": "#F59E0B",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F766E",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#F59E0B",
+      "numberStroke": "#09090B"
+    },
+    "univ_05": {
+      "nameKo": "동작 흑석대학교",
+      "league": "univ",
+      "primary": "#312E81",
+      "secondary": "#F8FAFC",
+      "accent": "#38BDF8",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#312E81",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#38BDF8",
+      "numberStroke": "#09090B"
+    },
+    "univ_06": {
+      "nameKo": "수원 광교대학교",
+      "league": "univ",
+      "primary": "#B91C1C",
+      "secondary": "#18181B",
+      "accent": "#FB923C",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#B91C1C",
+      "capVisor": "#18181B",
+      "numberFill": "#FB923C",
+      "numberStroke": "#09090B"
+    },
+    "univ_07": {
+      "nameKo": "부산 낙동해양대학교",
+      "league": "univ",
+      "primary": "#0C4A6E",
+      "secondary": "#F0F9FF",
+      "accent": "#EF4444",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0C4A6E",
+      "capVisor": "#F0F9FF",
+      "numberFill": "#EF4444",
+      "numberStroke": "#09090B"
+    },
+    "univ_08": {
+      "nameKo": "광주 빛고을대학교",
+      "league": "univ",
+      "primary": "#7C2D12",
+      "secondary": "#FFFBEB",
+      "accent": "#F59E0B",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#7C2D12",
+      "capVisor": "#FFFBEB",
+      "numberFill": "#F59E0B",
+      "numberStroke": "#09090B"
+    },
+    "mlb_ny_bronx": {
+      "nameKo": "뉴욕 엠파이어스",
+      "league": "mlb",
+      "primary": "#0F172A",
+      "secondary": "#FFFFFF",
+      "accent": "#94A3B8",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F172A",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#94A3B8",
+      "numberStroke": "#09090B"
+    },
+    "mlb_baltimore": {
+      "nameKo": "볼티모어 오렌지윙스",
+      "league": "mlb",
+      "primary": "#EA580C",
+      "secondary": "#09090B",
+      "accent": "#F8FAFC",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#EA580C",
+      "capVisor": "#09090B",
+      "numberFill": "#F8FAFC",
+      "numberStroke": "#09090B"
+    },
+    "mlb_toronto": {
+      "nameKo": "토론토 스카이메이플스",
+      "league": "mlb",
+      "primary": "#1D4ED8",
+      "secondary": "#1E3A8A",
+      "accent": "#EF4444",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#1E3A8A",
+      "numberFill": "#EF4444",
+      "numberStroke": "#09090B"
+    },
+    "mlb_tampa": {
+      "nameKo": "탬파베이 스팅어스",
+      "league": "mlb",
+      "primary": "#1E3A8A",
+      "secondary": "#38BDF8",
+      "accent": "#FACC15",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E3A8A",
+      "capVisor": "#38BDF8",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "mlb_boston": {
+      "nameKo": "보스턴 스칼렛츠",
+      "league": "mlb",
+      "primary": "#B91C1C",
+      "secondary": "#0F172A",
+      "accent": "#15803D",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#B91C1C",
+      "capVisor": "#0F172A",
+      "numberFill": "#15803D",
+      "numberStroke": "#09090B"
+    },
+    "mlb_cleveland": {
+      "nameKo": "클리블랜드 아이언쉴즈",
+      "league": "mlb",
+      "primary": "#991B1B",
+      "secondary": "#0F172A",
+      "accent": "#F8FAFC",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#991B1B",
+      "capVisor": "#0F172A",
+      "numberFill": "#F8FAFC",
+      "numberStroke": "#09090B"
+    },
+    "mlb_minnesota": {
+      "nameKo": "미네소타 노스스타즈",
+      "league": "mlb",
+      "primary": "#1E293B",
+      "secondary": "#DC2626",
+      "accent": "#FDE047",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E293B",
+      "capVisor": "#DC2626",
+      "numberFill": "#FDE047",
+      "numberStroke": "#09090B"
+    },
+    "mlb_detroit": {
+      "nameKo": "디트로이트 모터팽스",
+      "league": "mlb",
+      "primary": "#0F172A",
+      "secondary": "#F97316",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F172A",
+      "capVisor": "#F97316",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_kansascity": {
+      "nameKo": "캔자스시티 소버린즈",
+      "league": "mlb",
+      "primary": "#1D4ED8",
+      "secondary": "#F8FAFC",
+      "accent": "#D97706",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#F8FAFC",
+      "numberFill": "#D97706",
+      "numberStroke": "#09090B"
+    },
+    "mlb_chicago_south": {
+      "nameKo": "시카고 사우스사이더스",
+      "league": "mlb",
+      "primary": "#09090B",
+      "secondary": "#E4E4E7",
+      "accent": "#71717A",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#09090B",
+      "capVisor": "#E4E4E7",
+      "numberFill": "#71717A",
+      "numberStroke": "#09090B"
+    },
+    "mlb_houston": {
+      "nameKo": "휴스턴 오비터스",
+      "league": "mlb",
+      "primary": "#0F172A",
+      "secondary": "#EA580C",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F172A",
+      "capVisor": "#EA580C",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "mlb_texas": {
+      "nameKo": "텍사스 론스타즈",
+      "league": "mlb",
+      "primary": "#1D4ED8",
+      "secondary": "#DC2626",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#DC2626",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_seattle": {
+      "nameKo": "시애틀 네비게이터스",
+      "league": "mlb",
+      "primary": "#0F766E",
+      "secondary": "#0F172A",
+      "accent": "#99F6E4",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F766E",
+      "capVisor": "#0F172A",
+      "numberFill": "#99F6E4",
+      "numberStroke": "#09090B"
+    },
+    "mlb_anaheim": {
+      "nameKo": "애너하임 헤일로즈",
+      "league": "mlb",
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#DC2626",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "mlb_athletics_lv": {
+      "nameKo": "새크라멘토 골드러셔스",
+      "league": "mlb",
+      "primary": "#15803D",
+      "secondary": "#FACC15",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#15803D",
+      "capVisor": "#FACC15",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_atlanta": {
+      "nameKo": "애틀랜타 발러즈",
+      "league": "mlb",
+      "primary": "#1E293B",
+      "secondary": "#DC2626",
+      "accent": "#FACC15",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E293B",
+      "capVisor": "#DC2626",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "mlb_philadelphia": {
+      "nameKo": "필라델피아 리버티벨즈",
+      "league": "mlb",
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#1D4ED8",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#DC2626",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#1D4ED8",
+      "numberStroke": "#09090B"
+    },
+    "mlb_ny_queens": {
+      "nameKo": "뉴욕 스카이라이너스",
+      "league": "mlb",
+      "primary": "#1D4ED8",
+      "secondary": "#F97316",
+      "accent": "#FFFFFF",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#F97316",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_miami": {
+      "nameKo": "마이애미 세일피시",
+      "league": "mlb",
+      "primary": "#0284C7",
+      "secondary": "#09090B",
+      "accent": "#EC4899",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0284C7",
+      "capVisor": "#09090B",
+      "numberFill": "#EC4899",
+      "numberStroke": "#09090B"
+    },
+    "mlb_washington": {
+      "nameKo": "워싱턴 모뉴먼츠",
+      "league": "mlb",
+      "primary": "#B91C1C",
+      "secondary": "#1E293B",
+      "accent": "#FFFFFF",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#B91C1C",
+      "capVisor": "#1E293B",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_chicago_north": {
+      "nameKo": "시카고 노스사이드 브루인즈",
+      "league": "mlb",
+      "primary": "#1D4ED8",
+      "secondary": "#DC2626",
+      "accent": "#FFFFFF",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#DC2626",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_milwaukee": {
+      "nameKo": "밀워키 배럴메이커스",
+      "league": "mlb",
+      "primary": "#1E293B",
+      "secondary": "#EAB308",
+      "accent": "#38BDF8",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E293B",
+      "capVisor": "#EAB308",
+      "numberFill": "#38BDF8",
+      "numberStroke": "#09090B"
+    },
+    "mlb_stlouis": {
+      "nameKo": "세인트루이스 레드크레스츠",
+      "league": "mlb",
+      "primary": "#DC2626",
+      "secondary": "#0F172A",
+      "accent": "#FACC15",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#DC2626",
+      "capVisor": "#0F172A",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "mlb_cincinnati": {
+      "nameKo": "신시내티 크림슨리버스",
+      "league": "mlb",
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#09090B",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#DC2626",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#09090B",
+      "numberStroke": "#09090B"
+    },
+    "mlb_pittsburgh": {
+      "nameKo": "피츠버그 코세어스",
+      "league": "mlb",
+      "primary": "#09090B",
+      "secondary": "#FACC15",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#09090B",
+      "capVisor": "#FACC15",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_la": {
+      "nameKo": "로스앤젤레스 블루웨이브스",
+      "league": "mlb",
+      "primary": "#1D4ED8",
+      "secondary": "#FFFFFF",
+      "accent": "#EF4444",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1D4ED8",
+      "capVisor": "#FFFFFF",
+      "numberFill": "#EF4444",
+      "numberStroke": "#09090B"
+    },
+    "mlb_sandiego": {
+      "nameKo": "샌디에이고 아마다",
+      "league": "mlb",
+      "primary": "#451A03",
+      "secondary": "#FACC15",
+      "accent": "#FFFBEB",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#451A03",
+      "capVisor": "#FACC15",
+      "numberFill": "#FFFBEB",
+      "numberStroke": "#09090B"
+    },
+    "mlb_sanfrancisco": {
+      "nameKo": "샌프란시스코 베이콜로수스",
+      "league": "mlb",
+      "primary": "#EA580C",
+      "secondary": "#09090B",
+      "accent": "#FEF3C7",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#EA580C",
+      "capVisor": "#09090B",
+      "numberFill": "#FEF3C7",
+      "numberStroke": "#09090B"
+    },
+    "mlb_arizona": {
+      "nameKo": "애리조나 사이드와인더스",
+      "league": "mlb",
+      "primary": "#991B1B",
+      "secondary": "#09090B",
+      "accent": "#2DD4BF",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#991B1B",
+      "capVisor": "#09090B",
+      "numberFill": "#2DD4BF",
+      "numberStroke": "#09090B"
+    },
+    "mlb_colorado": {
+      "nameKo": "콜로라도 서밋피크스",
+      "league": "mlb",
+      "primary": "#6B21A8",
+      "secondary": "#09090B",
+      "accent": "#CBD5E1",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#6B21A8",
+      "capVisor": "#09090B",
+      "numberFill": "#CBD5E1",
+      "numberStroke": "#09090B"
+    }
+  },
+  "intlClubPalettes": {
+    "nt_jpn": {
+      "homeUniform": {
+        "capColor": "#0F172A",
+        "jerseyBase": "#F8FAFC",
+        "accentColor": "#DC2626",
+        "pattern": "classic_two_tone",
+        "helmetColor": "#0F172A"
+      },
+      "awayUniform": {
+        "capColor": "#0F172A",
+        "jerseyBase": "#0F172A",
+        "accentColor": "#F8FAFC",
+        "pattern": "classic_two_tone",
+        "helmetColor": "#0F172A"
+      }
+    },
+    "nt_tpe": {
+      "homeUniform": {
+        "capColor": "#1D4ED8",
+        "jerseyBase": "#FFFFFF",
+        "accentColor": "#EF4444",
+        "pattern": "shoulder_trim",
+        "helmetColor": "#1D4ED8"
+      },
+      "awayUniform": {
+        "capColor": "#1D4ED8",
+        "jerseyBase": "#1D4ED8",
+        "accentColor": "#FFFFFF",
+        "pattern": "shoulder_trim",
+        "helmetColor": "#1D4ED8"
+      }
+    },
+    "nt_usa": {
+      "homeUniform": {
+        "capColor": "#1E3A8A",
+        "jerseyBase": "#FFFFFF",
+        "accentColor": "#DC2626",
+        "pattern": "classic_two_tone",
+        "helmetColor": "#1E3A8A"
+      },
+      "awayUniform": {
+        "capColor": "#1E3A8A",
+        "jerseyBase": "#1E3A8A",
+        "accentColor": "#FFFFFF",
+        "pattern": "classic_two_tone",
+        "helmetColor": "#1E3A8A"
+      }
+    },
+    "nt_dom": {
+      "homeUniform": {
+        "capColor": "#1D4ED8",
+        "jerseyBase": "#DC2626",
+        "accentColor": "#FACC15",
+        "pattern": "racing_stripe",
+        "helmetColor": "#1D4ED8"
+      },
+      "awayUniform": {
+        "capColor": "#1D4ED8",
+        "jerseyBase": "#1D4ED8",
+        "accentColor": "#DC2626",
+        "pattern": "racing_stripe",
+        "helmetColor": "#1D4ED8"
+      }
+    },
+    "nt_cub": {
+      "homeUniform": {
+        "capColor": "#B91C1C",
+        "jerseyBase": "#FFFFFF",
+        "accentColor": "#1E3A8A",
+        "pattern": "classic_two_tone",
+        "helmetColor": "#B91C1C"
+      },
+      "awayUniform": {
+        "capColor": "#B91C1C",
+        "jerseyBase": "#B91C1C",
+        "accentColor": "#FFFFFF",
+        "pattern": "classic_two_tone",
+        "helmetColor": "#B91C1C"
+      }
+    }
+  }
+}

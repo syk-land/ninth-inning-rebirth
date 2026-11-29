@@ -5,7 +5,7 @@
 
 import { state, saveGame, pushToast } from "../state.js";
 import {
-  BATTER_STATS, PITCHER_STATS, TALENTS, overallScore, nationalTeamRating, getStatLabels, getPlayerStatCap, getPlayerMaxStatCap, applyGameExperience,
+  BATTER_STATS, PITCHER_STATS, TALENTS, overallScore, nationalTeamRating, getStatLabels, getPlayerStatCap, getPlayerMaxStatCap, applyGameExperience, addFame,
 } from "../systems/player.js";
 import { advanceToNextSeason, mergeSeasonStats } from "../systems/week.js";
 import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME } from "../systems/career.js";
@@ -38,11 +38,18 @@ import { getTeamPool } from "../data/teams.js";
 import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "../systems/military.js";
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
 import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket } from "../systems/seasonEvents.js";
-import { computeHallOfFameScore, hofRank } from "../systems/hallOfFame.js";
-import { recordRun, loadRegressionMeta, unlockItem } from "../systems/regression.js";
+import { computeHallOfFameScore, hofRank, inductClubRetiredNumber } from "../systems/hallOfFame.js";
+import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem } from "../systems/regression.js";
+import { generateChallengeProofCode, renderRetirementShareCard, exportOrShareCareerCard } from "../systems/shareAndChallenge.js";
+import { getCardTierSpec } from "../render/playerCard.js";
 import { saveToCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser } from "../cloud/auth.js";
 import { saveSettings } from "../systems/settings.js";
+import { getClubById } from "../data/teams.js";
+import { getMasterDb, localizedField } from "../data/dataLoader.js";
+import { renderPlayerCardElement } from "../render/playerCard.js";
+import { countPendingNemeses, findRivalById } from "../systems/rivals.js";
+import { resolveClutchDecision } from "../systems/clutchAtBat.js";
 
 export function renderWeekly(root, route, opts = {}) {
   const { player, league, season } = state;
@@ -100,22 +107,92 @@ export function renderWeekly(root, route, opts = {}) {
   }
 
   root.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.className = "stack";
+  const isKo = getLocale() === "ko";
+  const club = getClubById(player.clubId);
+  const meta = state.regression ?? loadRegressionMeta();
+  const nemesisCount = countPendingNemeses(meta);
 
-  // 1) 헤더 카드 (단독, 전체 폭, 컴팩트)
-  wrap.appendChild(renderHeaderInfo(player, league, season));
+  const tabBar = document.createElement("div");
+  tabBar.className = "mobile-tablist";
+  tabBar.setAttribute("role", "tablist");
+  tabBar.setAttribute("aria-label", isKo ? "대시보드 패널" : "Dashboard Panels");
 
-  // 1.5) 카이로소프트풍 16-bit 픽셀 야구장/연습장 라이브 뷰포트
-  wrap.appendChild(preservedKairo ?? createKairoStage(player, league, season));
+  const colLeft = document.createElement("div");
+  colLeft.className = "dash-col dash-col-left";
+  colLeft.id = "dash-col-left";
+  colLeft.setAttribute("role", "tabpanel");
+  colLeft.setAttribute("aria-labelledby", "tab-btn-left");
 
-  // 2) 합쳐진 "주차 일정" 카드 — 보존된 element 가 있으면 그대로 재사용
-  wrap.appendChild(preservedSchedule ?? renderSchedulePanel(route));
+  const colCenter = document.createElement("div");
+  colCenter.className = "dash-col dash-col-center";
+  colCenter.id = "dash-col-center";
+  colCenter.setAttribute("role", "tabpanel");
+  colCenter.setAttribute("aria-labelledby", "tab-btn-center");
 
-  // 3) 메인 carousel — 훈련방향 / 시즌성적 / 능력치 / 경기결과 / 리그순위
-  wrap.appendChild(renderWeeklyCarousel(route, player, league, season));
+  const colRight = document.createElement("div");
+  colRight.className = "dash-col dash-col-right";
+  colRight.id = "dash-col-right";
+  colRight.setAttribute("role", "tabpanel");
+  colRight.setAttribute("aria-labelledby", "tab-btn-right");
 
-  root.appendChild(wrap);
+  const tabDefs = [
+    { key: "left", label: isKo ? "선수 카드" : "Card", panel: colLeft },
+    { key: "center", label: isKo ? "경기장" : "Stadium", panel: colCenter },
+    { key: "right", label: isKo ? "일정 / 상점" : "Clubhouse", panel: colRight },
+  ];
+
+  function syncMobileTabs() {
+    for (const def of tabDefs) {
+      const btn = tabBar.querySelector(`[data-tab='${def.key}']`);
+      const active = activeMobileTab === def.key;
+      if (btn) btn.setAttribute("aria-selected", String(active));
+      def.panel.hidden = !active;
+    }
+  }
+
+  for (const def of tabDefs) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = `tab-btn-${def.key}`;
+    b.setAttribute("role", "tab");
+    b.dataset.tab = def.key;
+    b.textContent = def.label;
+    b.addEventListener("click", () => {
+      activeMobileTab = def.key;
+      syncMobileTabs();
+    });
+    tabBar.appendChild(b);
+  }
+  syncMobileTabs();
+
+  // Left Column: 6-tier live card + player summary + catalog traits
+  colLeft.appendChild(renderPlayerCardElement({
+    player,
+    club,
+    nemesisCount,
+    locale: getLocale(),
+  }));
+  colLeft.appendChild(renderHeaderInfo(player, league, season));
+  colLeft.appendChild(renderTraitsPanel(player, isKo));
+
+  // Center Column: Wide 512x256 Kairo stadium + ABS Zone HUD + Media Ticker
+  colCenter.appendChild(preservedKairo ?? createKairoStage(player, league, season));
+  colCenter.appendChild(renderAbsHudPanel(state.lastPitchTelemetry, isKo));
+  colCenter.appendChild(renderMediaTickerPanel(state.mediaFeed, isKo));
+
+  // Right Column: V2 Quick Bar (Career Shop / Early Sangmu) + Schedule + Main Carousel
+  colRight.appendChild(renderV2QuickActionsBar(player, route, isKo));
+  colRight.appendChild(preservedSchedule ?? renderSchedulePanel(route));
+  colRight.appendChild(renderWeeklyCarousel(route, player, league, season));
+
+  const grid = document.createElement("div");
+  grid.className = "dashboard-grid";
+  grid.appendChild(colLeft);
+  grid.appendChild(colCenter);
+  grid.appendChild(colRight);
+
+  root.appendChild(tabBar);
+  root.appendChild(grid);
 
   // 새 부상 발생 시 토스트 (한 번만)
   showInjuryToastIfNeeded();
@@ -127,6 +204,252 @@ export function renderWeekly(root, route, opts = {}) {
   showFinalModalIfNeeded(route);
   // 시즌 중 이벤트 모달 (올스타전 등) — pendingEvents 큐 첫 항목
   showSeasonEventModalIfNeeded(route);
+  // 9회말 클러치 4택 개입 모달
+  showClutchModalIfNeeded(route);
+}
+
+let activeMobileTab = "center";
+
+function renderTraitsPanel(player, isKo) {
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.style.padding = "10px";
+
+  const h = document.createElement("h2");
+  h.style.cssText = "margin:0 0 6px; font-size:13px; color:var(--accent-2);";
+  h.textContent = isKo ? "보유 특능 & 성향" : "Traits & DNA";
+  panel.appendChild(h);
+
+  const row = document.createElement("div");
+  row.className = "trait-pill-row";
+  const db = getMasterDb();
+  const ids = [...new Set([...(player.catalogTraits ?? []), ...(player.traits ?? [])])];
+
+  if (ids.length === 0) {
+    const empty = document.createElement("span");
+    empty.className = "muted small";
+    empty.textContent = isKo ? "시즌 활약을 통해 특수능력을 획득하세요." : "Earn Blue/Gold traits via seasonal milestones.";
+    row.appendChild(empty);
+  } else {
+    for (const id of ids.slice(0, 8)) {
+      const def = db?.traits?.byId?.get(id);
+      const pill = document.createElement("span");
+      const grade = def?.grade ?? "blue";
+      pill.className = `trait-pill grade-${grade}`;
+      pill.textContent = def ? localizedField(def, "name", isKo ? "ko" : "en") : id;
+      row.appendChild(pill);
+    }
+  }
+  panel.appendChild(row);
+  return panel;
+}
+
+function renderAbsHudPanel(telemetry, isKo) {
+  const box = document.createElement("section");
+  box.className = "abs-hud-card";
+
+  const zone = document.createElement("div");
+  zone.className = "abs-zone-box";
+  const dot = document.createElement("div");
+  dot.className = "abs-zone-dot";
+  const xPct = Math.max(10, Math.min(90, 50 + (telemetry?.xNorm ?? 0) * 32));
+  const yPct = Math.max(10, Math.min(90, 50 - (telemetry?.zNorm ?? 0) * 32));
+  dot.style.left = `${xPct}%`;
+  dot.style.top = `${yPct}%`;
+  dot.style.background = telemetry?.isStrike ? "#ef4444" : "#38bdf8";
+  dot.style.boxShadow = telemetry?.isBorderlineClip ? "0 0 6px #facc15" : "none";
+  zone.appendChild(dot);
+
+  const info = document.createElement("div");
+  info.style.flex = "1";
+  info.style.minWidth = "0";
+  const callTxt = !telemetry
+    ? (isKo ? "ABS 대기 중" : "ABS Ready")
+    : telemetry.isStrike
+      ? (telemetry.isBorderlineClip ? (isKo ? "ABS 보더라인 스트라이크!" : "ABS Borderline Strike!") : (isKo ? "ABS 스트라이크" : "ABS Strike"))
+      : (isKo ? "볼 판정" : "Ball Outside");
+  const clock = telemetry?.pitchClockSec ?? 18;
+  info.innerHTML = `<div style="font-weight:800; color:var(--accent-2)">KBO ABS · ${clock}s Clock</div><div class="muted">${callTxt}</div>`;
+
+  box.appendChild(zone);
+  box.appendChild(info);
+  return box;
+}
+
+function renderMediaTickerPanel(feed, isKo) {
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.style.padding = "10px";
+
+  const h = document.createElement("h2");
+  h.style.cssText = "margin:0 0 6px; font-size:13px; color:var(--accent);";
+  h.textContent = isKo ? "구단 뉴스 & 야구 커뮤니티" : "Clubhouse Wire & Fan Buzz";
+  panel.appendChild(h);
+
+  const list = document.createElement("div");
+  list.className = "media-ticker-list";
+  const items = Array.isArray(feed) ? feed.slice(0, 5) : [];
+  if (items.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "muted small";
+    empty.textContent = isKo ? "첫 공식 경기 후 기사와 팬 반응이 올라옵니다." : "Press headlines appear after game days.";
+    list.appendChild(empty);
+  } else {
+    for (const item of items) {
+      const row = document.createElement("div");
+      row.className = "media-ticker-item";
+      const head = document.createElement("div");
+      head.style.fontWeight = "700";
+      head.textContent = item.headline || "";
+      row.appendChild(head);
+      if (item.comments?.[0]) {
+        const com = document.createElement("div");
+        com.className = "muted";
+        com.textContent = `> ${item.comments[0]}`;
+        row.appendChild(com);
+      }
+      list.appendChild(row);
+    }
+  }
+  panel.appendChild(list);
+  return panel;
+}
+
+function renderV2QuickActionsBar(player, route, isKo) {
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.style.cssText = "padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;";
+
+  const moneyTxt = document.createElement("span");
+  moneyTxt.style.cssText = "font-size:12px; font-weight:700; color:var(--good);";
+  const bal = Number(player.money ?? 0).toLocaleString();
+  moneyTxt.textContent = isKo ? `자금: ${bal}` : `Funds: ${bal}`;
+  panel.appendChild(moneyTxt);
+
+  const btnGroup = document.createElement("div");
+  btnGroup.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+
+  const shopBtn = document.createElement("button");
+  shopBtn.type = "button";
+  shopBtn.id = "open-career-shop-btn";
+  shopBtn.textContent = isKo ? "구단 상점 (40종)" : "Career Shop";
+  shopBtn.style.cssText = "font-size:11px; padding:5px 8px;";
+  shopBtn.addEventListener("click", () => {
+    state.paused = true;
+    saveGame();
+    route("shop", { mode: "career", returnView: "weekly" });
+  });
+  btnGroup.appendChild(shopBtn);
+
+  const milCheck = checkMilitaryTrigger(player, { allowEarlyVolunteer: true });
+  if (milCheck.eligible && !player.militaryDone && !player.militaryAttemptedThisSeason && player.stage !== "sangmu") {
+    const milBtn = document.createElement("button");
+    milBtn.type = "button";
+    milBtn.id = "early-sangmu-btn";
+    milBtn.textContent = t("v2.applySangmu");
+    milBtn.style.cssText = "font-size:11px; padding:5px 8px; border-color:var(--accent-2); color:var(--accent-2);";
+    milBtn.addEventListener("click", () => {
+      const res = applyMilitaryService(player, "sangmu", { midSeason: true });
+      const msg = res?.passed === false
+        ? t("military.deferred")
+        : t("military.completed", { option: t("military.option." + (res?.option || "sangmu")) });
+      pushToast(msg, res?.passed === false ? "warn" : "good");
+      saveGame();
+      route("weekly");
+    });
+    btnGroup.appendChild(milBtn);
+  }
+
+  panel.appendChild(btnGroup);
+  return panel;
+}
+
+function showClutchModalIfNeeded(route) {
+  const pending = state.pendingClutch;
+  if (!pending?.scenario) return;
+  if (document.querySelector("dialog[data-modal='clutch']")) return;
+
+  state.paused = true;
+  const isKo = getLocale() === "ko";
+  const scen = pending.scenario;
+  const rival = pending.rivalId ? findRivalById(pending.rivalId, state) : null;
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "nir-modal";
+  dialog.dataset.modal = "clutch";
+  dialog.setAttribute("aria-labelledby", "clutch-modal-title");
+
+  const title = document.createElement("h2");
+  title.id = "clutch-modal-title";
+  title.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
+  title.textContent = isKo ? scen.titleKo : (scen.titleEn || `9th-Inning Clutch Decision (${scen.inning}F/B)`);
+  dialog.appendChild(title);
+
+  const desc = document.createElement("p");
+  desc.className = "small";
+  desc.style.cssText = "margin:0 0 10px; line-height:1.45;";
+  desc.textContent = isKo
+    ? scen.situationKo
+    : `High-leverage ${scen.inning}th inning showdown with ${scen.outs} outs. Pick your tactical approach!`;
+  dialog.appendChild(desc);
+
+  const optsWrap = document.createElement("div");
+  optsWrap.className = "stack";
+  optsWrap.style.gap = "6px";
+
+  const resultBox = document.createElement("div");
+  resultBox.hidden = true;
+  resultBox.style.cssText = "padding:10px; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); margin-top:8px;";
+
+  for (const opt of scen.tacticalOptions) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.style.cssText = "text-align:left; padding:8px 10px;";
+    btn.textContent = isKo ? `${opt.labelKo} — ${opt.riskDescKo}` : `${opt.styleKey.replace(/_/g, " ").toUpperCase()} (${Math.round((opt.baseSuccessProb || 0.35) * 100)}% base)`;
+    btn.addEventListener("click", () => {
+      const outcome = resolveClutchDecision(scen, opt.id, state.player, rival, Math.random, isKo ? "ko" : "en");
+      sfx("clutchHeartbeatStop");
+      sfx(outcome.audioCue);
+      for (const [k, delta] of Object.entries(outcome.statDelta || {})) {
+        const grp = BATTER_STATS.includes(k) ? "batter" : PITCHER_STATS.includes(k) ? "pitcher" : null;
+        if (grp && state.player[grp]?.[k] != null) {
+          const cap = getPlayerStatCap(state.player, k);
+          state.player[grp][k] = +Math.min(cap, state.player[grp][k] + delta).toFixed(1);
+        }
+      }
+      if (outcome.fameDelta) addFame(state.player, outcome.fameDelta);
+      optsWrap.hidden = true;
+      resultBox.hidden = false;
+      resultBox.innerHTML = `<div style="font-weight:800; color:${outcome.success ? "var(--good)" : "var(--bad)"}">${outcome.headline}</div><div class="small muted" style="margin-top:4px">${outcome.playByPlay}</div>`;
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "primary";
+      closeBtn.style.cssText = "width:100%; margin-top:8px;";
+      closeBtn.textContent = isKo ? "계속" : "Continue";
+      closeBtn.addEventListener("click", () => {
+        state.pendingClutch = null;
+        if (dialog.open && typeof dialog.close === "function") dialog.close("done");
+        dialog.remove();
+        saveGame();
+        route("weekly");
+      });
+      resultBox.appendChild(closeBtn);
+    });
+    optsWrap.appendChild(btn);
+  }
+
+  dialog.appendChild(optsWrap);
+  dialog.appendChild(resultBox);
+  dialog.addEventListener("cancel", () => {
+    sfx("clutchHeartbeatStop");
+    state.pendingClutch = null;
+  });
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === "function") {
+    dialog.showModal();
+  }
+  sfx("clutchHeartbeatStart");
 }
 
 // 토너먼트 결승 모달 — state.pendingFinal 이 있고 아직 모달 안 띄웠으면 발동
@@ -3068,8 +3391,14 @@ function renderCareerEndedPanel(route) {
 
   // 회귀 점수 적립 — 캐릭터당 1회. recordRun 이 멱등이 아니므로 player 플래그로 가드.
   if (!state.regression) loadRegressionMeta();
+  let retiredRes = null;
   if (!state.player.regressionScored) {
     recordRun(hof.total);
+    retiredRes = inductClubRetiredNumber(state.player, state.player.careerHistory, state.regression);
+    if (retiredRes?.inducted && !retiredRes.duplicate && retiredRes.bonusPts > 0) {
+      addBalance(retiredRes.bonusPts);
+      saveRegressionMeta();
+    }
     state.player.regressionScored = true;
     // 명예의 전당 헌액 시 회귀 도전과제 해금. rank === "hof" 만 (300+ 점수).
     if (rank === "hof") {
@@ -3123,7 +3452,60 @@ function renderCareerEndedPanel(route) {
   regressionBox.appendChild(balLine);
   panel.appendChild(regressionBox);
 
-  // ☁️ 클라우드 저장 — Google 로그인(비익명)일 때만 노출 (익명 uid 는 기기 종속이라 동기화 불가).
+  // V2: Club Retired Number Plaque + 1200x630 Share Card preview & PNG export
+  if (state.player.isRetiredNumberInducted || retiredRes?.inducted) {
+    const plaqueBadge = document.createElement("div");
+    plaqueBadge.className = "panel";
+    plaqueBadge.style.cssText = "border:2px solid #facc15; background:rgba(250,204,21,0.12); padding:8px; margin-bottom:10px; text-align:center; font-weight:800; color:#fde047;";
+    plaqueBadge.textContent = `${t("v2.retiredPlaque")} · #${state.player.jerseyNumber ?? 7}`;
+    panel.appendChild(plaqueBadge);
+  }
+
+  const cs = state.player.careerStats ?? {};
+  const club = getClubById(state.player.clubId || state.player.favoriteClubId);
+  const db = getMasterDb();
+  const pal = club?.id ? db?.visuals?.palettesByClubId?.[club.id] : null;
+  const spec = getCardTierSpec(state.player, db);
+  const shareSummary = {
+    playerName: state.player.name,
+    clubId: club?.id || state.player.clubId || "kbo_gwangju",
+    clubNameKo: club?.nameKo || state.player.teamName,
+    clubNameEn: club?.nameEn || state.player.teamName,
+    jerseyNumber: state.player.jerseyNumber ?? 7,
+    cardTier: spec.tier,
+    runNumber: state.regression?.runs ?? state.regression?.runCount ?? 1,
+    careerYears: (state.player.careerHistory ?? []).length || 1,
+    totalWar: +Math.max(0, (hof.total || 0) / 5).toFixed(1),
+    peakOvr: Math.round(overallScore(state.player)),
+    hits: cs.h ?? 0,
+    hr: cs.hr ?? 0,
+    wins: cs.w ?? 0,
+    strikeouts: cs.pK ?? 0,
+    kboRings: (state.player.championships ?? []).filter((c) => c.stage !== "mlb").length,
+    wsRings: (state.player.championships ?? []).filter((c) => c.stage === "mlb").length,
+    mvpCount: (state.player.awards ?? []).filter((a) => /mvp/i.test(String(a.key ?? a))).length,
+    isRetiredNumber: Boolean(state.player.isRetiredNumberInducted || retiredRes?.inducted),
+    earnedRebirthPts: (hof.total ?? 0) + (retiredRes?.bonusPts ?? 0),
+  };
+  shareSummary.proofCode = generateChallengeProofCode(shareSummary);
+
+  const shareCanvas = document.createElement("canvas");
+  shareCanvas.id = "retirement-share-canvas";
+  shareCanvas.style.cssText = "width:100%; height:auto; aspect-ratio:1200 / 630; border-radius:8px; border:1px solid var(--border); margin-bottom:8px;";
+  renderRetirementShareCard(shareCanvas, shareSummary, pal || {}, getLocale());
+  panel.appendChild(shareCanvas);
+
+  const shareBtn = document.createElement("button");
+  shareBtn.type = "button";
+  shareBtn.id = "download-share-card-btn";
+  shareBtn.textContent = t("v2.shareCard");
+  shareBtn.style.cssText = "width:100%; padding:10px; margin-bottom:10px;";
+  shareBtn.addEventListener("click", () => {
+    exportOrShareCareerCard(shareCanvas).catch(() => {});
+  });
+  panel.appendChild(shareBtn);
+
+  // Cloud save - shown only for non-anonymous Google sign-in.
   // 은퇴 시점 = 캐릭터 종료 + 회귀 메타 적립. 영구 메타 보호 위해 cloud 백업이 유용.
   if (isSignedIn() && !isAnonymousUser()) {
     const cloudBtn = document.createElement("button");
@@ -3260,9 +3642,9 @@ function renderCareerPathPanel(route) {
 //   mlb    → 오퍼 팀 선택 모달 → 수락 시 시작 stage 결정 (마이너 단계)
 //   retire → 은퇴
 function chooseCareerPath(key, eligible, route) {
-  const proceed = (stage, teamOverride = null) => {
+  const proceed = (stage, teamOverride = null, extraOpts = {}) => {
     advanceToNextSeason();
-    transitionToStage(stage, teamOverride);
+    transitionToStage(stage, teamOverride, extraOpts);
     state.offseason = null;
     state.paused = true;
     saveGame();
@@ -3276,7 +3658,11 @@ function chooseCareerPath(key, eligible, route) {
   if (key === "kbo") {
     openDraftLiveModal(state.player, (draft) => {
       if (!draft.picked) proceed("retire");
-      else               proceed(draft.stage, draft.teamName);
+      else proceed(draft.stage, draft.teamName, {
+        clubId: draft.clubId,
+        isDevelopmental: draft.isDevelopmental,
+        jerseyNumber: draft.jerseyNumber,
+      });
     });
     return;
   }
@@ -3286,25 +3672,29 @@ function chooseCareerPath(key, eligible, route) {
         // 거절 → KBO 드래프트 라이브 모달로 fallback
         openDraftLiveModal(state.player, (draft) => {
           if (!draft.picked) proceed("retire");
-          else               proceed(draft.stage, draft.teamName);
+          else proceed(draft.stage, draft.teamName, {
+            clubId: draft.clubId,
+            isDevelopmental: draft.isDevelopmental,
+            jerseyNumber: draft.jerseyNumber,
+          });
         });
       } else {
         const startStage = determineMLBStartStage(nationalTeamRating(state.player));
-        proceed(startStage, chosenTeam.name);
+        proceed(startStage, chosenTeam.name, { clubId: chosenTeam.clubId });
       }
     });
   }
 }
 
 // KBO 드래프트 라이브 모달 — 라운드별 픽 라인 누적 → 본인 호명 → 결과 카드.
-// onClose 콜백에 { picked, stage, round, signingBonus, teamName } 전달.
+// onClose 콜백에 { picked, stage, round, signingBonus, teamName, clubId, isDevelopmental, jerseyNumber } 전달.
 function openDraftLiveModal(player, onClose) {
   const draft = kboDraft(player);
   const locale = getLocale();
   const teamPool = getTeamPool("pro1", locale);
   const teamNames = teamPool.map(t => t.name);
   const myTeamName = draft.picked
-    ? teamNames[Math.floor(Math.random() * teamNames.length)]
+    ? (draft.teamName || teamNames[Math.floor(Math.random() * teamNames.length)])
     : null;
 
   const backdrop = document.createElement("div");
@@ -3379,6 +3769,31 @@ function openDraftLiveModal(player, onClose) {
         onClose({ ...draft, teamName: myTeamName });
       });
       dialog.appendChild(btn);
+
+      if (!draft.picked && draft.developmentalOffer) {
+        const dev = draft.developmentalOffer;
+        const devBtn = document.createElement("button");
+        devBtn.type = "button";
+        devBtn.style.cssText = "width:100%; padding:10px; margin-top:6px; border-color:var(--accent-2); color:var(--accent-2); font-weight:700;";
+        devBtn.textContent = locale === "ko"
+          ? `${dev.teamName} 육성선수 입단 (#${dev.jerseyNumber})`
+          : `Join ${dev.teamName} as Developmental (#${dev.jerseyNumber})`;
+        devBtn.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          backdrop.remove();
+          onClose({
+            picked: true,
+            stage: dev.stage,
+            round: null,
+            signingBonus: 0,
+            teamName: dev.teamName,
+            clubId: dev.clubId,
+            isDevelopmental: true,
+            jerseyNumber: dev.jerseyNumber,
+          });
+        });
+        dialog.appendChild(devBtn);
+      }
     }
   }
 

@@ -1,0 +1,1295 @@
+[
+  {
+    "index": 95,
+    "id": "np_smu_95_jeongyul_lee",
+    "nameKo": "이정율",
+    "nameEn": "Jeongyul Lee",
+    "nicknameKo": "문경 벌크업 홈런왕 병장",
+    "tier": "sangmu_vet",
+    "initialStage": "sangmu",
+    "clubId": "sangmu_phoenix",
+    "proClubId": "kbo_seoul_jamsil_navy",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 3,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "mil_buzz",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 13
+    },
+    "baseStats": {
+      "contact": 162,
+      "power": 175,
+      "eye": 152,
+      "speed": 138,
+      "defense": 145
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "power_hitter_blue",
+      "fastball_crusher"
+    ],
+    "scoutingReportKo": "입대 전엔 평범한 중거리 타자였으나 문경 상무 웨이트장에서 체중 12kg을 늘려 퓨처스 홈런왕에 등극한 말년 병장.",
+    "nemesisLines": {
+      "onStreakBreak": "군대 밥 먹고 쇠질만 1년 반 했다! 지금 내 배트 스윙에 걸리면 문경 산자락 너머로 날아간다!",
+      "onRematch": "전역까지 딱 석 달 남았다. 너까지 박살 내고 1군 중심 타선으로 금의환향해 주지!",
+      "onAvenged": "말년 병장 체면이 말이 아니군 —  전역하고 1군 구장에서 정식으로 다시 붙자!"
+    }
+  },
+  {
+    "index": 96,
+    "id": "np_smu_96_giyul_kim",
+    "nameKo": "김기율",
+    "nameEn": "Giyul Kim",
+    "nicknameKo": "불사조 군기반장 좌완",
+    "tier": "sangmu_vet",
+    "initialStage": "sangmu",
+    "clubId": "sangmu_phoenix",
+    "proClubId": "kbo_gwangju",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 4,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f4",
+      "hair": "mil_buzz",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 15
+    },
+    "baseStats": {
+      "velocity": 168,
+      "control": 158,
+      "breaking": 165,
+      "stamina": 172,
+      "mental": 170
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "deceptive_delivery",
+      "inning_eater_blue"
+    ],
+    "scoutingReportKo": "상무에서 투구 밸런스를 완전히 교정해 퓨처스 평균자책점 1위를 찍고 있는 전역 대기 특급 좌완.",
+    "nemesisLines": {
+      "onStreakBreak": "규칙적인 기상과 피칭 훈련 덕분이지. 지금 내 컨디션은 1군 시절보다 두 배는 날카롭다!",
+      "onRematch": "연병장 구장이라고 방심하지 마라. 여기 모인 건 전부 각 팀 최고의 유망주들이니까!",
+      "onAvenged": "전역 직전 가장 좋은 모의고사였군. 이 공을 받아치다니 1군에서도 곧 맞붙게 되겠어."
+    }
+  },
+  {
+    "index": 97,
+    "id": "np_smu_97_juyul_park",
+    "nameKo": "박주율",
+    "nameEn": "Juyul Park",
+    "nicknameKo": "전역 D-30 외야 폭격기",
+    "tier": "sangmu_vet",
+    "initialStage": "sangmu",
+    "clubId": "sangmu_phoenix",
+    "proClubId": "kbo_gocheok",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 3,
+    "pos": "RF",
+    "role": "batter",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f2",
+      "hair": "mil_buzz",
+      "skin": "medium",
+      "accessory": "goggles",
+      "jerseyNumber": 27
+    },
+    "baseStats": {
+      "contact": 160,
+      "power": 170,
+      "eye": 164,
+      "speed": 154,
+      "defense": 152
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "hawk_eye_blue",
+      "clutch_hitter_blue"
+    ],
+    "scoutingReportKo": "상무 입대 후 하루 천 개 스윙 루틴으로 퓨처스 출루율과 장타율을 동시 석권한 좌타 외야수.",
+    "nemesisLines": {
+      "onStreakBreak": "하루 천 개씩 방망이 돌린 굳은살이 거짓말은 안 하지. 실투 하나면 족하다!",
+      "onRematch": "민간인 복귀 카운트다운 중이다. 오늘도 멀티히트 치고 기분 좋게 점호받으러 가야지!",
+      "onAvenged": "퓨처스에서는 못 보던 마구급 궤적이군 —  제대 후를 대비해 좋은 예방주사를 맞았다."
+    }
+  },
+  {
+    "index": 98,
+    "id": "np_smu_98_seungyul_han",
+    "nameKo": "한승율",
+    "nameEn": "Seungyul Han",
+    "nicknameKo": "문경의 칼송구 분대장 포수",
+    "tier": "sangmu_vet",
+    "initialStage": "sangmu",
+    "clubId": "sangmu_phoenix",
+    "proClubId": "kbo_daegu",
+    "mlbClubId": null,
+    "nationality": "KOR",
+    "ageOffset": 3,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f5",
+      "hair": "mil_buzz",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 22
+    },
+    "baseStats": {
+      "contact": 154,
+      "power": 148,
+      "eye": 160,
+      "speed": 135,
+      "defense": 174
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "cannon_arm",
+      "two_strike_fighter"
+    ],
+    "scoutingReportKo": "상무 투수진을 일사불란하게 통솔하며 퓨처스 도루저지율 5할을 기록 중인 분대장 포수.",
+    "nemesisLines": {
+      "onStreakBreak": "군기 바짝 든 상무 배터리 앞에서 도루라니, 2루 베이스 밟기도 전에 아웃이다!",
+      "onRematch": "투수 리드부터 타석 커트까지 빈틈없이 조여 주마. 쉽게 지나갈 생각 마라!",
+      "onAvenged": "분대장 자존심에 금이 갔군 —  완벽한 타이밍에 완전히 뚫렸다."
+    }
+  },
+  {
+    "index": 99,
+    "id": "np_intl_99_kuroda_ren",
+    "nameKo": "쿠로다 렌",
+    "nameEn": "Ren Kuroda",
+    "nicknameKo": "열도의 162km 유령포크 괴물",
+    "tier": "intl_boss",
+    "initialStage": "pro1",
+    "clubId": "nt_jpn",
+    "proClubId": null,
+    "mlbClubId": "mlb_la",
+    "nationality": "JPN",
+    "ageOffset": 3,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 17
+    },
+    "baseStats": {
+      "velocity": 292,
+      "control": 268,
+      "breaking": 295,
+      "stamina": 270,
+      "mental": 285
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "splitter",
+      "available": [
+        "fastball",
+        "splitter",
+        "slider",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "abyss_splitter_gold",
+      "rising_cannon_gold",
+      "world_series_ace_gold"
+    ],
+    "scoutingReportKo": "한일전 결승마다 한국 타선을 침묵시키는 일본 대표팀 에이스. 162km 직구와 똑같은 궤적에서 시속 147km 스플리터가 수직 낙하한다.",
+    "nemesisLines": {
+      "onStreakBreak": "직구인 줄 알고 힘껏 돌렸겠지. 내 포크볼은 홈플레이트 위에서 공기를 찢고 사라진다.",
+      "onRematch": "한일전 마운드에서 다시 만났군. 네 병역특례든 우승이든, 내 오른쪽 어깨가 허락하지 않는다!",
+      "onAvenged": "설마 그 고속 포크볼을 걷어 올려 도쿄의 정적을 깨뜨리다니 —  한국에 진짜 괴물이 태어났군."
+    }
+  },
+  {
+    "index": 100,
+    "id": "np_intl_100_amano_shogo",
+    "nameKo": "아마노 쇼고",
+    "nameEn": "Shogo Amano",
+    "nicknameKo": "열도의 천재 이도류 신화",
+    "tier": "intl_boss",
+    "initialStage": "mlb",
+    "clubId": "nt_jpn",
+    "proClubId": null,
+    "mlbClubId": "mlb_la",
+    "nationality": "JPN",
+    "ageOffset": 6,
+    "pos": "DH",
+    "role": "two_way",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "two_way",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 16
+    },
+    "baseStats": {
+      "contact": 335,
+      "power": 368,
+      "eye": 325,
+      "speed": 328,
+      "defense": 295,
+      "velocity": 352,
+      "control": 310,
+      "breaking": 356,
+      "stamina": 320,
+      "mental": 365
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "splitter",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "arch_emperor_gold",
+      "gyro_sweeper_gold",
+      "clutch_king"
+    ],
+    "scoutingReportKo": "WBC 결승 9회 마운드에 직접 걸어 올라와 스위퍼로 경기를 끝내는 세계 야구계의 초월적 이도류 최종 보스.",
+    "nemesisLines": {
+      "onStreakBreak": "타석에선 전광판을 넘기고 마운드에선 스위퍼로 잠근다. 세계 정상의 벽을 기억해 둬라.",
+      "onRematch": "드디어 같은 무대 정상에서 마주 섰군. 아시아 최고의 자리를 걸고 전력으로 승부하자!",
+      "onAvenged": "내 전력 스위퍼와 승부 타석을 모두 넘어서다니 —  경의를 표한다, 새로운 시대의 주인공이여."
+    }
+  },
+  {
+    "index": 101,
+    "id": "np_intl_101_tachibana_kei",
+    "nameKo": "타치바나 케이",
+    "nameEn": "Kei Tachibana",
+    "nicknameKo": "정밀기계 3할6푼 교타자",
+    "tier": "intl_boss",
+    "initialStage": "pro1",
+    "clubId": "nt_jpn",
+    "proClubId": null,
+    "mlbClubId": "mlb_boston",
+    "nationality": "JPN",
+    "ageOffset": 5,
+    "pos": "LF",
+    "role": "batter",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_slick",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 7
+    },
+    "baseStats": {
+      "contact": 298,
+      "power": 258,
+      "eye": 292,
+      "speed": 265,
+      "defense": 268
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "hit_maestro_gold",
+      "immortal_contact_gold",
+      "clutch_hitter_blue"
+    ],
+    "scoutingReportKo": "헛스윙률이 4% 미만에 불과한 일본 대표팀 3번 타자. 공 반 개 걸치는 보더라인 승부구를 파울 10개 끝에 적시타로 만든다.",
+    "nemesisLines": {
+      "onStreakBreak": "파울 아홉 개 치는 동안 네 손끝 미세한 버릇을 다 읽었다. 열 번째 공은 좌중간 적시타지.",
+      "onRematch": "삼진으로 날 잡겠다는 무모한 계획은 버려라. 내 배트 면적 안에 사각지대란 없으니까.",
+      "onAvenged": "배트를 내밀 틈조차 주지 않는 완벽한 궤적이군 —  삼진으로 물러나는 게 몇 년 만인지 모르겠다."
+    }
+  },
+  {
+    "index": 102,
+    "id": "np_intl_102_shimizu_haruki",
+    "nameKo": "시미즈 하루키",
+    "nameEn": "Haruki Shimizu",
+    "nicknameKo": "무결점 4관왕 우완",
+    "tier": "intl_boss",
+    "initialStage": "pro1",
+    "clubId": "nt_jpn",
+    "proClubId": null,
+    "mlbClubId": "mlb_ny_queens",
+    "nationality": "JPN",
+    "ageOffset": 6,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "none",
+      "jerseyNumber": 18
+    },
+    "baseStats": {
+      "velocity": 286,
+      "control": 294,
+      "breaking": 290,
+      "stamina": 288,
+      "mental": 286
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "curve",
+      "available": [
+        "fastball",
+        "curve",
+        "forkball",
+        "cutter"
+      ]
+    },
+    "fixedTraits": [
+      "abs_maestro_gold",
+      "fork_master",
+      "autumn_ace_blue"
+    ],
+    "scoutingReportKo": "투수 4관왕을 3년 연속 달성한 일본 프로야구의 정점. 요요처럼 휘어지는 커브와 고속 포크볼의 조합이 숨 막힌다.",
+    "nemesisLines": {
+      "onStreakBreak": "볼 하나 없이 스트라이크 세 개. 국제대회 결승전 마운드에선 실수 한 번이 곧 패배니까.",
+      "onRematch": "다시 태극마크를 달고 내 앞에 섰군. 내 가장 완벽한 이닝으로 예우해 주겠다.",
+      "onAvenged": "완벽히 제구된 결정구가 외야를 가르다니 —  오늘 한국의 에이스와 타선은 진심으로 두렵군."
+    }
+  },
+  {
+    "index": 103,
+    "id": "np_intl_103_lin_wei_chen",
+    "nameKo": "린웨이천",
+    "nameEn": "Wei-Chen Lin",
+    "nicknameKo": "타이베이 광속 좌완 복병",
+    "tier": "intl_boss",
+    "initialStage": "pro1",
+    "clubId": "nt_tpe",
+    "proClubId": null,
+    "mlbClubId": "mlb_arizona",
+    "nationality": "TPE",
+    "ageOffset": 2,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_undercut",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 45
+    },
+    "baseStats": {
+      "velocity": 268,
+      "control": 242,
+      "breaking": 266,
+      "stamina": 252,
+      "mental": 264
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "changeup",
+      "available": [
+        "fastball",
+        "slider",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "lefty_specialist_pit",
+      "k_machine",
+      "autumn_ace_blue"
+    ],
+    "scoutingReportKo": "아시안게임 금메달 길목마다 한국 대표팀의 발목을 잡는 대만 대표팀 155km 좌완 에이스. 서클체인지업이 일품이다.",
+    "nemesisLines": {
+      "onStreakBreak": "아시안게임 금메달이 간절했겠지! 하지만 타이베이의 에이스를 넘지 못하면 금빛은 우리 거다!",
+      "onRematch": "병역특례가 걸린 외나무다리에서 또 만났군! 오늘도 내 체인지업으로 차갑게 식혀 주마!",
+      "onAvenged": "내 서클체인지업을 기다렸다는 듯 받아치다니 —  이번 아시안게임 금메달은 네 몫인가 보군."
+    }
+  },
+  {
+    "index": 104,
+    "id": "np_intl_104_chen_hao_yu",
+    "nameKo": "천하오위",
+    "nameEn": "Hao-Yu Chen",
+    "nicknameKo": "타이베이 캡틴 거포",
+    "tier": "intl_boss",
+    "initialStage": "pro1",
+    "clubId": "nt_tpe",
+    "proClubId": null,
+    "mlbClubId": null,
+    "nationality": "TPE",
+    "ageOffset": 5,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_parted",
+      "skin": "tan",
+      "accessory": "eyeblack",
+      "jerseyNumber": 24
+    },
+    "baseStats": {
+      "contact": 262,
+      "power": 268,
+      "eye": 250,
+      "speed": 256,
+      "defense": 258
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "clutch_hitter_blue",
+      "autumn_dna_bat",
+      "fastball_crusher"
+    ],
+    "scoutingReportKo": "국제대회 단기전만 오면 타율 4할과 결정적 스리런 홈런을 터뜨리는 대만 대표팀 주장.",
+    "nemesisLines": {
+      "onStreakBreak": "국제대회 단기전에선 이름값이 아니라 그날의 집중력이 이긴다! 방금 그 석 점 홈런처럼 말이지!",
+      "onRematch": "한국 투수들의 직구 타이밍은 이미 눈에 익었다. 오늘도 초구부터 노려 친다!",
+      "onAvenged": "손끝도 대지 못할 만큼 압도적인 구위군 —  한국 마운드의 에이스를 인정한다."
+    }
+  },
+  {
+    "index": 105,
+    "id": "np_intl_105_hsu_chia_ming",
+    "nameKo": "쉬자밍",
+    "nameEn": "Chia-Ming Hsu",
+    "nicknameKo": "사이드암 싱커 복병",
+    "tier": "intl_boss",
+    "initialStage": "pro1",
+    "clubId": "nt_tpe",
+    "proClubId": null,
+    "mlbClubId": null,
+    "nationality": "TPE",
+    "ageOffset": 4,
+    "pos": "RP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "goggles",
+      "jerseyNumber": 69
+    },
+    "baseStats": {
+      "velocity": 246,
+      "control": 258,
+      "breaking": 262,
+      "stamina": 215,
+      "mental": 255
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "sinker",
+      "available": [
+        "fastball",
+        "sinker",
+        "slider"
+      ]
+    },
+    "fixedTraits": [
+      "double_play_king_gold",
+      "deceptive_delivery"
+    ],
+    "scoutingReportKo": "중반 승부처에 기습 등판해 낯선 궤적의 고속 싱커로 한국 중심타선의 병살타를 낚아채는 변칙 스페셜리스트.",
+    "nemesisLines": {
+      "onStreakBreak": "급할수록 방망이가 덤비는 법이지. 내 싱커는 정확히 유격수 정면 땅볼을 위해 던진 공이다!",
+      "onRematch": "만루 찬스라고 흥분하지 마라. 공 하나로 더블플레이 잡고 더그아웃으로 들어가 주마.",
+      "onAvenged": "가라앉는 싱커를 땅볼이 아니라 라이너 장타로 띄우다니 —  작전이 완전히 무너졌군."
+    }
+  },
+  {
+    "index": 106,
+    "id": "np_intl_106_mason_vance",
+    "nameKo": "메이슨 밴스",
+    "nameEn": "Mason Vance",
+    "nicknameKo": "성조기 캡틴 5툴 괴물",
+    "tier": "intl_boss",
+    "initialStage": "mlb",
+    "clubId": "nt_usa",
+    "proClubId": null,
+    "mlbClubId": "mlb_anaheim",
+    "nationality": "USA",
+    "ageOffset": 8,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 27
+    },
+    "baseStats": {
+      "contact": 342,
+      "power": 358,
+      "eye": 345,
+      "speed": 330,
+      "defense": 326
+    },
+    "variancePct": 0.05,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "clutch_god_gold",
+      "arch_emperor_gold",
+      "abs_scanner_gold"
+    ],
+    "scoutingReportKo": "WBC와 올림픽 미국 대표팀 주장을 맡은 빅리그 3회 MVP 출신 외야수. 약점 코스가 아예 존재하지 않는다.",
+    "nemesisLines": {
+      "onStreakBreak": "나쁘지 않은 공이었어, 키드. 하지만 빅리그 올스타 기준에선 한가운데 배팅볼이었지.",
+      "onRematch": "국제무대에서 다시 보니 반갑군. 네가 얼마나 성장했는지 내 풀스윙으로 테스트해 볼까?",
+      "onAvenged": "와우, 그 코스에 그 구위라니! 당장 내일 메이저리그 마운드에 서도 올스타감이야!"
+    }
+  },
+  {
+    "index": 107,
+    "id": "np_intl_107_caleb_thorne",
+    "nameKo": "케일럽 손",
+    "nameEn": "Caleb Thorne",
+    "nicknameKo": "성조기 101마일 사이영 에이스",
+    "tier": "intl_boss",
+    "initialStage": "mlb",
+    "clubId": "nt_usa",
+    "proClubId": null,
+    "mlbClubId": "mlb_detroit",
+    "nationality": "USA",
+    "ageOffset": 5,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_beard",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 29
+    },
+    "baseStats": {
+      "velocity": 355,
+      "control": 338,
+      "breaking": 348,
+      "stamina": 340,
+      "mental": 345
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "changeup",
+        "slider",
+        "sinker"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "grim_reaper_k_gold",
+      "world_series_ace_gold"
+    ],
+    "scoutingReportKo": "101마일 포심과 91마일 체인지업으로 미국 대표팀 결승 선발을 맡는 현역 최강 좌완 투수.",
+    "nemesisLines": {
+      "onStreakBreak": "101마일 뒤에 떨어지는 체인지업은 메이저 타자들도 못 건드린다. 좋은 경험 했다고 생각해라.",
+      "onRematch": "결승전에서 다시 마주쳤군. 오늘은 1회부터 최고 기어로 삼진 쇼를 열어 주마.",
+      "onAvenged": "내 101마일 승부구를 받아쳐 외야 담장을 넘기다니 —  믿을 수 없는 배트 스피드다!"
+    }
+  },
+  {
+    "index": 108,
+    "id": "np_intl_108_brody_keller",
+    "nameKo": "브로디 켈러",
+    "nameEn": "Brody Keller",
+    "nicknameKo": "필라델피아 산 폭격기 대표",
+    "tier": "intl_boss",
+    "initialStage": "mlb",
+    "clubId": "nt_usa",
+    "proClubId": null,
+    "mlbClubId": "mlb_philadelphia",
+    "nationality": "USA",
+    "ageOffset": 9,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_beard",
+      "skin": "light",
+      "accessory": "necklace",
+      "jerseyNumber": 3
+    },
+    "baseStats": {
+      "contact": 328,
+      "power": 355,
+      "eye": 332,
+      "speed": 295,
+      "defense": 302
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "korean_series_mvp_gold",
+      "clutch_king",
+      "fastball_crusher"
+    ],
+    "scoutingReportKo": "큰 경기 스포트라이트가 켜질수록 장외 홈런을 터뜨리는 미국 대표팀 4번 해결사.",
+    "nemesisLines": {
+      "onStreakBreak": "국가 대항전 결승 홈런 맛은 언제나 최고지! 관중석 조용해지는 소리 들리나?",
+      "onRematch": "승부처에서 날 거르지 않는 배짱은 마음에 드네. 결과까지 감당할 수 있다면 말이지!",
+      "onAvenged": "결정적 순간에 내 방망이를 얼려 버리다니 —  오늘의 쇼 주인공은 네가 맞다!"
+    }
+  },
+  {
+    "index": 109,
+    "id": "np_intl_109_rafael_santos",
+    "nameKo": "라파엘 산토스",
+    "nameEn": "Rafael Santos",
+    "nicknameKo": "카리브해 164km 인간어뢰",
+    "tier": "intl_boss",
+    "initialStage": "mlb",
+    "clubId": "nt_dom",
+    "proClubId": null,
+    "mlbClubId": "mlb_sandiego",
+    "nationality": "DOM",
+    "ageOffset": 4,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_dreads",
+      "skin": "dark",
+      "accessory": "necklace",
+      "jerseyNumber": 99
+    },
+    "baseStats": {
+      "velocity": 365,
+      "control": 298,
+      "breaking": 335,
+      "stamina": 275,
+      "mental": 332
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "sinker"
+      ]
+    },
+    "fixedTraits": [
+      "rising_cannon_gold",
+      "untouchable_closer_gold"
+    ],
+    "scoutingReportKo": "도미니카 대표팀 9회를 지키는 시속 164km(102마일) 파이어볼러. 투심조차 100마일을 넘긴다.",
+    "nemesisLines": {
+      "onStreakBreak": "전광판 숫자 확인할 틈도 없었지? 카리브해의 102마일은 소리보다 공이 먼저 미트에 꽂힌다!",
+      "onRematch": "9회 세이브 상황에 날 불러냈군. 공 세 개면 오늘 경기도 도미니카의 축제다!",
+      "onAvenged": "디오스 미오! 102마일 투심을 되받아쳐 끝내기를 치다니 —  내 눈을 의심했다!"
+    }
+  },
+  {
+    "index": 110,
+    "id": "np_intl_110_yoan_delgado",
+    "nameKo": "요안 델가도",
+    "nameEn": "Yoan Delgado",
+    "nicknameKo": "아바나의 검은 괴력 거포",
+    "tier": "intl_boss",
+    "initialStage": "mlb",
+    "clubId": "nt_cub",
+    "proClubId": null,
+    "mlbClubId": "mlb_houston",
+    "nationality": "CUB",
+    "ageOffset": 6,
+    "pos": "LF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_short",
+      "skin": "dark",
+      "accessory": "eyeblack",
+      "jerseyNumber": 44
+    },
+    "baseStats": {
+      "contact": 330,
+      "power": 362,
+      "eye": 318,
+      "speed": 282,
+      "defense": 285
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "arch_emperor_gold",
+      "first_pitch_ambush",
+      "bases_loaded_hero"
+    ],
+    "scoutingReportKo": "쿠바 대표팀과 빅리그를 동시에 폭격하는 초거구 좌타 거포. 한 손이 떨어져도 타구가 담장을 넘어간다.",
+    "nemesisLines": {
+      "onStreakBreak": "한 손만 걸려도 외야 스탠드 중단에 꽂힌다. 내 앞에서 어설픈 유인구는 통하지 않아!",
+      "onRematch": "지난번 홈런 궤적 아직도 기억나지? 오늘도 외야수들은 고개만 들면 될 거다!",
+      "onAvenged": "내 파워 스윙을 공 세 개로 완벽히 제압하다니 —  존경스러운 피칭이다, 에이스!"
+    }
+  },
+  {
+    "index": 111,
+    "id": "np_milb_111_trent_hawkins",
+    "nameKo": "트렌트 호킨스",
+    "nameEn": "Trent Hawkins",
+    "nicknameKo": "트리플A 통산 180홈런 문지기",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aaa",
+    "clubId": "mlb_la",
+    "proClubId": null,
+    "mlbClubId": "mlb_la",
+    "nationality": "USA",
+    "ageOffset": 7,
+    "pos": "1B",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_beard",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 32
+    },
+    "baseStats": {
+      "contact": 258,
+      "power": 294,
+      "eye": 248,
+      "speed": 212,
+      "defense": 230
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "power_hitter_blue",
+      "fastball_crusher",
+      "breaking_reader"
+    ],
+    "scoutingReportKo": "전형적인 4A급 슬러거로 불리지만 트리플A 투수들에게는 재앙 그 자체인 오클라호마시티 터줏대감.",
+    "nemesisLines": {
+      "onStreakBreak": "아시아에서 MVP 먹고 왔다고? 미국 마이너의 매운맛부터 제대로 보고 빅리그 꿈을 꿔라!",
+      "onRematch": "빅리그 콜업 티켓은 한 장뿐이다. 널 밟고 올라가는 건 올해도 내 몫이야!",
+      "onAvenged": "젠장, 저 공은 트리플A 수준이 아니잖아 —  네가 먼저 빅리그행 비행기를 타겠군."
+    }
+  },
+  {
+    "index": 112,
+    "id": "np_milb_112_diego_ramirez",
+    "nameKo": "디에고 살라사르",
+    "nameEn": "Diego Salazar",
+    "nicknameKo": "100마일 제구불안 야생마",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aa",
+    "clubId": "mlb_ny_bronx",
+    "proClubId": null,
+    "mlbClubId": "mlb_ny_bronx",
+    "nationality": "VEN",
+    "ageOffset": 1,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "fireballer",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_undercut",
+      "skin": "tan",
+      "accessory": "necklace",
+      "jerseyNumber": 71
+    },
+    "baseStats": {
+      "velocity": 265,
+      "control": 192,
+      "breaking": 238,
+      "stamina": 225,
+      "mental": 210
+    },
+    "variancePct": 0.1,
+    "signaturePitches": {
+      "primary": "fastball",
+      "available": [
+        "fastball",
+        "slider",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "flame_fastball",
+      "k_machine",
+      "walk_risk"
+    ],
+    "scoutingReportKo": "어디로 날아올지 본인도 모르는 100마일 광속구로 더블A 타자들을 공포에 떨게 하는 유망주 랭킹 상위권 투수.",
+    "nemesisLines": {
+      "onStreakBreak": "몸쪽으로 날아올까 봐 발이 먼저 빠졌지? 미국 마이너에선 쫄면 그날로 타석 끝이다!",
+      "onRematch": "오늘은 제구 영점 잡혔다! 100마일 하이 패스트볼, 눈 감고 휘둘러 봐라!",
+      "onAvenged": "내 100마일 승부구에 눈 하나 깜짝 안 하고 정타를 치다니 —  진짜 빅리거 재목이군."
+    }
+  },
+  {
+    "index": 113,
+    "id": "np_milb_113_jaxon_reed",
+    "nameKo": "잭슨 리드",
+    "nameEn": "Jaxon Reed",
+    "nicknameKo": "전체 1순위 초특급 유격수 유망주",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aaa",
+    "clubId": "mlb_baltimore",
+    "proClubId": null,
+    "mlbClubId": "mlb_baltimore",
+    "nationality": "USA",
+    "ageOffset": 0,
+    "pos": "SS",
+    "role": "batter",
+    "throws": "R",
+    "bats": "L",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_perm",
+      "skin": "light",
+      "accessory": "goggles",
+      "jerseyNumber": 1
+    },
+    "baseStats": {
+      "contact": 278,
+      "power": 268,
+      "eye": 274,
+      "speed": 292,
+      "defense": 284
+    },
+    "variancePct": 0.06,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "gap_runner_blue",
+      "spray_hitter_blue",
+      "cannon_arm"
+    ],
+    "scoutingReportKo": "MLB 파이프라인 유망주 전체 1위에 빛나는 천재 유격수. 곧바로 메이저 주전을 꿰찰 차세대 슈퍼스타.",
+    "nemesisLines": {
+      "onStreakBreak": "스카우트들이 왜 날 전체 1위로 부르는지 방금 그 우중간 3루타로 설명됐을 거다.",
+      "onRematch": "우리 둘 중 오늘 이기는 쪽이 다음 주 빅리그 로스터에 불려 올라가겠지. 전력으로 간다!",
+      "onAvenged": "마이너에서 이런 공을 만나다니 —  곧 메이저 구장 스포트라이트 아래서 다시 붙자!"
+    }
+  },
+  {
+    "index": 114,
+    "id": "np_milb_114_colton_briggs",
+    "nameKo": "콜턴 브릭스",
+    "nameEn": "Colton Briggs",
+    "nicknameKo": "12시간 버스리그 생존왕 좌완",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aa",
+    "clubId": "mlb_texas",
+    "proClubId": null,
+    "mlbClubId": "mlb_texas",
+    "nationality": "USA",
+    "ageOffset": 4,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "medium",
+      "accessory": "none",
+      "jerseyNumber": 48
+    },
+    "baseStats": {
+      "velocity": 218,
+      "control": 248,
+      "breaking": 246,
+      "stamina": 238,
+      "mental": 242
+    },
+    "variancePct": 0.07,
+    "signaturePitches": {
+      "primary": "cutter",
+      "available": [
+        "fastball",
+        "cutter",
+        "curve",
+        "changeup"
+      ]
+    },
+    "fixedTraits": [
+      "pinpoint",
+      "deceptive_delivery",
+      "groundball_inducer"
+    ],
+    "scoutingReportKo": "밤샘 마이너 버스를 타고 내린 직후에도 지독한 몸쪽 커터와 체인지업으로 외국인 타자들의 진을 빼놓는 더블A 교관.",
+    "nemesisLines": {
+      "onStreakBreak": "장거리 버스 멀미가 덜 가셨나 보군. 내 몸쪽 커터에 배트 손잡이나 계속 부러뜨려라!",
+      "onRematch": "마이너 물이 그렇게 만만해 보였나? 오늘도 땅볼 세 개로 조용히 재워 주마.",
+      "onAvenged": "버스 이동 직후에 저런 괴물 타구를 날리다니 —  넌 곧 이 지긋지긋한 버스를 졸업하겠군."
+    }
+  },
+  {
+    "index": 115,
+    "id": "np_milb_115_luis_santana",
+    "nameKo": "루이스 카브레라",
+    "nameEn": "Luis Cabrera",
+    "nicknameKo": "트리플A 도루왕 스위치히터",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aaa",
+    "clubId": "mlb_tampa",
+    "proClubId": null,
+    "mlbClubId": "mlb_tampa",
+    "nationality": "DOM",
+    "ageOffset": 2,
+    "pos": "CF",
+    "role": "batter",
+    "throws": "R",
+    "bats": "S",
+    "archetype": "speedster",
+    "appearance": {
+      "face": "f2",
+      "hair": "pro_dreads",
+      "skin": "dark",
+      "accessory": "necklace",
+      "jerseyNumber": 62
+    },
+    "baseStats": {
+      "contact": 272,
+      "power": 232,
+      "eye": 260,
+      "speed": 295,
+      "defense": 282
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "sonic_stealer_gold",
+      "table_setter_blue",
+      "bunt_artisan_blue"
+    ],
+    "scoutingReportKo": "출루하면 100% 2루와 3루를 연달아 터는 트리플A 인터내셔널리그 도루 1위 돌격대장.",
+    "nemesisLines": {
+      "onStreakBreak": "볼넷 내주는 순간 사실상 3루타 준 거나 마찬가지야. 내 다리는 누구도 못 잡아!",
+      "onRematch": "견제구 백 번 던져 봐라! 네가 홈에 던지는 순간 난 이미 2루 베이스 위에 서 있을 테니까!",
+      "onAvenged": "완벽한 퀵모션에 삼진 결정구까지 —  오늘은 1루 땅조차 밟기 힘들군!"
+    }
+  },
+  {
+    "index": 116,
+    "id": "np_milb_116_hunter_mcallister",
+    "nameKo": "헌터 맥칼리스터",
+    "nameEn": "Hunter McCallister",
+    "nicknameKo": "트리플A 스위퍼 수호신",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aaa",
+    "clubId": "mlb_seattle",
+    "proClubId": null,
+    "mlbClubId": "mlb_seattle",
+    "nationality": "USA",
+    "ageOffset": 3,
+    "pos": "CL",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f3",
+      "hair": "pro_parted",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 57
+    },
+    "baseStats": {
+      "velocity": 276,
+      "control": 264,
+      "breaking": 292,
+      "stamina": 230,
+      "mental": 278
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "slider",
+      "available": [
+        "fastball",
+        "slider",
+        "sinker"
+      ]
+    },
+    "fixedTraits": [
+      "razor_slider",
+      "untouchable_ninth",
+      "k_machine"
+    ],
+    "scoutingReportKo": "빅리그 불펜 자리 하나가 비기만을 기다리며 트리플A 9회를 0점대 ERA로 지배 중인 스위퍼 장인.",
+    "nemesisLines": {
+      "onStreakBreak": "횡변화 45cm 스위퍼 맛은 어떠냐? 한국 리그에선 못 보던 궤적일 거다!",
+      "onRematch": "빅리그 불펜 콜업 순번 1번은 나다. 너한테 세이브 제물 이상은 허락하지 않아!",
+      "onAvenged": "내 주무기 스위퍼를 밀어 쳐서 담장을 넘기다니 —  감독실 전화기는 네 쪽으로 울리겠군."
+    }
+  },
+  {
+    "index": 117,
+    "id": "np_milb_117_wyatt_boone",
+    "nameKo": "와이어트 분",
+    "nameEn": "Wyatt Boone",
+    "nicknameKo": "사막 트리플A 장타 괴수",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aaa",
+    "clubId": "mlb_colorado",
+    "proClubId": null,
+    "mlbClubId": "mlb_colorado",
+    "nationality": "USA",
+    "ageOffset": 5,
+    "pos": "LF",
+    "role": "batter",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "slugger",
+    "appearance": {
+      "face": "f6",
+      "hair": "pro_long",
+      "skin": "light",
+      "accessory": "eyeblack",
+      "jerseyNumber": 40
+    },
+    "baseStats": {
+      "contact": 264,
+      "power": 295,
+      "eye": 244,
+      "speed": 228,
+      "defense": 224
+    },
+    "variancePct": 0.08,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "power_hitter_blue",
+      "bases_loaded_hero",
+      "lefty_killer"
+    ],
+    "scoutingReportKo": "퍼시픽코스트리그 고지대 구장들에서 매주 150m 장외홈런을 폭격하는 트리플A 타점왕.",
+    "nemesisLines": {
+      "onStreakBreak": "미국 서부 건조한 공기 속에서 실투 한 개는 곧 장외홈런이다. 목 디스크 조심해라!",
+      "onRematch": "또 내 앞에 주자를 쌓아 뒀군. 고맙게 그랜드슬램으로 화답해 주지!",
+      "onAvenged": "건조한 고지대 구장에서조차 공 끝이 저렇게 무겁다니 —  소름 돋는 구위다."
+    }
+  },
+  {
+    "index": 118,
+    "id": "np_milb_118_kenji_takahashi",
+    "nameKo": "미즈노 켄지",
+    "nameEn": "Kenji Mizuno",
+    "nicknameKo": "마이너에 도전한 동양인 너클커브",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aaa",
+    "clubId": "mlb_ny_queens",
+    "proClubId": null,
+    "mlbClubId": "mlb_ny_queens",
+    "nationality": "JPN",
+    "ageOffset": 6,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f1",
+      "hair": "pro_short",
+      "skin": "light",
+      "accessory": "goggles",
+      "jerseyNumber": 39
+    },
+    "baseStats": {
+      "velocity": 268,
+      "control": 284,
+      "breaking": 286,
+      "stamina": 274,
+      "mental": 280
+    },
+    "variancePct": 0.06,
+    "signaturePitches": {
+      "primary": "curve",
+      "available": [
+        "fastball",
+        "curve",
+        "splitter",
+        "cutter"
+      ]
+    },
+    "fixedTraits": [
+      "pinpoint",
+      "fork_master",
+      "quality_start_machine"
+    ],
+    "scoutingReportKo": "마이너 계약을 감수하고 미국으로 건너와 빅리그 선발 한 자리를 놓고 주인공과 직접 경쟁하는 일본 출신 베테랑 우완.",
+    "nemesisLines": {
+      "onStreakBreak": "같은 아시아 투수로서 반갑지만, 빅리그 40인 로스터 한 자리는 양보할 수 없다.",
+      "onRematch": "오늘 스카우트와 단장이 본부석에 앉아 있다. 누가 메이저에 어울리는지 정정당당히 겨루자!",
+      "onAvenged": "완패다 —  네 야구가 빅리그 스포트라이트 아래서 빛나는 모습을 진심으로 응원하마."
+    }
+  },
+  {
+    "index": 119,
+    "id": "np_milb_119_emilio_vargas",
+    "nameKo": "에밀리오 바르가스",
+    "nameEn": "Emilio Vargas",
+    "nicknameKo": "더블A 강견 포수 방벽",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aa",
+    "clubId": "mlb_stlouis",
+    "proClubId": null,
+    "mlbClubId": "mlb_stlouis",
+    "nationality": "PUR",
+    "ageOffset": 2,
+    "pos": "C",
+    "role": "batter",
+    "throws": "R",
+    "bats": "R",
+    "archetype": "technician",
+    "appearance": {
+      "face": "f4",
+      "hair": "pro_short",
+      "skin": "tan",
+      "accessory": "none",
+      "jerseyNumber": 26
+    },
+    "baseStats": {
+      "contact": 238,
+      "power": 234,
+      "eye": 240,
+      "speed": 195,
+      "defense": 268
+    },
+    "variancePct": 0.07,
+    "signaturePitches": null,
+    "fixedTraits": [
+      "cannon_arm",
+      "clutch_hitter_blue"
+    ],
+    "scoutingReportKo": "푸에르토리코 포수 명가의 계보를 잇는 더블A 최고 수비형 포수. 프레이밍과 2루 저격이 이미 메이저급이다.",
+    "nemesisLines": {
+      "onStreakBreak": "미국에 와서 첫 도루자 축포를 쏴 주고 싶었는데 미안하게 됐군. 내 어깨 앞엔 출입 금지야!",
+      "onRematch": "더블A 투수들의 공도 내 리드가 붙으면 빅리그급으로 변한다. 쉽게 치진 못할걸!",
+      "onAvenged": "프레이밍도 송구도 네 압도적인 기량을 막기엔 한 발짝 모자랐군. 훌륭한 플레이였다!"
+    }
+  },
+  {
+    "index": 120,
+    "id": "np_milb_120_blake_callahan",
+    "nameKo": "블레이크 캘러핸",
+    "nameEn": "Blake Callahan",
+    "nicknameKo": "빅리그 복귀 노리는 재활 베테랑",
+    "tier": "milb_gatekeeper",
+    "initialStage": "mlb_aaa",
+    "clubId": "mlb_atlanta",
+    "proClubId": null,
+    "mlbClubId": "mlb_atlanta",
+    "nationality": "USA",
+    "ageOffset": 10,
+    "pos": "SP",
+    "role": "pitcher",
+    "throws": "L",
+    "bats": "L",
+    "archetype": "finesse_pit",
+    "appearance": {
+      "face": "f5",
+      "hair": "pro_beard",
+      "skin": "light",
+      "accessory": "none",
+      "jerseyNumber": 36
+    },
+    "baseStats": {
+      "velocity": 272,
+      "control": 288,
+      "breaking": 284,
+      "stamina": 265,
+      "mental": 290
+    },
+    "variancePct": 0.05,
+    "signaturePitches": {
+      "primary": "changeup",
+      "available": [
+        "fastball",
+        "changeup",
+        "cutter",
+        "curve"
+      ]
+    },
+    "fixedTraits": [
+      "pinpoint",
+      "crisis_escape_blue",
+      "autumn_ace_blue"
+    ],
+    "scoutingReportKo": "과거 빅리그 올스타 출신으로 부상 재활차 트리플A에 내려와 루키들에게 메이저의 높은 벽을 일깨워 주는 노련한 좌완.",
+    "nemesisLines": {
+      "onStreakBreak": "빅리그 통산 100승은 거저먹은 게 아니다, 루키. 수싸움 한 수 배우고 들어가라.",
+      "onRematch": "재활 등판 마지막 경기다. 널 삼진으로 잡고 내일 애틀랜타 1군 클럽하우스로 복귀해 주지.",
+      "onAvenged": "이런, 트리플A 타석에 이미 완성형 메이저리거가 서 있었군. 곧 위에서 다시 보자고!"
+    }
+  }
+]

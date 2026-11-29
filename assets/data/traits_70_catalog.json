@@ -1,0 +1,1797 @@
+[
+  {
+    "id": "clutch_hitter_blue",
+    "nameKo": "찬스 장인",
+    "nameEn": "Clutch Hitter",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_fire_bat",
+    "upgradePairId": "clutch_god_gold",
+    "downgradePairId": "choker_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "득점권(2·3루) 타율 0.340 이상(최소 30타석) 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "runnersOnScoringPosition",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 6.5,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 2.0
+    },
+    "descKo": "주자가 2루 이상에 나가면 집중력이 극대화되어 인플레이 안타율 +6.5%p, 홈런율 +2.0%p 상승."
+  },
+  {
+    "id": "walkoff_hunter",
+    "nameKo": "끝내기 사냥꾼",
+    "nameEn": "Walk-Off Hunter",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_ninth_crown",
+    "upgradePairId": "clutch_king",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "career_event",
+      "rule": "9회 이후 동점·역전 적시타 통산 2회 기록"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "inning9OrLaterClose",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 7.5,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.0
+    },
+    "descKo": "9회 이후 접전 타석에서 노림수가 날카로워져 안타율 +7.5%p, 끝내기 홈런 확률 +3.0%p 상승."
+  },
+  {
+    "id": "lefty_killer",
+    "nameKo": "좌투수 킬러",
+    "nameEn": "Lefty Killer",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_southpaw_hunt",
+    "upgradePairId": "platoon_destroyer_gold",
+    "downgradePairId": "lefty_phobia_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "좌투수 상대 시즌 타율 0.330 이상(최소 45타석)"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "vsLeftHandedPitcher",
+      "target": "handMatchupPenalty",
+      "op": "addScalar",
+      "value": -12.0,
+      "secondaryTarget": "contactDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": 9.5
+    },
+    "descKo": "좌완 투수의 궤적을 완벽히 읽으며 손잡이 상성 페널티를 지우고 컨택 격차 +9.5 가산."
+  },
+  {
+    "id": "cannon_arm",
+    "nameKo": "레이저 송구",
+    "nameEn": "Laser Arm",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_laser_throw",
+    "upgradePairId": "aegis_defender_gold",
+    "downgradePairId": "throwing_yips_red",
+    "acquireCondition": {
+      "type": "stat_threshold",
+      "rule": "수비(defense) 170 이상 달성 및 보살 8회 기록"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "fieldingWithRunners",
+      "target": "doubleChance",
+      "op": "addPct",
+      "value": -3.2,
+      "secondaryTarget": "tripleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -1.2
+    },
+    "descKo": "강견 송구로 상대 주자의 추가 진루를 억제해 피2루타율 -3.2%p, 피3루타율 -1.2%p 감소."
+  },
+  {
+    "id": "hawk_eye_blue",
+    "nameKo": "매의 선구안",
+    "nameEn": "Hawk Eye",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_eagle_eye",
+    "upgradePairId": "abs_scanner_gold",
+    "downgradePairId": "free_swinger_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "단일 시즌 볼넷/삼진 비율(BB/K) 0.85 이상 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "eyeDiff",
+      "op": "addScalar",
+      "value": 11.0,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.8
+    },
+    "descKo": "보더라인 바깥 공을 침착하게 골라내 선구안 격차 +11.0, 볼넷 출루율 +3.8%p 상승."
+  },
+  {
+    "id": "power_hitter_blue",
+    "nameKo": "아치 제조기",
+    "nameEn": "Power Hitter",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_home_run_arc",
+    "upgradePairId": "arch_emperor_gold",
+    "downgradePairId": "free_swinger_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "단일 시즌 20홈런 이상 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": 3.2,
+      "secondaryTarget": "doubleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 1.5
+    },
+    "descKo": "이상적인 발사각으로 공을 띄워 홈런 확률 +3.2%p, 2루타 확률 +1.5%p 상승."
+  },
+  {
+    "id": "spray_hitter_blue",
+    "nameKo": "부챗살 타법",
+    "nameEn": "Spray Hitter",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_fan_spray",
+    "upgradePairId": "hit_maestro_gold",
+    "downgradePairId": "dp_machine_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "단일 시즌 규정타석 타율 0.315 이상 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 5.2,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -2.5
+    },
+    "descKo": "내외야 빈 곳으로 결대로 밀어 쳐 인플레이 안타율 +5.2%p 증가, 삼진율 -2.5%p 감소."
+  },
+  {
+    "id": "first_pitch_ambush",
+    "nameKo": "초구 사냥꾼",
+    "nameEn": "First-Pitch Ambush",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_lightning_bat",
+    "upgradePairId": null,
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "타격 노림수 훈련 대성공 또는 초구 홈런 3회"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "firstPitchOfAtBat",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": 3.5,
+      "secondaryTarget": "contactDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": 8.0
+    },
+    "descKo": "투수의 초구 스트라이크를 과감히 노려 쳐 초구 홈런율 +3.5%p, 컨택 격차 +8.0 상승."
+  },
+  {
+    "id": "two_strike_fighter",
+    "nameKo": "커트 장인",
+    "nameEn": "Two-Strike Fighter",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_foul_shield",
+    "upgradePairId": "immortal_contact_gold",
+    "downgradePairId": "k_prone_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "타석당 평균 투구수 4.15개 이상 기록"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "twoStrikes",
+      "target": "kChance",
+      "op": "addPct",
+      "value": -5.8,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 2.1
+    },
+    "descKo": "2스트라이크 이후 끈질긴 파울 커트로 삼진율 -5.8%p 감소 및 볼넷 유도 +2.1%p 상승."
+  },
+  {
+    "id": "gap_runner_blue",
+    "nameKo": "장타 질주자",
+    "nameEn": "Gap Runner",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_winged_cleat",
+    "upgradePairId": "sonic_stealer_gold",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "단일 시즌 2루타 30개 또는 3루타 6개 이상"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "ballInPlay",
+      "target": "doubleChance",
+      "op": "addPct",
+      "value": 4.0,
+      "secondaryTarget": "tripleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 1.4
+    },
+    "descKo": "폭발적인 베이스 러닝으로 단타성 타구를 2루타(+4.0%p)와 3루타(+1.4%p)로 둔갑시킨다."
+  },
+  {
+    "id": "bunt_artisan_blue",
+    "nameKo": "작전 수행 달인",
+    "nameEn": "Smallball Artisan",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_bunt_craft",
+    "upgradePairId": null,
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "고교·대학·2군 주루/수비 복합 훈련 마스터"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "buntOrHitAndRun",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 8.0,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -4.0
+    },
+    "descKo": "기습 번트와 히트앤드런 상황에서 작전 성공 안타율 +8.0%p 상승, 헛스윙 삼진 -4.0%p 감소."
+  },
+  {
+    "id": "bases_loaded_hero",
+    "nameKo": "만루 해결사",
+    "nameEn": "Grand Slam Threat",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_bases_loaded",
+    "upgradePairId": "clutch_god_gold",
+    "downgradePairId": "dp_machine_red",
+    "acquireCondition": {
+      "type": "career_event",
+      "rule": "만루 타석 싹쓸이 2루타 또는 만루홈런 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "basesLoaded",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": 4.5,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 7.0
+    },
+    "descKo": "주자 만루 시 압박감을 쾌감으로 바꾸어 안타율 +7.0%p, 만루홈런 확률 +4.5%p 폭증."
+  },
+  {
+    "id": "fastball_crusher",
+    "nameKo": "강속구 사냥꾼",
+    "nameEn": "Fastball Crusher",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_heater_smash",
+    "upgradePairId": "hit_maestro_gold",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "150km/h 이상 강속구 상대 장타율 0.550 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "vsPowerPitcher",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": 10.5,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 2.6
+    },
+    "descKo": "빠른 공일수록 배트 반발력을 극대화해 강속구 투수 상대 컨택 +10.5, 홈런율 +2.6%p 상승."
+  },
+  {
+    "id": "breaking_reader",
+    "nameKo": "변화구 간파",
+    "nameEn": "Breaking Ball Reader",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_curve_lens",
+    "upgradePairId": null,
+    "downgradePairId": "curve_blind_red",
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "비디오 분석 코치 고용 후 선구 훈련 10회"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "vsFinessePitcher",
+      "target": "eyeDiff",
+      "op": "addScalar",
+      "value": 9.0,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -4.2
+    },
+    "descKo": "손끝 릴리스 포인트에서 떨어지는 유인구를 식별해 선구 +9.0, 변화구 삼진율 -4.2%p 감소."
+  },
+  {
+    "id": "table_setter_blue",
+    "nameKo": "돌격대장",
+    "nameEn": "Table Setter",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_leadoff_spark",
+    "upgradePairId": "sonic_stealer_gold",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "1번 타순 출루율 0.385 및 20도루 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "leadoffNoRunners",
+      "target": "bbChance",
+      "op": "addPct",
+      "value": 3.4,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 4.2
+    },
+    "descKo": "이닝 선두타자로 나설 때 볼넷 확률 +3.4%p, 내야안타 포함 출루 안타율 +4.2%p 상승."
+  },
+  {
+    "id": "home_crowd_darling",
+    "nameKo": "안방마님 스타",
+    "nameEn": "Home Crowd Darling",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_home_cheer",
+    "upgradePairId": null,
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "홈 경기 타율 0.320 이상 및 명성 150 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "isHomeGame",
+      "target": "mentalEdge",
+      "op": "addScalar",
+      "value": 8.5,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 1.8
+    },
+    "descKo": "홈 구장 응원가가 울려 퍼지면 멘탈 우위 +8.5 및 홈런 확률 +1.8%p 상승."
+  },
+  {
+    "id": "autumn_dna_bat",
+    "nameKo": "가을 유전자(타)",
+    "nameEn": "October Bat",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_autumn_leaf",
+    "upgradePairId": "korean_series_mvp_gold",
+    "downgradePairId": "autumn_freeze_red",
+    "acquireCondition": {
+      "type": "career_event",
+      "rule": "포스트시즌 단일 시리즈 OPS 0.950 이상"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "isPostseason",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": 11.0,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.2
+    },
+    "descKo": "포스트시즌 단기전에 돌입하면 컨택 격차 +11.0, 홈런율 +3.2%p로 큰 경기에 강해진다."
+  },
+  {
+    "id": "bad_ball_genius",
+    "nameKo": "배드볼 히터",
+    "nameEn": "Bad-Ball Hitter",
+    "grade": "blue",
+    "role": "batter",
+    "iconKey": "trait_blue_wild_swing",
+    "upgradePairId": null,
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "파워·컨택 동시 180 이상 도달 시 체득 가능"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "borderlineOrChaseZone",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 5.8,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -1.5
+    },
+    "descKo": "존을 살짝 벗어난 낮은 공도 기술적으로 걷어 올려 안타(+5.8%p)로 연결한다."
+  },
+  {
+    "id": "flame_fastball",
+    "nameKo": "돌직구",
+    "nameEn": "Heavy Fastball",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_fire_ball",
+    "upgradePairId": "rising_cannon_gold",
+    "downgradePairId": "light_ball_red",
+    "acquireCondition": {
+      "type": "stat_threshold",
+      "rule": "구속(velocity) 175 이상 달성 및 직구 구종 보유"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "fastballSelected",
+      "target": "kChance",
+      "op": "addPct",
+      "value": 4.8,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -2.2
+    },
+    "descKo": "종속이 살아있는 묵직한 직구로 헛스윙 삼진율 +4.8%p 상승, 피홈런 확률 -2.2%p 억제."
+  },
+  {
+    "id": "k_machine",
+    "nameKo": "닥터 K",
+    "nameEn": "Strikeout Artist",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_k_badge",
+    "upgradePairId": "grim_reaper_k_gold",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "9이닝당 탈삼진(K/9) 9.5개 이상(최소 50이닝)"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "twoStrikes",
+      "target": "kChance",
+      "op": "addPct",
+      "value": 6.8,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -3.0
+    },
+    "descKo": "결정구 승부에서 압도적 회전수를 발휘해 삼진 확률 +6.8%p 상승, 인플레이 허용 -3.0%p 감소."
+  },
+  {
+    "id": "pinpoint",
+    "nameKo": "바늘구멍 제구",
+    "nameEn": "Pinpoint Control",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_crosshair",
+    "upgradePairId": "abs_maestro_gold",
+    "downgradePairId": "walk_risk",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "9이닝당 볼넷(BB/9) 2.0개 이하 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "eyeDiff",
+      "op": "addScalar",
+      "value": -11.5,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -3.6
+    },
+    "descKo": "ABS 보더라인 모서리에 공 반 개를 걸쳐 타자 선구 우위를 -11.5 깎고 볼넷률 -3.6%p 감소."
+  },
+  {
+    "id": "fork_master",
+    "nameKo": "마구 스플리터",
+    "nameEn": "Splitter Master",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_drop_fork",
+    "upgradePairId": "abyss_splitter_gold",
+    "downgradePairId": "light_ball_red",
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "스플리터 구종 해금 및 변화구(breaking) 170 이상"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "splitterOrChangeup",
+      "target": "kChance",
+      "op": "addPct",
+      "value": 5.8,
+      "secondaryTarget": "doubleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -2.4
+    },
+    "descKo": "홈플레이트 직전 바닥으로 증발하는 종변화구로 삼진율 +5.8%p 증가, 장타 허용 -2.4%p 감소."
+  },
+  {
+    "id": "crisis_escape_blue",
+    "nameKo": "위기관리 능력",
+    "nameEn": "Damage Control",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_iron_shield",
+    "upgradePairId": "untouchable_closer_gold",
+    "downgradePairId": "meltdown_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "득점권 피안타율 0.215 이하(최소 40이닝)"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "runnersOnScoringPosition",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": -5.8,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.5
+    },
+    "descKo": "주자가 2·3루에 나가면 구위가 오히려 상승해 피안타율 -5.8%p 감소, 탈삼진율 +3.5%p 상승."
+  },
+  {
+    "id": "groundball_inducer",
+    "nameKo": "땅볼 유도기",
+    "nameEn": "Groundball Specialist",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_heavy_sinker",
+    "upgradePairId": "double_play_king_gold",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "시즌 병살타 유도 14회 이상 기록"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "runnersOnBase",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": -3.0,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -3.5
+    },
+    "descKo": "낮게 깔리는 무브먼트로 내야 땅볼과 병살을 유도해 피홈런율 -3.0%p, 피안타율 -3.5%p 억제."
+  },
+  {
+    "id": "inning_eater_blue",
+    "nameKo": "이닝 이터",
+    "nameEn": "Inning Eater",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_marathon_arm",
+    "upgradePairId": "iron_cy_young_gold",
+    "downgradePairId": "stamina_drain_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "단일 시즌 165이닝 이상 투구 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "afterPitchCount80",
+      "target": "fatiguePenalty",
+      "op": "addScalar",
+      "value": -10.0,
+      "secondaryTarget": "recoveryRate",
+      "secondaryOp": "addPct",
+      "secondaryValue": 10.0
+    },
+    "descKo": "투구수 80구 이후에도 구속 저하 페널티를 -10.0 경감하고 주간 어깨 회복률 +10.0%p 상승."
+  },
+  {
+    "id": "lefty_specialist_pit",
+    "nameKo": "좌타자 저승사자",
+    "nameEn": "LOOGY Specialist",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_lefty_lock",
+    "upgradePairId": null,
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "좌타자 상대 피OPS 0.600 이하 기록"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "vsLeftHandedBatter",
+      "target": "handMatchupPenalty",
+      "op": "addScalar",
+      "value": 11.0,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 4.0
+    },
+    "descKo": "몸쪽 깊숙이 파고드는 각도로 좌타자 상대 상성 우위 +11.0 및 삼진율 +4.0%p 상승."
+  },
+  {
+    "id": "pitch_clock_tempo",
+    "nameKo": "초고속 템포",
+    "nameEn": "Pitch-Clock Tempo",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_stopwatch",
+    "upgradePairId": null,
+    "downgradePairId": "meltdown_red",
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "2025~2026 피치클록 적응 훈련 완료"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "basesEmpty",
+      "target": "eyeDiff",
+      "op": "addScalar",
+      "value": -7.5,
+      "secondaryTarget": "fatiguePenalty",
+      "secondaryOp": "addScalar",
+      "secondaryValue": -4.0
+    },
+    "descKo": "공을 받자마자 12초 만에 투구해 타자 타이밍을 뺏고(선구 -7.5) 체력 소모를 줄인다."
+  },
+  {
+    "id": "untouchable_ninth",
+    "nameKo": "수호신 본능",
+    "nameEn": "Ninth-Inning Guardian",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_padlock",
+    "upgradePairId": "untouchable_closer_gold",
+    "downgradePairId": "blown_save_trauma_red",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "단일 시즌 20세이브 이상 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "saveSituation",
+      "target": "mentalEdge",
+      "op": "addScalar",
+      "value": 12.0,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 5.0
+    },
+    "descKo": "세이브 상황에 등판하면 멘탈 우위 +12.0과 함께 탈삼진율 +5.0%p가 폭발한다."
+  },
+  {
+    "id": "razor_slider",
+    "nameKo": "면도날 슬라이더",
+    "nameEn": "Razor Slider",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_razor_arc",
+    "upgradePairId": "gyro_sweeper_gold",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "stat_threshold",
+      "rule": "슬라이더 숙련 및 변화구(breaking) 165 이상"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "sliderSelected",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": -10.0,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 4.2
+    },
+    "descKo": "배트 중심을 비껴가는 횡변화 슬라이더로 타자 컨택을 -10.0 깎고 삼진율 +4.2%p 증가."
+  },
+  {
+    "id": "deceptive_delivery",
+    "nameKo": "디셉션 투구폼",
+    "nameEn": "Deceptive Delivery",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_shadow_arm",
+    "upgradePairId": "phantom_release_gold",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "상무 또는 2군 투구폼 개조 이벤트 대성공"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "firstTimeThroughOrder",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": -9.5,
+      "secondaryTarget": "eyeDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": -6.0
+    },
+    "descKo": "공을 끝까지 숨겨 나오는 디셉션 동작으로 타자의 구종 식별과 정타 확률을 억제한다."
+  },
+  {
+    "id": "pickoff_master",
+    "nameKo": "견제 마스터",
+    "nameEn": "Pickoff Master",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_chain_base",
+    "upgradePairId": null,
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "training_event",
+      "rule": "수비·멘탈 복합 훈련 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "runnersOnFirst",
+      "target": "doubleChance",
+      "op": "addPct",
+      "value": -2.5,
+      "secondaryTarget": "mentalEdge",
+      "secondaryOp": "addScalar",
+      "secondaryValue": 6.0
+    },
+    "descKo": "날카로운 1루 견제와 퀵모션으로 주자의 리드폭을 묶어 장타 진루(-2.5%p)와 흔들기를 차단."
+  },
+  {
+    "id": "autumn_ace_blue",
+    "nameKo": "빅게임 피처",
+    "nameEn": "Big-Game Pitcher",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_october_ball",
+    "upgradePairId": "world_series_ace_gold",
+    "downgradePairId": "blown_save_trauma_red",
+    "acquireCondition": {
+      "type": "career_event",
+      "rule": "포스트시즌 또는 국제대회 퀄리티스타트 플러스 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "isPostseasonOrIntl",
+      "target": "mentalEdge",
+      "op": "addScalar",
+      "value": 13.0,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -4.5
+    },
+    "descKo": "가을야구와 국가대표 마운드에서 멘탈 우위 +13.0, 피안타율 -4.5%p로 에이스 위용을 뽐낸다."
+  },
+  {
+    "id": "quality_start_machine",
+    "nameKo": "계산이 서는 선발",
+    "nameEn": "Quality Start Machine",
+    "grade": "blue",
+    "role": "pitcher",
+    "iconKey": "trait_blue_clockwork",
+    "upgradePairId": null,
+    "downgradePairId": "slow_starter",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "단일 시즌 퀄리티스타트(QS) 15회 이상"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "innings1To6",
+      "target": "bbChance",
+      "op": "addPct",
+      "value": -2.4,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -1.8
+    },
+    "descKo": "1회부터 6회까지 흔들림 없는 경기 운영으로 볼넷(-2.4%p)과 피홈런(-1.8%p)을 안정적으로 제어."
+  },
+  {
+    "id": "iron_man_blue",
+    "nameKo": "강철 체질",
+    "nameEn": "Iron Body",
+    "grade": "blue",
+    "role": "both",
+    "iconKey": "trait_blue_steel_heart",
+    "upgradePairId": null,
+    "downgradePairId": "glass_body",
+    "acquireCondition": {
+      "type": "season_milestone",
+      "rule": "부상 없이 2시즌 연속 규정 출장 소화"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "injuryRisk",
+      "op": "addPct",
+      "value": -35.0,
+      "secondaryTarget": "recoveryRate",
+      "secondaryOp": "addPct",
+      "secondaryValue": 15.0
+    },
+    "descKo": "타고난 유연성과 회복력으로 주간 부상 발생 위험 -35%p 경감, 피로 회복 속도 +15%p 상승."
+  },
+  {
+    "id": "nemesis_slayer_blue",
+    "nameKo": "숙적 분쇄자",
+    "nameEn": "Nemesis Slayer",
+    "grade": "blue",
+    "role": "both",
+    "iconKey": "trait_blue_vengeance_sword",
+    "upgradePairId": null,
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "career_event",
+      "rule": "전생 숙적(nemesisLedger) 상대 설욕 1회 성공"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "vsNemesisRival",
+      "target": "mentalEdge",
+      "op": "addScalar",
+      "value": 15.0,
+      "secondaryTarget": "contactDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": 8.0
+    },
+    "descKo": "전생의 숙적을 마주하면 붉은 투지가 각성되어 멘탈 우위 +15.0 및 맞대결 승률이 급상승한다."
+  },
+  {
+    "id": "clutch_god_gold",
+    "nameKo": "찬스의 신",
+    "nameEn": "God of Clutch",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_divine_bat",
+    "upgradePairId": null,
+    "downgradePairId": "clutch_hitter_blue",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "찬스 장인 보유 중 단일 시즌 득점권 타율 0.390 이상 또는 전생 멘토 계승"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "runnersOnScoringPosition",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 12.0,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 5.2
+    },
+    "descKo": "[초특능] 득점권 타석에서 투수를 압도해 안타 확률 +12.0%p, 홈런 확률 +5.2%p 초월 상승."
+  },
+  {
+    "id": "clutch_king",
+    "nameKo": "9회말의 지배자",
+    "nameEn": "Lord of the Ninth",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_ninth_emperor",
+    "upgradePairId": null,
+    "downgradePairId": "walkoff_hunter",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "끝내기 사냥꾼 보유 중 한국시리즈·국제대회 결승 결승타 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "inning8OrLaterClose",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": 6.5,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 10.5
+    },
+    "descKo": "[초특능] 8회 이후 승부처에서 모든 능력치 한계를 돌파해 안타율 +10.5%p, 홈런율 +6.5%p 폭증."
+  },
+  {
+    "id": "arch_emperor_gold",
+    "nameKo": "아치티스트 황제",
+    "nameEn": "Arch Emperor",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_crown_homer",
+    "upgradePairId": null,
+    "downgradePairId": "power_hitter_blue",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "아치 제조기 보유 중 단일 시즌 45홈런 이상 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": 6.8,
+      "secondaryTarget": "doubleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 2.8
+    },
+    "descKo": "[초특능] 빗맞은 뜬공조차 담장 밖으로 넘기는 괴력으로 상시 홈런 확률 +6.8%p 상승."
+  },
+  {
+    "id": "hit_maestro_gold",
+    "nameKo": "안타 제조 장인",
+    "nameEn": " Maestro of Hits",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_golden_barrel",
+    "upgradePairId": null,
+    "downgradePairId": "spray_hitter_blue",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "부챗살 타법 보유 중 단일 시즌 195안타 또는 타율 0.365 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 9.8,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -4.8
+    },
+    "descKo": "[초특능] 그라운드 모든 코스로 타구를 보내 인플레이 안타율 +9.8%p, 삼진율 -4.8%p 달성."
+  },
+  {
+    "id": "abs_scanner_gold",
+    "nameKo": "ABS 절대안구",
+    "nameEn": "ABS Absolute Scanner",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_cyber_eye",
+    "upgradePairId": null,
+    "downgradePairId": "hawk_eye_blue",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "매의 선구안 보유 중 시즌 출루율 0.440 및 볼넷 90개 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "eyeDiff",
+      "op": "addScalar",
+      "value": 22.0,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 7.2
+    },
+    "descKo": "[초특능] 1mm 단위 스트라이크 존 경계를 투시해 선구 우위 +22.0, 볼넷 확률 +7.2%p 상승."
+  },
+  {
+    "id": "sonic_stealer_gold",
+    "nameKo": "초음속 지배자",
+    "nameEn": "Supersonic Runner",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_lightning_shoe",
+    "upgradePairId": null,
+    "downgradePairId": "gap_runner_blue",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "장타 질주자 보유 중 단일 시즌 50도루 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "ballInPlay",
+      "target": "doubleChance",
+      "op": "addPct",
+      "value": 7.5,
+      "secondaryTarget": "tripleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.2
+    },
+    "descKo": "[초특능] 내야 땅볼도 내야안타로, 외야 단타도 2·3루타(+7.5%p/+3.2%p)로 바꾸는 신의 주루."
+  },
+  {
+    "id": "aegis_defender_gold",
+    "nameKo": "이지스 수비신",
+    "nameEn": "Aegis Defender",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_aegis_glove",
+    "upgradePairId": null,
+    "downgradePairId": "cannon_arm",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "레이저 송구 보유 중 골든글러브 3회 수상"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "fieldingWithRunners",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": -6.0,
+      "secondaryTarget": "doubleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -5.0
+    },
+    "descKo": "[초특능] 초인적 수비 범위와 송구로 팀 피안타율 -6.0%p, 피장타율 -5.0%p를 증발시킨다."
+  },
+  {
+    "id": "platoon_destroyer_gold",
+    "nameKo": "무상성 파괴자",
+    "nameEn": "Platoon Destroyer",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_dual_blade",
+    "upgradePairId": null,
+    "downgradePairId": "lefty_killer",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "좌·우투수 양쪽 상대 타율 모두 0.340 이상 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "handMatchupPenalty",
+      "op": "addScalar",
+      "value": -20.0,
+      "secondaryTarget": "contactDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": 14.0
+    },
+    "descKo": "[초특능] 좌완·우완·언더핸드 어떤 유형의 투수를 만나도 상성 불리를 지우고 컨택 +14.0 가산."
+  },
+  {
+    "id": "immortal_contact_gold",
+    "nameKo": "무삼진의 경지",
+    "nameEn": "Untouchable Bat",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_eternal_shield",
+    "upgradePairId": null,
+    "downgradePairId": "two_strike_fighter",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "커트 장인 보유 중 규정타석 삼진율 7% 미만 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "twoStrikes",
+      "target": "kChance",
+      "op": "addPct",
+      "value": -11.5,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 5.5
+    },
+    "descKo": "[초특능] 2스트라이크에서도 절대 무너지지 않아 삼진율 -11.5%p 감소, 컨택 안타율 +5.5%p 상승."
+  },
+  {
+    "id": "korean_series_mvp_gold",
+    "nameKo": "왕조의 심장(타)",
+    "nameEn": "Dynasty Heart",
+    "grade": "gold",
+    "role": "batter",
+    "iconKey": "trait_gold_ring_crown",
+    "upgradePairId": null,
+    "downgradePairId": "autumn_dna_bat",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "한국시리즈 또는 월드시리즈 MVP 수상"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "isPostseasonOrIntl",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": 6.0,
+      "secondaryTarget": "mentalEdge",
+      "secondaryOp": "addScalar",
+      "secondaryValue": 20.0
+    },
+    "descKo": "[초특능] 우승 반지가 걸린 단기전에서 멘탈 +20.0, 홈런 확률 +6.0%p로 팀 전체를 견인한다."
+  },
+  {
+    "id": "rising_cannon_gold",
+    "nameKo": "라이징 캐논볼",
+    "nameEn": "Rising Cannonball",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_meteor_ball",
+    "upgradePairId": null,
+    "downgradePairId": "flame_fastball",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "돌직구 보유 중 구속 240+ 달성 및 시즌 180탈삼진"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "fastballSelected",
+      "target": "kChance",
+      "op": "addPct",
+      "value": 9.5,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -4.2
+    },
+    "descKo": "[초특능] 중력을 거스르는 수직 무브먼트 직구로 헛스윙 삼진율 +9.5%p, 피홈런 -4.2%p 봉쇄."
+  },
+  {
+    "id": "grim_reaper_k_gold",
+    "nameKo": "탈삼진 사신",
+    "nameEn": "Grim Reaper K",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_scythe_k",
+    "upgradePairId": null,
+    "downgradePairId": "k_machine",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "닥터 K 보유 중 단일 시즌 225탈삼진 달성"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "twoStrikes",
+      "target": "kChance",
+      "op": "addPct",
+      "value": 12.5,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -6.0
+    },
+    "descKo": "[초특능] 2스트라이크를 잡는 순간 타자를 얼어붙게 만들어 삼진율 +12.5%p 폭증."
+  },
+  {
+    "id": "abs_maestro_gold",
+    "nameKo": "ABS 정밀지배자",
+    "nameEn": "ABS Grand Maestro",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_laser_grid",
+    "upgradePairId": null,
+    "downgradePairId": "pinpoint",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "바늘구멍 제구 보유 중 규정이닝 BB/9 1.35 이하"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "eyeDiff",
+      "op": "addScalar",
+      "value": -22.0,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -6.2
+    },
+    "descKo": "[초특능] 스트라이크 존 네 귀퉁이 1cm 경계를 자유자재로 폭격해 볼넷 확률 -6.2%p 소멸."
+  },
+  {
+    "id": "abyss_splitter_gold",
+    "nameKo": "심연의 마구",
+    "nameEn": "Abyssal Forkball",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_void_drop",
+    "upgradePairId": null,
+    "downgradePairId": "fork_master",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "마구 스플리터 보유 중 전생 레전드 비전 전수 또는 ERA 1점대"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "splitterOrChangeup",
+      "target": "kChance",
+      "op": "addPct",
+      "value": 11.0,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -6.5
+    },
+    "descKo": "[초특능] 스트라이크에서 볼로 직각 낙하하는 마구로 탈삼진 +11.0%p, 피안타율 -6.5%p 억제."
+  },
+  {
+    "id": "untouchable_closer_gold",
+    "nameKo": "철벽의 수호신",
+    "nameEn": "Untouchable Guardian",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_eternal_lock",
+    "upgradePairId": null,
+    "downgradePairId": "untouchable_ninth",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "수호신 본능 보유 중 단일 시즌 40세이브 & 블론 1회 이하"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "saveSituation",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": -10.5,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 9.0
+    },
+    "descKo": "[초특능] 9회 마운드에 오르면 상대 더그아웃이 포기할 만큼 피안타 -10.5%p, 삼진 +9.0%p 발휘."
+  },
+  {
+    "id": "iron_cy_young_gold",
+    "nameKo": "금강불괴 완투왕",
+    "nameEn": "Iron Workhorse",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_diamond_arm",
+    "upgradePairId": null,
+    "downgradePairId": "inning_eater_blue",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "이닝 이터 보유 중 시즌 200이닝 및 완봉승 2회"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "fatiguePenalty",
+      "op": "addScalar",
+      "value": -20.0,
+      "secondaryTarget": "recoveryRate",
+      "secondaryOp": "addPct",
+      "secondaryValue": 22.0
+    },
+    "descKo": "[초특능] 110구까지 1회와 동일한 구위를 유지(피로 페널티 -20.0)하고 회복 속도 +22%p 상승."
+  },
+  {
+    "id": "gyro_sweeper_gold",
+    "nameKo": "차원이탈 스위퍼",
+    "nameEn": "Dimensional Sweeper",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_vortex_ball",
+    "upgradePairId": null,
+    "downgradePairId": "razor_slider",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "면도날 슬라이더 보유 중 MLB AAA/메이저 피칭랩 개조 성공"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "sliderSelected",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": -18.5,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 8.2
+    },
+    "descKo": "[초특능] 홈플레이트 폭 전체를 횡단하는 스위퍼로 타자 컨택을 -18.5 분쇄하고 삼진 +8.2%p 증가."
+  },
+  {
+    "id": "double_play_king_gold",
+    "nameKo": "병살 연금술사",
+    "nameEn": "Double-Play Alchemist",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_anvil_sinker",
+    "upgradePairId": null,
+    "downgradePairId": "groundball_inducer",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "땅볼 유도기 보유 중 규정이닝 피홈런 6개 이하"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "runnersOnBase",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": -5.5,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -7.0
+    },
+    "descKo": "[초특능] 위기마다 방망이를 부러뜨리는 싱커로 피홈런 -5.5%p, 인플레이 피안타 -7.0%p 차단."
+  },
+  {
+    "id": "phantom_release_gold",
+    "nameKo": "환영 릴리스",
+    "nameEn": "Phantom Release",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_mirage_hand",
+    "upgradePairId": null,
+    "downgradePairId": "deceptive_delivery",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "디셉션 투구폼 보유 중 노히트노런 또는 20이닝 연속 무실점"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": -15.0,
+      "secondaryTarget": "eyeDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": -12.0
+    },
+    "descKo": "[초특능] 직구와 변화구가 완전히 동일한 터널에서 갈라져 컨택 -15.0, 선구 -12.0 무력화."
+  },
+  {
+    "id": "world_series_ace_gold",
+    "nameKo": "가을의 전설(투)",
+    "nameEn": "Legend of Fall",
+    "grade": "gold",
+    "role": "pitcher",
+    "iconKey": "trait_gold_autumn_flame",
+    "upgradePairId": null,
+    "downgradePairId": "autumn_ace_blue",
+    "acquireCondition": {
+      "type": "upgrade_or_legacy",
+      "rule": "빅게임 피처 보유 중 포스트시즌·국제대회 통산 5승 무패"
+    },
+    "cureCondition": null,
+    "simulatorEffect": {
+      "condition": "isPostseasonOrIntl",
+      "target": "mentalEdge",
+      "op": "addScalar",
+      "value": 24.0,
+      "secondaryTarget": "inPlayHitChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -8.5
+    },
+    "descKo": "[초특능] 국가대표 결승과 시리즈 7차전에서 멘탈 +24.0, 피안타율 -8.5%p의 신화를 쓴다."
+  },
+  {
+    "id": "choker_red",
+    "nameKo": "새가슴(득점권 울렁증)",
+    "nameEn": "RISP Choker",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_broken_heart",
+    "upgradePairId": "clutch_hitter_blue",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "멘탈 코치 상담 4주 또는 득점권 적시타 5회 연속 성공 시 제거"
+    },
+    "simulatorEffect": {
+      "condition": "runnersOnScoringPosition",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": -6.5,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 4.5
+    },
+    "descKo": "[약점] 득점권 찬스에서 몸이 경직되어 인플레이 안타율 -6.5%p 하락, 삼진율 +4.5%p 증가."
+  },
+  {
+    "id": "lefty_phobia_red",
+    "nameKo": "좌투수 울렁증",
+    "nameEn": "Southpaw Phobia",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_lefty_fear",
+    "upgradePairId": "lefty_killer",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "좌완 배팅머신 특훈 6주 소화 또는 좌투 상대 3안타 경기 달성"
+    },
+    "simulatorEffect": {
+      "condition": "vsLeftHandedPitcher",
+      "target": "handMatchupPenalty",
+      "op": "addScalar",
+      "value": 12.0,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 5.0
+    },
+    "descKo": "[약점] 좌완 투수의 크로스 스탠스에 타이밍을 뺏겨 상성 불리 +12.0 및 삼진율 +5.0%p 악화."
+  },
+  {
+    "id": "free_swinger_red",
+    "nameKo": "선풍기 스윙",
+    "nameEn": "Blind Swinger",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_tornado_miss",
+    "upgradePairId": "hawk_eye_blue",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "선구안 훈련(eye_drill) 8주 집중 이수 및 1경기 3볼넷 달성"
+    },
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "eyeDiff",
+      "op": "addScalar",
+      "value": -11.0,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 5.5
+    },
+    "descKo": "[약점] 유인구에 참지 못하고 배트가 따라 나가 선구 -11.0 하락, 삼진 확률 +5.5%p 증가."
+  },
+  {
+    "id": "k_prone_red",
+    "nameKo": "삼진병",
+    "nameEn": "Strikeout Prone",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_skull_k",
+    "upgradePairId": "two_strike_fighter",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "15타석 연속 무삼진 달성 또는 타격 비디오 코치 교정 완료"
+    },
+    "simulatorEffect": {
+      "condition": "twoStrikes",
+      "target": "kChance",
+      "op": "addPct",
+      "value": 7.2,
+      "secondaryTarget": "contactDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": -6.5
+    },
+    "descKo": "[약점] 2스트라이크에 몰리면 조급해져 삼진 확률 +7.2%p 급등 및 컨택 -6.5 저하."
+  },
+  {
+    "id": "dp_machine_red",
+    "nameKo": "병살 제조기",
+    "nameEn": "Double-Play Prone",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_chain_ball",
+    "upgradePairId": "bases_loaded_hero",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "주력(speed) 160 이상 강화 또는 주루 훈련 8회 완수"
+    },
+    "simulatorEffect": {
+      "condition": "runnersOnFirst",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": -5.2,
+      "secondaryTarget": "doubleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -2.5
+    },
+    "descKo": "[약점] 1루 주자 상황에서 빗맞은 땅볼 비율이 늘어 병살 아웃 위험이 크게 높아진다."
+  },
+  {
+    "id": "curve_blind_red",
+    "nameKo": "변화구 맹점",
+    "nameEn": "Offspeed Blindness",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_dizzy_curve",
+    "upgradePairId": "breaking_reader",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "변화구 대처 특훈 이벤트 성공 또는 멘탈 170 달성"
+    },
+    "simulatorEffect": {
+      "condition": "vsFinessePitcher",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": -9.5,
+      "secondaryTarget": "kChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 4.2
+    },
+    "descKo": "[약점] 떨어지는 변화구에 무릎이 먼저 꺾여 기교파 투수 상대 컨택 -9.5 하락."
+  },
+  {
+    "id": "throwing_yips_red",
+    "nameKo": "송구 입스",
+    "nameEn": "Throwing Yips",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_shaky_hand",
+    "upgradePairId": "cannon_arm",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "전문 멘탈 코치 8주 집중 치료 및 무실책 20경기 달성"
+    },
+    "simulatorEffect": {
+      "condition": "fieldingWithRunners",
+      "target": "doubleChance",
+      "op": "addPct",
+      "value": 4.5,
+      "secondaryTarget": "mentalEdge",
+      "secondaryOp": "addScalar",
+      "secondaryValue": -10.0
+    },
+    "descKo": "[약점] 결정적 수비 송구 시 심리적 불안으로 악송구를 범해 상대 장타 진루(+4.5%p) 허용."
+  },
+  {
+    "id": "autumn_freeze_red",
+    "nameKo": "가을 산책러",
+    "nameEn": "October Freeze",
+    "grade": "red",
+    "role": "batter",
+    "iconKey": "trait_red_ice_bat",
+    "upgradePairId": "autumn_dna_bat",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "포스트시즌 멀티히트 경기 1회 달성 시 즉시 극복"
+    },
+    "simulatorEffect": {
+      "condition": "isPostseason",
+      "target": "contactDiff",
+      "op": "addScalar",
+      "value": -10.0,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": -2.2
+    },
+    "descKo": "[약점] 가을야구 중압감에 스윙 궤적이 무너져 포스트시즌 컨택 -10.0, 홈런율 -2.2%p 감소."
+  },
+  {
+    "id": "walk_risk",
+    "nameKo": "볼넷 자멸벽",
+    "nameEn": "Wild Command",
+    "grade": "red",
+    "role": "pitcher",
+    "iconKey": "trait_red_wild_ball",
+    "upgradePairId": "pinpoint",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "제구 훈련 8주 이수 및 3경기 연속 무사사구 달성 시 제거"
+    },
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "bbChance",
+      "op": "addPct",
+      "value": 5.2,
+      "secondaryTarget": "eyeDiff",
+      "secondaryOp": "addScalar",
+      "secondaryValue": 10.0
+    },
+    "descKo": "[약점] 제구 영점이 흔들려 볼넷 허용 확률 +5.2%p 급증 및 타자 선구 우위 +10.0 허용."
+  },
+  {
+    "id": "glass_body",
+    "nameKo": "유리몸",
+    "nameEn": "Glass Body",
+    "grade": "red",
+    "role": "pitcher",
+    "iconKey": "trait_red_cracked_bone",
+    "upgradePairId": "iron_man_blue",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "전담 물리치료사 고용 후 1시즌 무부상 완주 또는 사회복무 재활 완료"
+    },
+    "simulatorEffect": {
+      "condition": "always",
+      "target": "injuryRisk",
+      "op": "addPct",
+      "value": 40.0,
+      "secondaryTarget": "recoveryRate",
+      "secondaryOp": "addPct",
+      "secondaryValue": -15.0
+    },
+    "descKo": "[약점] 누적 혹사 여파로 부상 발생 위험 +40.0%p 증가, 주간 체력 회복률 -15.0%p 저하."
+  },
+  {
+    "id": "slow_starter",
+    "nameKo": "1회 마의 이닝",
+    "nameEn": "Slow Starter",
+    "grade": "red",
+    "role": "pitcher",
+    "iconKey": "trait_red_cold_engine",
+    "upgradePairId": "quality_start_machine",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "불펜 워밍업 루틴 이벤트 완료 및 5경기 연속 1회 무실점"
+    },
+    "simulatorEffect": {
+      "condition": "inning1Only",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 6.2,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.0
+    },
+    "descKo": "[약점] 몸이 덜 풀린 1회에 난타당하기 쉬워 1회 한정 피안타율 +6.2%p, 볼넷률 +3.0%p 상승."
+  },
+  {
+    "id": "light_ball_red",
+    "nameKo": "가벼운 구질(배팅볼)",
+    "nameEn": "Flyball Meatball",
+    "grade": "red",
+    "role": "pitcher",
+    "iconKey": "trait_red_feather_ball",
+    "upgradePairId": "flame_fastball",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "웨이트 훈련 10주 또는 군 복무 웨이트 벌크업 완성"
+    },
+    "simulatorEffect": {
+      "condition": "fastballSelected",
+      "target": "hrChance",
+      "op": "addPct",
+      "value": 3.8,
+      "secondaryTarget": "doubleChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 2.2
+    },
+    "descKo": "[약점] 구속 대비 공 끝 회전이 가벼워 정타 허용 시 피홈런율 +3.8%p, 피2루타 +2.2%p 상승."
+  },
+  {
+    "id": "meltdown_red",
+    "nameKo": "주자 신경과민",
+    "nameEn": "Runner Meltdown",
+    "grade": "red",
+    "role": "pitcher",
+    "iconKey": "trait_red_sweat_drop",
+    "upgradePairId": "crisis_escape_blue",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "멘탈 코치 상담 및 무사 만루 무실점 1회 성공 시 제거"
+    },
+    "simulatorEffect": {
+      "condition": "runnersOnScoringPosition",
+      "target": "inPlayHitChance",
+      "op": "addPct",
+      "value": 5.8,
+      "secondaryTarget": "bbChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.2
+    },
+    "descKo": "[약점] 주자가 나가면 셋포지션에서 급격히 흔들려 득점권 피안타 +5.8%p, 볼넷 +3.2%p 악화."
+  },
+  {
+    "id": "stamina_drain_red",
+    "nameKo": "오버페이스의 덫",
+    "nameEn": "Sudden Gas Out",
+    "grade": "red",
+    "role": "pitcher",
+    "iconKey": "trait_red_empty_battery",
+    "upgradePairId": "inning_eater_blue",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "스태미나 175 이상 달성 및 러닝·웨이트 복합 훈련 완수"
+    },
+    "simulatorEffect": {
+      "condition": "afterPitchCount70",
+      "target": "fatiguePenalty",
+      "op": "addScalar",
+      "value": 14.0,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 2.8
+    },
+    "descKo": "[약점] 투구수 70구 이후 급격히 힘이 빠져 피로 페널티 +14.0 및 장타 허용이 급증한다."
+  },
+  {
+    "id": "blown_save_trauma_red",
+    "nameKo": "9회 트라우마",
+    "nameEn": "Ninth-Inning Trauma",
+    "grade": "red",
+    "role": "pitcher",
+    "iconKey": "trait_red_cracked_lock",
+    "upgradePairId": "untouchable_ninth",
+    "downgradePairId": null,
+    "acquireCondition": {
+      "type": "negative_trigger",
+      "rule": "누적 피로도 85 이상 강행 출장, 부상 후유증, 또는 결정적 승부처 3연속 실패 시 확률 부착"
+    },
+    "cureCondition": {
+      "type": "cure_milestone",
+      "rule": "클러치 모달 세이브 상황 3연속 삼진/범타 처리 시 극복"
+    },
+    "simulatorEffect": {
+      "condition": "saveSituation",
+      "target": "mentalEdge",
+      "op": "addScalar",
+      "value": -14.0,
+      "secondaryTarget": "hrChance",
+      "secondaryOp": "addPct",
+      "secondaryValue": 3.5
+    },
+    "descKo": "[약점] 과거 끝내기 피홈런 충격으로 세이브 상황에서 멘탈 -14.0, 피홈런 위험 +3.5%p 증가."
+  }
+]

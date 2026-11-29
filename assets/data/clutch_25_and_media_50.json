@@ -1,0 +1,3171 @@
+{
+  "clutchScenarios": [
+    {
+      "index": 1,
+      "id": "cl_bat_01_ninth_2out_loaded_down2",
+      "titleKo": "9회말 2사 만루 2점 열세 끝내기 승부",
+      "situationKo": "9회말 2아웃 주자 만루, 2점 뒤진 절체절명의 마지막 타석에 들어섰다.",
+      "stageScope": [
+        "high",
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        true,
+        true,
+        true
+      ],
+      "scoreDiff": -2,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.31,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.42,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.18,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "극적인 9회말 역전 끝내기 싹쓸이! {clubName} 구장이 열광의 도가니에 빠졌다!",
+      "failHeadlineKo": "9회말 만루 침묵 —  {playerName}, 마지막 타석에서 아쉬운 발걸음"
+    },
+    {
+      "index": 2,
+      "id": "cl_bat_02_ks_game7_11th_tie",
+      "titleKo": "한국시리즈 7차전 연장 11회말 끝내기 찬스",
+      "situationKo": "한국시리즈 7차전 연장 11회말 1사 2루 동점, 안타 하나면 구단의 우승 가뭄이 끝난다.",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 11,
+      "isBottom": true,
+      "outs": 1,
+      "runners": [
+        false,
+        true,
+        false
+      ],
+      "scoreDiff": 0,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.3,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.45,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.24,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "[호외] {playerName} 한국시리즈 7차전 끝내기 적시타! 대망의 반지 확정!",
+      "failHeadlineKo": "연장 11회 찬스 무산 —  승부는 알 수 없는 안갯속으로"
+    },
+    {
+      "index": 3,
+      "id": "cl_bat_03_hit_streak_final_pa",
+      "titleKo": "20경기 연속 안타 대기록 중단 위기 9회 마지막 타석",
+      "situationKo": "오늘 4타수 무안타, 9회 마지막 타석에서 출루가 아닌 안타를 치지 못하면 대기록이 깨진다.",
+      "stageScope": [
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 1,
+      "runners": [
+        false,
+        false,
+        false
+      ],
+      "scoreDiff": 1,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.32,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.48,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.35,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.15,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "기어코 뚫어냈다! {playerName}, 9회 마지막 타석 총알 안타로 대기록 연장!",
+      "failHeadlineKo": "{playerName} 연속 경기 안타 행진 마침표 —  상대 호수비에 막혔다"
+    },
+    {
+      "index": 4,
+      "id": "cl_bat_04_nemesis_closer_showdown",
+      "titleKo": "전생 숙적 마무리와의 9회말 1점 차 재회",
+      "situationKo": "전생에 내 가슴에 비수를 꽂았던 그 숙적 클로저가 1점 리드를 지키러 마운드에 올랐다.",
+      "stageScope": [
+        "high",
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        false,
+        true,
+        false
+      ],
+      "scoreDiff": -1,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.34,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.43,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.2,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.35,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "[전생 설욕] {playerName}, 숙적 {rivalName} 무너뜨리는 동점·역전 장타 폭발!",
+      "failHeadlineKo": "또다시 막아선 숙적의 벽 —  {rivalName} 포효 앞에 고개 숙였다"
+    },
+    {
+      "index": 5,
+      "id": "cl_bat_05_ag_final_8th_turnaround",
+      "titleKo": "아시안게임 결승 8회말 약속의 이닝 역전 찬스",
+      "situationKo": "병역특례 금메달이 걸린 숙적과의 결승전 8회말 1사 1·3루 1점 뒤진 타석이다.",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 8,
+      "isBottom": true,
+      "outs": 1,
+      "runners": [
+        true,
+        false,
+        true
+      ],
+      "scoreDiff": -1,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.33,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.46,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.34,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "약속의 8회 완성! {playerName}, 금빛 역전 적시타로 병역특례 청신호!",
+      "failHeadlineKo": "8회 1사 1·3루 무득점 —  결승전 먹구름이 드리운다"
+    },
+    {
+      "index": 6,
+      "id": "cl_bat_06_hs_national_final_9th",
+      "titleKo": "고교 전국대회 결승 9회말 2사 동점포 승부",
+      "situationKo": "청춘의 마지막 여름 대회 결승 9회말 2사 주자 없음, 1점 뒤진 가운데 홈런 한 방이면 동점이다.",
+      "stageScope": [
+        "high"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        false,
+        false,
+        false
+      ],
+      "scoreDiff": -1,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.25,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.33,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "기적의 9회말 2사 동점 솔로포! {playerName}, 고교야구 전설을 쓰다!",
+      "failHeadlineKo": "고교 마지막 여름이 끝났다 —  흙을 쓸어 담으며 흘린 뜨거운 눈물"
+    },
+    {
+      "index": 7,
+      "id": "cl_bat_07_pro1_debut_pinch_hit",
+      "titleKo": "1군 콜업 데뷔전 8회 만루 대타 지명",
+      "situationKo": "꿈에 그리던 1군 첫 경기, 감독님이 8회 2사 만루 승부처에서 신인인 나를 대타로 호명했다!",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 8,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        true,
+        true,
+        true
+      ],
+      "scoreDiff": -1,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.3,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.16,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "혜성 같은 데뷔전 만루 싹쓸이! {clubName}에 새로운 스타가 탄생했다!",
+      "failHeadlineKo": "프로 1군의 높은 벽 —  데뷔 첫 타석 아쉬운 삼진 귀환"
+    },
+    {
+      "index": 8,
+      "id": "cl_bat_08_rival_derby_walkoff",
+      "titleKo": "만원 관중 라이벌 더비 9회말 무사 1·2루",
+      "situationKo": "잠실·낙동강 라이벌 더비 9회말 무사 1·2루 동점, 보내기 번트 사인과 강공 사이 결단의 순간!",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 0,
+      "runners": [
+        true,
+        true,
+        false
+      ],
+      "scoreDiff": 0,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.34,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.46,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.52,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.37,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "더비의 지배자 {playerName}! 라이벌 가슴에 못 박는 끝내기 승부 결정!",
+      "failHeadlineKo": "무사 1·2루 작전 실패 —  라이벌전 뼈아픈 병살에 탄식"
+    },
+    {
+      "index": 9,
+      "id": "cl_bat_09_hr_title_final_game",
+      "titleKo": "정규시즌 최종전 홈런왕 단독 1위 결정 타석",
+      "situationKo": "홈런 공동 선두로 맞은 시즌 144번째 경기 마지막 9회 타석, 담장을 넘기면 단독 홈런왕 확정이다.",
+      "stageScope": [
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 1,
+      "runners": [
+        true,
+        false,
+        false
+      ],
+      "scoreDiff": 2,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.35,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.12,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.28,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "최종전 극적인 축포! {playerName}, 단독 홈런왕 타이틀 대관식!",
+      "failHeadlineKo": "워닝트랙 앞 잡힌 타구 —  공동 타이틀에 만족해야 했다"
+    },
+    {
+      "index": 10,
+      "id": "cl_bat_10_mlb_callup_bases_loaded",
+      "titleKo": "빅리그 첫 선발 출장 7회 역전 만루 찬스",
+      "situationKo": "트리플A 콜업 직후 찾아온 7회말 1사 만루, 여기서 치면 빅리그 주전 로스터가 고정된다.",
+      "stageScope": [
+        "mlb"
+      ],
+      "inning": 7,
+      "isBottom": true,
+      "outs": 1,
+      "runners": [
+        true,
+        true,
+        true
+      ],
+      "scoreDiff": -2,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.31,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.43,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.2,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "빅리그를 흔든 코리안 스톰! {playerName}, 만루 2루타로 역전승 견인!",
+      "failHeadlineKo": "100마일 싱커에 막힌 만루 찬스 —  빅리그의 냉혹한 신고식"
+    },
+    {
+      "index": 11,
+      "id": "cl_bat_11_drought_breaker_matchpoint",
+      "titleKo": "응원 구단 30년 무관 탈출 매치포인트 타석",
+      "situationKo": "8회말 2사 2·3루 동점, 이 한 타석이 우리 팬들의 수십 년 눈물을 닦아줄 우승 분수령이다.",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 8,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        false,
+        true,
+        true
+      ],
+      "scoreDiff": 0,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.35,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.46,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.22,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "수십 년 한이 풀렸다! {playerName}, 구단 역사를 바꾸는 역전 결승타!",
+      "failHeadlineKo": "아슬아슬한 파울 끝 범타 —  우승의 산은 아직 험준하다"
+    },
+    {
+      "index": 12,
+      "id": "cl_bat_12_ws_game7_9th_two_outs",
+      "titleKo": "월드시리즈 7차전 9회말 2사 1·3루 1점 열세",
+      "situationKo": "야구 인생의 최종장 월드시리즈 7차전 9회말 2사 1·3루, 상대 102마일 클로저와 정면 대결!",
+      "stageScope": [
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        true,
+        false,
+        true
+      ],
+      "scoreDiff": -1,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.29,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.41,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.19,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.34,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "[MLB 역사] {playerName}, 월드시리즈 7차전 9회말 2사 역전 끝내기 신화!",
+      "failHeadlineKo": "월드시리즈 7차전 아웃카운트 종료 —  눈앞에서 미끄러진 반지"
+    },
+    {
+      "index": 13,
+      "id": "cl_bat_13_cycle_hit_final_atbat",
+      "titleKo": "사이클링 히트까지 장타 1개 남은 9회 타석",
+      "situationKo": "단타·2루타·홈런을 이미 기록한 경기 9회초 마지막 타석, 우중간을 가르면 진기록 달성이다!",
+      "stageScope": [
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": false,
+      "outs": 1,
+      "runners": [
+        false,
+        false,
+        false
+      ],
+      "scoreDiff": 3,
+      "role": "batter",
+      "tacticalOptions": [
+        {
+          "id": "opt_power_pull",
+          "labelKo": "노림수 풀스윙",
+          "styleKey": "power_ambush",
+          "baseSuccessProb": 0.37,
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "rewardOutcome": "HR_OR_DOUBLE"
+        },
+        {
+          "id": "opt_contact_spray",
+          "labelKo": "결대로 컨택 단타",
+          "styleKey": "contact_line",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "높은 인플레이 정타 확률, 단타·적시타 중심",
+          "rewardOutcome": "RBI_SINGLE"
+        },
+        {
+          "id": "opt_surprise_bunt",
+          "labelKo": "기습 번트 / 내야 흔들기",
+          "styleKey": "speed_bunt",
+          "baseSuccessProb": 0.15,
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
+        },
+        {
+          "id": "opt_patient_eye",
+          "labelKo": "ABS 끝선 볼넷·실투 대기",
+          "styleKey": "eye_walk",
+          "baseSuccessProb": 0.22,
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "rewardOutcome": "WALK_OR_MEATBALL_HIT"
+        }
+      ],
+      "successMatrix": {
+        "opt_power_pull": {
+          "statWeights": {
+            "power": 0.0012,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "power_hitter_blue",
+            "arch_emperor_gold",
+            "clutch_king"
+          ]
+        },
+        "opt_contact_spray": {
+          "statWeights": {
+            "contact": 0.0013,
+            "eye": 0.0005
+          },
+          "bonusTraits": [
+            "clutch_hitter_blue",
+            "clutch_god_gold",
+            "spray_hitter_blue"
+          ]
+        },
+        "opt_surprise_bunt": {
+          "statWeights": {
+            "speed": 0.0015,
+            "contact": 0.0005
+          },
+          "bonusTraits": [
+            "bunt_artisan_blue",
+            "sonic_stealer_gold"
+          ]
+        },
+        "opt_patient_eye": {
+          "statWeights": {
+            "eye": 0.0014,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "hawk_eye_blue",
+            "abs_scanner_gold",
+            "two_strike_fighter"
+          ]
+        }
+      },
+      "heroHeadlineKo": "대기록 탄생! {playerName}, 9회 마지막 타석 장타로 전설적 기록 완성!",
+      "failHeadlineKo": "전력 질주했으나 1루 단타 —  아깝게 놓친 대기록"
+    },
+    {
+      "index": 14,
+      "id": "cl_pit_14_no_hitter_27th_out",
+      "titleKo": "노히트노런까지 아웃카운트 단 1개, 상대는 4번 거포",
+      "situationKo": "9회초 2사 주자 1루 볼넷 출루 상태, 투구수 114구에서 상대 팀 최강 4번 타자가 타석에 들어섰다!",
+      "stageScope": [
+        "high",
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": false,
+      "outs": 2,
+      "runners": [
+        true,
+        false,
+        false
+      ],
+      "scoreDiff": 2,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.41,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.2,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "[대기록] {playerName}, 마지막 타자 제압하며 감격의 노히트노런 달성!",
+      "failHeadlineKo": "27번째 아웃카운트 앞에서 깨진 노히트 —  탄식 속에서도 기립박수"
+    },
+    {
+      "index": 15,
+      "id": "cl_pit_15_ninth_1run_lead_loaded",
+      "titleKo": "9회말 1점 리드 무사 만루 절체절명 위기",
+      "situationKo": "수비 실책과 내야안타가 겹쳐 9회말 무사 만루 1점 리드 외줄타기 마운드에 서 있다.",
+      "stageScope": [
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 0,
+      "runners": [
+        true,
+        true,
+        true
+      ],
+      "scoreDiff": 1,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.34,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.45,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.18,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "마운드 위의 마술사! {playerName}, 9회 무사 만루를 무실점으로 틀어막다!",
+      "failHeadlineKo": "9회말 무사 만루 끝내기 허용 —  뼈아픈 역전패"
+    },
+    {
+      "index": 16,
+      "id": "cl_pit_16_nemesis_slugger_rematch",
+      "titleKo": "전생에 내 무실점을 깼던 숙적 4번 타자와의 조우",
+      "situationKo": "18이닝 연속 무실점 행진 중 8회 2사 2·3루, 전생의 그 숙적 타자가 회심의 미소를 지으며 걸어 나온다.",
+      "stageScope": [
+        "high",
+        "pro1",
+        "mlb"
+      ],
+      "inning": 8,
+      "isBottom": false,
+      "outs": 2,
+      "runners": [
+        false,
+        true,
+        true
+      ],
+      "scoreDiff": 1,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.43,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.4,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.24,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "[전생 설욕] {playerName}, 숙적 {rivalName} 삼진 처리하며 무실점 행진 사수!",
+      "failHeadlineKo": "악연의 되풀이 —  {rivalName}에게 또다시 뼈아픈 적시타 허용"
+    },
+    {
+      "index": 17,
+      "id": "cl_pit_17_ks_game7_final_out",
+      "titleKo": "한국시리즈 7차전 우승 확정 마지막 아웃카운트",
+      "situationKo": "9회초 2사 주자 2루 1점 리드, 공 하나면 응원 구단 한국시리즈 우승 헹가래 투수가 된다!",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 9,
+      "isBottom": false,
+      "outs": 2,
+      "runners": [
+        false,
+        true,
+        false
+      ],
+      "scoreDiff": 1,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.4,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.42,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.25,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "글러브를 하늘로 던졌다! {playerName}, 한국시리즈 우승 확정 마지막 삼진!",
+      "failHeadlineKo": "9회 2사 동점 적시타 허용 —  한국시리즈 7차전 연장으로 돌입"
+    },
+    {
+      "index": 18,
+      "id": "cl_pit_18_ag_final_japan_cleanup",
+      "titleKo": "아시안게임 결승 9회 일본·대만 클린업 봉쇄",
+      "situationKo": "금메달까지 아웃카운트 두 개, 주자 1·2루 위기에서 상대 국가대표 최고 타자와 마주 섰다.",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 9,
+      "isBottom": false,
+      "outs": 1,
+      "runners": [
+        true,
+        true,
+        false
+      ],
+      "scoreDiff": 1,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.46,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.4,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.22,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "대한민국 금메달 확정! {playerName}, 결승 9회 병살·삼진으로 국위선양!",
+      "failHeadlineKo": "결승 9회 통한의 실점 —  대표팀 더그아웃이 침묵에 잠겼다"
+    },
+    {
+      "index": 19,
+      "id": "cl_pit_19_pro1_debut_relief_fireman",
+      "titleKo": "1군 데뷔전 급박한 7회 1사 만루 구원 등판",
+      "situationKo": "콜업 첫날 몸을 풀자마자 1사 만루 불을 끄라는 지시와 함께 만원 관중 마운드에 올랐다.",
+      "stageScope": [
+        "pro1"
+      ],
+      "inning": 7,
+      "isBottom": false,
+      "outs": 1,
+      "runners": [
+        true,
+        true,
+        true
+      ],
+      "scoreDiff": 0,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.35,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.39,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.16,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "강심장 루키의 탄생! {playerName}, 1군 데뷔전 만루 위기 무실점 삭제!",
+      "failHeadlineKo": "혹독한 1군 신고식 —  밀어내기와 적시타로 승계주자 실점"
+    },
+    {
+      "index": 20,
+      "id": "cl_pit_20_scoreless_streak_crisis",
+      "titleKo": "30이닝 연속 무실점 대기록 위기 9회 1사 3루",
+      "situationKo": "내야 빗맞은 타구와 도루로 1사 3루가 됐다. 외야 희생플라이만 내줘도 무실점 기록이 깨진다!",
+      "stageScope": [
+        "pro1",
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": false,
+      "outs": 1,
+      "runners": [
+        false,
+        false,
+        true
+      ],
+      "scoreDiff": 3,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.42,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.45,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.36,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.2,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "삼진 또 삼진! {playerName}, 1사 3루 잠재우며 30이닝 무실점 금자탑!",
+      "failHeadlineKo": "희생플라이 1실점 —  길었던 무실점 행진이 아쉽게 멈췄다"
+    },
+    {
+      "index": 21,
+      "id": "cl_pit_21_pitch_clock_fullcount_duel",
+      "titleKo": "풀카운트 3-2 주자 만루, 피치클록 압박 속 승부구",
+      "situationKo": "8회말 2사 만루 풀카운트 3-2, 모든 주자가 자동 스타트하는 마지막 승부구를 선택해야 한다!",
+      "stageScope": [
+        "pro1",
+        "mlb"
+      ],
+      "inning": 8,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        true,
+        true,
+        true
+      ],
+      "scoreDiff": 1,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.4,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.12,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "ABS 보더라인 꽉 찬 루킹 삼진! {playerName}, 풀카운트 만루 승부 완승!",
+      "failHeadlineKo": "풀카운트 승부구 통타 —  주자 일소 역전 2루타 허용"
+    },
+    {
+      "index": 22,
+      "id": "cl_pit_22_mlb_debut_vs_mvp_slugger",
+      "titleKo": "MLB 빅리그 데뷔 이닝, 상대는 60홈런 MVP 타자",
+      "situationKo": "메이저 첫 등판부터 현지 중계진이 주목하는 리그 MVP 슬러거와 주자 1·2루에서 맞붙었다.",
+      "stageScope": [
+        "mlb"
+      ],
+      "inning": 6,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        true,
+        true,
+        false
+      ],
+      "scoreDiff": 0,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.34,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.43,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.41,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.32,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "빅리그 MVP를 삼진으로 돌려세웠다! {playerName}, 강렬한 메이저 첫인상!",
+      "failHeadlineKo": "빅리그의 매운맛 —  데뷔전 MVP에게 호된 환영 스리런 허용"
+    },
+    {
+      "index": 23,
+      "id": "cl_pit_23_200k_season_milestone",
+      "titleKo": "시즌 200탈삼진 및 타이틀 확정 마지막 이닝",
+      "situationKo": "정규시즌 마지막 등판 8회 2사, 이 타자를 삼진으로 잡으면 200탈삼진과 탈삼진왕이 확정된다.",
+      "stageScope": [
+        "pro1",
+        "mlb"
+      ],
+      "inning": 8,
+      "isBottom": false,
+      "outs": 2,
+      "runners": [
+        false,
+        true,
+        false
+      ],
+      "scoreDiff": 2,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.46,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.15,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "전광판에 찍힌 200K! {playerName}, 포효와 함께 탈삼진 타이틀 등극!",
+      "failHeadlineKo": "초구 내야 땅볼 아웃 —  이닝은 끝났으나 탈삼진 1개가 모자랐다"
+    },
+    {
+      "index": 24,
+      "id": "cl_pit_24_sangmu_futures_final_shutout",
+      "titleKo": "상무 전역 직전 퓨처스 챔피언전 완봉승 눈앞",
+      "situationKo": "9회 2사 1·2루, 원소속팀 감독이 직접 관전하는 가운데 마지막 타자만 잡으면 완봉승이다.",
+      "stageScope": [
+        "sangmu"
+      ],
+      "inning": 9,
+      "isBottom": false,
+      "outs": 2,
+      "runners": [
+        true,
+        true,
+        false
+      ],
+      "scoreDiff": 2,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.43,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.45,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.42,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.25,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "병장 {playerName} 완벽한 완봉승! 원소속팀 감독이 흐뭇한 미소로 기립박수!",
+      "failHeadlineKo": "9회 2사 적시타 허용 —  완봉은 놓쳤으나 든든한 승리를 챙겼다"
+    },
+    {
+      "index": 25,
+      "id": "cl_pit_25_world_series_game7_closer",
+      "titleKo": "월드시리즈 7차전 9회말 1점 차 구원 등판",
+      "situationKo": "선발이지만 스스로 불펜 문을 열고 걸어 나온 월드시리즈 7차전 9회말 2사 2루, 마지막 승부!",
+      "stageScope": [
+        "mlb"
+      ],
+      "inning": 9,
+      "isBottom": true,
+      "outs": 2,
+      "runners": [
+        false,
+        true,
+        false
+      ],
+      "scoreDiff": 1,
+      "role": "pitcher",
+      "tacticalOptions": [
+        {
+          "id": "opt_high_heater",
+          "labelKo": "하이 패스트볼 정면승부",
+          "styleKey": "power_fastball",
+          "baseSuccessProb": 0.38,
+          "riskDescKo": "구속·돌직구 우위 시 헛스윙 삼진, 밀리면 장타 허용 리스크",
+          "rewardOutcome": "SWINGING_K"
+        },
+        {
+          "id": "opt_dirt_splitter",
+          "labelKo": "바닥 꽂히는 종변화구 유인",
+          "styleKey": "drop_breaker",
+          "baseSuccessProb": 0.44,
+          "riskDescKo": "변화구·스플리터 우위 시 헛스윙 및 땅볼 병살 유도",
+          "rewardOutcome": "SWINGING_K_OR_GIDP"
+        },
+        {
+          "id": "opt_abs_corner",
+          "labelKo": "ABS 보더라인 모서리 칼제구",
+          "styleKey": "pinpoint_abs",
+          "baseSuccessProb": 0.41,
+          "riskDescKo": "제구력 비례 루킹 삼진·빗맞은 뜬공, 빠지면 볼카운트 불리",
+          "rewardOutcome": "LOOKING_K_OR_POPUP"
+        },
+        {
+          "id": "opt_pitch_around_next",
+          "labelKo": "반존 승부 / 고의4구 후 다음타자",
+          "styleKey": "tactical_walk",
+          "baseSuccessProb": 0.24,
+          "riskDescKo": "장타 원천 봉쇄 후 후속 약타자 땅볼 승부(만루 시 반존 유인)",
+          "rewardOutcome": "IBB_THEN_FORCEOUT"
+        }
+      ],
+      "successMatrix": {
+        "opt_high_heater": {
+          "statWeights": {
+            "velocity": 0.0013,
+            "mental": 0.0006
+          },
+          "bonusTraits": [
+            "flame_fastball",
+            "rising_cannon_gold",
+            "untouchable_ninth"
+          ]
+        },
+        "opt_dirt_splitter": {
+          "statWeights": {
+            "breaking": 0.0013,
+            "control": 0.0005
+          },
+          "bonusTraits": [
+            "fork_master",
+            "abyss_splitter_gold",
+            "k_machine"
+          ]
+        },
+        "opt_abs_corner": {
+          "statWeights": {
+            "control": 0.0014,
+            "mental": 0.0005
+          },
+          "bonusTraits": [
+            "pinpoint",
+            "abs_maestro_gold",
+            "crisis_escape_blue"
+          ]
+        },
+        "opt_pitch_around_next": {
+          "statWeights": {
+            "control": 0.0009,
+            "mental": 0.0009
+          },
+          "bonusTraits": [
+            "groundball_inducer",
+            "double_play_king_gold"
+          ]
+        }
+      },
+      "heroHeadlineKo": "[전설 탄생] {playerName}, 월드시리즈 7차전 9회말 직접 끝내고 세계 정상 포효!",
+      "failHeadlineKo": "월드시리즈 7차전 9회말 동점 허용 —  심장이 멎을 듯한 연장 승부"
+    }
+  ],
+  "mediaAndCommunityTemplates": [
+    {
+      "index": 1,
+      "id": "media_01_high_stat_breakout",
+      "category": "hs_monster",
+      "triggerCondition": "high_stat_breakout",
+      "headlineKo": "[아마야구] 초고교급 괴물 {playerName} 등장, 목동구장 스카우트 스피드건 마비",
+      "subheadKo": "고교 수준을 초월한 {statValue} 기록에 10개 구단 스카우트 총집결",
+      "communityCommentsKo": [
+        "와 고딩이 저 스탯이 말이 됨? 우리 팀 무조건 탱킹해서 1픽 박자",
+        "나무배트 맞냐 소리부터 남다르던데",
+        "{clubName} 동문회 벌써 현수막 걸었다더라"
+      ]
+    },
+    {
+      "index": 2,
+      "id": "media_02_hs_tournament_win",
+      "category": "hs_monster",
+      "triggerCondition": "hs_tournament_win",
+      "headlineKo": "[전국대회] {playerName} 원맨쇼 앞세운 {clubName}, 대망의 전국 정상 등극",
+      "subheadKo": "결승전 승부처 지배하며 고교야구 평정",
+      "communityCommentsKo": [
+        "혼자 북 치고 장구 치고 다 하네 진짜 만화 주인공인 줄",
+        "내년 신인 드래프트 전체 1순위는 오늘로 종결이다",
+        "전년도 꼴찌팀 팬들 지금 싱글벙글 유니폼 마킹 준비 중"
+      ]
+    },
+    {
+      "index": 3,
+      "id": "media_03_hs_rival_win",
+      "category": "hs_monster",
+      "triggerCondition": "hs_rival_win",
+      "headlineKo": "[고교야구] {playerName}, 최대 라이벌 {rivalName} 맞대결 판정승 —  스카우트 탄성",
+      "subheadKo": "미리 보는 프로 라이벌전서 완승 거둬",
+      "communityCommentsKo": [
+        "{rivalName} 표정 굳는 거 카메라에 그대로 잡혔네",
+        "이 둘 프로 가서도 15년 동안 라이벌 구도 가면 꿀잼이겠다",
+        "큰 경기에 강한 강심장 인증 완료"
+      ]
+    },
+    {
+      "index": 4,
+      "id": "media_04_hs_multi_hr_or_15k",
+      "category": "hs_monster",
+      "triggerCondition": "hs_multi_hr_or_15k",
+      "headlineKo": "[화제] '고교 무대가 좁다' {playerName}, 충격의 {statValue} 퍼포먼스",
+      "subheadKo": "메이저리그 국제 스카우트까지 경기장 방문 포착",
+      "communityCommentsKo": [
+        "미국 직행 루머 도는 거 아님? 제발 KBO 먼저 와줘라",
+        "타구 속도랑 공 끝이 이미 프로 1군 불펜보다 나은 듯",
+        "저런 애가 왜 우리 고등학교엔 없었냐"
+      ]
+    },
+    {
+      "index": 5,
+      "id": "media_05_hs_underdog_miracle",
+      "category": "hs_monster",
+      "triggerCondition": "hs_underdog_miracle",
+      "headlineKo": "[아마야구] 무명 약체 {clubName}의 반란, {playerName} 어깨·방망이로 4강 신화",
+      "subheadKo": "창단 이래 최고 성적 견인하며 전국구 돌풍",
+      "communityCommentsKo": [
+        "야구부원 스무 명도 안 되는 학교가 명문교 격파 실화냐",
+        "역시 고교야구는 에이스 한 명 잘 만나면 역사를 쓴다",
+        "오늘 마지막 이닝 투혼 보고 코끝 찡했다"
+      ]
+    },
+    {
+      "index": 6,
+      "id": "media_06_hs_u18_hero",
+      "category": "hs_monster",
+      "triggerCondition": "hs_u18_hero",
+      "headlineKo": "[U-18] 태극마크 단 {playerName}, 숙적 상대 결승 활약으로 국제 경쟁력 입증",
+      "subheadKo": "세계 청소년 무대에서도 통한 괴물 재능",
+      "communityCommentsKo": [
+        "국제대회에서도 안 쫄고 초구부터 지르네 물건이다",
+        "고졸 즉시전력감 확정, 계약금 최소 3억 이상 부른다",
+        "대표팀 에이스 계보 드디어 이어지나"
+      ]
+    },
+    {
+      "index": 7,
+      "id": "media_07_draft_round1_pick1",
+      "category": "draft_developmental",
+      "triggerCondition": "draft_round1_pick1",
+      "headlineKo": "[드래프트] 이변 없었다! {clubName}, 전체 1순위로 최대어 {playerName} 지명",
+      "subheadKo": "구단 단장 '향후 15년 프랜차이즈 기둥을 얻었다' 함박웃음",
+      "communityCommentsKo": [
+        "드디어 우리 팀에도 슈퍼스타 씨앗이 들어오는구나 눈물 난다",
+        "단장님 오늘 저녁 메뉴는 무조건 한우 드십시오",
+        "{playerName} 유니폼 출시되자마자 바로 지른다"
+      ]
+    },
+    {
+      "index": 8,
+      "id": "media_08_draft_favorite_club",
+      "category": "draft_developmental",
+      "triggerCondition": "draft_favorite_club",
+      "headlineKo": "[드래프트] '성덕의 탄생' {playerName}, 어릴 적 응원팀 {clubName} 유니폼 입는다",
+      "subheadKo": "지명 호명 순간 환한 미소로 구단 모자 착용",
+      "communityCommentsKo": [
+        "어릴 때 직관 사진 발굴됐는데 진짜 찐팬 맞네 호감도 수직상승",
+        "성골 유망주는 못 참지 종신 {clubName} 가즈아",
+        "응원가 제일 신나는 걸로 뽑아줘라 프런트야"
+      ]
+    },
+    {
+      "index": 9,
+      "id": "media_09_draft_undrafted_dev",
+      "category": "draft_developmental",
+      "triggerCondition": "draft_undrafted_dev",
+      "headlineKo": "[퓨처스] 지명 누락 아픔 딛고 —  {playerName}, {clubName} 육성선수(등번호 100번대) 입단",
+      "subheadKo": "연봉 3,000만 원 바닥부터 시작하는 프로 도전장",
+      "communityCommentsKo": [
+        "100번대 등번호 달고 1군 씹어먹는 육성선수 신화 한 번 써보자!",
+        "지명 안 된 게 이상했는데 우리 팀이 꿀 영입했네",
+        "5월 1일 정식전환 될 때까지 2군 기록지 매일 챙겨본다"
+      ]
+    },
+    {
+      "index": 10,
+      "id": "media_10_may1_formal_conversion",
+      "category": "draft_developmental",
+      "triggerCondition": "may1_formal_conversion",
+      "headlineKo": "[오피셜] {clubName}, 퓨처스 폭격한 육성선수 {playerName} 5월 1일 정식선수 전격 전환!",
+      "subheadKo": "세 자릿수 등번호 떼고 오늘 곧바로 1군 엔트리 합류",
+      "communityCommentsKo": [
+        "4월 한 달 동안 2군 생태계 파괴하더니 드디어 올라오네!",
+        "107번 시절 유니폼 산 사람 레어템 확정",
+        "오늘 밤 데뷔전 첫 타석·첫 등판 무조건 본방 사수한다"
+      ]
+    },
+    {
+      "index": 11,
+      "id": "media_11_secondary_draft_pick",
+      "category": "draft_developmental",
+      "triggerCondition": "secondary_draft_pick",
+      "headlineKo": "[2차드래프트] {clubName}, 1라운드로 잠룡 {playerName} 전격 영입 —  '1군 50일 기회 보장'",
+      "subheadKo": "만년 2군 설움 씻고 새 둥지서 주전 도약 예고",
+      "communityCommentsKo": [
+        "원소속팀 땅을 치고 후회할 듯 35인 보호명단 왜 뺐냐",
+        "의무등록 50일 규정이 있으니까 올해 무조건 포텐 터진다",
+        "우리 팀 취약 포지션 정확히 긁어주는 신의 한 수 영입!"
+      ]
+    },
+    {
+      "index": 12,
+      "id": "media_12_pro1_debut_impact",
+      "category": "draft_developmental",
+      "triggerCondition": "pro1_debut_impact",
+      "headlineKo": "[데뷔전] 겁 없는 신인 {playerName}, 1군 첫 무대서 {statValue} 강렬한 신고식",
+      "subheadKo": "감독 '신인답지 않은 배짱, 당분간 1군 동행한다'",
+      "communityCommentsKo": [
+        "방금 저 공·타구 실화냐? 2군에 있던 애 맞음?",
+        "고졸 신인이 만원 관중 앞에서 표정 하나 안 바뀌네 대성할 놈이다",
+        "{clubName} 화수분 아직 안 말랐다 소리 질러!"
+      ]
+    },
+    {
+      "index": 13,
+      "id": "media_13_early_enlist_apply",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "early_enlist_apply",
+      "headlineKo": "[비시즌] {clubName} 유망주 {playerName}, 만 20세 과감한 조기 군 입대 신청",
+      "subheadKo": "'하루빨리 군 문제 해결하고 20대 전성기 바치겠다' 결단",
+      "communityCommentsKo": [
+        "와 진짜 현명한 선택이다 스물둘에 군필 1군이면 FA 대박 코스지",
+        "어정쩡하게 미루다 전성기 날리는 것보다 백배 낫다 잘 다녀와라!",
+        "1년 반 금방 간다 다치지만 말고 벌크업해서 돌아와"
+      ]
+    },
+    {
+      "index": 14,
+      "id": "media_14_sangmu_accepted",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "sangmu_accepted",
+      "headlineKo": "[병무청] {playerName}, 경쟁 뚫고 문경 상무 피닉스 야구단 최종 합격!",
+      "subheadKo": "퓨처스리그 실전 소화하며 18개월 복무 돌입",
+      "communityCommentsKo": [
+        "상무 합격이 제일 큰 효도다 프런트 오늘 발 뻗고 자겠네",
+        "문경 웨이트장 가서 몸 두 배로 키워 오자",
+        "내후년 후반기 순위 싸움 때 천군만마로 복귀하겠군"
+      ]
+    },
+    {
+      "index": 15,
+      "id": "media_15_sangmu_rejected_active",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "sangmu_rejected_active",
+      "headlineKo": "[이슈] 상무 고배 마신 {playerName}, 재수 대신 현역 육군 과감히 입대 선택",
+      "subheadKo": "'부대 체력단련실서 괴물 피지컬 만들어 돌아오겠다'",
+      "communityCommentsKo": [
+        "상무 떨어진 건 아쉽지만 안 미루고 바로 가는 멘탈 리스펙",
+        "현역 갔다 와서 155km 찍은 투수들 계보 한 번 이어보자!",
+        "전역날까지 우리 갤에서 국방부 시계 매일 돌려준다"
+      ]
+    },
+    {
+      "index": 16,
+      "id": "media_16_sangmu_futures_bomb",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "sangmu_futures_bomb",
+      "headlineKo": "[퓨처스] '문경에 괴물이 산다' 상무 병장 {playerName}, 2군 {statValue} 초토화",
+      "subheadKo": "전역 D-60일 앞두고 원소속팀 팬들 설렘 폭발",
+      "communityCommentsKo": [
+        "2군 투수들 불쌍할 지경이다 빨리 민간인 시켜줘라",
+        "군대 밥이 체질인가 입대 전보다 어깨가 태평양이 됐네",
+        "{clubName} 후반기 가을야구 희망회로 풀가동 간다!"
+      ]
+    },
+    {
+      "index": 17,
+      "id": "media_17_midseason_discharge_return",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "midseason_discharge_return",
+      "headlineKo": "[복귀] '충성! 전역 명 받았습니다' {playerName}, 18개월 복무 마치고 {clubName} 후반기 전격 합류",
+      "subheadKo": "이제부터 병역 걸림돌 없는 완전한 군필 주전 시대 개막",
+      "communityCommentsKo": [
+        "기다리다 목 빠지는 줄 알았다 어서 와라 우리 에이스!",
+        "트레이드 마감 전에 S급 외부 FA 공짜로 영입한 기분이다",
+        "반삭 머리하고 타석·마운드 선 모습 왜 이렇게 든든하냐"
+      ]
+    },
+    {
+      "index": 18,
+      "id": "media_18_ag_roster_selected",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "ag_roster_selected",
+      "headlineKo": "[대표팀] 미필 최대어 {playerName}, 아시안게임 야구 국가대표 최종 승선!",
+      "subheadKo": "금메달 획득 시 예술·체육요원 병역특례 직행",
+      "communityCommentsKo": [
+        "실력으로 뽑혔으니 논란 제로다 무조건 금메달 따고 면제받자!",
+        "이번 대회 눈빛부터 다를 듯 결승전 하드캐리 부탁한다",
+        "{clubName}의 향후 10년 운명이 이번 아시안게임에 달렸다"
+      ]
+    },
+    {
+      "index": 19,
+      "id": "media_19_ag_gold_exemption",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "ag_gold_exemption",
+      "headlineKo": "[금메달] 대한민국 아시안게임 정상! 결승 영웅 {playerName}, 병역특례 확정 쾌거",
+      "subheadKo": "군 공백 리스크 완전 소멸 —  KBO 장기 왕조 및 해외 진출 탄탄대로",
+      "communityCommentsKo": [
+        "오늘 결승 활약은 평생 까방권이다 국위선양 제대로 했네!",
+        "군 문제 해결됐으니 이제 20대 중반에 포스팅 메이저 도전까지 열렸다!",
+        "{clubName} 프런트 지금 샴페인 터뜨리는 소리 여기까지 들림"
+      ]
+    },
+    {
+      "index": 20,
+      "id": "media_20_ag_silver_enlist_shock",
+      "category": "military_sangmu_exempt",
+      "triggerCondition": "ag_silver_enlist_shock",
+      "headlineKo": "[아쉬운 은메달] 고개 숙인 대표팀 —  만 27세 {playerName}, 시즌 후 입대 불가피",
+      "subheadKo": "병역특례 문턱서 좌절, 18개월 뒤를 기약하게 된 에이스",
+      "communityCommentsKo": [
+        "혼자 제일 잘했는데 결과가 너무 잔인하다 힘내라 진짜",
+        "늦게 가더라도 건강하게만 다녀오자 영구결번 자리는 비워둘게",
+        "돌아오는 날 사직·잠실 만원 관중으로 맞이해 주마"
+      ]
+    },
+    {
+      "index": 21,
+      "id": "media_21_team_win_streak_7",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "team_win_streak_7",
+      "headlineKo": "[KBO] '이게 우리가 알던 그 약팀 맞나' {playerName} 미친 활약에 {clubName} 파죽의 7연승!",
+      "subheadKo": "만년 하위권 설움 떨치고 단독 상위권 점프",
+      "communityCommentsKo": [
+        "요즘 야구 보는 맛에 퇴근길이 행복하다 볼 좀 꼬집어 봐라",
+        "스타 한 명이 들어오니까 팀 전체 수비랑 불펜까지 살아나네",
+        "가을야구 유광·점퍼 먼지 털어놓아도 되는 부분입니까?"
+      ]
+    },
+    {
+      "index": 22,
+      "id": "media_22_abs_masterclass",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "abs_masterclass",
+      "headlineKo": "[초점] ABS 존을 지배하는 자 —  {playerName}, 보더라인 정밀 공략으로 리그 {statValue} 질주",
+      "subheadKo": "로봇심판 시대에 가장 완벽히 진화한 야구 지능",
+      "communityCommentsKo": [
+        "ABS 끝에 공 반 개 걸치는 거 예술 그 자체다",
+        "심판 눈치 안 보고 순수 실력으로 찍어 누르니 속이 다 시원함",
+        "세이버 지표 뜯어보면 리그 WAR 단독 1위 페이스다"
+      ]
+    },
+    {
+      "index": 23,
+      "id": "media_23_postseason_clinched",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "postseason_clinched",
+      "headlineKo": "[가을야구 확정] {clubName}, 암흑기 끊고 포스트시즌 티켓 거머쥐었다 —  중심엔 {playerName}",
+      "subheadKo": "홈구장 매진 행렬 속 구단 흥행·전력 동반 상승 효과",
+      "communityCommentsKo": [
+        "가을에 우리 팀 야구를 본다는 게 아직도 믿기지 않는다",
+        "{playerName} 없었으면 올해도 비밀번호 찍었을 듯 업어 키워야 함",
+        "단기전에선 미친 에이스 한 명 있는 팀이 제일 무섭다 가보자!"
+      ]
+    },
+    {
+      "index": 24,
+      "id": "media_24_drought_broken_ks_win",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "drought_broken_ks_win",
+      "headlineKo": "[호외] {droughtYears}년 만의 대통곡! {clubName}, {playerName} 앞세워 대망의 한국시리즈 제패!",
+      "subheadKo": "기다림에 지쳤던 팬들 거리로 쏟아져 나와 밤새 환호",
+      "communityCommentsKo": [
+        "살다 살다 내 생전에 {clubName} 한국시리즈 우승을 보다니 여한이 없다",
+        "아버지 영정 앞에 우승 모자 올려드리고 왔다 고맙다 {playerName}아",
+        "오늘부터 {playerName} 동상 구장 정문 앞에 세워라 반박 안 받는다"
+      ]
+    },
+    {
+      "index": 25,
+      "id": "media_25_mvp_award_ceremony",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "mvp_award_ceremony",
+      "headlineKo": "[KBO 시상식] 이견 없는 만장일치급 지배력! {playerName}, 정규시즌 MVP 트로피 수상",
+      "subheadKo": "시즌 {statValue} 대기록으로 리그 평정",
+      "communityCommentsKo": [
+        "수트 핏까지 완벽하네 올해 KBO 주인공은 무조건 {playerName}이지",
+        "약팀을 혼자 멱살 잡고 우승권까지 올렸는데 안 주면 폭동이지",
+        "다음 시즌 카드 등급 시그니처 홀로그램 확정!"
+      ]
+    },
+    {
+      "index": 26,
+      "id": "media_26_offseason_club_reinforce",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "offseason_club_reinforce",
+      "headlineKo": "[스토브리그] 흥행 대박 친 {clubName}, '{playerName} 전성기 때 우승 더 한다' 대대적 전력 보강!",
+      "subheadKo": "관중 수익 증대에 힘입어 외부 보강 및 2군 시설 투자 단행",
+      "communityCommentsKo": [
+        "드디어 구단이 돈을 쓰기 시작하네 이게 슈퍼스타 낙수효과지!",
+        "내년엔 혼자 고군분투 안 해도 되겠다 든든한 우산 생겼네",
+        "왕조 건설 각 제대로 섰다 내년 개막전 언제 오냐"
+      ]
+    },
+    {
+      "index": 27,
+      "id": "media_27_twenty_win_or_40hr",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "twenty_win_or_40hr",
+      "headlineKo": "[대기록] {playerName}, 꿈의 고지 {statValue} 돌파 —  구단 단일 시즌 새 역사 썼다",
+      "subheadKo": "전 구장 기립박수 속 레전드 기록 소환",
+      "communityCommentsKo": [
+        "우리 구단 역사책 첫 페이지를 실시간으로 다시 쓰는 중",
+        "타석·마운드 들어설 때마다 숨죽이고 보게 되는 리빙 레전드",
+        "연봉 협상 때 구단이 백지수표 들고 무릎 꿇어야 할 성적"
+      ]
+    },
+    {
+      "index": 28,
+      "id": "media_28_dynasty_back_to_back",
+      "category": "win_streak_drought_end",
+      "triggerCondition": "dynasty_back_to_back",
+      "headlineKo": "[왕조 선언] 어제의 언더독이 오늘의 제국으로! {clubName}·{playerName}, 한국시리즈 연속 우승!",
+      "subheadKo": "리그 최강 전력 구축하며 황금기 구가",
+      "communityCommentsKo": [
+        "암흑기 시절 생각하면 지금이 꿈만 같다 평생 박제해라",
+        "상대 팀 팬들이 제일 만나기 싫어하는 최종 보스가 우리 팀이라니",
+        "{playerName} 등번호는 이미 영구결번 예약 완료다"
+      ]
+    },
+    {
+      "index": 29,
+      "id": "media_29_cold_slump_15pa",
+      "category": "slump_injury_error",
+      "triggerCondition": "cold_slump_15pa",
+      "headlineKo": "[진단] 무거워진 어깨? {clubName} {playerName}, 최근 {statValue} 부진에 벤치 고심",
+      "subheadKo": "상대 집중 견제와 누적 피로 겹치며 숨 고르기 필요",
+      "communityCommentsKo": [
+        "지금까지 혼자 해준 게 얼만데 욕하는 애들은 양심 있냐 하루 쉬게 해줘라",
+        "상대 투수들이 승부 아예 피하고 유인구만 던지니 밸런스 무너질 만함",
+        "곧 귀신같이 멀티히트·무실점으로 부활할 선수다 믿고 기다림"
+      ]
+    },
+    {
+      "index": 30,
+      "id": "media_30_injury_il_stint",
+      "category": "slump_injury_error",
+      "triggerCondition": "injury_il_stint",
+      "headlineKo": "[비상] {clubName} 청천벽력 —  핵심 {playerName}, 근육 통증으로 1군 말소·재활 돌입",
+      "subheadKo": "전담 치료진 투입해 복귀 시점 조율 중",
+      "communityCommentsKo": [
+        "제발 큰 부상만 아니길 내 근육 떼어다 주고 싶다",
+        "최근 연투·출장 강행군 너무 심하긴 했어 감독 관리 좀 해라",
+        "무리해서 올리지 말고 100% 다 나은 다음에 복귀시켜라"
+      ]
+    },
+    {
+      "index": 31,
+      "id": "media_31_clutch_blown_loss",
+      "category": "slump_injury_error",
+      "triggerCondition": "clutch_blown_loss",
+      "headlineKo": "[현장] 믿었던 {playerName}마저 무너졌다 —  {clubName}, 9회말 충격의 역전패",
+      "subheadKo": "고개 숙인 채 더그아웃을 떠나지 못한 에이스",
+      "communityCommentsKo": [
+        "야구 신도 가끔은 실수하는 법이지 오늘 술 한잔하고 털어내라",
+        "패배보다 {playerName} 멘탈 상처 입을까 봐 그게 더 걱정됨",
+        "내일 경기에서 바로 복수혈전 찍을 거 안다 기죽지 마!"
+      ]
+    },
+    {
+      "index": 32,
+      "id": "media_32_red_trait_yips_worry",
+      "category": "slump_injury_error",
+      "triggerCondition": "red_trait_yips_worry",
+      "headlineKo": "[초점] 잦아진 볼넷·삼진 —  전문가들 '{playerName}, 기술보다 심리적 압박 털어내야'",
+      "subheadKo": "멘탈 코칭 및 루틴 재정비가 반등 열쇠",
+      "communityCommentsKo": [
+        "전담 스포츠 심리박사 당장 붙여드려라 돈 아끼지 말고!",
+        "표정에 부담감이 너무 보이더라 편하게 자기 야구 했으면",
+        "이 고비만 넘기면 한 단계 더 무서운 괴물 된다"
+      ]
+    },
+    {
+      "index": 33,
+      "id": "media_33_salary_holdout_friction",
+      "category": "slump_injury_error",
+      "triggerCondition": "salary_holdout_friction",
+      "headlineKo": "[스토브리그] {clubName}·{playerName}, 연봉 협상 진통 —  세이버 고과 평가 두고 평행선",
+      "subheadKo": "스프링캠프 출국 전 극적 타결 여부 촉각",
+      "communityCommentsKo": [
+        "프런트야 팀 먹여 살린 기둥한테 돈 몇 푼 아끼다 민심 잃지 마라!",
+        "에이전트가 강경하게 나올 만한 성적이긴 했음 빨리 도장 찍어줘라",
+        "캠프 출발 전날 훈훈한 악수 사진 뜨길 기도한다"
+      ]
+    },
+    {
+      "index": 34,
+      "id": "media_34_aging_curve_克服",
+      "category": "slump_injury_error",
+      "triggerCondition": "aging_curve_克服",
+      "headlineKo": "[베테랑의 품격] '구속·발은 줄었어도 야구 도사가 됐다' 30대 중반 {playerName}의 진화",
+      "subheadKo": "노련한 수싸움과 선구·제구로 에이징 커브 정면 돌파",
+      "communityCommentsKo": [
+        "힘 빼고 기술로 요리하는 거 보니까 진짜 경지에 올랐네",
+        "젊을 땐 폭풍 같더니 이제는 산처럼 묵직하고 든든하다",
+        "마흔 살까지 우리 팀에서 뛰고 성대하게 은퇴식 하자!"
+      ]
+    },
+    {
+      "index": 35,
+      "id": "media_35_fa_grade_a_market_open",
+      "category": "fa_transfer_oneclub",
+      "triggerCondition": "fa_grade_a_market_open",
+      "headlineKo": "[FA 개장] 최대어 A등급 {playerName} 시장 나왔다! 빅마켓 구단들 100억대 머니게임 점화",
+      "subheadKo": "20인 외 보상선수 장벽에도 영입 문의 폭주",
+      "communityCommentsKo": [
+        "타 팀 유니폼 입은 상상만 해도 어지럽다 구단주님 지갑 여세요!",
+        "우리 팀 오면 당장 내년 우승 후보 1순위다 지르자!",
+        "역대 FA 최고액 기록 오늘 밤 깨질 분위기네"
+      ]
+    },
+    {
+      "index": 36,
+      "id": "media_36_oneclub_loyalty_stay",
+      "category": "fa_transfer_oneclub",
+      "triggerCondition": "oneclub_loyalty_stay",
+      "headlineKo": "[오피셜] '내 피는 끝까지 {clubName} 색깔' {playerName}, 타 구단 거액 뿌리치고 원클럽 잔류!",
+      "subheadKo": "팬 사랑 보답하며 구단 역사상 최고 예우 계약 체결",
+      "communityCommentsKo": [
+        "역시 우리 캡틴 배신 안 할 줄 알았다 평생 충성합니다!",
+        "돈보다 낭만을 택한 진정한 프랜차이즈 영구결번 확정이다",
+        "오늘 구단 샵 서버 터졌다 마킹지 동났대"
+      ]
+    },
+    {
+      "index": 37,
+      "id": "media_37_fa_shock_rival_move",
+      "category": "fa_transfer_oneclub",
+      "triggerCondition": "fa_shock_rival_move",
+      "headlineKo": "[단독] 스토브리그 대지진! FA {playerName}, 라이벌 구단 {clubName} 전격 이적!",
+      "subheadKo": "우승 반지 향한 새로운 도전 —  내년 맞대결 구장 열기 예고",
+      "communityCommentsKo": [
+        "새벽에 기사 보고 잠 다 깼다 내년 첫 맞대결 티켓팅 전쟁 나겠네",
+        "영입 성공한 {clubName} 팬들은 오늘이 명절이구나 어서 오십시오!",
+        "프로는 가치 인정해 주는 곳으로 가는 거지 그라운드에서 승부하자"
+      ]
+    },
+    {
+      "index": 38,
+      "id": "media_38_fa_grade_c_veteran_hot",
+      "category": "fa_transfer_oneclub",
+      "triggerCondition": "fa_grade_c_veteran_hot",
+      "headlineKo": "[FA] 보상선수 없는 C등급 베테랑 {playerName}, 복수 구단 러브콜 속 알짜 계약",
+      "subheadKo": "풍부한 가을야구 경험과 클러치 능력 높이 평가",
+      "communityCommentsKo": [
+        "보상선수 없는데 저 클러치 능력치면 무조건 남는 장사지",
+        "젊은 선수들 멘토 역할만 해줘도 연봉 값 200% 뽑는다",
+        "아직 방망이·어깨 싱싱하다 마지막 불꽃 태워보자!"
+      ]
+    },
+    {
+      "index": 39,
+      "id": "media_39_philanthropy_beef_news",
+      "category": "fa_transfer_oneclub",
+      "triggerCondition": "philanthropy_beef_news",
+      "headlineKo": "[미담] 억대 연봉 {playerName}, 2군 후배 전원 한우 회식 이어 모교·유소년 통 큰 기부",
+      "subheadKo": "실력도 인성도 리그 MVP급 행보에 야구계 훈훈",
+      "communityCommentsKo": [
+        "돈 잘 벌어서 후배들 고기 사주고 기부까지 완벽한 갓생이네",
+        "2군 애들 인터뷰마다 {playerName} 선배 롤모델이라 하는 이유가 있음",
+        "까려고 해도 깔 구석이 없는 무결점 스타"
+      ]
+    },
+    {
+      "index": 40,
+      "id": "media_40_non_fa_extension_lock",
+      "category": "fa_transfer_oneclub",
+      "triggerCondition": "non_fa_extension_lock",
+      "headlineKo": "[공식발표] {clubName}, 간판 {playerName}와 비FA 다년계약 전격 체결 —  종신 프랜차이즈 선언",
+      "subheadKo": "개정 규정에 따라 차기 예비 FA 선수들 등급 산정 판도에도 영향",
+      "communityCommentsKo": [
+        "FA 풀리기 전에 미리 묶어버리는 일처리 칭찬한다 프런트!",
+        "이제 트레이드나 유출 걱정 없이 5년 내내 편하게 응원하겠네",
+        "구단 역대 최고 대우 받을 자격 차고 넘친다 축하!"
+      ]
+    },
+    {
+      "index": 41,
+      "id": "media_41_posting_officially_filed",
+      "category": "mlb_posting_callup",
+      "triggerCondition": "posting_officially_filed",
+      "headlineKo": "[MLB 포스팅] KBO 평정한 {playerName}, 메이저리그 30개 구단 대상 공식 포스팅 공시!",
+      "subheadKo": "30일간의 협상 개시 —  스플릿 마이너 도전인가 빅리그 직행인가",
+      "communityCommentsKo": [
+        "KBO에서 보여줄 건 다 보여줬다 더 큰 물에서 꼭 성공해라!",
+        "원소속팀에 포스팅 이적료까지 안겨주고 가는 마지막 효도",
+        "아침마다 미국 현지 기자 트위터 새로고침하느라 손가락 아프다"
+      ]
+    },
+    {
+      "index": 42,
+      "id": "media_42_milb_split_grit",
+      "category": "mlb_posting_callup",
+      "triggerCondition": "milb_split_grit",
+      "headlineKo": "[미국현장] 마이너 스플릿 계약 택한 {playerName}, 12시간 버스 견디며 {statValue} 맹타·호투!",
+      "subheadKo": "트리플A 문지기들 넘고 빅리그 40인 로스터 콜업 임박",
+      "communityCommentsKo": [
+        "보장 계약 아니어도 바닥부터 뚫고 올라가는 낭만 진짜 멋있다",
+        "트리플A 성적 보니까 안 올려주는 게 직무유기 수준인데 곧 소식 뜰 듯",
+        "고생 끝에 빅리그 잔디 밟는 날 새벽 알람 맞춰놓고 본다"
+      ]
+    },
+    {
+      "index": 43,
+      "id": "media_43_mlb_callup_debut_win",
+      "category": "mlb_posting_callup",
+      "triggerCondition": "mlb_callup_debut_win",
+      "headlineKo": "[속보] 꿈의 빅리그 입성! {playerName}, {clubName} 메이저 콜업 첫 경기서 전율의 {statValue}!",
+      "subheadKo": "현지 중계진 기립 —  한국 야구 새 이정표 수립",
+      "communityCommentsKo": [
+        "새벽 4시에 안 자고 보길 백번 잘했다 소리 지르다 등짝 맞음!",
+        "3층짜리 메가 스타디움 전광판에 한글 이름 뜨는데 가슴이 웅장해진다",
+        "마이너 눈물 젖은 빵 먹던 시절 다 보상받았네 이제 빅리그 주전 고정 가자!"
+      ]
+    },
+    {
+      "index": 44,
+      "id": "media_44_mlb_allstar_award",
+      "category": "mlb_posting_callup",
+      "triggerCondition": "mlb_allstar_award",
+      "headlineKo": "[MLB] 아시아를 넘어 세계 정상으로! {playerName}, 메이저리그 올스타 및 시즌 {statValue} 금자탑",
+      "subheadKo": "빅리그 슈퍼스타들과 어깨 나란히 한 코리안 몬스터",
+      "communityCommentsKo": [
+        "메이저리그 60홈런 괴물들이랑 붙어서 이 성적을 찍는다고? 비현실적이다",
+        "현지 구단 샵에서도 {playerName} 저지가 판매량 탑3라더라 국뽕 치사량",
+        "몇 회차 환생을 해야 저런 경지에 도달하는 거냐 살아있는 신화네"
+      ]
+    },
+    {
+      "index": 45,
+      "id": "media_45_world_series_ring",
+      "category": "mlb_posting_callup",
+      "triggerCondition": "world_series_ring",
+      "headlineKo": "[세계제패] {playerName}, 대망의 MLB 월드시리즈 우승 반지 꼈다! 한국시리즈 이어 한·미 양대 제패!",
+      "subheadKo": "샴페인 파티 한복판에서 태극기 두르고 환호",
+      "communityCommentsKo": [
+        "한국시리즈 반지에 월드시리즈 반지까지 야구 인생 진정한 그랜드슬램 달성!",
+        "우리 구단 100번대·신인이던 애가 세계 최고 무대 챔피언이 됐네 눈물 난다",
+        "한·미 양국 구단 동시 영구결번이라는 전무후무한 역사 쓰러 가자!"
+      ]
+    },
+    {
+      "index": 46,
+      "id": "media_46_nemesis_streak_broken",
+      "category": "nemesis_rematch_revenge",
+      "triggerCondition": "nemesis_streak_broken",
+      "headlineKo": "[악연의 시작] {playerName}의 대기록 행진 가로막은 {rivalName} —  팽팽한 신경전 포착",
+      "subheadKo": "결정적 순간 차갑게 식어버린 기록, 다음 맞대결 전운 고조",
+      "communityCommentsKo": [
+        "하필 깨져도 {rivalName}한테 깨지네 저 표정 봐라 진짜 얄밉다",
+        "이건 무조건 복수 노트에 빨간 줄 그어놔야 함 다음 시리즈 언제냐",
+        "라이벌 서사 제대로 불붙었네 다음 만남이 벌써 기다려진다"
+      ]
+    },
+    {
+      "index": 47,
+      "id": "media_47_nemesis_reincarnation_meet",
+      "category": "nemesis_rematch_revenge",
+      "triggerCondition": "nemesis_reincarnation_meet",
+      "headlineKo": "[라이벌 매치] 운명처럼 다시 마주 선 {playerName} vs {rivalName}, 구장 긴장감 최고조!",
+      "subheadKo": "초구부터 불꽃 튀는 기싸움에 만원 관중 숨죽여 집중",
+      "communityCommentsKo": [
+        "이상하게 이 둘만 붙으면 공기부터 살벌해짐 전생에 원수였나",
+        "감독도 거르지 않고 정면승부 맡기네 자존심 대결 가즈아!",
+        "오늘 지는 쪽은 일주일 내내 하이라이트 박제 확정이다"
+      ]
+    },
+    {
+      "index": 48,
+      "id": "media_48_nemesis_sweet_revenge",
+      "category": "nemesis_rematch_revenge",
+      "triggerCondition": "nemesis_sweet_revenge",
+      "headlineKo": "[통쾌한 설욕] {playerName}, 숙적 {rivalName} 완벽 제압! 지난 패배 빚 이자까지 쳐서 갚았다!",
+      "subheadKo": "결정적 승부처 완승 거두며 주먹 불끈 세리머니",
+      "communityCommentsKo": [
+        "속이 뻥 뚫리는 사이다 복수극! 묵은 체증이 오늘로 싹 내려갔다!",
+        "{rivalName} 방망이·글러브 허탈하게 내려다보는 컷 영화 한 장면인 줄",
+        "역시 끝까지 살아남아 마지막에 웃는 자가 진짜 승자다!"
+      ]
+    },
+    {
+      "index": 49,
+      "id": "media_49_hs_rival_pro_korean_series",
+      "category": "nemesis_rematch_revenge",
+      "triggerCondition": "hs_rival_pro_korean_series",
+      "headlineKo": "[운명의 가을] 고교 시절 숙적 {playerName}와 {rivalName}, 10년 만에 한국시리즈 7차전서 격돌!",
+      "subheadKo": "청춘의 라이벌에서 프로 왕좌를 다투는 간판스타로 재회",
+      "communityCommentsKo": [
+        "고교 결승에서 붙던 애들이 10년 뒤 한국시리즈에서 만난다고? 각본 누가 썼냐",
+        "야구 만화도 이렇게 쓰면 작위적이라고 욕먹겠다 가슴 벅차오르네",
+        "누가 이기든 오늘 경기는 KBO 역사상 최고의 명승부로 남는다"
+      ]
+    },
+    {
+      "index": 50,
+      "id": "media_50_nemesis_mutual_respect",
+      "category": "nemesis_rematch_revenge",
+      "triggerCondition": "nemesis_mutual_respect",
+      "headlineKo": "[명장면] 외나무다리 혈투 마친 {playerName}와 {rivalName}, 모자 벗고 뜨거운 포옹",
+      "subheadKo": "수년간 이어진 질긴 악연 넘어 서로를 인정한 최고의 맞수",
+      "communityCommentsKo": [
+        "치열하게 싸우고 끝나자마자 모자 벗어 인사하는 거 진짜 낭만 치사량이다",
+        "{rivalName} 같은 괴물 라이벌이 있었기에 {playerName}도 여기까지 컸지",
+        "둘 다 은퇴하는 날 나란히 명예의 전당 들어가길 박수 보낸다"
+      ]
+    }
+  ]
+}

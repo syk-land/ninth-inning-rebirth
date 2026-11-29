@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "mlb_ny_bronx",
+    "league": "mlb",
+    "division": "AL_EAST",
+    "motifClub": "뉴욕 브롱크스 연고 핀스트라이프 최다 우승 빅마켓 제국 구단 오마주",
+    "nameKo": "뉴욕 엠파이어스",
+    "nameEn": "New York Empires",
+    "shortNameKo": "뉴욕E",
+    "shortNameEn": "NYE",
+    "cityKo": "뉴욕",
+    "cityEn": "New York",
+    "mascotConceptKo": "핀스트라이프 제국 독수리와 실크햇",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#FFFFFF",
+      "accent": "#94A3B8",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "브롱크스 엠파이어 스타디움",
+      "nameEn": "Bronx Empire Stadium",
+      "nicknameKo": "브롱크스",
+      "type": "open_short_porch",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.14,
+        "hitMult": 0.99,
+        "doubleTripleMult": 0.92,
+        "eraMod": 0.18
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "스크랜턴 레일배런즈",
+      "aa": "서머셋 패트리어트독스",
+      "a": "허드슨밸리 리버호크스"
+    },
+    "baseStrength": 88,
+    "marketTier": "mega",
+    "droughtYears": 16,
+    "clubTrait": {
+      "key": "short_porch_spotlight",
+      "labelKo": "우측 숏포치 & 제국의 압박",
+      "descKo": "좌타자 홈런 배율 추가 상승, 빅마켓 최고 연봉 제시력 +25% (부진 시 언론 압박 상승)"
+    },
+    "rivalClubIds": [
+      "mlb_boston",
+      "mlb_ny_queens"
+    ],
+    "fanNicknameKo": "브롱크스 핀스트라이프 군단",
+    "championshipHeadlinesKo": [
+      "[MLB] 뉴욕 엠파이어스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 뉴욕 엠파이어스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_baltimore",
+    "league": "mlb",
+    "division": "AL_EAST",
+    "motifClub": "볼티모어 연고 오렌지·블랙 배색 우측 담장 조정 항구 구단 오마주",
+    "nameKo": "볼티모어 오렌지윙스",
+    "nameEn": "Baltimore Orangewings",
+    "shortNameKo": "볼티모어",
+    "shortNameEn": "BAL",
+    "cityKo": "볼티모어",
+    "cityEn": "Baltimore",
+    "mascotConceptKo": "주황 날개 꾀꼬리 기사",
+    "colors": {
+      "primary": "#EA580C",
+      "secondary": "#09090B",
+      "accent": "#F8FAFC",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "볼티모어 브릭야드 파크",
+      "nameEn": "Baltimore Brickyard Park",
+      "nicknameKo": "브릭야드",
+      "type": "open_retro_classic",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 0.98,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.03,
+        "eraMod": -0.02
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "노퍽 하버타이즈",
+      "aa": "체서피크 베이록스",
+      "a": "델마바 쇼어버즈"
+    },
+    "baseStrength": 83,
+    "marketTier": "mid",
+    "droughtYears": 42,
+    "clubTrait": {
+      "key": "young_core_pipeline",
+      "labelKo": "차세대 야수 유망주 용광로",
+      "descKo": "만 26세 이하 야수 콜업 확률 및 주간 성장률 +12%"
+    },
+    "rivalClubIds": [
+      "mlb_ny_bronx",
+      "mlb_toronto"
+    ],
+    "fanNicknameKo": "이너하버 오렌지 네이션",
+    "championshipHeadlinesKo": [
+      "[MLB] 볼티모어 오렌지윙스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 볼티모어 오렌지윙스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_toronto",
+    "league": "mlb",
+    "division": "AL_EAST",
+    "motifClub": "캐나다 토론토 연고 로열블루·메이플 배색 개폐식 돔 구단 오마주",
+    "nameKo": "토론토 스카이메이플스",
+    "nameEn": "Toronto Sky Maples",
+    "shortNameKo": "토론토",
+    "shortNameEn": "TOR",
+    "cityKo": "토론토",
+    "cityEn": "Toronto",
+    "mascotConceptKo": "푸른 단풍잎 파랑새",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#1E3A8A",
+      "accent": "#EF4444",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "토론토 온타리오 스카이센터",
+      "nameEn": "Toronto Ontario SkyCentre",
+      "nicknameKo": "스카이센터",
+      "type": "retractable_dome",
+      "weatherRisk": 0.01,
+      "parkFactor": {
+        "hrMult": 1.03,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.05
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "버팔로 보더버팔로즈",
+      "aa": "뉴햄프셔 그래니트캐츠",
+      "a": "밴쿠버 노스캐나다스"
+    },
+    "baseStrength": 81,
+    "marketTier": "large",
+    "droughtYears": 32,
+    "clubTrait": {
+      "key": "korean_ace_affinity",
+      "labelKo": "친한파 국제 스카우트 네트워크",
+      "descKo": "아시아 포스팅 투수·타자 적응 기간 35% 단축, 돔구장 컨디션 유지"
+    },
+    "rivalClubIds": [
+      "mlb_ny_bronx",
+      "mlb_boston"
+    ],
+    "fanNicknameKo": "노스 블루 단풍 군단",
+    "championshipHeadlinesKo": [
+      "[MLB] 토론토 스카이메이플스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 토론토 스카이메이플스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_tampa",
+    "league": "mlb",
+    "division": "AL_EAST",
+    "motifClub": "플로리다 탬파베이 연고 네이비·민트레이 배색 세이버메트릭스 저비용 고효율 구단 오마주",
+    "nameKo": "탬파베이 스팅어스",
+    "nameEn": "Tampa Bay Stingers",
+    "shortNameKo": "탬파베이",
+    "shortNameEn": "TBR",
+    "cityKo": "탬파베이",
+    "cityEn": "Tampa Bay",
+    "mascotConceptKo": "전기가오리",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#38BDF8",
+      "accent": "#FACC15",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "세인트피터즈버그 베이 돔",
+      "nameEn": "St. Pete Bay Tropics Field",
+      "nicknameKo": "베이돔",
+      "type": "dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 0.94,
+        "hitMult": 0.98,
+        "doubleTripleMult": 0.99,
+        "eraMod": -0.14
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "더럼 불혼즈",
+      "aa": "몽고메리 리버비스킷츠",
+      "a": "찰스턴 해안선즈"
+    },
+    "baseStrength": 82,
+    "marketTier": "small",
+    "droughtYears": 28,
+    "clubTrait": {
+      "key": "pitching_alchemy_lab",
+      "labelKo": "마운드 연금술 연구소",
+      "descKo": "투수 회전수·변화구 개조 이벤트 확률 2배, 플래툰 기용 정밀도 상승"
+    },
+    "rivalClubIds": [
+      "mlb_boston",
+      "mlb_ny_bronx"
+    ],
+    "fanNicknameKo": "선코스트 스팅어 팬덤",
+    "championshipHeadlinesKo": [
+      "[MLB] 탬파베이 스팅어스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 탬파베이 스팅어스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_boston",
+    "league": "mlb",
+    "division": "AL_EAST",
+    "motifClub": "보스턴 연고 크림슨·네이비 배색 좌측 11.3m 녹색 괴물 담장 역사 구단 오마주",
+    "nameKo": "보스턴 스칼렛츠",
+    "nameEn": "Boston Scarlets",
+    "shortNameKo": "보스턴",
+    "shortNameEn": "BOS",
+    "cityKo": "보스턴",
+    "cityEn": "Boston",
+    "mascotConceptKo": "녹색 성벽 수호 진홍 늑대",
+    "colors": {
+      "primary": "#B91C1C",
+      "secondary": "#0F172A",
+      "accent": "#15803D",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "보스턴 에메랄드월 파크",
+      "nameEn": "Boston Emerald Wall Park",
+      "nicknameKo": "에메랄드월",
+      "type": "open_green_wall",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 0.97,
+        "hitMult": 1.07,
+        "doubleTripleMult": 1.24,
+        "eraMod": 0.19
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "우스터 커먼웰스스칼렛츠",
+      "aa": "포틀랜드 메인시독스",
+      "a": "그린빌 드라이브웨이브스"
+    },
+    "baseStrength": 83,
+    "marketTier": "mega",
+    "droughtYears": 7,
+    "clubTrait": {
+      "key": "emerald_wall_doubles",
+      "labelKo": "좌측 에메랄드 성벽 2루타 폭증",
+      "descKo": "홈 경기 2루타 발생 배율 1.24배, 라이벌전 승리 시 명성 +25%"
+    },
+    "rivalClubIds": [
+      "mlb_ny_bronx",
+      "mlb_tampa"
+    ],
+    "fanNicknameKo": "뉴잉글랜드 스칼렛 네이션",
+    "championshipHeadlinesKo": [
+      "[MLB] 보스턴 스칼렛츠, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 보스턴 스칼렛츠, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_cleveland",
+    "league": "mlb",
+    "division": "AL_CENTRAL",
+    "motifClub": "클리블랜드 연고 네이비·레드 배색 철벽 불펜 및 컨택 육성 구단 오마주",
+    "nameKo": "클리블랜드 아이언쉴즈",
+    "nameEn": "Cleveland Ironshields",
+    "shortNameKo": "클리블랜드",
+    "shortNameEn": "CLE",
+    "cityKo": "클리블랜드",
+    "cityEn": "Cleveland",
+    "mascotConceptKo": "석상 수호 방패병",
+    "colors": {
+      "primary": "#991B1B",
+      "secondary": "#0F172A",
+      "accent": "#F8FAFC",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "클리블랜드 레이크이리 파크",
+      "nameEn": "Cleveland Lake Erie Park",
+      "nicknameKo": "이리파크",
+      "type": "open_modern",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 0.95,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.03,
+        "eraMod": -0.08
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "콜럼버스 클리퍼십스",
+      "aa": "애크런 러버덕스팀",
+      "a": "레이크카운티 캡틴즈"
+    },
+    "baseStrength": 82,
+    "marketTier": "small",
+    "droughtYears": 77,
+    "clubTrait": {
+      "key": "bullpen_command_factory",
+      "labelKo": "제구·불펜 사관학교",
+      "descKo": "제구·선구안 주간 성장률 +14%, 77년 우승 가뭄 격파 시 명성 대폭발"
+    },
+    "rivalClubIds": [
+      "mlb_detroit",
+      "mlb_minnesota"
+    ],
+    "fanNicknameKo": "이리호수 방패 결사대",
+    "championshipHeadlinesKo": [
+      "[MLB] 클리블랜드 아이언쉴즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 클리블랜드 아이언쉴즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_minnesota",
+    "league": "mlb",
+    "division": "AL_CENTRAL",
+    "motifClub": "미네소타 미니애폴리스 연고 네이비·스칼렛 배색 북부 타격 구단 오마주",
+    "nameKo": "미네소타 노스스타즈",
+    "nameEn": "Minnesota Northstars",
+    "shortNameKo": "미네소타",
+    "shortNameEn": "MIN",
+    "cityKo": "미니애폴리스",
+    "cityEn": "Minneapolis",
+    "mascotConceptKo": "북극성 회색곰",
+    "colors": {
+      "primary": "#1E293B",
+      "secondary": "#DC2626",
+      "accent": "#FDE047",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "미니애폴리스 노스필드",
+      "nameEn": "Minneapolis Northstar Field",
+      "nicknameKo": "노스필드",
+      "type": "open_northern",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.03,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.03,
+        "eraMod": 0.04
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "세인트폴 트윈시티세인츠",
+      "aa": "위치타 윈드서지스",
+      "a": "시더래피즈 커널즈"
+    },
+    "baseStrength": 80,
+    "marketTier": "mid",
+    "droughtYears": 34,
+    "clubTrait": {
+      "key": "northern_power_lineup",
+      "labelKo": "북부의 장타 라인업",
+      "descKo": "추운 초반 시즌(1~5주) 적응 시 파워·멘탈 +10%"
+    },
+    "rivalClubIds": [
+      "mlb_chicago_south",
+      "mlb_cleveland"
+    ],
+    "fanNicknameKo": "트윈시티 노스스타 팬단",
+    "championshipHeadlinesKo": [
+      "[MLB] 미네소타 노스스타즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 미네소타 노스스타즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_detroit",
+    "league": "mlb",
+    "division": "AL_CENTRAL",
+    "motifClub": "디트로이트 연고 미드나잇네이비·오렌지 배색 투수친화 외야 구단 오마주",
+    "nameKo": "디트로이트 모터팽스",
+    "nameEn": "Detroit Motorfangs",
+    "shortNameKo": "디트로이트",
+    "shortNameEn": "DET",
+    "cityKo": "디트로이트",
+    "cityEn": "Detroit",
+    "mascotConceptKo": "강철 엔진 검치범",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#F97316",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "디트로이트 모터시티 파크",
+      "nameEn": "Detroit Motor City Park",
+      "nicknameKo": "모터파크",
+      "type": "open_spacious",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 0.93,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.09,
+        "eraMod": -0.11
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "톨레도 머드헨즈시티",
+      "aa": "이리 시울브즈",
+      "a": "웨스트미시간 화이트캡스"
+    },
+    "baseStrength": 81,
+    "marketTier": "mid",
+    "droughtYears": 41,
+    "clubTrait": {
+      "key": "ace_workhorse_tradition",
+      "labelKo": "정통파 이닝이터 계보",
+      "descKo": "선발투수 스태미나·구속 성장률 +12%"
+    },
+    "rivalClubIds": [
+      "mlb_cleveland",
+      "mlb_kansascity"
+    ],
+    "fanNicknameKo": "모터시티 로어 크루",
+    "championshipHeadlinesKo": [
+      "[MLB] 디트로이트 모터팽스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 디트로이트 모터팽스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_kansascity",
+    "league": "mlb",
+    "division": "AL_CENTRAL",
+    "motifClub": "캔자스시티 연고 로열블루·골드 배색 넓은 외야 기동력·수비 구단 오마주",
+    "nameKo": "캔자스시티 소버린즈",
+    "nameEn": "Kansas City Sovereigns",
+    "shortNameKo": "캔자스시티",
+    "shortNameEn": "KCR",
+    "cityKo": "캔자스시티",
+    "cityEn": "Kansas City",
+    "mascotConceptKo": "황금 왕관 분수 사자",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#F8FAFC",
+      "accent": "#D97706",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "캔자스시티 파운틴 스타디움",
+      "nameEn": "Kansas City Fountain Stadium",
+      "nicknameKo": "파운틴",
+      "type": "open_fountain_vast",
+      "weatherRisk": 0.1,
+      "parkFactor": {
+        "hrMult": 0.91,
+        "hitMult": 1.04,
+        "doubleTripleMult": 1.13,
+        "eraMod": -0.05
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "오마하 스톰체이서스",
+      "aa": "노스웨스트아칸소 내추럴스",
+      "a": "쿼드시티 리버밴디츠"
+    },
+    "baseStrength": 80,
+    "marketTier": "small",
+    "droughtYears": 10,
+    "clubTrait": {
+      "key": "fountain_gap_speed",
+      "labelKo": "광활한 외야 2·3루타 질주",
+      "descKo": "주력·수비·인플레이 타구 안타율 보너스 +8%"
+    },
+    "rivalClubIds": [
+      "mlb_stlouis",
+      "mlb_detroit"
+    ],
+    "fanNicknameKo": "블루 파운틴 왕국팬",
+    "championshipHeadlinesKo": [
+      "[MLB] 캔자스시티 소버린즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 캔자스시티 소버린즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_chicago_south",
+    "league": "mlb",
+    "division": "AL_CENTRAL",
+    "motifClub": "시카고 남부 연고 블랙·실버 배색 리빌딩 재건 과제 구단 오마주",
+    "nameKo": "시카고 사우스사이더스",
+    "nameEn": "Chicago Southsiders",
+    "shortNameKo": "시카고S",
+    "shortNameEn": "CWS",
+    "cityKo": "시카고",
+    "cityEn": "Chicago",
+    "mascotConceptKo": "흑백 철갑 기사",
+    "colors": {
+      "primary": "#09090B",
+      "secondary": "#E4E4E7",
+      "accent": "#71717A",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "시카고 사우스사이드 파크",
+      "nameEn": "Chicago Southside Park",
+      "nicknameKo": "사우스파크",
+      "type": "open_hitter_friendly",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.05,
+        "hitMult": 0.99,
+        "doubleTripleMult": 0.96,
+        "eraMod": 0.06
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "샬럿 아이언나이츠",
+      "aa": "버밍햄 스틸배런즈",
+      "a": "윈스턴세일럼 대셔스"
+    },
+    "baseStrength": 72,
+    "marketTier": "large",
+    "droughtYears": 20,
+    "clubTrait": {
+      "key": "rebuild_guaranteed_slot",
+      "labelKo": "리빌딩 빅리그 즉시 주전 보장",
+      "descKo": "마이너에서 MLB 콜업 허들 -12점 완화, 주전 타석·이닝 최우선 배정"
+    },
+    "rivalClubIds": [
+      "mlb_chicago_north",
+      "mlb_minnesota"
+    ],
+    "fanNicknameKo": "사우스사이드 블랙아웃단",
+    "championshipHeadlinesKo": [
+      "[MLB] 시카고 사우스사이더스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 시카고 사우스사이더스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_houston",
+    "league": "mlb",
+    "division": "AL_WEST",
+    "motifClub": "휴스턴 연고 네이비·스페이스오렌지 배색 좌측 크로포드 박스 개폐식 구단 오마주",
+    "nameKo": "휴스턴 오비터스",
+    "nameEn": "Houston Orbiters",
+    "shortNameKo": "휴스턴",
+    "shortNameEn": "HOU",
+    "cityKo": "휴스턴",
+    "cityEn": "Houston",
+    "mascotConceptKo": "우주 유영 외계 파일럿",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#EA580C",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "휴스턴 갤럭시 박스 파크",
+      "nameEn": "Houston Galaxy Box Park",
+      "nicknameKo": "갤럭시파크",
+      "type": "retractable_dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 1.05,
+        "hitMult": 1.0,
+        "doubleTripleMult": 0.98,
+        "eraMod": 0.05
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "슈거랜드 스페이스카우보이즈",
+      "aa": "코퍼스크리스티 훅스팀",
+      "a": "애슈빌 투어리스츠"
+    },
+    "baseStrength": 86,
+    "marketTier": "large",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "october_villain_aura",
+      "labelKo": "가을야구 상수 강호",
+      "descKo": "포스트시즌 진출률 상위권, 우타 당겨치기 좌측 아치 보너스"
+    },
+    "rivalClubIds": [
+      "mlb_texas",
+      "mlb_la"
+    ],
+    "fanNicknameKo": "스페이스시티 오렌지크루",
+    "championshipHeadlinesKo": [
+      "[MLB] 휴스턴 오비터스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 휴스턴 오비터스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_texas",
+    "league": "mlb",
+    "division": "AL_WEST",
+    "motifClub": "텍사스 알링턴 연고 로열블루·레드 배색 개폐식 신구장 슬러거 구단 오마주",
+    "nameKo": "텍사스 론스타즈",
+    "nameEn": "Texas Lonestars",
+    "shortNameKo": "텍사스",
+    "shortNameEn": "TEX",
+    "cityKo": "알링턴",
+    "cityEn": "Arlington",
+    "mascotConceptKo": "보안관 별 백마",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#DC2626",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "알링턴 론스타 터프 돔",
+      "nameEn": "Arlington Lonestar Turf Dome",
+      "nicknameKo": "론스타돔",
+      "type": "retractable_dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 1.02,
+        "hitMult": 0.99,
+        "doubleTripleMult": 0.98,
+        "eraMod": 0.01
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "라운드록 익스프레스팀",
+      "aa": "프리스코 러프라이더스",
+      "a": "히커리 크로대즈"
+    },
+    "baseStrength": 83,
+    "marketTier": "large",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "lonestar_free_agent_bold",
+      "labelKo": "텍사스 빅딜 투자력",
+      "descKo": "FA·포스팅 대형 계약 제시 적극도 +18%"
+    },
+    "rivalClubIds": [
+      "mlb_houston",
+      "mlb_anaheim"
+    ],
+    "fanNicknameKo": "알링턴 론스타 레인저단",
+    "championshipHeadlinesKo": [
+      "[MLB] 텍사스 론스타즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 텍사스 론스타즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_seattle",
+    "league": "mlb",
+    "division": "AL_WEST",
+    "motifClub": "시애틀 연고 노스웨스트그린·네이비 배색 해양성 공기 극단적 투수구장 구단 오마주",
+    "nameKo": "시애틀 네비게이터스",
+    "nameEn": "Seattle Navigators",
+    "shortNameKo": "시애틀",
+    "shortNameEn": "SEA",
+    "cityKo": "시애틀",
+    "cityEn": "Seattle",
+    "mascotConceptKo": "나침반 바다코끼리 선장",
+    "colors": {
+      "primary": "#0F766E",
+      "secondary": "#0F172A",
+      "accent": "#99F6E4",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "시애틀 퍼시픽 사운드 파크",
+      "nameEn": "Seattle Pacific Sound Park",
+      "nicknameKo": "사운드파크",
+      "type": "retractable_dome",
+      "weatherRisk": 0.01,
+      "parkFactor": {
+        "hrMult": 0.89,
+        "hitMult": 0.93,
+        "doubleTripleMult": 0.96,
+        "eraMod": -0.26
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "타코마 레이니어스팀",
+      "aa": "아칸소 트래블러스팀",
+      "a": "에버렛 아쿠아마린즈"
+    },
+    "baseStrength": 82,
+    "marketTier": "mid",
+    "droughtYears": 48,
+    "clubTrait": {
+      "key": "marine_layer_pitching",
+      "labelKo": "마린 레이어 투수 성지 & 첫 WS 숙원",
+      "descKo": "홈 경기 투수 ERA 방어 최상급, 월드시리즈 첫 우승 견인 시 전설 보너스 1.4배"
+    },
+    "rivalClubIds": [
+      "mlb_houston",
+      "mlb_sanfrancisco"
+    ],
+    "fanNicknameKo": "에메랄드시티 항해단",
+    "championshipHeadlinesKo": [
+      "[MLB] 시애틀 네비게이터스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 시애틀 네비게이터스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_anaheim",
+    "league": "mlb",
+    "division": "AL_WEST",
+    "motifClub": "애너하임 연고 스칼렛레드·화이트 배색 슈퍼스타 의존형 서부 구단 오마주",
+    "nameKo": "애너하임 헤일로즈",
+    "nameEn": "Anaheim Halos",
+    "shortNameKo": "애너하임",
+    "shortNameEn": "ANA",
+    "cityKo": "애너하임",
+    "cityEn": "Anaheim",
+    "mascotConceptKo": "황금 광륜 수호천사 독수리",
+    "colors": {
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#FACC15",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "애너하임 록파운틴 스타디움",
+      "nameEn": "Anaheim Rock Fountain Stadium",
+      "nicknameKo": "록파운틴",
+      "type": "open_sunny",
+      "weatherRisk": 0.03,
+      "parkFactor": {
+        "hrMult": 1.06,
+        "hitMult": 1.0,
+        "doubleTripleMult": 0.98,
+        "eraMod": 0.08
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "솔트레이크 비즈하이브",
+      "aa": "로켓시티 트래시판다스",
+      "a": "트라이시티 더스트데블스"
+    },
+    "baseStrength": 76,
+    "marketTier": "large",
+    "droughtYears": 23,
+    "clubTrait": {
+      "key": "two_way_freedom",
+      "labelKo": "이도류 완전 자율 보장",
+      "descKo": "투타 겸업(two_way) 출장 제한 해제 및 개인 타이틀 스포트라이트 +20%"
+    },
+    "rivalClubIds": [
+      "mlb_la",
+      "mlb_texas"
+    ],
+    "fanNicknameKo": "오렌지카운티 헤일로 팬단",
+    "championshipHeadlinesKo": [
+      "[MLB] 애너하임 헤일로즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 애너하임 헤일로즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_athletics_lv",
+    "league": "mlb",
+    "division": "AL_WEST",
+    "motifClub": "새크라멘토 임시 연고 포레스트그린·골드 배색 머니볼 스몰마켓 구단 오마주",
+    "nameKo": "새크라멘토 골드러셔스",
+    "nameEn": "Sacramento Goldrushers",
+    "shortNameKo": "새크라멘토",
+    "shortNameEn": "SAC",
+    "cityKo": "새크라멘토",
+    "cityEn": "Sacramento",
+    "mascotConceptKo": "황금 곡괭이 코끼리",
+    "colors": {
+      "primary": "#15803D",
+      "secondary": "#FACC15",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "새크라멘토 리버밸리 필드",
+      "nameEn": "Sacramento River Valley Field",
+      "nicknameKo": "리버밸리",
+      "type": "open_minor_compact",
+      "weatherRisk": 0.05,
+      "parkFactor": {
+        "hrMult": 1.09,
+        "hitMult": 1.04,
+        "doubleTripleMult": 1.03,
+        "eraMod": 0.16
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "라스베이거스 에이비에이터즈",
+      "aa": "미들랜드 록하운즈",
+      "a": "스톡턴 포츠"
+    },
+    "baseStrength": 73,
+    "marketTier": "small",
+    "droughtYears": 36,
+    "clubTrait": {
+      "key": "moneyball_opportunity",
+      "labelKo": "머니볼 출장 기회의 땅",
+      "descKo": "포스팅 연봉은 낮으나 빅리그 로스터 진입 커트라인 -15점 완화"
+    },
+    "rivalClubIds": [
+      "mlb_sanfrancisco",
+      "mlb_seattle"
+    ],
+    "fanNicknameKo": "그린골드 머니볼 크루",
+    "championshipHeadlinesKo": [
+      "[MLB] 새크라멘토 골드러셔스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 새크라멘토 골드러셔스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_atlanta",
+    "league": "mlb",
+    "division": "NL_EAST",
+    "motifClub": "애틀랜타 연고 네이비·스칼렛 배색 장기계약 코어 남부 명문 구단 오마주",
+    "nameKo": "애틀랜타 발러즈",
+    "nameEn": "Atlanta Valors",
+    "shortNameKo": "애틀랜타",
+    "shortNameEn": "ATL",
+    "cityKo": "애틀랜타",
+    "cityEn": "Atlanta",
+    "mascotConceptKo": "붉은 불꽃 방패 전사",
+    "colors": {
+      "primary": "#1E293B",
+      "secondary": "#DC2626",
+      "accent": "#FACC15",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "애틀랜타 피치트리 파크",
+      "nameEn": "Atlanta Peachtree Park",
+      "nicknameKo": "피치트리",
+      "type": "open_warm",
+      "weatherRisk": 0.1,
+      "parkFactor": {
+        "hrMult": 1.05,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.0,
+        "eraMod": 0.07
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "귀넷 스트라이퍼스",
+      "aa": "콜럼버스 클링스톤즈",
+      "a": "로마 엠퍼러스"
+    },
+    "baseStrength": 87,
+    "marketTier": "large",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "southern_dynasty_core",
+      "labelKo": "남부 최강 타선 시너지",
+      "descKo": "주변 동료 NPC 타선 지원도 최상급, 투수 승수 및 타자 타점 기회 +15%"
+    },
+    "rivalClubIds": [
+      "mlb_philadelphia",
+      "mlb_ny_queens"
+    ],
+    "fanNicknameKo": "남부 발러 브레이브하트",
+    "championshipHeadlinesKo": [
+      "[MLB] 애틀랜타 발러즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 애틀랜타 발러즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_philadelphia",
+    "league": "mlb",
+    "division": "NL_EAST",
+    "motifClub": "필라델피아 연고 레드·화이트 핀스트라이프 열성 홈관중 거포 구단 오마주",
+    "nameKo": "필라델피아 리버티벨즈",
+    "nameEn": "Philadelphia Libertybells",
+    "shortNameKo": "필라델피아",
+    "shortNameEn": "PHI",
+    "cityKo": "필라델피아",
+    "cityEn": "Philadelphia",
+    "mascotConceptKo": "자유의 종 털복숭이 그린몬스터",
+    "colors": {
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#1D4ED8",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "필라델피아 벨타워 파크",
+      "nameEn": "Philadelphia Belltower Park",
+      "nicknameKo": "벨타워",
+      "type": "open_hitter_friendly",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.09,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.0,
+        "eraMod": 0.11
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "리하이밸리 아이언피그스",
+      "aa": "레딩 파이틴필즈",
+      "a": "저지쇼어 블루클로스"
+    },
+    "baseStrength": 86,
+    "marketTier": "large",
+    "droughtYears": 17,
+    "clubTrait": {
+      "key": "red_october_decibel",
+      "labelKo": "붉은 10월의 광기 홈어드밴티지",
+      "descKo": "홈 포스트시즌 경기 시 상대 투수 멘탈 -12%, 아군 파워 +10%"
+    },
+    "rivalClubIds": [
+      "mlb_atlanta",
+      "mlb_ny_queens"
+    ],
+    "fanNicknameKo": "시이즈파이어 벨 크루",
+    "championshipHeadlinesKo": [
+      "[MLB] 필라델피아 리버티벨즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 필라델피아 리버티벨즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_ny_queens",
+    "league": "mlb",
+    "division": "NL_EAST",
+    "motifClub": "뉴욕 퀸즈 연고 로열블루·오렌지 배색 억만장자 구단주 메가마켓 구단 오마주",
+    "nameKo": "뉴욕 스카이라이너스",
+    "nameEn": "New York Skyliners",
+    "shortNameKo": "뉴욕Q",
+    "shortNameEn": "NYS",
+    "cityKo": "뉴욕",
+    "cityEn": "New York",
+    "mascotConceptKo": "야구공 머리 미스터 스카이라인",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#F97316",
+      "accent": "#FFFFFF",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "퀸즈 플러싱 메도우 파크",
+      "nameEn": "Queens Flushing Meadow Park",
+      "nicknameKo": "플러싱",
+      "type": "open_modern",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 0.96,
+        "hitMult": 0.98,
+        "doubleTripleMult": 0.97,
+        "eraMod": -0.09
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "시러큐스 솔트시티스카이스",
+      "aa": "빙엄턴 럼블포니스",
+      "a": "브루클린 사이클론즈"
+    },
+    "baseStrength": 85,
+    "marketTier": "mega",
+    "droughtYears": 39,
+    "clubTrait": {
+      "key": "wall_street_blank_check",
+      "labelKo": "억만장자 백지수표 오퍼",
+      "descKo": "해외 FA 및 슈퍼스타 재계약 시 리그 최고액 경신 보너스 +30%"
+    },
+    "rivalClubIds": [
+      "mlb_ny_bronx",
+      "mlb_philadelphia"
+    ],
+    "fanNicknameKo": "퀸즈 오렌지블루 라인",
+    "championshipHeadlinesKo": [
+      "[MLB] 뉴욕 스카이라이너스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 뉴욕 스카이라이너스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_miami",
+    "league": "mlb",
+    "division": "NL_EAST",
+    "motifClub": "마이애미 연고 마이애미블루·코럴핑크 배색 실내 에어컨 투수구장 구단 오마주",
+    "nameKo": "마이애미 세일피시",
+    "nameEn": "Miami Sailfish",
+    "shortNameKo": "마이애미",
+    "shortNameEn": "MIA",
+    "cityKo": "마이애미",
+    "cityEn": "Miami",
+    "mascotConceptKo": "네온 돛새치",
+    "colors": {
+      "primary": "#0284C7",
+      "secondary": "#09090B",
+      "accent": "#EC4899",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "마이애미 네온 오션 파크",
+      "nameEn": "Miami Neon Ocean Park",
+      "nicknameKo": "오션파크",
+      "type": "retractable_dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 0.92,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.06,
+        "eraMod": -0.1
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "잭슨빌 점보쉬림프",
+      "aa": "펜서콜라 블루와후스",
+      "a": "벨로이트 스카이카프"
+    },
+    "baseStrength": 74,
+    "marketTier": "small",
+    "droughtYears": 22,
+    "clubTrait": {
+      "key": "tropical_arm_factory",
+      "labelKo": "카리브해 영건 투수 사관학교",
+      "descKo": "구속·슬라이더·체인지업 성장 +12%, 빅리그 조기 진입 용이"
+    },
+    "rivalClubIds": [
+      "mlb_atlanta",
+      "mlb_washington"
+    ],
+    "fanNicknameKo": "사우스비치 네온 웨이브",
+    "championshipHeadlinesKo": [
+      "[MLB] 마이애미 세일피시, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 마이애미 세일피시, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_washington",
+    "league": "mlb",
+    "division": "NL_EAST",
+    "motifClub": "워싱턴 D.C. 연고 네이비·스칼렛 배색 수도 구단 오마주",
+    "nameKo": "워싱턴 모뉴먼츠",
+    "nameEn": "Washington Monuments",
+    "shortNameKo": "워싱턴",
+    "shortNameEn": "WSH",
+    "cityKo": "워싱턴 D.C.",
+    "cityEn": "Washington D.C.",
+    "mascotConceptKo": "성조기 독수리 대통령",
+    "colors": {
+      "primary": "#B91C1C",
+      "secondary": "#1E293B",
+      "accent": "#FFFFFF",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "워싱턴 캐피털 리버 파크",
+      "nameEn": "Washington Capital River Park",
+      "nicknameKo": "캐피털파크",
+      "type": "open_modern",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 0.99,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.0,
+        "eraMod": 0.0
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "로체스터 레드윙즈팀",
+      "aa": "해리스버그 캐피털즈",
+      "a": "윌밍턴 블루록스"
+    },
+    "baseStrength": 75,
+    "marketTier": "mid",
+    "droughtYears": 6,
+    "clubTrait": {
+      "key": "capital_rebuild_stage",
+      "labelKo": "수도권 차세대 리빌딩 주역",
+      "descKo": "마이너 AA/AAA에서 MLB 콜업 시 주전 고정 기간 +4주 보장"
+    },
+    "rivalClubIds": [
+      "mlb_baltimore",
+      "mlb_philadelphia"
+    ],
+    "fanNicknameKo": "포토맥 레드 모뉴먼트단",
+    "championshipHeadlinesKo": [
+      "[MLB] 워싱턴 모뉴먼츠, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 워싱턴 모뉴먼츠, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_chicago_north",
+    "league": "mlb",
+    "division": "NL_CENTRAL",
+    "motifClub": "시카고 북부 연고 로열블루·레드 배색 담쟁이덩굴 외야 바람 변수 역사 구단 오마주",
+    "nameKo": "시카고 노스사이드 브루인즈",
+    "nameEn": "Chicago Northside Bruins",
+    "shortNameKo": "시카고N",
+    "shortNameEn": "CNB",
+    "cityKo": "시카고",
+    "cityEn": "Chicago",
+    "mascotConceptKo": "파란 조끼 새끼곰",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#DC2626",
+      "accent": "#FFFFFF",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "시카고 아이비 브릭 필드",
+      "nameEn": "Chicago Ivy Brick Field",
+      "nicknameKo": "아이비필드",
+      "type": "open_ivy_wind",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 1.02,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.02
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "아이오와 프레리브루인즈",
+      "aa": "녹스빌 스모키브루인즈",
+      "a": "사우스벤드 레이크커브스"
+    },
+    "baseStrength": 83,
+    "marketTier": "mega",
+    "droughtYears": 9,
+    "clubTrait": {
+      "key": "lake_michigan_wind",
+      "labelKo": "담쟁이 성지와 호수 돌풍",
+      "descKo": "홈 경기 풍향에 따라 투수전/타격전 극적 전환, 구단 팬덤 명성 +18%"
+    },
+    "rivalClubIds": [
+      "mlb_stlouis",
+      "mlb_chicago_south"
+    ],
+    "fanNicknameKo": "노스사이드 블루 플래그",
+    "championshipHeadlinesKo": [
+      "[MLB] 시카고 노스사이드 브루인즈, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 시카고 노스사이드 브루인즈, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_milwaukee",
+    "league": "mlb",
+    "division": "NL_CENTRAL",
+    "motifClub": "밀워키 연고 네이비·골드위트 배색 스몰마켓 강호 개폐식 구단 오마주",
+    "nameKo": "밀워키 배럴메이커스",
+    "nameEn": "Milwaukee Barrelmakers",
+    "shortNameKo": "밀워키",
+    "shortNameEn": "MIL",
+    "cityKo": "밀워키",
+    "cityEn": "Milwaukee",
+    "mascotConceptKo": "오크통 수염 장인",
+    "colors": {
+      "primary": "#1E293B",
+      "secondary": "#EAB308",
+      "accent": "#38BDF8",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "밀워키 브루하우스 파크",
+      "nameEn": "Milwaukee Brewhouse Park",
+      "nicknameKo": "브루파크",
+      "type": "retractable_dome",
+      "weatherRisk": 0.01,
+      "parkFactor": {
+        "hrMult": 1.04,
+        "hitMult": 0.98,
+        "doubleTripleMult": 0.97,
+        "eraMod": 0.03
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "내슈빌 뮤직사운즈",
+      "aa": "빌럭시 셔커스팀",
+      "a": "위스콘신 팀버래틀러스"
+    },
+    "baseStrength": 83,
+    "marketTier": "small",
+    "droughtYears": 56,
+    "clubTrait": {
+      "key": "closer_dev_workshop",
+      "labelKo": "클로저·수비 왕국 공방",
+      "descKo": "불펜·마무리 보직 및 외야 수비 성장률 +15%"
+    },
+    "rivalClubIds": [
+      "mlb_chicago_north",
+      "mlb_stlouis"
+    ],
+    "fanNicknameKo": "위스콘신 골드배럴 크루",
+    "championshipHeadlinesKo": [
+      "[MLB] 밀워키 배럴메이커스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 밀워키 배럴메이커스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_stlouis",
+    "league": "mlb",
+    "division": "NL_CENTRAL",
+    "motifClub": "세인트루이스 연고 카디널레드·네이비 배색 야구 도시 전통 명문 구단 오마주",
+    "nameKo": "세인트루이스 레드크레스츠",
+    "nameEn": "St. Louis Redcrests",
+    "shortNameKo": "세인트루이스",
+    "shortNameEn": "STL",
+    "cityKo": "세인트루이스",
+    "cityEn": "St. Louis",
+    "mascotConceptKo": "배트 위 붉은 깃털 홍관조",
+    "colors": {
+      "primary": "#DC2626",
+      "secondary": "#0F172A",
+      "accent": "#FACC15",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "세인트루이스 게이트웨이 아치 파크",
+      "nameEn": "St. Louis Gateway Arch Park",
+      "nicknameKo": "아치파크",
+      "type": "open_modern",
+      "weatherRisk": 0.1,
+      "parkFactor": {
+        "hrMult": 0.95,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.0,
+        "eraMod": -0.06
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "멤피스 레드버즈팀",
+      "aa": "스프링필드 오자크버즈",
+      "a": "피오리아 치프스팀"
+    },
+    "baseStrength": 81,
+    "marketTier": "mid",
+    "droughtYears": 14,
+    "clubTrait": {
+      "key": "baseball_heaven_iq",
+      "labelKo": "야구 도사 기본기 전통",
+      "descKo": "아시아 투타 선수 영입 우호도 상위권, 수비·멘탈 성장 +12%"
+    },
+    "rivalClubIds": [
+      "mlb_chicago_north",
+      "mlb_kansascity"
+    ],
+    "fanNicknameKo": "게이트웨이 레드재킷 팬단",
+    "championshipHeadlinesKo": [
+      "[MLB] 세인트루이스 레드크레스츠, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 세인트루이스 레드크레스츠, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_cincinnati",
+    "league": "mlb",
+    "division": "NL_CENTRAL",
+    "motifClub": "신시내티 연고 스칼렛레드·화이트 배색 오하이오강변 초타자친화 홈런 구단 오마주",
+    "nameKo": "신시내티 크림슨리버스",
+    "nameEn": "Cincinnati Crimsonrivers",
+    "shortNameKo": "신시내티",
+    "shortNameEn": "CIN",
+    "cityKo": "신시내티",
+    "cityEn": "Cincinnati",
+    "mascotConceptKo": "콧수염 증기선 타자",
+    "colors": {
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#09090B",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "신시내티 오하이오 리버프론트 파크",
+      "nameEn": "Cincinnati Riverfront Smallpark",
+      "nicknameKo": "리버프론트",
+      "type": "open_launchpad",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 1.21,
+        "hitMult": 1.03,
+        "doubleTripleMult": 0.97,
+        "eraMod": 0.28
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "루이빌 배츠리버",
+      "aa": "채터누가 룩아웃츠",
+      "a": "데이턴 드래곤즈팀"
+    },
+    "baseStrength": 79,
+    "marketTier": "small",
+    "droughtYears": 35,
+    "clubTrait": {
+      "key": "riverfront_launchpad",
+      "labelKo": "오하이오강 홈런 발사대",
+      "descKo": "홈 경기 홈런 배율 MLB 전체 2위권(1.21), 장타자 타이틀 경쟁 최적지"
+    },
+    "rivalClubIds": [
+      "mlb_pittsburgh",
+      "mlb_stlouis"
+    ],
+    "fanNicknameKo": "퀸시티 크림슨 스팀단",
+    "championshipHeadlinesKo": [
+      "[MLB] 신시내티 크림슨리버스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 신시내티 크림슨리버스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_pittsburgh",
+    "league": "mlb",
+    "division": "NL_CENTRAL",
+    "motifClub": "피츠버그 연고 블랙·골드 배색 아름다운 강변 구장 및 한국인 메이저리거 친숙 구단 오마주",
+    "nameKo": "피츠버그 코세어스",
+    "nameEn": "Pittsburgh Corsairs",
+    "shortNameKo": "피츠버그",
+    "shortNameEn": "PIT",
+    "cityKo": "피츠버그",
+    "cityEn": "Pittsburgh",
+    "mascotConceptKo": "황금 안대 강철 해적 선장",
+    "colors": {
+      "primary": "#09090B",
+      "secondary": "#FACC15",
+      "accent": "#FFFFFF",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "피츠버그 알레게니 브리지 파크",
+      "nameEn": "Pittsburgh Allegheny Bridge Park",
+      "nicknameKo": "브리지파크",
+      "type": "open_scenic_river",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 0.92,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.08,
+        "eraMod": -0.08
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "인디애나폴리스 리버호크스",
+      "aa": "알투나 커브트레인",
+      "a": "그린즈버러 그래스호퍼스"
+    },
+    "baseStrength": 77,
+    "marketTier": "small",
+    "droughtYears": 46,
+    "clubTrait": {
+      "key": "allegheny_korean_legacy",
+      "labelKo": "알레게니강 KBO 슬러거 계보",
+      "descKo": "KBO 출신 포스팅 야수 적응 보너스 +15%, 좌중간 2·3루타 증가"
+    },
+    "rivalClubIds": [
+      "mlb_cincinnati",
+      "mlb_philadelphia"
+    ],
+    "fanNicknameKo": "스틸시티 블랙앤골드 선단",
+    "championshipHeadlinesKo": [
+      "[MLB] 피츠버그 코세어스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 피츠버그 코세어스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_la",
+    "league": "mlb",
+    "division": "NL_WEST",
+    "motifClub": "로스앤젤레스 연고 로열블루·화이트 배색 한국·아시아 최고 인기 글로벌 빅마켓 구단 오마주",
+    "nameKo": "로스앤젤레스 블루웨이브스",
+    "nameEn": "Los Angeles Bluewaves",
+    "shortNameKo": "LA",
+    "shortNameEn": "LAB",
+    "cityKo": "로스앤젤레스",
+    "cityEn": "Los Angeles",
+    "mascotConceptKo": "야자수 파도 코발트 기사",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#FFFFFF",
+      "accent": "#EF4444",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "로스앤젤레스 캐니언 스타디움",
+      "nameEn": "Los Angeles Canyon Stadium",
+      "nicknameKo": "캐니언",
+      "type": "open_canyon_sunny",
+      "weatherRisk": 0.02,
+      "parkFactor": {
+        "hrMult": 1.07,
+        "hitMult": 1.0,
+        "doubleTripleMult": 0.97,
+        "eraMod": 0.04
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "오클라호마시티 블루스타즈",
+      "aa": "털사 드릴러스팀",
+      "a": "랜초쿠카몽가 퀘이크스"
+    },
+    "baseStrength": 90,
+    "marketTier": "mega",
+    "droughtYears": 1,
+    "clubTrait": {
+      "key": "pacific_superteam_empire",
+      "labelKo": "태평양 건너 푸른 제국",
+      "descKo": "글로벌 최고 자금력·전력 보유, 입단 경쟁은 가장 치열하나 우승·명성 획득 최상급"
+    },
+    "rivalClubIds": [
+      "mlb_sanfrancisco",
+      "mlb_sandiego"
+    ],
+    "fanNicknameKo": "차베스 캐니언 블루웨이브",
+    "championshipHeadlinesKo": [
+      "[MLB] 로스앤젤레스 블루웨이브스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 로스앤젤레스 블루웨이브스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_sandiego",
+    "league": "mlb",
+    "division": "NL_WEST",
+    "motifClub": "샌디에이고 연고 브라운·골드 배색 해안 투수구장 및 한국인 유격수 인기 구단 오마주",
+    "nameKo": "샌디에이고 아마다",
+    "nameEn": "San Diego Armada",
+    "shortNameKo": "샌디에이고",
+    "shortNameEn": "SDA",
+    "cityKo": "샌디에이고",
+    "cityEn": "San Diego",
+    "mascotConceptKo": "갈색·황금 갑주 태평양 함대장",
+    "colors": {
+      "primary": "#451A03",
+      "secondary": "#FACC15",
+      "accent": "#FFFBEB",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "샌디에이고 가스램프 베이 파크",
+      "nameEn": "San Diego Gaslamp Bay Park",
+      "nicknameKo": "가스램프",
+      "type": "open_coastal",
+      "weatherRisk": 0.02,
+      "parkFactor": {
+        "hrMult": 0.94,
+        "hitMult": 0.95,
+        "doubleTripleMult": 0.96,
+        "eraMod": -0.2
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "엘패소 치와와즈팀",
+      "aa": "샌안토니오 미션즈팀",
+      "a": "포트웨인 골드아마다"
+    },
+    "baseStrength": 85,
+    "marketTier": "mid",
+    "droughtYears": 56,
+    "clubTrait": {
+      "key": "korean_chant_gaslamp",
+      "labelKo": "가스램프 코리안 챈트",
+      "descKo": "한국인 선수 홈 응원 콜 보너스로 홈 경기 컨디션 +10%, 창단 첫 우승 도전 로망"
+    },
+    "rivalClubIds": [
+      "mlb_la",
+      "mlb_arizona"
+    ],
+    "fanNicknameKo": "브라운앤골드 프라이어 함대",
+    "championshipHeadlinesKo": [
+      "[MLB] 샌디에이고 아마다, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 샌디에이고 아마다, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_sanfrancisco",
+    "league": "mlb",
+    "division": "NL_WEST",
+    "motifClub": "샌프란시스코 연고 블랙·오렌지·크림 배색 우측 바다 스플래시 히트 투수구장 명문 오마주",
+    "nameKo": "샌프란시스코 베이콜로수스",
+    "nameEn": "San Francisco Bay Colossus",
+    "shortNameKo": "샌프란시스코",
+    "shortNameEn": "SFB",
+    "cityKo": "샌프란시스코",
+    "cityEn": "San Francisco",
+    "mascotConceptKo": "금문교 안개 바다표범 거인",
+    "colors": {
+      "primary": "#EA580C",
+      "secondary": "#09090B",
+      "accent": "#FEF3C7",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "샌프란시스코 코브 베이 파크",
+      "nameEn": "San Francisco Cove Bay Park",
+      "nicknameKo": "코브파크",
+      "type": "open_bay_wind",
+      "weatherRisk": 0.04,
+      "parkFactor": {
+        "hrMult": 0.84,
+        "hitMult": 0.96,
+        "doubleTripleMult": 1.12,
+        "eraMod": -0.28
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "새크라멘토 리버캣츠팀",
+      "aa": "리치먼드 플라잉스쿼럴스",
+      "a": "유진 에메랄즈팀"
+    },
+    "baseStrength": 82,
+    "marketTier": "large",
+    "droughtYears": 11,
+    "clubTrait": {
+      "key": "splash_hit_cove",
+      "labelKo": "바닷바람 투수 요새 & 스플래시 히트",
+      "descKo": "MLB 최저 피홈런 구장(0.84) 및 우중간 3루타 앨리(1.12), 좌타 장외 바다 홈런 연출"
+    },
+    "rivalClubIds": [
+      "mlb_la",
+      "mlb_athletics_lv"
+    ],
+    "fanNicknameKo": "맥코비 오렌지베이 군단",
+    "championshipHeadlinesKo": [
+      "[MLB] 샌프란시스코 베이콜로수스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 샌프란시스코 베이콜로수스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_arizona",
+    "league": "mlb",
+    "division": "NL_WEST",
+    "motifClub": "애리조나 피닉스 연고 세도나레드·터쿼이즈 배색 사막 개폐식 구단 오마주",
+    "nameKo": "애리조나 사이드와인더스",
+    "nameEn": "Arizona Sidewinders",
+    "shortNameKo": "애리조나",
+    "shortNameEn": "ARI",
+    "cityKo": "피닉스",
+    "cityEn": "Phoenix",
+    "mascotConceptKo": "청록 비늘 사막 방울뱀",
+    "colors": {
+      "primary": "#991B1B",
+      "secondary": "#09090B",
+      "accent": "#2DD4BF",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "피닉스 소노란 데저트 돔",
+      "nameEn": "Phoenix Sonoran Desert Dome",
+      "nicknameKo": "데저트돔",
+      "type": "retractable_dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 0.98,
+        "hitMult": 1.05,
+        "doubleTripleMult": 1.16,
+        "eraMod": 0.1
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "리노 데저트호크스",
+      "aa": "애머릴로 소드푸들스",
+      "a": "힐스보로 홉스팀"
+    },
+    "baseStrength": 83,
+    "marketTier": "mid",
+    "droughtYears": 24,
+    "clubTrait": {
+      "key": "desert_chaos_speed",
+      "labelKo": "사막의 기동력 카오스볼",
+      "descKo": "넓은 외야 코너로 2·3루타 배율 1.16배, 역전 클러치 마운드·주루 시너지"
+    },
+    "rivalClubIds": [
+      "mlb_la",
+      "mlb_colorado"
+    ],
+    "fanNicknameKo": "소노란 세도나 스네이크단",
+    "championshipHeadlinesKo": [
+      "[MLB] 애리조나 사이드와인더스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 애리조나 사이드와인더스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  },
+  {
+    "id": "mlb_colorado",
+    "league": "mlb",
+    "division": "NL_WEST",
+    "motifClub": "콜로라도 덴버 연고 퍼플·실버 배색 해발 1,600m 고지대 극단적 타자천국 구단 오마주",
+    "nameKo": "콜로라도 서밋피크스",
+    "nameEn": "Colorado Summitpeaks",
+    "shortNameKo": "콜로라도",
+    "shortNameEn": "COL",
+    "cityKo": "덴버",
+    "cityEn": "Denver",
+    "mascotConceptKo": "보라색 공룡과 설산 산양",
+    "colors": {
+      "primary": "#6B21A8",
+      "secondary": "#09090B",
+      "accent": "#CBD5E1",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "덴버 마일하이 서밋 필드",
+      "nameEn": "Denver Mile-High Summit Field",
+      "nicknameKo": "마일하이",
+      "type": "open_high_altitude",
+      "weatherRisk": 0.09,
+      "parkFactor": {
+        "hrMult": 1.16,
+        "hitMult": 1.14,
+        "doubleTripleMult": 1.22,
+        "eraMod": 0.52
+      }
+    },
+    "minorAffiliates": {
+      "aaa": "앨버커키 아이소토프스",
+      "aa": "하트퍼드 야드고츠",
+      "a": "스포캔 파인즈팀"
+    },
+    "baseStrength": 71,
+    "marketTier": "mid",
+    "droughtYears": 32,
+    "clubTrait": {
+      "key": "mile_high_thin_air",
+      "labelKo": "해발 1,600m 희박한 공기의 축복과 저주",
+      "descKo": "타자 안타·장타·홈런 배율 전 구장 압도적 1위(투수 변화구 각도 둔화 지옥 난이도)"
+    },
+    "rivalClubIds": [
+      "mlb_arizona",
+      "mlb_sandiego"
+    ],
+    "fanNicknameKo": "로키마운틴 퍼플피크 크루",
+    "championshipHeadlinesKo": [
+      "[MLB] 콜로라도 서밋피크스, 월드시리즈 정상 등극 —  커미셔너 트로피 거머쥐다",
+      "162경기 대장정의 마침표 — 콜로라도 서밋피크스, 가을 클래식 왕좌 제패",
+      "코리안 몬스터 {playerName}, 월드시리즈 MVP 쾌거 —  한·미 야구사 새로 썼다"
+    ]
+  }
+]

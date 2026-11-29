@@ -1,51 +1,38 @@
-// 명예의 전당 헌액 판정 — 은퇴 시점에 호출.
-// careerStats + championships + tournamentHistory + awards 를 종합해 점수 산출.
-// 점수 임계: 300+ 헌액 / 200+ 준영구결번 / 그 외 일반은퇴.
+// Hall of Fame, Club Retired Number Plaques, Same-Number Succession & 20 Legacy Mentor Events
 
-// 카테고리 가중치는 KBO/MLB 명전 헌액 기준 대략 반영.
-// - 타격: 통산 안타 3000 ≈ 헌액 (1점/30안타), HR 500 ≈ 헌액 (1점/3 HR)
-// - 투구: 통산 200승 ≈ 헌액 (1점/2승), 2000K ≈ 헌액 (1점/10K)
-// - 우승: ks/ws 1회 = +30 (큰 가중)
-// - MVP·신인왕 등 시즌 수상도 보너스
+import { getMasterDb } from "../data/dataLoader.js";
+import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
+
 export function computeHallOfFameScore(player) {
   const cs = player.careerStats ?? {};
-  // 시즌 종료 후 careerStats 합산 전일 수도 있으니 seasonStats 도 합산
   const ss = player.seasonStats ?? {};
   const combine = (k) => (cs[k] ?? 0) + (ss[k] ?? 0);
 
   const breakdown = {};
+  breakdown.hits = Math.floor(combine("h") / 30);
+  breakdown.hr = Math.floor(combine("hr") / 3);
+  breakdown.rbi = Math.floor(combine("rbi") / 50);
+  breakdown.sb = Math.floor(combine("sb") / 30);
+  breakdown.wins = Math.floor(combine("w") / 2);
+  breakdown.k = Math.floor(combine("pK") / 10);
+  breakdown.sv = Math.floor(combine("sv") / 5);
 
-  // 타격
-  breakdown.hits   = Math.floor(combine("h") / 30);     // 3000안타 → 100점
-  breakdown.hr     = Math.floor(combine("hr") / 3);     // 500홈런 → ~167점
-  breakdown.rbi    = Math.floor(combine("rbi") / 50);   // 1500타점 → 30점
-  breakdown.sb     = Math.floor(combine("sb") / 30);    // 300도루 → 10점
-
-  // 투구
-  breakdown.wins   = Math.floor(combine("w") / 2);      // 200승 → 100점
-  breakdown.k      = Math.floor(combine("pK") / 10);    // 2000K → 200점
-  breakdown.sv     = Math.floor(combine("sv") / 5);     // 350세이브 → 70점
-
-  // 우승 — KBO 한국시리즈 / MLB 월드시리즈
   const championships = player.championships ?? [];
   breakdown.championships = championships.length * 30;
 
-  // 대회 우승 — tournamentHistory champion (PO 챔피언 + HS 토너먼트 우승)
   const tHistory = player.tournamentHistory ?? [];
-  const tChampions = tHistory.filter(r => r.result === "champion").length;
+  const tChampions = tHistory.filter((r) => r.result === "champion").length;
   breakdown.tournamentChampions = tChampions * 5;
 
-  // 시즌 수상 — MVP 50, 신인왕 30, 타격왕/홈런왕/타점왕/방어율왕 등 각 10
   const awards = player.awards ?? [];
   let awardScore = 0;
   for (const a of awards) {
     if (a.key === "mvp" || a.key === "twoWayMvp") awardScore += 50;
-    else if (a.key === "rookieOfYear")            awardScore += 30;
-    else                                          awardScore += 10;
+    else if (a.key === "rookieOfYear") awardScore += 30;
+    else awardScore += 10;
   }
   breakdown.awards = awardScore;
 
-  // 마일스톤 — 큰 단경기 마일스톤 (퍼펙트/노히터 등)
   const milestones = player.milestones ?? [];
   let milestoneScore = 0;
   for (const m of milestones) {
@@ -59,9 +46,153 @@ export function computeHallOfFameScore(player) {
   return { total, breakdown };
 }
 
-// 헌액 등급 — "hof" 헌액 / "retiredJersey" 영구결번 / "regular" 일반은퇴
 export function hofRank(score) {
   if (score >= 300) return "hof";
   if (score >= 200) return "retiredJersey";
   return "regular";
+}
+
+export function checkClubRetiredNumberEligibility(player, clubHistory = null, meta = null) {
+  const clubId = player?.clubId || player?.favoriteClubId;
+  if (!clubId) {
+    return { eligible: false, leagueType: "kbo", contributionScore: 0, bonusPts: 0 };
+  }
+  const hist = Array.isArray(clubHistory) ? clubHistory : (player.careerHistory ?? []);
+  const isMlb = String(clubId).startsWith("mlb_") || player.stage === "mlb";
+  const leagueType = isMlb ? "mlb" : "kbo";
+
+  const matchingSeasons = hist.filter((h) => {
+    if (h.clubId) return h.clubId === clubId;
+    const clubName = player.teamName;
+    return h.stage === (isMlb ? "mlb" : "pro1") && (!clubName || h.teamName === clubName);
+  });
+  const clubSeasons = matchingSeasons.length;
+  const clubWarTotal = matchingSeasons.reduce((acc, s) => acc + Number(s.war ?? 3.5), 0);
+  const championships = (player.championships ?? []).filter((c) => !isMlb ? c.stage !== "mlb" : c.stage === "mlb");
+  const awards = player.awards ?? [];
+  const mvps = awards.filter((a) => /mvp|cy/i.test(String(a.key ?? a))).length;
+  const ggs = awards.filter((a) => /golden|gold/i.test(String(a.key ?? a))).length;
+  const philanthropy = Number(player.philanthropyRetiredBonus ?? 0);
+
+  if (leagueType === "mlb") {
+    const contributionScore = +(clubSeasons * 12 + clubWarTotal * 5.0 + championships.length * 60 + mvps * 50).toFixed(1);
+    const hasMajor = championships.length >= 1 || mvps >= 3;
+    const eligible = clubSeasons >= 7 && contributionScore >= 310 && hasMajor;
+    return {
+      eligible,
+      leagueType,
+      clubId,
+      contributionScore,
+      bonusPts: eligible ? 350 : 0,
+    };
+  }
+
+  const contributionScore = +(clubSeasons * 10 + clubWarTotal * 4.2 + championships.length * 45 + mvps * 40 + ggs * 18 + philanthropy).toFixed(1);
+  const hasMajor = championships.length >= 1 || (mvps + ggs) >= 3;
+  const eligible = clubSeasons >= 8 && contributionScore >= 260 && hasMajor;
+  return {
+    eligible,
+    leagueType,
+    clubId,
+    contributionScore,
+    bonusPts: eligible ? 180 : 0,
+  };
+}
+
+export function inductClubRetiredNumber(player, clubHistory = null, meta = {}) {
+  const res = checkClubRetiredNumberEligibility(player, clubHistory, meta);
+  if (!res.eligible) {
+    return { inducted: false, ...res, plaque: null };
+  }
+  if (!meta.hallOfRecords || typeof meta.hallOfRecords !== "object") {
+    meta.hallOfRecords = {};
+  }
+  if (!meta.hallOfRecords[res.clubId]) {
+    meta.hallOfRecords[res.clubId] = { retiredNumbers: [], championships: 0 };
+  }
+  const bucket = meta.hallOfRecords[res.clubId].retiredNumbers;
+  const num = Number(player.jerseyNumber ?? 7);
+  const existing = bucket.find((r) => Number(r.jerseyNumber) === num && r.playerName === player.name);
+  if (existing) {
+    return { inducted: true, ...res, plaque: existing, duplicate: true };
+  }
+
+  const plaque = {
+    runNumber: Number(meta?.runs ?? meta?.runCount ?? 1),
+    playerName: player.name,
+    jerseyNumber: num,
+    role: player.role || (player.archetype === "fireballer" || player.archetype === "finesse_pit" ? "pitcher" : "batter"),
+    archetype: player.archetype || "two_way",
+    careerWar: +((clubHistory ?? player.careerHistory ?? []).reduce((a, s) => a + Number(s.war ?? 3.5), 0)).toFixed(1),
+    championships: (player.championships ?? []).length,
+    signatureTraitId: (player.catalogTraits ?? []).find((id) => id.includes("gold")) || "clutch_god_gold",
+    baseBlueTraitId: (player.catalogTraits ?? []).find((id) => id.includes("blue")) || "clutch_hitter_blue",
+    primaryPitchKey: player.primaryPitchKey || "fastball",
+    inductedYear: player.retiredYear || 2038,
+  };
+  bucket.push(plaque);
+  player.isRetiredNumberInducted = true;
+  return { inducted: true, ...res, plaque, duplicate: false };
+}
+
+export function checkSameNumberSuccession(player, meta) {
+  const clubId = player?.clubId || player?.favoriteClubId;
+  const num = Number(player?.jerseyNumber ?? -1);
+  if (!clubId || num < 0) return null;
+  const plaques = meta?.hallOfRecords?.[clubId]?.retiredNumbers ?? [];
+  return plaques.find((p) => Number(p.jerseyNumber) === num) ?? null;
+}
+
+export function applySameNumberSuccession(player, plaque) {
+  if (!player || !plaque) return null;
+  const effect = {
+    initialClubTrustBonus: 15,
+    initialFameBonus: 25,
+    mediaExpectationPressure: 1.15,
+    unlockSpecialMentorChain: true,
+    pastPlayerName: plaque.playerName,
+    jerseyNumber: plaque.jerseyNumber,
+  };
+  player.succeededPlaque = plaque;
+  player.mediaExpectationPressure = 1.15;
+  player.unlockSpecialMentorChain = true;
+  addFame(player, effect.initialFameBonus);
+  return effect;
+}
+
+export function pickLegacyMentorEvent(player, meta = {}, rng = Math.random) {
+  const db = getMasterDb();
+  const events = db?.legacy?.legacyMentorEvents ?? [];
+  if (events.length === 0) return null;
+  const runs = Math.max(1, Number(meta?.runs ?? meta?.runCount ?? 1));
+  const stage = player?.stage || "high";
+  let pool = events.filter((ev) => runs >= (ev.minRunCount ?? 2) && (!ev.triggerStage || ev.triggerStage === stage));
+  if (pool.length === 0) {
+    pool = events.filter((ev) => runs >= (ev.minRunCount ?? 2));
+  }
+  if (pool.length === 0) pool = events;
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+export function applyLegacyMentorEvent(player, ev) {
+  if (!player || !ev) return { applied: false, statChanges: {} };
+  const statChanges = {};
+  if (ev.statDeltas && typeof ev.statDeltas === "object") {
+    for (const [stat, delta] of Object.entries(ev.statDeltas)) {
+      const grp = BATTER_STATS.includes(stat) ? "batter" : PITCHER_STATS.includes(stat) ? "pitcher" : null;
+      if (!grp || player[grp]?.[stat] == null) continue;
+      const cap = getPlayerStatCap(player, stat);
+      const before = Number(player[grp][stat]);
+      const after = Math.min(cap, Math.max(20, before + Number(delta)));
+      player[grp][stat] = +after.toFixed(1);
+      statChanges[stat] = +(after - before).toFixed(1);
+    }
+  }
+  if (ev.grantedTraitId) {
+    if (!Array.isArray(player.catalogTraits)) player.catalogTraits = [];
+    if (!player.catalogTraits.includes(ev.grantedTraitId)) {
+      player.catalogTraits.push(ev.grantedTraitId);
+    }
+  }
+  return { applied: true, statChanges, grantedTraitId: ev.grantedTraitId ?? null };
 }

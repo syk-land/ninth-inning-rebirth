@@ -18,10 +18,12 @@
 
 import { state, pushToast } from "../state.js";
 import { t, getLocale } from "../i18n/index.js";
-import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame, nationalTeamRating } from "./player.js";
+import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame, nationalTeamRating, applyInjury } from "./player.js";
 import { simulateGame } from "./simulator.js";
 import { createRoster } from "./npc.js";
 import { getPlayerTeam } from "./league.js";
+import { getMasterDb } from "../data/dataLoader.js";
+import { getClubById } from "../data/teams.js";
 
 const STAT_MIN = 20;
 
@@ -122,9 +124,7 @@ export const SEASON_EVENTS = [
     handlerKey: "intlTournamentLive",
     canReplaceOffseason: true,
     trigger(player, gameDate) {
-      // 영어 버전은 아시안게임 제외 (한국/아시아 특화).
-      return getLocale() !== "en"
-        && player.stage === "pro1"
+      return player.stage === "pro1"
         && gameDate.month === 9
         && gameDate.dayOfMonth <= 14
         && gameDate.year % 4 === 2
@@ -389,4 +389,205 @@ export function simulateAllStarGame(player, league) {
   // 출장 안 해도 모달은 라이브로 진행.
   const gameDef = { home: myAllStars.id, away: oppAllStars.id };
   return simulateGame(allStarLeague, gameDef, player);
+}
+
+// ─── V2: 60 Dilemma Events & 50 Media/Community Templates ──────────────
+const MEDIA_EN_TEMPLATES = {
+  hs_monster: [
+    "[Prep Buzz] Prodigy {playerName} turns heads as scouts clock {statValue} for {clubName}.",
+    "[Draft Watch] {playerName} puts up {statValue}, climbing straight into Round 1 chatter.",
+  ],
+  draft_developmental: [
+    "[Rookie Beat] {clubName}'s {playerName} begins grinding out reps ({statValue}) on the farm.",
+  ],
+  military_sangmu_exempt: [
+    "[Service Report] {playerName} locks in for military duty while {clubName} fans track every outing.",
+  ],
+  win_streak_drought_end: [
+    "[Breaking] {clubName} rides {playerName}'s surge ({statValue}) toward snapping the drought.",
+  ],
+  slump_injury_error: [
+    "[Cold Spell] {clubName} fans grow anxious as {playerName} battles through a slump ({statValue}).",
+  ],
+  fa_transfer_oneclub: [
+    "[Hot Stove] Contract whispers swirl around {clubName} star {playerName} after {statValue}.",
+  ],
+  mlb_posting_callup: [
+    "[MLB Wire] Across the Pacific, scouts circle {playerName} ({statValue}) ahead of the next call-up.",
+  ],
+  nemesis_rematch_revenge: [
+    "[Rivalry] {playerName} vs {rivalName} heats up again as {clubName} watches every pitch!",
+  ],
+  milestone: [
+    "[Headline] {playerName} delivers a statement line ({statValue}) for {clubName}!",
+  ],
+};
+
+export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
+  const db = getMasterDb();
+  const dilemmas = db?.events?.dilemmas ?? [];
+  if (dilemmas.length === 0) return null;
+
+  const targetStage = stageScope || player?.stage || "high";
+  const age = Number(player?.age ?? 18);
+
+  let pool = dilemmas.filter((ev) => {
+    const scope = Array.isArray(ev.stageScope) ? ev.stageScope : [];
+    const stageOk = scope.length === 0 || scope.includes(targetStage)
+      || (targetStage === "sangmu" && scope.includes("pro2"))
+      || (targetStage.startsWith("mlb_") && scope.includes("mlb"));
+    const ageOk = (ev.minAge == null || age >= ev.minAge) && (ev.maxAge == null || age <= ev.maxAge);
+    return stageOk && ageOk;
+  });
+
+  if (pool.length === 0) {
+    pool = dilemmas.filter((ev) => !Array.isArray(ev.stageScope) || ev.stageScope.includes(targetStage));
+  }
+  if (pool.length === 0) pool = dilemmas;
+
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+function applySingleStatDelta(player, statKey, delta) {
+  if (!player || !statKey || typeof delta !== "number" || !Number.isFinite(delta)) return 0;
+  let group = null;
+  if (BATTER_STATS.includes(statKey)) group = "batter";
+  else if (PITCHER_STATS.includes(statKey)) group = "pitcher";
+  else return 0;
+
+  if (player[group]?.[statKey] == null) return 0;
+  const cap = getPlayerStatCap(player, statKey);
+  const before = Number(player[group][statKey]);
+  const after = Math.max(STAT_MIN, Math.min(cap, before + delta));
+  player[group][statKey] = +after.toFixed(1);
+  return +(after - before).toFixed(1);
+}
+
+export function applyDilemmaOutcome(player, eventObj, choiceIdx = 0, rng = Math.random) {
+  if (!player || !eventObj || !Array.isArray(eventObj.choices) || eventObj.choices.length === 0) {
+    return { tier: "ok", statChanges: {}, outcome: null };
+  }
+  const choice = eventObj.choices[choiceIdx] ?? eventObj.choices[0];
+  const outcomes = choice?.outcomes ?? {};
+  const pGreat = Number(outcomes.great?.prob ?? 0.25);
+  const pOk = Number(outcomes.ok?.prob ?? 0.55);
+  const r = rng();
+  const tier = r < pGreat ? "great" : r < pGreat + pOk ? "ok" : "bad";
+  const picked = outcomes[tier] ?? outcomes.ok ?? outcomes.great ?? outcomes.bad ?? {};
+
+  const statChanges = {};
+  if (picked.statDeltas && typeof picked.statDeltas === "object") {
+    for (const [k, d] of Object.entries(picked.statDeltas)) {
+      const actual = applySingleStatDelta(player, k, Number(d));
+      if (actual !== 0) statChanges[k] = actual;
+    }
+  }
+
+  if (typeof picked.staminaDelta === "number" && picked.staminaDelta !== 0) {
+    player.condition = Math.max(20, Math.min(100, Number(player.condition ?? 80) + picked.staminaDelta * 0.4));
+  }
+  if (typeof picked.fameDelta === "number" && picked.fameDelta !== 0) {
+    addFame(player, picked.fameDelta);
+  }
+  if (typeof picked.moneyDelta === "number" && picked.moneyDelta !== 0) {
+    player.money = Math.max(0, Number(player.money ?? 0) + picked.moneyDelta);
+  }
+  if (typeof picked.teamStrengthDelta === "number" && picked.teamStrengthDelta !== 0 && player.clubId) {
+    player.clubStrengthBoosts = player.clubStrengthBoosts ?? {};
+    const cur = Number(player.clubStrengthBoosts[player.clubId] ?? 0);
+    player.clubStrengthBoosts[player.clubId] = +Math.max(-10, Math.min(20, cur + picked.teamStrengthDelta)).toFixed(2);
+  }
+
+  const db = getMasterDb();
+  if (picked.traitGainOrCure) {
+    const tid = picked.traitGainOrCure;
+    const tDef = db?.traits?.byId?.get(tid);
+    if (!Array.isArray(player.catalogTraits)) player.catalogTraits = [];
+    if (tid.startsWith("cure:")) {
+      const targetId = tid.slice(5);
+      player.catalogTraits = player.catalogTraits.filter((id) => id !== targetId);
+    } else if (tDef && !player.catalogTraits.includes(tid)) {
+      player.catalogTraits.push(tid);
+    }
+  }
+
+  if (typeof picked.injuryRisk === "number" && picked.injuryRisk > 0.45 && rng() < picked.injuryRisk * 0.25) {
+    applyInjury(player, 0.5);
+  }
+
+  return {
+    tier,
+    statChanges,
+    resultTextKo: picked.resultTextKo || "",
+    outcome: picked,
+  };
+}
+
+function interpolateTemplate(str, ctx = {}) {
+  if (!str) return "";
+  const vars = {
+    playerName: ctx.playerName || "Rookie",
+    clubName: ctx.clubName || "Sabers",
+    statValue: ctx.statValue || ctx.statLine || "OVR UP",
+    statLine: ctx.statLine || ctx.statValue || "OVR UP",
+    rivalName: ctx.rivalName || "Rival",
+    year: String(ctx.year ?? 2026),
+  };
+  let out = String(str);
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.replaceAll(`{${k}}`, v);
+  }
+  // Catch any leftover bracketed custom placeholders cleanly
+  out = out.replace(/\{[a-zA-Z0-9_]+\}/g, vars.statValue);
+  return out;
+}
+
+export function generateMediaReaction(categoryOrTrigger = "milestone", ctx = {}, locale = null, rng = Math.random) {
+  const db = getMasterDb();
+  const templates = db?.events?.mediaTemplates ?? [];
+  const loc = locale || getLocale() || "en";
+  const resolvedClubName = ctx.clubName
+    || (ctx.clubId ? (loc === "ko" ? getClubById(ctx.clubId)?.nameKo : getClubById(ctx.clubId)?.nameEn) : null)
+    || (loc === "ko" ? "구단" : "Club");
+  const fullCtx = { ...ctx, clubName: resolvedClubName };
+
+  let candidates = templates.filter((m) =>
+    m.category === categoryOrTrigger || m.triggerCondition === categoryOrTrigger
+  );
+  if (candidates.length === 0) candidates = templates;
+  const tpl = candidates.length > 0 ? candidates[Math.floor(rng() * candidates.length)] : null;
+
+  let headline = "";
+  let subhead = "";
+  let comments = [];
+
+  if (loc === "ko" && tpl) {
+    headline = interpolateTemplate(tpl.headlineKo, fullCtx);
+    subhead = interpolateTemplate(tpl.subheadKo, fullCtx);
+    comments = (tpl.communityCommentsKo ?? []).slice(0, 2).map((c) => interpolateTemplate(c, fullCtx));
+  } else {
+    const pool = MEDIA_EN_TEMPLATES[tpl?.category] ?? MEDIA_EN_TEMPLATES[categoryOrTrigger] ?? MEDIA_EN_TEMPLATES.milestone;
+    const raw = pool[Math.floor(rng() * pool.length)];
+    headline = interpolateTemplate(raw, fullCtx);
+    subhead = `${fullCtx.clubName} Beat · ${fullCtx.statValue || fullCtx.statLine || "Season Update"}`;
+    comments = [
+      `${fullCtx.playerName} is keeping ${fullCtx.clubName} fans glued to every pitch!`,
+    ];
+  }
+
+  const item = {
+    id: tpl?.id || `media_${Date.now()}`,
+    category: tpl?.category || categoryOrTrigger,
+    headline,
+    subhead,
+    comments,
+    year: state.gameDate?.year ?? fullCtx.year ?? 2026,
+    week: state.gameDate?.week ?? fullCtx.week ?? 1,
+  };
+
+  if (!Array.isArray(state.mediaFeed)) state.mediaFeed = [];
+  state.mediaFeed.unshift(item);
+  if (state.mediaFeed.length > 20) state.mediaFeed.length = 20;
+
+  return item;
 }

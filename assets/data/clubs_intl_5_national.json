@@ -1,0 +1,256 @@
+[
+  {
+    "id": "nt_jpn",
+    "league": "intl",
+    "division": "INTL_ASIA",
+    "motifClub": "일본 야구 국가대표팀 오마주 (정밀 제구·고속 스플리터·기동력 야구 숙적)",
+    "nameKo": "일본 국가대표팀",
+    "nameEn": "Japan National Team",
+    "shortNameKo": "일본",
+    "shortNameEn": "JPN",
+    "cityKo": "도쿄",
+    "cityEn": "Tokyo",
+    "mascotConceptKo": "사무라이 백호 (감청색·크림색 배색에 붉은 태양 문양 투구)",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#F8FAFC",
+      "accent": "#DC2626",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "도쿄 메가 돔",
+      "nameEn": "Tokyo Mega Dome",
+      "nicknameKo": "도쿄돔",
+      "type": "dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 1.12,
+        "hitMult": 1.02,
+        "doubleTripleMult": 0.96,
+        "eraMod": 0.14
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 91,
+    "marketTier": "mega",
+    "droughtYears": 0,
+    "clubTrait": {
+      "key": "precision_pitching_machine",
+      "labelKo": "정밀 제구 & 스플리터 군단",
+      "descKo": "국제대회 맞대결 시 상대 투수 제구·구종 보정 상승"
+    },
+    "rivalClubIds": [
+      "korea_nt",
+      "nt_usa",
+      "nt_tpe"
+    ],
+    "fanNicknameKo": "사무라이 블루",
+    "championshipHeadlinesKo": [
+      "[국제대회] 한일전 혈투 끝에 일본 대표팀 정상 등극",
+      "도쿄돔을 침묵시킬 수 있는가 — 숙명의 라이벌과 재격돌"
+    ]
+  },
+  {
+    "id": "nt_tpe",
+    "league": "intl",
+    "division": "INTL_ASIA",
+    "motifClub": "대만 야구 국가대표팀 오마주 (강타선·아시안게임·프리미어12 난적)",
+    "nameKo": "대만 국가대표팀",
+    "nameEn": "Chinese Taipei National Team",
+    "shortNameKo": "대만",
+    "shortNameEn": "TPE",
+    "cityKo": "타이베이",
+    "cityEn": "Taipei",
+    "mascotConceptKo": "청천 흑곰 (로열 블루와 백색·적색 포인트의 날카로운 타격 수호자)",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#FFFFFF",
+      "accent": "#EF4444",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "타이베이 시티 돔",
+      "nameEn": "Taipei City Dome",
+      "nicknameKo": "타이베이돔",
+      "type": "dome",
+      "weatherRisk": 0.0,
+      "parkFactor": {
+        "hrMult": 1.04,
+        "hitMult": 1.03,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.05
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 84,
+    "marketTier": "large",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "intl_giant_killer",
+      "labelKo": "아시안게임 자이언트 킬러",
+      "descKo": "단기전 초반 3이닝 장타율과 불펜 승부욕이 급상승"
+    },
+    "rivalClubIds": [
+      "korea_nt",
+      "nt_jpn"
+    ],
+    "fanNicknameKo": "포모사 블루 타이거즈",
+    "championshipHeadlinesKo": [
+      "[국제대회] 대만 대표팀, 폭풍 타선 앞세워 금메달 사냥 성공",
+      "방심 금물 — 대만 강속구 계투진이 한국 타선을 정조준한다"
+    ]
+  },
+  {
+    "id": "nt_usa",
+    "league": "intl",
+    "division": "INTL_AMERICAS",
+    "motifClub": "미국 야구 국가대표팀 오마주 (MLB 슈퍼스타 총출동 파워 야구)",
+    "nameKo": "미국 국가대표팀",
+    "nameEn": "USA National Team",
+    "shortNameKo": "미국",
+    "shortNameEn": "USA",
+    "cityKo": "마이애미",
+    "cityEn": "Miami",
+    "mascotConceptKo": "성조 흰머리수리 (네이비·레드·화이트 성조 배색 파워 슬러거)",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#FFFFFF",
+      "accent": "#DC2626",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "마이애미 론 돔",
+      "nameEn": "Miami Lawn Dome",
+      "nicknameKo": "론돔",
+      "type": "retractable_dome",
+      "weatherRisk": 0.02,
+      "parkFactor": {
+        "hrMult": 1.05,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.04,
+        "eraMod": 0.04
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 93,
+    "marketTier": "mega",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "major_power_showcase",
+      "labelKo": "빅리거 파워 쇼케이스",
+      "descKo": "평균 구속 156km/h 이상 파이어볼러와 40홈런 슬러거가 즐비한 정점"
+    },
+    "rivalClubIds": [
+      "korea_nt",
+      "nt_jpn",
+      "nt_dom"
+    ],
+    "fanNicknameKo": "성조기 드림팀",
+    "championshipHeadlinesKo": [
+      "[국제대회] 미국 드림팀, 막강 장타력으로 세계 정상 탈환",
+      "메이저리그 전초전 — 미국 대표팀을 꺾으면 빅리그 스카우트가 몰려든다"
+    ]
+  },
+  {
+    "id": "nt_dom",
+    "league": "intl",
+    "division": "INTL_AMERICAS",
+    "motifClub": "도미니카공화국 국가대표팀 오마주 (야성적 5툴 슬러거·광속구 계투 군단)",
+    "nameKo": "도미니카 국가대표팀",
+    "nameEn": "Dominican National Team",
+    "shortNameKo": "도미니카",
+    "shortNameEn": "DOM",
+    "cityKo": "산토도밍고",
+    "cityEn": "Santo Domingo",
+    "mascotConceptKo": "카리브 황금 표범 (로열 블루·크림슨 레드·골드 트림)",
+    "colors": {
+      "primary": "#1D4ED8",
+      "secondary": "#DC2626",
+      "accent": "#FACC15",
+      "uniformPattern": "racing_stripe"
+    },
+    "stadium": {
+      "nameKo": "키스케야 스타디움",
+      "nameEn": "Quisqueya Stadium",
+      "nicknameKo": "산토도밍고",
+      "type": "open_hot",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 1.09,
+        "hitMult": 1.03,
+        "doubleTripleMult": 1.04,
+        "eraMod": 0.16
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 90,
+    "marketTier": "large",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "caribbean_five_tool",
+      "labelKo": "카리브 5툴 폭발력",
+      "descKo": "하위 타선까지 도루·장타 능력을 겸비해 실투 시 대량 실점 유발"
+    },
+    "rivalClubIds": [
+      "nt_usa",
+      "nt_cub",
+      "korea_nt"
+    ],
+    "fanNicknameKo": "플라타노 파워 군단",
+    "championshipHeadlinesKo": [
+      "[국제대회] 도미니카 대표팀, 무결점 화력쇼로 카리브의 자존심 과시",
+      "광속구와 장타의 향연 — 도미니카 강타선 상대 위기관리 시험대"
+    ]
+  },
+  {
+    "id": "nt_cub",
+    "league": "intl",
+    "division": "INTL_AMERICAS",
+    "motifClub": "쿠바 야구 국가대표팀 오마주 (끈질긴 아마추어·프로 혼합 강호)",
+    "nameKo": "쿠바 국가대표팀",
+    "nameEn": "Cuba National Team",
+    "shortNameKo": "쿠바",
+    "shortNameEn": "CUB",
+    "cityKo": "아바나",
+    "cityEn": "Havana",
+    "mascotConceptKo": "붉은 돌풍 매 (강렬한 크림슨 레드와 순백의 전통 유니폼)",
+    "colors": {
+      "primary": "#B91C1C",
+      "secondary": "#FFFFFF",
+      "accent": "#1E3A8A",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "라티노아메리카노 파크",
+      "nameEn": "Latinoamericano Park",
+      "nicknameKo": "아바나",
+      "type": "open_classic",
+      "weatherRisk": 0.1,
+      "parkFactor": {
+        "hrMult": 1.02,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.04
+      }
+    },
+    "minorAffiliates": null,
+    "baseStrength": 85,
+    "marketTier": "mid",
+    "droughtYears": 6,
+    "clubTrait": {
+      "key": "red_storm_grit",
+      "labelKo": "붉은 돌풍의 저력",
+      "descKo": "국제대회 토너먼트에서 변칙 투구폼과 기습 작전으로 이변 연출"
+    },
+    "rivalClubIds": [
+      "nt_dom",
+      "nt_usa",
+      "korea_nt"
+    ],
+    "fanNicknameKo": "카리브 붉은 돌풍",
+    "championshipHeadlinesKo": [
+      "[국제대회] 쿠바 대표팀, 베테랑과 패기의 조화로 토너먼트 강자 면모 입증",
+      "예측 불허의 변칙 볼배합 — 쿠바 에이스를 공략하라"
+    ]
+  }
+]

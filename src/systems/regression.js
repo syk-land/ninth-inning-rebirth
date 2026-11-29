@@ -17,15 +17,18 @@ import {
   TALENT_SLOTS_TIERS, STAT_KEYS, STAT_CAP_STEP, statCapCost,
   STARTING_STAT_PRESETS, TRAITS, RELICS, isTraitUnlocked, relicCost,
 } from "../data/shopCatalog.js";
+import { getMasterDb, migrateRegressionSaveV1ToV2 } from "../data/dataLoader.js";
 
 export const REGRESSION_KEY = "ninthinning.regression.v1";
 
 // 기본 스키마. 새 사용자/로드 실패 시 모두 이 값으로 시작.
 export function defaultRegressionMeta() {
   return {
+    schemaVersion: 2,
     balance: 0,
     totalEarned: 0,
     runs: 0,
+    favoriteClubId: "kbo_busan",
     permanentPurchases: {
       talentSlots: 0,                              // 0~2 (추가 슬롯 수. 총 1+N 재능)
       statCaps: {},                                // 스탯별 +5 캡 구매 횟수 { contact:N, ... } — 전 stage 공통
@@ -39,38 +42,15 @@ export function defaultRegressionMeta() {
       traits: [],                                   // 최대 3 — 장착 trait 키
       relics: [],                                   // 최대 2 — 장착 relic 키
     },
+    nemesisLedger: {},                              // 전생 숙적 및 설욕 기록장 (rivalId -> record map)
+    hallOfRecords: {},                              // 구단별 영구결번·레전드 헌액 기록
   };
 }
 
-// 일부 필드 누락된 옛 메타를 현재 스키마로 끌어올림. 향후 v2 마이그레이션 hook 의 자리.
+// 옛 v1 메타를 v2 스키마로 손실 없이 승격한다.
 function migrateMeta(data) {
-  const base = defaultRegressionMeta();
-  const out = { ...base, ...(data ?? {}) };
-  out.permanentPurchases = { ...base.permanentPurchases, ...(data?.permanentPurchases ?? {}) };
-  // 스탯별 캡 — 옛 그룹형(capBoosts {amateur,kbo,mlb})은 스키마가 달라 폐기, statCaps 만 승계.
-  out.permanentPurchases.statCaps = { ...(data?.permanentPurchases?.statCaps ?? {}) };
-  delete out.permanentPurchases.capBoosts;
-  out.permanentPurchases.ownedTraits = Array.isArray(data?.permanentPurchases?.ownedTraits)
-    ? [...data.permanentPurchases.ownedTraits] : [];
-  out.permanentPurchases.ownedRelics = Array.isArray(data?.permanentPurchases?.ownedRelics)
-    ? [...data.permanentPurchases.ownedRelics] : [];
-  out.unlockedItems = Array.isArray(data?.unlockedItems) ? [...data.unlockedItems] : [];
-  out.loadout = { ...base.loadout, ...(data?.loadout ?? {}) };
-  out.loadout.traits = Array.isArray(data?.loadout?.traits) ? [...data.loadout.traits] : [];
-  out.loadout.relics = Array.isArray(data?.loadout?.relics) ? [...data.loadout.relics] : [];
-  // 옛 세이브 자동 승계 — 이미 장착되어 있던 trait/relic 은 영구 소유로 간주.
-  for (const k of out.loadout.traits) {
-    if (!out.permanentPurchases.ownedTraits.includes(k)) out.permanentPurchases.ownedTraits.push(k);
-  }
-  for (const k of out.loadout.relics) {
-    if (!out.permanentPurchases.ownedRelics.includes(k)) out.permanentPurchases.ownedRelics.push(k);
-  }
-  // 유물 레벨 — 누락(옛 세이브) 시 보유 유물을 Lv.1 로 초기화.
-  out.permanentPurchases.relicLevels = { ...(data?.permanentPurchases?.relicLevels ?? {}) };
-  for (const k of out.permanentPurchases.ownedRelics) {
-    if (!(out.permanentPurchases.relicLevels[k] >= 1)) out.permanentPurchases.relicLevels[k] = 1;
-  }
-  return out;
+  if (!data || typeof data !== "object") return defaultRegressionMeta();
+  return migrateRegressionSaveV1ToV2(data, getMasterDb());
 }
 
 export function loadRegressionMeta() {
