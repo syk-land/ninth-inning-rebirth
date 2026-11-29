@@ -63,3 +63,61 @@ export function getIconAsset(iconKey = "trait_default") {
   const safeKey = String(iconKey || "trait_default").replace(/[^a-zA-Z0-9_-]/g, "");
   return `assets/img/icons/${safeKey}.webp`;
 }
+
+export const GENERATED_EMBLEM_IDS = new Set([
+  "kbo_busan", "kbo_changwon", "kbo_daegu", "kbo_daejeon", "kbo_gocheok",
+  "kbo_gwangju", "kbo_incheon", "kbo_seoul_jamsil_navy", "kbo_seoul_jamsil_red", "kbo_suwon",
+  "korea_nt", "sangmu_phoenix",
+  "mlb_atlanta", "mlb_boston", "mlb_houston", "mlb_la", "mlb_ny_bronx",
+  "mlb_sandiego", "mlb_sanfrancisco", "mlb_texas",
+]);
+
+export const GENERATED_ARCHETYPES = new Set([
+  "slugger", "technician", "speedster", "fireballer", "finesse_pit", "two_way",
+]);
+
+export function hasClubEmblemAsset(clubId) {
+  return GENERATED_EMBLEM_IDS.has(String(clubId || ""));
+}
+
+export function getStageStadiumAsset(stage = "high", stadiumType = "open_modern", isFinal = false) {
+  if (stage === "sangmu") return "assets/img/stadiums/sangmu_military_field.webp";
+  if (stage === "high" || stage === "univ") {
+    return isFinal ? "assets/img/stadiums/hs_final_sunset.webp" : "assets/img/stadiums/hs_dirt_day.webp";
+  }
+  if (stage === "pro2") return "assets/img/stadiums/kbo_futures_provincial.webp";
+  if (stage === "mlb") return "assets/img/stadiums/mlb_mega_stadium.webp";
+  if (stage && String(stage).startsWith("mlb_")) return "assets/img/stadiums/milb_wooden_park.webp";
+  if (stadiumType === "dome") return "assets/img/stadiums/kbo_indoor_dome.webp";
+  return "assets/img/stadiums/kbo_night_packed.webp";
+}
+
+export function getSpriteAndMaskAssets(archetype = "two_way", poseKey = "card") {
+  const arch = GENERATED_ARCHETYPES.has(archetype) ? archetype : "two_way";
+  const pose = poseKey === "action" ? "action" : "card";
+  return {
+    spriteSrc: `assets/img/sprites/${arch}_${pose}.webp`,
+    maskSrc: `assets/img/sprites/${arch}_${pose}_jersey_mask.webp`,
+  };
+}
+
+const _browserImgCache = new Map();
+
+export function loadCachedBrowserImage(src, onLoad = null) {
+  if (!src || typeof Image === "undefined") return null;
+  let im = _browserImgCache.get(src);
+  if (!im) {
+    im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    _browserImgCache.set(src, im);
+  }
+  if (onLoad) {
+    if (im.complete && im.naturalWidth > 0) {
+      onLoad(im);
+    } else {
+      im.addEventListener("load", () => onLoad(im), { once: true });
+    }
+  }
+  return im;
+}

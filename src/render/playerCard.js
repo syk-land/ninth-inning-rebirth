@@ -4,6 +4,12 @@
 import { getMasterDb, localizedField } from "../data/dataLoader.js";
 import { overallScore } from "../systems/player.js";
 import { compositePlayerSpriteCanvas } from "./uniformCompositor.js";
+import {
+  hasClubEmblemAsset,
+  getClubEmblemAsset,
+  getSpriteAndMaskAssets,
+  loadCachedBrowserImage,
+} from "../assets/manifest.js";
 
 const DEFAULT_TIERS = [
   {
@@ -165,21 +171,40 @@ export function renderPlayerCardElement({
 
   const db = getMasterDb();
   const pal = club?.id ? db?.visuals?.palettesByClubId?.[club.id] : null;
-  const canvas = compositePlayerSpriteCanvas({
-    player,
-    club,
-    clubPalette: pal,
-    isHome: true,
-    jerseyNumber: player?.jerseyNumber ?? 7,
-    pose: "closeup_chest",
-    tierColor: spec.cssSpec.ovrBadgeColor,
-    canvasFactory: d ? (w, h) => {
-      const c = d.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      return c;
-    } : null,
-  });
+  const { spriteSrc, maskSrc } = getSpriteAndMaskAssets(player?.archetype, "card");
+  const emblemSrc = hasClubEmblemAsset(club?.id) ? getClubEmblemAsset(club.id) : null;
+
+  let canvas = null;
+  let spriteImg = null;
+  let maskImg = null;
+  let emblemImg = null;
+
+  const drawComposite = (targetCanvas = null) =>
+    compositePlayerSpriteCanvas({
+      player,
+      club,
+      clubPalette: pal,
+      isHome: true,
+      jerseyNumber: player?.jerseyNumber ?? 7,
+      pose: "closeup_chest",
+      baseSpriteImg: spriteImg,
+      jerseyMaskImg: maskImg,
+      emblemImg,
+      existingCanvas: targetCanvas,
+      tierColor: spec.cssSpec.ovrBadgeColor,
+      canvasFactory: d ? (w, h) => {
+        const c = d.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        return c;
+      } : null,
+    });
+
+  spriteImg = loadCachedBrowserImage(spriteSrc, () => { if (canvas) drawComposite(canvas); });
+  maskImg = loadCachedBrowserImage(maskSrc, () => { if (canvas) drawComposite(canvas); });
+  emblemImg = emblemSrc ? loadCachedBrowserImage(emblemSrc, () => { if (canvas) drawComposite(canvas); }) : null;
+
+  canvas = drawComposite(null);
   canvas.className = "nir-card-portrait pixel-canvas";
   root.appendChild(canvas);
 

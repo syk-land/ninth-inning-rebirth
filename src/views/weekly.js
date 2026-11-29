@@ -50,6 +50,7 @@ import { getMasterDb, localizedField } from "../data/dataLoader.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
 import { countPendingNemeses, findRivalById } from "../systems/rivals.js";
 import { resolveClutchDecision } from "../systems/clutchAtBat.js";
+import { getIconAsset } from "../assets/manifest.js";
 
 export function renderWeekly(root, route, opts = {}) {
   const { player, league, season } = state;
@@ -235,8 +236,18 @@ function renderTraitsPanel(player, isKo) {
       const def = db?.traits?.byId?.get(id);
       const pill = document.createElement("span");
       const grade = def?.grade ?? "blue";
-      pill.className = `trait-pill grade-${grade}`;
-      pill.textContent = def ? localizedField(def, "name", isKo ? "ko" : "en") : id;
+      const safeGrade = (grade === "blue" || grade === "gold" || grade === "red") ? grade : "blue";
+      pill.className = `trait-pill grade-${safeGrade}`;
+      const badge = document.createElement("img");
+      badge.className = "pixel-canvas";
+      badge.width = 14;
+      badge.height = 14;
+      badge.alt = "";
+      badge.src = getIconAsset(`trait_badge_${safeGrade}`);
+      badge.style.verticalAlign = "middle";
+      badge.style.marginRight = "4px";
+      pill.appendChild(badge);
+      pill.appendChild(document.createTextNode(def ? localizedField(def, "name", isKo ? "ko" : "en") : id));
       row.appendChild(pill);
     }
   }
@@ -3456,8 +3467,15 @@ function renderCareerEndedPanel(route) {
   if (state.player.isRetiredNumberInducted || retiredRes?.inducted) {
     const plaqueBadge = document.createElement("div");
     plaqueBadge.className = "panel";
-    plaqueBadge.style.cssText = "border:2px solid #facc15; background:rgba(250,204,21,0.12); padding:8px; margin-bottom:10px; text-align:center; font-weight:800; color:#fde047;";
-    plaqueBadge.textContent = `${t("v2.retiredPlaque")} · #${state.player.jerseyNumber ?? 7}`;
+    plaqueBadge.style.cssText = "border:2px solid #facc15; background:rgba(250,204,21,0.12); padding:8px; margin-bottom:10px; text-align:center; font-weight:800; color:#fde047; display:flex; align-items:center; justify-content:center; gap:8px;";
+    const plaqueIcon = document.createElement("img");
+    plaqueIcon.className = "pixel-canvas";
+    plaqueIcon.width = 24;
+    plaqueIcon.height = 24;
+    plaqueIcon.alt = "";
+    plaqueIcon.src = getIconAsset("honor_retired_plaque");
+    plaqueBadge.appendChild(plaqueIcon);
+    plaqueBadge.appendChild(document.createTextNode(`${t("v2.retiredPlaque")} · #${state.player.jerseyNumber ?? 7}`));
     panel.appendChild(plaqueBadge);
   }
 

@@ -22,6 +22,7 @@ import { renderPlayerCardElement } from "../render/playerCard.js";
 import { ensureRunRivals } from "../systems/rivals.js";
 import { getWeeklyChallengeConfig } from "../systems/shareAndChallenge.js";
 import { checkSameNumberSuccession, applySameNumberSuccession } from "../systems/hallOfFame.js";
+import { hasClubEmblemAsset, getClubEmblemAsset } from "../assets/manifest.js";
 
 // 신규 게임 입력 상태 (라이브 갱신용)
 // talents: 회귀 talentSlots 확장 시 추가 슬롯 키 — 첫번째는 draft.talent, 그 외는 talents[1..N].
@@ -846,9 +847,20 @@ function renderDreamClubSelector() {
     btn.dataset.clubId = cid;
     btn.setAttribute("aria-pressed", String(draft.favoriteClubId === cid));
 
-    const sw = document.createElement("span");
-    sw.className = "club-swatch";
-    sw.style.background = club.colors?.primary || "#38bdf8";
+    if (hasClubEmblemAsset(cid)) {
+      const emblem = document.createElement("img");
+      emblem.className = "pixel-canvas";
+      emblem.width = 20;
+      emblem.height = 20;
+      emblem.alt = "";
+      emblem.src = getClubEmblemAsset(cid);
+      btn.appendChild(emblem);
+    } else {
+      const sw = document.createElement("span");
+      sw.className = "club-swatch";
+      sw.style.background = club.colors?.primary || "#38bdf8";
+      btn.appendChild(sw);
+    }
 
     const txt = document.createElement("span");
     txt.style.overflow = "hidden";
@@ -856,7 +868,6 @@ function renderDreamClubSelector() {
     txt.style.whiteSpace = "nowrap";
     txt.textContent = isKo ? (club.nameKo || club.name) : (club.nameEn || club.name);
 
-    btn.appendChild(sw);
     btn.appendChild(txt);
     btn.addEventListener("click", () => {
       draft.favoriteClubId = cid;

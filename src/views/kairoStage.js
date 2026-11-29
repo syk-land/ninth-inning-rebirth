@@ -4,6 +4,7 @@
 
 import { sfx } from "../assets/audio.js";
 import { getClubById } from "../data/teams.js";
+import { getStageStadiumAsset, loadCachedBrowserImage } from "../assets/manifest.js";
 
 const NW = 320;
 const NH = 152;
@@ -73,6 +74,7 @@ export function createKairoStage(player, league, season) {
     hotStreak: false,
     clubColors: initClub?.colors ?? { primary: "#1e6bd6", secondary: "#0f172a", accent: "#f5b942" },
     stadiumType: initClub?.stadium?.type ?? "open_modern",
+    stadiumSrc: getStageStadiumAsset(player?.stage, initClub?.stadium?.type ?? "open_modern", false),
     oppColors: { primary: "#d63b3b", secondary: "#1e293b", accent: "#facc15" },
     tick: 0,
     lastTs: 0,
@@ -254,7 +256,10 @@ export function createKairoStage(player, league, season) {
     const crossedTick = tickInt !== prevTickInt;
 
     ctx.imageSmoothingEnabled = false;
-    const bg = st.mode === "game" ? stadiumImg : practiceImg;
+    const stageImg = st.mode === "game" ? loadCachedBrowserImage(st.stadiumSrc) : null;
+    const bg = (stageImg && stageImg.complete && stageImg.naturalWidth > 0)
+      ? stageImg
+      : (st.mode === "game" ? stadiumImg : practiceImg);
     if (bg && bg.complete && bg.naturalWidth > 0) {
       ctx.drawImage(bg, 0, 0, NW, NH);
       if (st.mode === "game") {
@@ -497,6 +502,8 @@ export function updateKairoStage(box, player, league, season) {
     st.clubColors = myClub.colors ?? st.clubColors;
     st.stadiumType = myClub.stadium?.type ?? st.stadiumType;
   }
+  st.stadiumSrc = getStageStadiumAsset(player?.stage, st.stadiumType, false);
+  loadCachedBrowserImage(st.stadiumSrc);
 
   const week = (season?.weekIndex ?? 0) + 1;
   const actions = season?.weekActions ?? [];

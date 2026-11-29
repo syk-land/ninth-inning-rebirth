@@ -121,6 +121,12 @@ export function renderClubEmblemCanvas({ club = null, palette = null, size = 64,
   return canvas;
 }
 
+function isDrawableImage(img) {
+  if (!img) return false;
+  if (img.naturalWidth === undefined) return true;
+  return Boolean(img.complete && img.naturalWidth > 0);
+}
+
 export function compositePlayerSpriteCanvas({
   player = {},
   club = null,
@@ -130,11 +136,13 @@ export function compositePlayerSpriteCanvas({
   pose = "closeup_chest",
   baseSpriteImg = null,
   jerseyMaskImg = null,
+  emblemImg = null,
+  existingCanvas = null,
   tierColor = null,
   canvasFactory = null,
 } = {}) {
   const makeCanvas = canvasFactory || defaultCanvasFactory;
-  const canvas = makeCanvas(256, 256);
+  const canvas = existingCanvas || makeCanvas(256, 256);
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, 256, 256);
@@ -151,6 +159,10 @@ export function compositePlayerSpriteCanvas({
   const accessory = player?.accessory || player?.appearance?.accessory || "none";
   const layersDrawn = [];
 
+  const hasBaseImg = isDrawableImage(baseSpriteImg);
+  const hasMaskImg = isDrawableImage(jerseyMaskImg);
+  const hasEmblemImg = isDrawableImage(emblemImg);
+
   // Layer 0: Aura & watermark
   ctx.save();
   if (tierColor) {
@@ -158,19 +170,23 @@ export function compositePlayerSpriteCanvas({
     ctx.fillStyle = tierColor;
     ctx.fillRect(16, 16, 224, 224);
   }
-  ctx.globalAlpha = 0.18;
-  ctx.fillStyle = pal.primary;
-  ctx.fillRect(132, 16, 108, 108);
-  ctx.fillStyle = pal.accent;
-  ctx.fillRect(156, 40, 60, 60);
+  ctx.globalAlpha = 0.22;
+  if (hasEmblemImg) {
+    ctx.drawImage(emblemImg, 132, 16, 108, 108);
+  } else {
+    ctx.fillStyle = pal.primary;
+    ctx.fillRect(132, 16, 108, 108);
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(156, 40, 60, 60);
+  }
   ctx.restore();
   layersDrawn.push("aura_and_watermark");
 
   // Layer 1: Archetype base body + skin tone shading
   const shoulderW = archetype === "slugger" || archetype === "fireballer" ? 136 : archetype === "speedster" ? 112 : 124;
   const shoulderX = Math.round(128 - shoulderW / 2);
-  if (baseSpriteImg) {
-    ctx.drawImage(baseSpriteImg, 24, 20, 208, 228);
+  if (hasBaseImg) {
+    ctx.drawImage(baseSpriteImg, 12, 12, 232, 232);
   } else {
     // Neck, face block, arms
     ctx.fillStyle = skin.shadow;
@@ -194,14 +210,15 @@ export function compositePlayerSpriteCanvas({
 
   // Layer 2: Club jersey base & cap base + uniform pattern
   const jerseyColor = isHome ? pal.primary : (pal.awayJerseyBase || "#E2E8F0");
-  if (jerseyMaskImg) {
+  if (hasMaskImg && hasBaseImg) {
     ctx.save();
-    ctx.drawImage(jerseyMaskImg, 24, 20, 208, 228);
+    ctx.drawImage(jerseyMaskImg, 12, 12, 232, 232);
     ctx.globalCompositeOperation = "source-atop";
+    ctx.globalAlpha = 0.65;
     ctx.fillStyle = jerseyColor;
-    ctx.fillRect(24, 20, 208, 228);
+    ctx.fillRect(12, 12, 232, 232);
     ctx.restore();
-  } else {
+  } else if (!hasBaseImg) {
     ctx.fillStyle = jerseyColor;
     ctx.fillRect(shoulderX, 118, shoulderW, pose === "fullbody_front" ? 84 : 120);
     const pat = pal.uniformPattern || "solid";
@@ -218,79 +235,93 @@ export function compositePlayerSpriteCanvas({
       ctx.fillRect(shoulderX, 118, 22, 56);
       ctx.fillRect(shoulderX + shoulderW - 22, 118, 22, 56);
     }
+    ctx.fillStyle = pal.capCrown || pal.primary;
+    ctx.fillRect(88, 22, 80, 28);
+    ctx.fillStyle = pal.accent || "#FACC15";
+    ctx.fillRect(122, 28, 12, 12);
+  } else if (hasMaskImg) {
+    ctx.save();
+    ctx.drawImage(jerseyMaskImg, 12, 12, 232, 232);
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = jerseyColor;
+    ctx.fillRect(12, 12, 232, 232);
+    ctx.restore();
   }
-  // Cap crown
-  ctx.fillStyle = pal.capCrown || pal.primary;
-  ctx.fillRect(88, 22, 80, 28);
-  ctx.fillStyle = pal.accent || "#FACC15";
-  ctx.fillRect(122, 28, 12, 12);
   layersDrawn.push("club_jersey_and_cap_base");
 
   // Layer 3: Club trim, cap visor, undershirt, belt, socks
-  ctx.fillStyle = pal.capVisor || pal.secondary;
-  ctx.fillRect(84, 44, 96, 8);
-  ctx.fillStyle = pal.secondary || "#0F172A";
-  ctx.fillRect(108, 116, 40, 12); // Undershirt collar
-  ctx.fillRect(shoulderX - 14, 152, 16, 42); // Sleeves
-  ctx.fillRect(shoulderX + shoulderW - 2, 152, 16, 42);
-  ctx.fillStyle = pal.accent || "#FACC15";
-  ctx.fillRect(shoulderX, 118, shoulderW, 5); // Collar piping
-  if (pose === "fullbody_front") {
+  if (!hasBaseImg) {
+    ctx.fillStyle = pal.capVisor || pal.secondary;
+    ctx.fillRect(84, 44, 96, 8);
     ctx.fillStyle = pal.secondary || "#0F172A";
-    ctx.fillRect(92, 192, 72, 8); // Belt
-    ctx.fillStyle = pal.primary;
-    ctx.fillRect(94, 226, 28, 16); // Socks
-    ctx.fillRect(134, 226, 28, 16);
+    ctx.fillRect(108, 116, 40, 12);
+    ctx.fillRect(shoulderX - 14, 152, 16, 42);
+    ctx.fillRect(shoulderX + shoulderW - 2, 152, 16, 42);
     ctx.fillStyle = pal.accent || "#FACC15";
-    ctx.fillRect(94, 230, 28, 4);
-    ctx.fillRect(134, 230, 28, 4);
+    ctx.fillRect(shoulderX, 118, shoulderW, 5);
+    if (pose === "fullbody_front") {
+      ctx.fillStyle = pal.secondary || "#0F172A";
+      ctx.fillRect(92, 192, 72, 8);
+      ctx.fillStyle = pal.primary;
+      ctx.fillRect(94, 226, 28, 16);
+      ctx.fillRect(134, 226, 28, 16);
+      ctx.fillStyle = pal.accent || "#FACC15";
+      ctx.fillRect(94, 230, 28, 4);
+      ctx.fillRect(134, 230, 28, 4);
+    }
+  } else {
+    // Crisp uniform accent trim stripe at bottom corners when SDXL sprite is active
+    ctx.fillStyle = pal.primary;
+    ctx.fillRect(16, 234, 224, 6);
+    ctx.fillStyle = pal.accent || "#FACC15";
+    ctx.fillRect(16, 240, 224, 4);
   }
   layersDrawn.push("club_trim_belt_socks");
 
   // Layer 4: Pixel jersey number (developmental 100..129 uses 0.78 horizontal compression)
   const numFill = isHome ? (pal.numberFill || "#F8FAFC") : pal.primary;
   const numStroke = pal.numberStroke || "#09090B";
-  const numCenterX = pose === "closeup_chest" ? 132 : 128;
-  const numTopY = pose === "closeup_chest" ? 148 : 134;
+  const numCenterX = hasBaseImg ? 186 : (pose === "closeup_chest" ? 132 : 128);
+  const numTopY = hasBaseImg ? 196 : (pose === "closeup_chest" ? 148 : 134);
   drawPixelNumber(ctx, num, numCenterX, numTopY, numberScale, numFill, numStroke);
   layersDrawn.push("pixel_jersey_number");
 
   // Layer 5: Face, stage-overridden hair, and accessories
-  ctx.fillStyle = "#1E1B18";
-  if (effectiveHair === "hs_buzz" || effectiveHair === "mil_buzz") {
-    ctx.fillRect(90, 48, 8, 20);
-    ctx.fillRect(158, 48, 8, 20);
-  } else if (effectiveHair === "long_flow") {
-    ctx.fillRect(84, 48, 12, 50);
-    ctx.fillRect(160, 48, 12, 50);
-  } else {
-    ctx.fillRect(88, 48, 10, 32);
-    ctx.fillRect(158, 48, 10, 32);
-  }
-  // Eyes
-  ctx.fillStyle = "#0F172A";
-  ctx.fillRect(108, 66, 8, 10);
-  ctx.fillRect(140, 66, 8, 10);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(110, 68, 3, 3);
-  ctx.fillRect(142, 68, 3, 3);
-  // Mouth
-  ctx.fillStyle = skin.shadow;
-  ctx.fillRect(118, 88, 20, 4);
-
-  if (accessory === "eyeblack") {
-    ctx.fillStyle = "#09090B";
-    ctx.fillRect(106, 78, 12, 4);
-    ctx.fillRect(138, 78, 12, 4);
-  } else if (accessory === "goggles") {
-    ctx.fillStyle = "#38BDF8";
-    ctx.fillRect(102, 62, 20, 14);
-    ctx.fillRect(134, 62, 20, 14);
+  if (!hasBaseImg) {
+    ctx.fillStyle = "#1E1B18";
+    if (effectiveHair === "hs_buzz" || effectiveHair === "mil_buzz") {
+      ctx.fillRect(90, 48, 8, 20);
+      ctx.fillRect(158, 48, 8, 20);
+    } else if (effectiveHair === "long_flow") {
+      ctx.fillRect(84, 48, 12, 50);
+      ctx.fillRect(160, 48, 12, 50);
+    } else {
+      ctx.fillRect(88, 48, 10, 32);
+      ctx.fillRect(158, 48, 10, 32);
+    }
     ctx.fillStyle = "#0F172A";
-    ctx.fillRect(122, 66, 12, 4);
-  } else if (accessory === "necklace") {
-    ctx.fillStyle = "#FACC15";
-    ctx.fillRect(114, 114, 28, 4);
+    ctx.fillRect(108, 66, 8, 10);
+    ctx.fillRect(140, 66, 8, 10);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(110, 68, 3, 3);
+    ctx.fillRect(142, 68, 3, 3);
+    ctx.fillStyle = skin.shadow;
+    ctx.fillRect(118, 88, 20, 4);
+
+    if (accessory === "eyeblack") {
+      ctx.fillStyle = "#09090B";
+      ctx.fillRect(106, 78, 12, 4);
+      ctx.fillRect(138, 78, 12, 4);
+    } else if (accessory === "goggles") {
+      ctx.fillStyle = "#38BDF8";
+      ctx.fillRect(102, 62, 20, 14);
+      ctx.fillRect(134, 62, 20, 14);
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(122, 66, 12, 4);
+    } else if (accessory === "necklace") {
+      ctx.fillStyle = "#FACC15";
+      ctx.fillRect(114, 114, 28, 4);
+    }
   }
   layersDrawn.push("face_hair_and_accessories");
 
