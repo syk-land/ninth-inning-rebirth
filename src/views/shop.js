@@ -42,8 +42,9 @@ export function setShopMode(mode) {
   shopMode = mode === "career" ? "career" : "rebirth";
 }
 
-export function renderShop(root, route) {
+export function renderShop(root, route, opts = {}) {
   routeRef = route;
+  if (opts?.mode) setShopMode(opts.mode);
   if (!state.regression) loadRegressionMeta();
   if (!state.player && shopMode === "career") shopMode = "rebirth";
 
@@ -204,12 +205,14 @@ function renderCareerShopTab() {
   if (!p) return panel;
   const loc = getLocale();
   const items = getCareerShopCatalog(p.stage, careerCategory);
+  const grid = document.createElement("div");
+  grid.className = "shop-items-grid";
   for (const item of items) {
     const owned = item.durationType !== "consumable_event" && (p.ownedShopItems ?? []).includes(item.id);
     const { price, currency } = getItemPriceForStage(item, p.stage);
     const canBuy = !owned && (p.money ?? 0) >= price;
     const costLabel = `${price.toLocaleString()} ${currency === "USD_MAN" ? (loc === "ko" ? "만$" : "0K$") : (loc === "ko" ? "만원" : "0KW")}`;
-    panel.appendChild(makeShopCard({
+    grid.appendChild(makeShopCard({
       title: localizedField(item, "name", loc),
       desc: loc === "ko" ? (item.descKo || "") : `${item.subType?.toUpperCase() || item.category} (${costLabel})`,
       cost: costLabel,
@@ -223,6 +226,7 @@ function renderCareerShopTab() {
       },
     }));
   }
+  panel.appendChild(grid);
   return panel;
 }
 
@@ -241,11 +245,13 @@ function renderTalentTab() {
   desc.textContent = t("shop.talentDesc", { current: 1 + owned });
   panel.appendChild(desc);
 
+  const grid = document.createElement("div");
+  grid.className = "shop-items-grid";
   for (let i = 0; i < TALENT_SLOTS_TIERS.length; i++) {
     const tier = TALENT_SLOTS_TIERS[i];
     const isOwned = owned >= i + 1;
     const canBuy = !isOwned && (i === owned) && m.balance >= tier.cost;
-    panel.appendChild(makeShopCard({
+    grid.appendChild(makeShopCard({
       title: t("shop.talentTierTitle", { n: tier.tier, total: tier.totalSlots }),
       desc: t("shop.talentTierDesc", { total: tier.totalSlots }),
       cost: tier.cost,
@@ -256,6 +262,7 @@ function renderTalentTab() {
       },
     }));
   }
+  panel.appendChild(grid);
   return panel;
 }
 
@@ -284,12 +291,14 @@ function renderCapTab() {
     header.textContent = g.label;
     panel.appendChild(header);
 
+    const grid = document.createElement("div");
+    grid.className = "shop-items-grid";
     for (const stat of g.stats) {
       const owned = statCaps[stat] ?? 0;
       const bonus = owned * STAT_CAP_STEP;
       const cost = statCapCost(owned);
       const canBuy = m.balance >= cost;
-      panel.appendChild(makeShopCard({
+      grid.appendChild(makeShopCard({
         title: t("shop.capStatTitle", { stat: t("stat." + stat), step: STAT_CAP_STEP }),
         desc: t("shop.capStatOwned", { bonus, count: owned }),
         cost,
@@ -300,6 +309,7 @@ function renderCapTab() {
         },
       }));
     }
+    panel.appendChild(grid);
   }
   return panel;
 }
@@ -318,11 +328,13 @@ function renderStartTab() {
   desc.textContent = t("shop.startDesc");
   panel.appendChild(desc);
 
+  const grid = document.createElement("div");
+  grid.className = "shop-items-grid";
   for (const key of Object.keys(STARTING_STAT_PRESETS)) {
     const preset = STARTING_STAT_PRESETS[key];
     const isSelected = m.loadout.startingStat === key;
     const canBuy = !isSelected && m.balance >= preset.cost;
-    panel.appendChild(makeShopCard({
+    grid.appendChild(makeShopCard({
       title: t("shop.start." + key),
       desc: t("shop.startDescOf." + key),
       cost: preset.cost,
@@ -338,6 +350,7 @@ function renderStartTab() {
       },
     }));
   }
+  panel.appendChild(grid);
   return panel;
 }
 
@@ -355,6 +368,8 @@ function renderTraitTab() {
   desc.textContent = t("shop.traitDesc", { equipped: m.loadout.traits.length });
   panel.appendChild(desc);
 
+  const grid = document.createElement("div");
+  grid.className = "shop-items-grid";
   for (const key of Object.keys(TRAITS)) {
     const tr = TRAITS[key];
     const owned = m.permanentPurchases.ownedTraits.includes(key);
@@ -375,7 +390,7 @@ function renderTraitTab() {
     else if (canBuy) cardState = "buyable";
     else cardState = "insufficient";
 
-    panel.appendChild(makeShopCard({
+    grid.appendChild(makeShopCard({
       title: t("trait." + key + ".name"),
       desc: t("trait." + key + ".desc") + (unlocked ? "" : " · " + t("shop.unlockReq", { req: t("unlock." + tr.unlock) })),
       cost: tr.cost,
@@ -399,6 +414,7 @@ function renderTraitTab() {
       },
     }));
   }
+  panel.appendChild(grid);
   return panel;
 }
 
@@ -416,6 +432,8 @@ function renderRelicTab() {
   desc.textContent = t("shop.relicDesc", { equipped: m.loadout.relics.length });
   panel.appendChild(desc);
 
+  const grid = document.createElement("div");
+  grid.className = "shop-items-grid";
   for (const key of Object.keys(RELICS)) {
     const re = RELICS[key];
     const lvl = m.permanentPurchases.relicLevels?.[key] ?? 0;
@@ -432,6 +450,9 @@ function renderRelicTab() {
       ? t("shop.relicLevelCur", { lvl, cur: curStr, next: nextStr })
       : t("shop.relicLevelBuy", { next: nextStr });
 
+    const cell = document.createElement("div");
+    cell.className = "shop-relic-cell";
+
     const buyCard = makeShopCard({
       title: t("relic." + key + ".name") + (owned ? ` Lv.${lvl}` : ""),
       desc: t("relic." + key + ".desc") + " · " + effLine,
@@ -444,13 +465,13 @@ function renderRelicTab() {
         renderShop(document.getElementById("view-root"), routeRef);
       },
     });
-    panel.appendChild(buyCard);
+    cell.appendChild(buyCard);
 
     // 장착/해제 토글 (보유 시) — 캐릭터당 최대 2개.
     if (owned) {
       const eq = document.createElement("button");
       eq.type = "button";
-      eq.style.cssText = "width:100%; margin:-4px 0 8px; padding:6px; font-size:11px;";
+      eq.style.cssText = "width:100%; margin:-2px 0 4px; padding:6px; font-size:11px;";
       eq.textContent = equipped ? t("shop.relicUnequip") : (capacity ? t("shop.relicEquip") : t("shop.relicEquipFull"));
       eq.className = equipped ? "primary" : "";
       eq.disabled = !equipped && !capacity;
@@ -460,9 +481,11 @@ function renderRelicTab() {
         else return;
         renderShop(document.getElementById("view-root"), routeRef);
       });
-      panel.appendChild(eq);
+      cell.appendChild(eq);
     }
+    grid.appendChild(cell);
   }
+  panel.appendChild(grid);
   return panel;
 }
 

@@ -198,6 +198,27 @@ export function openSettingsModal(route) {
 
   dialog.appendChild(langSection);
 
+  // 3) 튜토리얼 다시 보기
+  const tutSection = document.createElement("section");
+  tutSection.style.marginTop = "14px";
+  const tutTitle = document.createElement("div");
+  tutTitle.className = "muted small";
+  tutTitle.style.cssText = "font-size:11px; margin-bottom:8px; font-weight:700;";
+  tutTitle.textContent = t("v2.tutorialSection");
+  tutSection.appendChild(tutTitle);
+
+  const tutBtn = document.createElement("button");
+  tutBtn.type = "button";
+  tutBtn.id = "reset-tutorial-btn";
+  tutBtn.textContent = t("v2.replayTutorial");
+  tutBtn.style.cssText = "width:100%; padding:10px; font-size:13px;";
+  tutBtn.addEventListener("click", () => {
+    closeSettingsModal();
+    window.NinthTutorial?.reset?.();
+  });
+  tutSection.appendChild(tutBtn);
+  dialog.appendChild(tutSection);
+
   backdrop.appendChild(dialog);
 
   // 외부 클릭 → 닫기

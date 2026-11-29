@@ -55,14 +55,15 @@ const { port } = server.address();
 const baseUrl = `http://127.0.0.1:${port}`;
 
 const pyScript = `
-import json, sys
+import sys
 from playwright.sync_api import sync_playwright
 
 base_url = sys.argv[1]
 matrix = [
   (1280, 720, "en", True),
   (1280, 720, "ko", False),
-  (390, 844, "en", False),
+  (844, 390, "ko", False),
+  (844, 390, "en", False),
   (390, 844, "ko", False),
 ]
 
@@ -70,25 +71,35 @@ with sync_playwright() as p:
   browser = p.chromium.launch(headless=True)
   for w, h, loc, check_tutorial in matrix:
     context = browser.new_context(viewport={"width": w, "height": h})
-    # Pre-seed locale; on first test let tutorial auto-open or test '?' button
     context.add_init_script(f"localStorage.setItem('ninthinning.locale.v1', '{loc}'); localStorage.setItem('ninth_inning_tutorial_seen_v2', '1');")
     page = context.new_page()
     errors = []
     console_errors = []
+    bad_responses = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+    page.on("response", lambda res: bad_responses.append((res.status, res.url)) if res.status >= 400 else None)
 
     page.goto(base_url, wait_until="domcontentloaded")
     page.wait_for_selector("#view-root > *")
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow <= 0, f"Start horizontal overflow {overflow}px at {w}x{h} ({loc})"
 
+    is_portrait_phone = h > w and w < 640
+    if is_portrait_phone:
+      page.wait_for_selector("#landscape-prompt-banner:not([hidden])")
+      page.click("#dismiss-landscape-prompt")
+      assert not page.locator("#landscape-prompt-banner").is_visible(), "Portrait prompt should dismiss"
+    else:
+      assert not page.locator("#landscape-prompt-banner").is_visible(), f"Landscape prompt leaked at {w}x{h}"
+
     if check_tutorial:
       page.click("#tutorial-help-btn")
       page.wait_for_selector(".kairo-tut-card")
-      page.click(".kairo-tut-btn[data-act='next']")
-      page.click(".kairo-tut-btn[data-act='next']")
-      page.click(".kairo-tut-btn[data-act='next']")
+      page.wait_for_selector(".kairo-tut-ring")
+      for _ in range(5):
+        if page.locator("#kairo-tut-backdrop").count() > 0:
+          page.click(".kairo-tut-btn[data-act='next']")
       assert page.locator("#kairo-tut-backdrop").count() == 0, "Tutorial failed to close"
 
     page.click("#custom-create-btn")
@@ -104,11 +115,20 @@ with sync_playwright() as p:
     overflow_weekly = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow_weekly <= 0, f"Weekly overflow {overflow_weekly}px at {w}x{h} ({loc})"
 
-    if w >= 960:
+    is_landscape_view = w >= 900 or (w > h and w >= 640)
+    if is_landscape_view:
+      grid_display = page.evaluate("getComputedStyle(document.querySelector('.dashboard-grid')).display")
+      assert grid_display == "grid", f"Expected grid layout on landscape {w}x{h}, got {grid_display}"
       page.wait_for_selector(".nir-player-card")
       assert page.locator(".dash-col-left").is_visible()
       assert page.locator(".dash-col-center").is_visible()
       assert page.locator(".dash-col-right").is_visible()
+      assert not page.locator(".mobile-tablist").is_visible()
+      # 1-click Kairosoft dock tab switch
+      page.click("[data-weekly-tab='stats']")
+      assert page.locator("[data-weekly-tab='stats']").get_attribute("aria-selected") == "true"
+      page.click("[data-weekly-tab='train']")
+      assert page.locator("[data-weekly-tab='train']").get_attribute("aria-selected") == "true"
     else:
       page.click("[data-tab='left']")
       page.wait_for_selector(".nir-player-card")
@@ -117,14 +137,46 @@ with sync_playwright() as p:
       assert page.locator("#dash-col-right").is_visible()
 
     page.click("#open-career-shop-btn")
-    page.wait_for_selector("button")
+    page.wait_for_selector(".shop-items-grid button")
     overflow_shop = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow_shop <= 0, f"Shop overflow {overflow_shop}px at {w}x{h} ({loc})"
 
     assert len(errors) == 0, f"Page errors at {w}x{h} ({loc}): {errors}"
     assert len(console_errors) == 0, f"Console errors at {w}x{h} ({loc}): {console_errors}"
+    assert len(bad_responses) == 0, f"HTTP errors at {w}x{h} ({loc}): {bad_responses}"
     context.close()
     print(f"E2E_CASE_OK: {w}x{h} {loc}")
+
+  # Fresh first-visit Korean auto-detection + 5-step interactive spotlight flow
+  ctx_ko = browser.new_context(viewport={"width": 1280, "height": 720}, locale="ko-KR")
+  page_ko = ctx_ko.new_page()
+  ko_errors = []
+  ko_console = []
+  page_ko.on("pageerror", lambda e: ko_errors.append(str(e)))
+  page_ko.on("console", lambda m: ko_console.append(m.text) if m.type == "error" else None)
+
+  page_ko.goto(base_url, wait_until="networkidle")
+  assert page_ko.evaluate("document.documentElement.lang") == "ko", "Browser ko-KR should auto-select ko"
+  page_ko.wait_for_selector("#kairo-tut-backdrop .kairo-tut-title")
+  assert "1/5" in page_ko.locator("#kairo-tut-title").inner_text()
+  page_ko.click("#custom-create-btn")
+  page_ko.wait_for_selector("#create-start-btn")
+  page_ko.wait_for_timeout(150)
+  assert "2/5" in page_ko.locator("#kairo-tut-title").inner_text()
+  page_ko.click("#create-start-btn")
+  page_ko.wait_for_selector(".dashboard-grid")
+  page_ko.wait_for_timeout(150)
+  assert "3/5" in page_ko.locator("#kairo-tut-title").inner_text()
+  page_ko.click(".kairo-tut-btn[data-act='next']")
+  assert "4/5" in page_ko.locator("#kairo-tut-title").inner_text()
+  page_ko.click(".kairo-tut-btn[data-act='next']")
+  page_ko.wait_for_timeout(150)
+  assert "5/5" in page_ko.locator("#kairo-tut-title").inner_text()
+  page_ko.click(".kairo-tut-btn[data-act='next']")
+  assert page_ko.locator("#kairo-tut-backdrop").count() == 0, "Auto tour should finish after step 5"
+  assert not ko_errors and not ko_console, (ko_errors, ko_console)
+  ctx_ko.close()
+  print("E2E_CASE_OK: first_visit_ko_5step_tour")
 
   browser.close()
 print("PLAYWRIGHT_E2E_PASS")

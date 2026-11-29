@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/main.css?v=20261129b" />
+  <link rel="stylesheet" href="styles/main.css?v=20261129c" />
   <!-- HTTP 캐시는 firebase.json hosting.headers 에서 제어 (HTML no-cache). dev용 no-cache meta 제거. -->
 
   <!-- ───────────────────────────────────────────────────────────────
@@ -98,10 +98,21 @@
     <div id="app">
       <header class="topbar">
         <div class="topbar-info" id="topbar-info"></div>
-        <button id="speed-toggle" class="locale-toggle speed-toggle" type="button" hidden></button>
-        <button id="pause-toggle" class="locale-toggle" type="button"></button>
-        <button id="locale-toggle" class="locale-toggle" type="button"></button>
-        <button id="tutorial-help-btn" class="locale-toggle" type="button" aria-label="Guide">?</button>
+        <div class="topbar-hud-gauges" id="topbar-hud-gauges" hidden></div>
+        <div class="topbar-sim-controls" id="topbar-sim-controls" data-tutorial-target="play-speed-controls" hidden>
+          <button id="pause-toggle" class="locale-toggle sim-play-btn" type="button"></button>
+          <div class="sim-speed-group" role="group" aria-label="Simulation speed">
+            <button type="button" class="locale-toggle speed-pill" data-speed-ms="500">1x</button>
+            <button type="button" class="locale-toggle speed-pill" data-speed-ms="250">2x</button>
+            <button type="button" class="locale-toggle speed-pill" data-speed-ms="125">4x</button>
+          </div>
+          <button id="speed-toggle" class="locale-toggle speed-toggle" type="button" hidden></button>
+        </div>
+        <div class="topbar-util-controls">
+          <button id="lang-quick-toggle" class="locale-toggle lang-pill" type="button" aria-label="Toggle language">KR/EN</button>
+          <button id="tutorial-help-btn" class="locale-toggle" type="button" aria-label="Tutorial Guide">?</button>
+          <button id="locale-toggle" class="locale-toggle" type="button" aria-label="Settings"></button>
+        </div>
       </header>
       <main id="view-root"></main>
       <footer class="bottombar">
@@ -110,7 +121,7 @@
       </footer>
     </div>
   </div>
-  <script type="module" src="src/main.js?v=20261129b"></script>
-  <script defer src="src/views/tutorial.js?v=20261129b"></script>
+  <script type="module" src="src/main.js?v=20261129c"></script>
+  <script defer src="src/views/tutorial.js?v=20261129c"></script>
 </body>
 </html>

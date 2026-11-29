@@ -46,11 +46,28 @@ export function toggleLocale() {
   setLocale(getLocale() === "ko" ? "en" : "ko");
 }
 
+function isPortalEmbedBrowser() {
+  if (typeof window === "undefined") return false;
+  try {
+    if (window.self !== window.top) return true;
+  } catch (_) {
+    return true;
+  }
+  const host = (window.location && window.location.hostname) || "";
+  return /gamemonetize|yandex|crazygames|poki/i.test(host);
+}
+
 export function loadLocaleFromStorage() {
   try {
     const v = localStorage.getItem(LOCALE_KEY);
     if (SUPPORTED_LOCALES.includes(v)) {
       state.locale = v;
+    } else if (
+      typeof window !== "undefined"
+      && !isPortalEmbedBrowser()
+      && String(navigator?.language || "").toLowerCase().startsWith("ko")
+    ) {
+      state.locale = "ko";
     } else {
       state.locale = DEFAULT_LOCALE;
     }

@@ -177,7 +177,9 @@ export function renderWeekly(root, route, opts = {}) {
   colLeft.appendChild(renderTraitsPanel(player, isKo));
 
   // Center Column: Wide 512x256 Kairo stadium + ABS Zone HUD + Media Ticker
-  colCenter.appendChild(preservedKairo ?? createKairoStage(player, league, season));
+  const stageEl = preservedKairo ?? createKairoStage(player, league, season);
+  stageEl.dataset.tutorialTarget = "stadium-and-shop";
+  colCenter.appendChild(stageEl);
   colCenter.appendChild(renderAbsHudPanel(state.lastPitchTelemetry, isKo));
   colCenter.appendChild(renderMediaTickerPanel(state.mediaFeed, isKo));
 
@@ -343,8 +345,15 @@ function renderV2QuickActionsBar(player, route, isKo) {
   const shopBtn = document.createElement("button");
   shopBtn.type = "button";
   shopBtn.id = "open-career-shop-btn";
-  shopBtn.textContent = isKo ? "구단 상점 (40종)" : "Career Shop";
-  shopBtn.style.cssText = "font-size:11px; padding:5px 8px;";
+  shopBtn.style.cssText = "font-size:11px; padding:5px 8px; display:inline-flex; align-items:center; gap:5px;";
+  const shopIcon = document.createElement("img");
+  shopIcon.className = "pixel-canvas";
+  shopIcon.width = 16;
+  shopIcon.height = 16;
+  shopIcon.alt = "";
+  shopIcon.src = getIconAsset("shop_custom_gear");
+  shopBtn.appendChild(shopIcon);
+  shopBtn.appendChild(document.createTextNode(isKo ? "구단 상점 (40종)" : "Career Shop"));
   shopBtn.addEventListener("click", () => {
     state.paused = true;
     saveGame();
@@ -1388,34 +1397,103 @@ export function resetWeeklyCarousel() {
 function renderWeeklyCarousel(route, player, league, season) {
   const slides = [
     {
+      key: "train",
+      tabLabel: t("v2.dockTrain"),
+      icon: "drill_batting",
       title: t("weekly.trainingDirectionTitle"),
       render: () => renderTrainingDirectionBody(route),
     },
     {
-      title: t("weekly.seasonStatsTitle"),
-      render: () => renderSeasonBody(player),
-    },
-    {
+      key: "stats",
+      tabLabel: t("v2.dockStats"),
+      icon: "drill_eye_drill",
       title: t("weekly.statsTitle"),
       render: () => renderAttributesBody(player),
     },
     {
+      key: "record",
+      tabLabel: t("v2.dockRecord"),
+      icon: "honor_mvp_trophy",
+      title: t("weekly.seasonStatsTitle"),
+      render: () => renderSeasonBody(player),
+    },
+    {
+      key: "games",
+      tabLabel: t("v2.dockGames"),
+      icon: "drill_fielding",
       title: t("weekly.lastWeekTitle"),
       render: () => renderLastWeekBody(season.weekResults ?? []),
     },
     {
+      key: "rank",
+      tabLabel: t("v2.dockRank"),
+      icon: "honor_ks_trophy",
       title: t("weekly.standingsTitle"),
       render: () => renderStandingsBody(league),
     },
   ];
   if (weeklyCarouselIdx >= slides.length) weeklyCarouselIdx = 0;
-  return renderCarousel(slides, {
-    get: () => weeklyCarouselIdx,
-    set: i => { weeklyCarouselIdx = i; },
+
+  const panel = document.createElement("section");
+  panel.className = "panel kairo-dock-panel";
+  panel.dataset.tutorialTarget = "training-dock";
+  panel.style.padding = "10px";
+
+  const tabBar = document.createElement("div");
+  tabBar.className = "kairo-dock-tabs";
+  tabBar.setAttribute("role", "tablist");
+  tabBar.setAttribute("aria-label", t("weekly.trainingDirectionTitle"));
+
+  const subTitle = document.createElement("div");
+  subTitle.style.cssText = "font-size:12px; font-weight:800; color:var(--accent-2); margin-bottom:8px; border-bottom:2px dashed #d6c39c; padding-bottom:4px;";
+
+  const content = document.createElement("div");
+
+  const buttons = [];
+  slides.forEach((s, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "kairo-dock-tab";
+    btn.setAttribute("role", "tab");
+    btn.dataset.weeklyTab = s.key;
+    btn.setAttribute("aria-selected", String(idx === weeklyCarouselIdx));
+
+    const ico = document.createElement("img");
+    ico.className = "pixel-canvas";
+    ico.width = 18;
+    ico.height = 18;
+    ico.alt = "";
+    ico.src = getIconAsset(s.icon);
+    btn.appendChild(ico);
+
+    const lbl = document.createElement("span");
+    lbl.textContent = s.tabLabel;
+    btn.appendChild(lbl);
+
+    btn.addEventListener("click", () => {
+      weeklyCarouselIdx = idx;
+      update();
+    });
+    tabBar.appendChild(btn);
+    buttons.push(btn);
   });
+
+  function update() {
+    const i = weeklyCarouselIdx;
+    buttons.forEach((b, bi) => b.setAttribute("aria-selected", String(bi === i)));
+    subTitle.textContent = slides[i].title;
+    content.innerHTML = "";
+    content.appendChild(slides[i].render());
+  }
+
+  panel.appendChild(tabBar);
+  panel.appendChild(subTitle);
+  panel.appendChild(content);
+  update();
+  return panel;
 }
 
-// ─── Carousel 헬퍼 ────────────────────────────────────────────────
+// ─── Direct Tabbed Panel 헬퍼 (시즌 결산용) ───────────────────────
 // slides: [{ title, render: () => Element }]
 // idxRef: { get, set } — 외부 보존 (module-level 또는 state)
 function renderCarousel(slides, idxRef) {
@@ -1423,70 +1501,34 @@ function renderCarousel(slides, idxRef) {
   panel.className = "panel";
   panel.style.padding = "12px";
 
-  // 헤더: [‹] 제목 (n/m) [›]
-  const head = document.createElement("div");
-  head.style.display = "flex";
-  head.style.alignItems = "center";
-  head.style.gap = "8px";
-  head.style.marginBottom = "10px";
-
-  const prev = document.createElement("button");
-  prev.textContent = "‹";
-  prev.style.padding = "4px 10px";
-  prev.style.fontSize = "16px";
-  prev.style.fontWeight = "700";
-  prev.style.minWidth = "0";
-  prev.style.lineHeight = "1";
-
-  const title = document.createElement("div");
-  title.style.flex = "1";
-  title.style.textAlign = "center";
-  title.style.fontSize = "14px";
-  title.style.fontWeight = "700";
-  title.style.color = "var(--accent-2)";
-
-  const dot = document.createElement("div");
-  dot.className = "muted small";
-  dot.style.fontSize = "11px";
-  dot.style.minWidth = "32px";
-  dot.style.textAlign = "right";
-
-  const next = document.createElement("button");
-  next.textContent = "›";
-  next.style.padding = "4px 10px";
-  next.style.fontSize = "16px";
-  next.style.fontWeight = "700";
-  next.style.minWidth = "0";
-  next.style.lineHeight = "1";
-
-  head.appendChild(prev);
-  head.appendChild(title);
-  head.appendChild(dot);
-  head.appendChild(next);
-  panel.appendChild(head);
+  const tabRow = document.createElement("div");
+  tabRow.style.cssText = "display:flex; flex-wrap:wrap; gap:4px; margin-bottom:10px;";
 
   const content = document.createElement("div");
-  panel.appendChild(content);
+  const btns = [];
+
+  slides.forEach((s, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = s.title;
+    b.style.cssText = "flex:1 1 auto; padding:5px 7px; font-size:11px; min-width:0;";
+    b.addEventListener("click", () => {
+      idxRef.set(idx);
+      update();
+    });
+    tabRow.appendChild(b);
+    btns.push(b);
+  });
 
   function update() {
     const i = idxRef.get();
-    title.textContent = slides[i].title;
-    dot.textContent = `${i + 1} / ${slides.length}`;
+    btns.forEach((b, bi) => b.classList.toggle("primary", bi === i));
     content.innerHTML = "";
     content.appendChild(slides[i].render());
   }
 
-  prev.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    idxRef.set((idxRef.get() - 1 + slides.length) % slides.length);
-    update();
-  });
-  next.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    idxRef.set((idxRef.get() + 1) % slides.length);
-    update();
-  });
-
+  panel.appendChild(tabRow);
+  panel.appendChild(content);
   update();
   return panel;
 }
@@ -1545,6 +1587,27 @@ function renderSchedulePanel(route) {
     ? t("weekly.autoModeIndicator", { label: t("preset." + state.autoMode + ".label") })
     : "";
   panel.appendChild(autoLine);
+
+  // 일시정지 배너 — 커스텀 생성 직후 등 정지 상태에서 즉시 진행 가능
+  const pausedBanner = document.createElement("div");
+  pausedBanner.className = "kairo-paused-banner";
+  pausedBanner.dataset.tb = "paused-banner";
+  pausedBanner.hidden = !state.paused || !!state.season.finished;
+  const pausedTxt = document.createElement("span");
+  pausedTxt.textContent = t("v2.pausedBanner");
+  const resumeBtn = document.createElement("button");
+  resumeBtn.type = "button";
+  resumeBtn.className = "primary";
+  resumeBtn.style.cssText = "padding:4px 10px; font-size:11px; flex-shrink:0;";
+  resumeBtn.textContent = `▶ ${t("v2.playBtn")}`;
+  resumeBtn.addEventListener("click", () => {
+    state.paused = false;
+    updateSchedulePanel(panel);
+    window.__updateHudChrome?.();
+  });
+  pausedBanner.appendChild(pausedTxt);
+  pausedBanner.appendChild(resumeBtn);
+  panel.appendChild(pausedBanner);
 
   // 요일 스트립 (월~일 7칸) — 날짜 라인 제거하여 카드 높이 절약
   const strip = document.createElement("div");
@@ -1608,6 +1671,11 @@ function updateSchedulePanel(el) {
     autoLine.textContent = state.autoMode
       ? t("weekly.autoModeIndicator", { label: t("preset." + state.autoMode + ".label") })
       : "";
+  }
+
+  const pausedBanner = el.querySelector("[data-tb='paused-banner']");
+  if (pausedBanner) {
+    pausedBanner.hidden = !state.paused || !!state.season.finished;
   }
 
   const tourInline = el.querySelector("[data-tb='tournament-inline']");
@@ -1729,6 +1797,19 @@ function renderHeaderInfo(player, league, season) {
     ));
   }
   panel.appendChild(grid);
+
+  const curStam = Math.max(0, Math.round(player.stamina ?? 0));
+  const maxStam = Math.max(1, Math.round(player.maxStamina ?? 100));
+  const stamPct = Math.min(100, Math.round((curStam / maxStam) * 100));
+  const stamClass = stamPct < 30 ? "bad" : stamPct < 55 ? "warn" : "";
+  const gaugeRow = document.createElement("div");
+  gaugeRow.className = "stat-gauge-row";
+  gaugeRow.innerHTML = `
+    <span class="muted" style="font-size:10px; font-weight:700;">${t("weekly.infoStamina")}</span>
+    <span class="stat-gauge-track"><span class="stat-gauge-fill ${stamClass}" style="width:${stamPct}%"></span></span>
+    <span style="font-size:10px; font-weight:800; font-family:'JetBrains Mono',monospace;">${curStam}/${maxStam}</span>
+  `;
+  panel.appendChild(gaugeRow);
   return panel;
 }
 
@@ -2176,47 +2257,51 @@ function renderAttributesBody(player) {
   return wrap;
 }
 
+const PRESET_ICON_MAP = {
+  slugger: "drill_weight",
+  contact: "drill_batting",
+  speedster: "drill_running",
+  defender: "drill_fielding",
+  batter_balance: "drill_eye_drill",
+  fireballer: "drill_pitching",
+  finesse: "drill_breaking_drill",
+  pitcher_balance: "drill_pitching",
+  two_way: "drill_batting",
+  recovery: "drill_mental",
+};
+
 function renderAutoPanel(route) {
-  // 능력치 카드와 동일하게 — 외곽 컨테이너/안내 텍스트 없이 grid 자체만 panel에 추가됨
-  // 안드로이드 portrait (~360px) 에서는 auto-fit 으로 wrap 되어 4개씩 2줄로, 데스크탑(>~1000px) 에선 8개 한 줄로.
   const grid = document.createElement("div");
-  grid.style.display = "grid";
-  grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(78px, 1fr))";
-  grid.style.gap = "6px";
+  grid.className = "kairo-preset-grid";
 
   for (const key of Object.keys(AUTO_PRESETS)) {
     const active = state.autoMode === key;
-    const card = document.createElement("div");
-    card.style.background = active ? "rgba(255,184,78,0.12)" : "var(--panel)";
-    card.style.border = active ? "1.5px solid var(--accent-2)" : "1px solid var(--border)";
-    card.style.borderRadius = "6px";
-    card.style.padding = "8px 6px";
-    card.style.cursor = "pointer";
-    card.style.transition = "border-color 120ms, background 120ms";
-    card.style.minWidth = "0";
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = active ? "kairo-preset-card is-active" : "kairo-preset-card";
+    card.dataset.presetKey = key;
 
-    const lbl = document.createElement("div");
-    lbl.style.fontWeight = "700";
-    lbl.style.fontSize = "12px";
-    lbl.style.lineHeight = "1.2";
-    lbl.style.color = active ? "var(--accent-2)" : "var(--text)";
+    const head = document.createElement("div");
+    head.className = "kairo-preset-head";
+    const ico = document.createElement("img");
+    ico.className = "pixel-canvas";
+    ico.width = 18;
+    ico.height = 18;
+    ico.alt = "";
+    ico.src = getIconAsset(PRESET_ICON_MAP[key] || "drill_batting");
+    head.appendChild(ico);
+
+    const lbl = document.createElement("span");
     lbl.textContent = t("preset." + key + ".label");
+    head.appendChild(lbl);
+
     const desc = document.createElement("div");
-    desc.className = "muted small";
-    desc.style.marginTop = "4px";
-    desc.style.lineHeight = "1.3";
-    desc.style.fontSize = "10.5px";
+    desc.className = "kairo-preset-desc";
     desc.textContent = t("preset." + key + ".desc");
 
-    card.appendChild(lbl);
+    card.appendChild(head);
     card.appendChild(desc);
 
-    card.addEventListener("mouseenter", () => {
-      if (!active) card.style.borderColor = "var(--accent-2)";
-    });
-    card.addEventListener("mouseleave", () => {
-      if (!active) card.style.borderColor = "var(--border)";
-    });
     card.addEventListener("click", () => {
       state.autoMode = key;
       state.trainSwitchAcked = false;   // 방향 바꾸면 새 방향의 cap 도달 안내 재활성화
@@ -2710,24 +2795,17 @@ function renderSeasonEnd(root, route) {
   summary.textContent = `${s.games} ${t("weekly.statG")} · ${t("weekly.statBa")} ${ba} · ${s.hr} ${t("weekly.statHr")} · ${t("weekly.statEra")} ${era}`
     + (team ? ` · ${t("weekly.teamRecordVal", { w: team.record.w, l: team.record.l })}` : "");
   headerPanel.appendChild(summary);
-  wrap.appendChild(headerPanel);
+  const endGrid = document.createElement("div");
+  endGrid.className = "season-end-grid";
+  const endLeft = document.createElement("div");
+  endLeft.className = "stack";
+  const endRight = document.createElement("div");
+  endRight.className = "stack";
 
-  // 2) 커리어 하이 카드 (별도 패널)
-  const careerPanel = document.createElement("section");
-  careerPanel.className = "panel";
-  careerPanel.style.padding = "10px 12px";
-  const careerTitle = document.createElement("h3");
-  careerTitle.style.margin = "0 0 8px";
-  careerTitle.style.fontSize = "12px";
-  careerTitle.style.color = "var(--accent-2)";
-  careerTitle.style.textTransform = "uppercase";
-  careerTitle.style.letterSpacing = "0.5px";
-  careerTitle.textContent = t("weekly.careerHigh");
-  careerPanel.appendChild(careerTitle);
-  careerPanel.appendChild(renderCareerHighGrid(player));
-  wrap.appendChild(careerPanel);
+  endLeft.appendChild(headerPanel);
+  endLeft.appendChild(careerPanel);
 
-  // 2) Carousel — 시즌 성적 / 시즌 수상 / 통산 기록 / 리그 순위 / 능력치
+  // 2) Tabbed Slides — 시즌 성적 / 시즌 수상 / 통산 기록 / 리그 순위 / 능력치
   const slides = [
     { title: t("weekly.seasonStatsTitle"),   render: () => renderSeasonBody(player) },
     { title: t("weekly.awardsTitle"),        render: () => renderAwardsBody(player, state.season) },
@@ -2736,7 +2814,7 @@ function renderSeasonEnd(root, route) {
     { title: t("weekly.statsTitle"),         render: () => renderAttributesBody(player) },
   ];
   if (seasonEndCarouselIdx >= slides.length) seasonEndCarouselIdx = 0;
-  wrap.appendChild(renderCarousel(slides, {
+  endRight.appendChild(renderCarousel(slides, {
     get: () => seasonEndCarouselIdx,
     set: i => { seasonEndCarouselIdx = i; },
   }));
@@ -2745,9 +2823,9 @@ function renderSeasonEnd(root, route) {
   const isGraduation = (player.stage === "high" && player.grade >= 3)
                      || (player.stage === "univ" && player.grade >= 4);
   if (state.career?.ended) {
-    wrap.appendChild(renderCareerEndedPanel(route));
+    endLeft.appendChild(renderCareerEndedPanel(route));
   } else if (isGraduation) {
-    wrap.appendChild(renderCareerPathPanel(route));
+    endRight.appendChild(renderCareerPathPanel(route));
   } else {
     // "확인" 버튼 → 휴식기 모달. 클라우드 저장 가능하면 위에 ☁️ 버튼도 함께.
     const btnPanel = document.createElement("section");
@@ -2786,11 +2864,6 @@ function renderSeasonEnd(root, route) {
     btn.style.fontWeight = "700";
     btn.addEventListener("pointerdown", e => {
       e.preventDefault();
-      // 휴식기 진입 흐름:
-      //   0) KBO→MLB 도전 (포스팅 7시즌 / 해외FA 9시즌, 실력 충족 시 오퍼). 거절 시 ↓ 기존 흐름.
-      //   1) FA 자격 (계약 만료) 있으면 FA 모달 → 휴식기.
-      //   2) FA 없으면 트레이드 굴림 (8% 확률). 제안 시 트레이드 모달 → 휴식기.
-      //   3) 둘 다 없으면 바로 휴식기.
       const continueOffseason = () => {
         const fa = checkFreeAgency(state.player);
         if (fa) {
@@ -2799,7 +2872,6 @@ function renderSeasonEnd(root, route) {
         }
         const trade = maybeTradeOffer(state.player);
         if (trade) {
-          // 명성 임계 미만이면 선수 동의권 없음 — 구단이 일방 트레이드(자동 이적), 모달 생략.
           if ((state.player.fame ?? 0) < TRADE_CONSENT_FAME) {
             applyTradeAccept(state.player, trade.fromTeam);
             pushToast(t("trade.autoResult", { team: trade.fromTeam }), "info");
@@ -2833,9 +2905,12 @@ function renderSeasonEnd(root, route) {
     });
     btnPanel.appendChild(retireBtn);
 
-    wrap.appendChild(btnPanel);
+    endRight.appendChild(btnPanel);
   }
 
+  endGrid.appendChild(endLeft);
+  endGrid.appendChild(endRight);
+  wrap.appendChild(endGrid);
   root.appendChild(wrap);
 }
 

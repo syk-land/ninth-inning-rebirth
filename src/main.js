@@ -15,8 +15,10 @@ import { loadSettings } from "./systems/settings.js";
 import { initFirebase } from "./cloud/firebase.js";
 import { initAuth } from "./cloud/auth.js";
 import {
-  t, loadLocaleFromStorage, getLocale,
+  t, loadLocaleFromStorage, getLocale, toggleLocale,
 } from "./i18n/index.js";
+import { hasClubEmblemAsset, getClubEmblemAsset } from "./assets/manifest.js";
+import { isMlbCurrencyStage } from "./systems/economy.js";
 import { openSettingsModal } from "./views/settingsModal.js";
 import { initAudioUnlock, playBgm, stopBgm, sfx } from "./assets/audio.js";
 import { preloadImages } from "./assets/images.js";
@@ -60,28 +62,45 @@ function updateChrome() {
     toggle.textContent = "⚙";
     toggle.setAttribute("aria-label", t("settingsModal.title"));
   }
+  const langQuick = document.getElementById("lang-quick-toggle");
+  if (langQuick) {
+    langQuick.textContent = getLocale() === "ko" ? "한/EN" : "EN/한";
+    langQuick.setAttribute("aria-label", t("settingsModal.language"));
+  }
   const gameActive = state.view === "weekly" && !!state.season && !!state.player;
+  const simControls = document.getElementById("topbar-sim-controls");
+  if (simControls) simControls.hidden = !gameActive;
   const speedToggle = document.getElementById("speed-toggle");
   if (speedToggle) {
-    speedToggle.hidden = !gameActive;
+    speedToggle.hidden = true;
     speedToggle.disabled = !gameActive;
     speedToggle.textContent = currentSpeedLabel();
     speedToggle.setAttribute("aria-label", `${t("nav.speedAria")}: ${currentSpeedLabel()}`);
   }
+  const curMs = state.tickSpeed ?? 500;
+  for (const spBtn of document.querySelectorAll("[data-speed-ms]")) {
+    const active = Number(spBtn.dataset.speedMs) === curMs;
+    spBtn.classList.toggle("active", active);
+    spBtn.setAttribute("aria-pressed", String(active));
+    spBtn.disabled = !gameActive;
+  }
   const pauseToggle = document.getElementById("pause-toggle");
   if (pauseToggle) {
     pauseToggle.disabled = !gameActive;
-    pauseToggle.style.opacity = gameActive ? "1" : "0.4";
-    pauseToggle.textContent = state.paused ? "▶" : "⏸";
+    pauseToggle.style.opacity = gameActive ? "1" : "0.45";
+    pauseToggle.textContent = state.paused ? `▶ ${t("v2.playBtn")}` : `⏸ ${t("v2.pauseBtn")}`;
+    pauseToggle.classList.toggle("is-paused-pulse", gameActive && !!state.paused);
     pauseToggle.setAttribute("aria-label", state.paused ? t("weekly.btnPlay") : t("weekly.btnPause"));
   }
   document.title = t("app.title");
   // 현재 locale 을 <html lang> 에 반영 (접근성/SEO — 한·영 병행 게임).
   document.documentElement.lang = getLocale();
+  syncLandscapePromptVisibility();
 }
 
 function updateTopbar() {
   const el = document.getElementById("topbar-info");
+  const gaugesEl = document.getElementById("topbar-hud-gauges");
   if (!el) return;
   if (state.player) {
     const p = state.player;
@@ -94,14 +113,54 @@ function updateTopbar() {
     } else {
       level = t("stageShort." + p.stage);
     }
-    el.innerHTML = t("nav.topbarFormat", {
+    const clubKey = p.clubId || p.favoriteClubId;
+    const emblemHtml = clubKey && hasClubEmblemAsset(clubKey)
+      ? `<img class="pixel-canvas topbar-club-icon" src="${escapeHtml(getClubEmblemAsset(clubKey))}" width="18" height="18" alt="" />`
+      : "";
+    el.innerHTML = `${emblemHtml}<span class="topbar-info-text">${t("nav.topbarFormat", {
       name: `<strong>${escapeHtml(p.name)}</strong>`,
       team: escapeHtml(p.teamName ?? t("nav.teamPlaceholder")),
-      level,
+      level: escapeHtml(level),
       age: p.age,
-    });
+    })}</span>`;
+
+    if (gaugesEl) {
+      const showGauges = state.view === "weekly" && !!state.season;
+      gaugesEl.hidden = !showGauges;
+      if (showGauges) {
+        const curStam = Math.max(0, Math.round(p.stamina ?? 0));
+        const maxStam = Math.max(1, Math.round(p.maxStamina ?? 100));
+        const stamPct = Math.min(100, Math.round((curStam / maxStam) * 100));
+        const stamTone = stamPct < 30 ? "bad" : stamPct < 55 ? "warn" : "good";
+        const cond = Math.round(p.condition ?? 50);
+        const condTone = cond > 70 ? "good" : cond < 30 ? "bad" : "mid";
+        const isKo = getLocale() === "ko";
+        const unit = isMlbCurrencyStage(p.stage)
+          ? (isKo ? "만$" : "0K$")
+          : (isKo ? "만원" : "0KW");
+        const bal = Math.round(p.money ?? 0).toLocaleString();
+        const yr = state.gameDate?.year ?? 1;
+        const wk = (state.season?.weekIndex ?? 0) + 1;
+        gaugesEl.innerHTML = `
+          <span class="hud-chip hud-week">${isKo ? `${yr}년차 ${wk}주` : `Y${yr} W${wk}`}</span>
+          <span class="hud-chip hud-stam" title="${escapeHtml(t("weekly.infoStamina"))}">
+            <span class="hud-lbl">${isKo ? "체력" : "STA"}</span>
+            <span class="hud-bar-track"><span class="hud-bar-fill tone-${stamTone}" style="width:${stamPct}%"></span></span>
+            <span class="hud-val">${curStam}</span>
+          </span>
+          <span class="hud-chip hud-cond tone-${condTone}" title="${escapeHtml(t("weekly.infoCondition"))}">${isKo ? "컨디션" : "CND"} ${cond}</span>
+          <span class="hud-chip hud-money">${bal}${escapeHtml(unit)}</span>
+        `;
+      } else {
+        gaugesEl.innerHTML = "";
+      }
+    }
   } else {
-    el.innerHTML = "";
+    el.innerHTML = `<span class="topbar-brand-title">${escapeHtml(t("app.logo"))}</span>`;
+    if (gaugesEl) {
+      gaugesEl.hidden = true;
+      gaugesEl.innerHTML = "";
+    }
   }
 }
 
@@ -151,6 +210,9 @@ export function route(name, opts = {}) {
     // 스크롤은 #view-root 에서 일어나므로 그 컨테이너를 리셋.
     getRoot().scrollTo({ top: 0, behavior: "instant" });
   }
+  if (!opts.fromTick && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("nir:route", { detail: { view: name, opts } }));
+  }
 }
 
 // 실시간 진행 루프 (visibilitychange 및 광고 재생 시 자동 일시 중단하여 백그라운드 점프/CPU 낭비 방지)
@@ -189,7 +251,7 @@ function runTick() {
     scheduleTick();
     return;
   }
-  if (state.paused) {
+  if (state.paused || window.__tutorialActive) {
     scheduleTick();
     return;
   }
@@ -229,14 +291,95 @@ function setSimulationSpeed(ms) {
 
 function wireSpeedButton() {
   const btn = document.getElementById("speed-toggle");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      const idx = SPEED_PRESETS.findIndex(s => s.ms === (state.tickSpeed ?? 500));
+      const next = SPEED_PRESETS[(idx + 1) % SPEED_PRESETS.length];
+      sfx("speed");
+      setSimulationSpeed(next.ms);
+    });
+  }
+  for (const pill of document.querySelectorAll("[data-speed-ms]")) {
+    pill.addEventListener("click", () => {
+      if (pill.disabled) return;
+      const ms = Number(pill.dataset.speedMs);
+      if (!Number.isFinite(ms)) return;
+      sfx("speed");
+      setSimulationSpeed(ms);
+    });
+  }
+}
+
+function wireQuickLocaleButton() {
+  const btn = document.getElementById("lang-quick-toggle");
   if (!btn) return;
   btn.addEventListener("click", () => {
-    if (btn.disabled) return;
-    const idx = SPEED_PRESETS.findIndex(s => s.ms === (state.tickSpeed ?? 500));
-    const next = SPEED_PRESETS[(idx + 1) % SPEED_PRESETS.length];
-    sfx("speed");
-    setSimulationSpeed(next.ms);
+    toggleLocale();
+    updateChrome();
+    updateTopbar();
+    updateFooter();
+    route(state.view ?? "start");
   });
+}
+
+function syncLandscapePromptVisibility() {
+  const banner = document.getElementById("landscape-prompt-banner");
+  if (!banner) return;
+  let ack = false;
+  try { ack = sessionStorage.getItem("nir_portrait_ack") === "1"; } catch (_) {}
+  const isPortraitPhone = window.innerHeight > window.innerWidth && window.innerWidth < 640;
+  banner.hidden = !isPortraitPhone || ack;
+  if (!banner.hidden) {
+    const titleEl = banner.querySelector(".landscape-prompt-title");
+    const descEl = banner.querySelector(".landscape-prompt-desc");
+    const fsBtn = banner.querySelector("#try-landscape-fullscreen-btn");
+    const contBtn = banner.querySelector("#dismiss-landscape-prompt");
+    if (titleEl) titleEl.textContent = t("v2.rotateTitle");
+    if (descEl) descEl.textContent = t("v2.rotateDesc");
+    if (fsBtn) fsBtn.textContent = t("v2.rotateFullscreen");
+    if (contBtn) contBtn.textContent = t("v2.rotateContinue");
+  }
+}
+
+function setupLandscapePrompt() {
+  if (document.getElementById("landscape-prompt-banner")) return;
+  const banner = document.createElement("aside");
+  banner.id = "landscape-prompt-banner";
+  banner.className = "landscape-prompt-banner";
+  banner.setAttribute("role", "region");
+  banner.setAttribute("aria-label", t("v2.rotateTitle"));
+  banner.hidden = true;
+  banner.innerHTML = `
+    <div class="landscape-prompt-card">
+      <div class="landscape-prompt-badge">16:9</div>
+      <div class="landscape-prompt-copy">
+        <div class="landscape-prompt-title"></div>
+        <div class="landscape-prompt-desc"></div>
+      </div>
+      <div class="landscape-prompt-actions">
+        <button type="button" id="try-landscape-fullscreen-btn" class="primary"></button>
+        <button type="button" id="dismiss-landscape-prompt"></button>
+      </div>
+    </div>
+  `;
+  const app = document.getElementById("app") || document.body;
+  app.prepend(banner);
+
+  banner.querySelector("#try-landscape-fullscreen-btn")?.addEventListener("click", async () => {
+    try {
+      await document.documentElement.requestFullscreen?.();
+      await screen.orientation?.lock?.("landscape")?.catch?.(() => {});
+    } catch (_) {}
+    syncLandscapePromptVisibility();
+  });
+  banner.querySelector("#dismiss-landscape-prompt")?.addEventListener("click", () => {
+    try { sessionStorage.setItem("nir_portrait_ack", "1"); } catch (_) {}
+    banner.hidden = true;
+  });
+  window.addEventListener("resize", syncLandscapePromptVisibility, { passive: true });
+  window.addEventListener("orientationchange", syncLandscapePromptVisibility, { passive: true });
+  syncLandscapePromptVisibility();
 }
 
 function wirePauseButton() {
@@ -246,6 +389,8 @@ function wirePauseButton() {
     if (btn.disabled) return;
     state.paused = !state.paused;
     updateChrome();
+    const sched = document.querySelector("[data-keep='schedule'] [data-tb='paused-banner']");
+    if (sched) sched.hidden = !state.paused || !!state.season?.finished;
   });
 }
 
@@ -404,6 +549,8 @@ async function init() {
   }
   updateChrome();
   wireSettingsButton();
+  wireQuickLocaleButton();
+  setupLandscapePrompt();
   wireSpeedButton();
   wirePauseButton();
   wireKeyboardShortcuts();
@@ -456,3 +603,8 @@ document.addEventListener("DOMContentLoaded", init);
 // 디버그용 노출
 window.__gameState = state;
 window.__route = route;
+window.__updateHudChrome = () => {
+  updateChrome();
+  updateTopbar();
+};
+window.__setSimulationSpeed = setSimulationSpeed;

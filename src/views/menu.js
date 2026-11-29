@@ -204,6 +204,7 @@ function renderStartButtons(route) {
       if (loadGame()) { resetWeeklyCarousel(); route("weekly"); }
       else alert(t("cloud.loadFailed"));   // 세이브 손상 등으로 로드 실패 시 안내
     });
+    cont.dataset.tutorialTarget = "start-quick";
     cont.style.cssText = "width:100%; padding:13px; font-size:16px; font-weight:700; margin-bottom:8px;";
     startPanel.appendChild(cont);
     const localTs = getLocalSavedAt();
@@ -215,6 +216,8 @@ function renderStartButtons(route) {
       startPanel.appendChild(when);
     }
     const fresh = button(t("menu.newGameBtn"), "", () => { sfx("click"); route("menu"); });
+    fresh.id = "custom-create-btn";
+    fresh.dataset.tutorialTarget = "start-create";
     fresh.style.cssText = "width:100%; padding:10px; font-size:13px;";
     startPanel.appendChild(fresh);
   } else {
@@ -245,11 +248,13 @@ function renderStartButtons(route) {
       saveGame();
       route("weekly");
     });
+    quickBtn.dataset.tutorialTarget = "start-quick";
     quickBtn.style.cssText = "width:100%; padding:13px; font-size:16px; font-weight:700; margin-bottom:8px;";
     startPanel.appendChild(quickBtn);
 
     const customBtn = button(t("menu.customCreateBtn"), "", () => { sfx("click"); route("menu"); });
     customBtn.id = "custom-create-btn";
+    customBtn.dataset.tutorialTarget = "start-create";
     customBtn.style.cssText = "width:100%; padding:10px; font-size:13px;";
     startPanel.appendChild(customBtn);
   }
@@ -762,18 +767,22 @@ function renderCreatePanel(route) {
   grid.className = "create-grid-desktop";
 
   const formCol = document.createElement("div");
-  formCol.className = "stack";
+  formCol.className = "stack create-form-col";
   formCol.style.gap = "8px";
 
-  formCol.appendChild(renderNameField());
+  const topPair = document.createElement("div");
+  topPair.className = "create-top-pair";
+  topPair.appendChild(renderNameField());
+  topPair.appendChild(renderHandField());
+  formCol.appendChild(topPair);
+
   formCol.appendChild(renderDreamClubSelector());
   formCol.appendChild(renderCustomRow());
   formCol.appendChild(renderFaceGallery());
-  formCol.appendChild(renderHandField());
   formCol.appendChild(renderTalentField());
 
   const previewCol = document.createElement("div");
-  previewCol.className = "stack";
+  previewCol.className = "stack create-preview-col";
   previewCol.style.gap = "8px";
 
   const previewWrap = document.createElement("div");
@@ -820,6 +829,7 @@ function renderCreatePanel(route) {
     route("weekly");
   });
   startBtn.id = "create-start-btn";
+  startBtn.dataset.tutorialTarget = "create-start";
   startBtn.style.width = "100%";
   startBtn.style.padding = "11px";
   startBtn.style.fontSize = "15px";
@@ -833,6 +843,7 @@ function renderCreatePanel(route) {
 
 function renderDreamClubSelector() {
   const wrap = document.createElement("div");
+  wrap.dataset.tutorialTarget = "dream-club-grid";
   const isKo = getLocale() === "ko";
   wrap.appendChild(label(isKo ? "드림 구단 (1라운드 1차 희망팀)" : "Dream KBO Club (Draft Priority)"));
   const clubs = getKboFanClubs();
