@@ -224,6 +224,7 @@ html, body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: #141c24;
 }
 .start-bg {
   position: absolute;

@@ -3,11 +3,11 @@
 // i18n: 사용자 표시 문자열은 모두 t() 호출.
 // 캐릭터 이름은 사용자 입력 그대로 저장 (locale 토글해도 변경되지 않음).
 
-import { state, hasSave, loadGame, deleteSave, saveGame, resetState, resetAllData, getLocalSavedAt, pushToast } from "../state.js";
+import { state, hasSave, loadGame, deleteSave, saveGame, resetState, getLocalSavedAt, pushToast } from "../state.js";
 import { createPlayer, TALENTS } from "../systems/player.js";
 import { startHighSchoolCareer } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
-import { saveToCloud, loadFromCloud, getCloudSaveMeta, deleteFromCloud } from "../cloud/cloudSave.js";
+import { saveToCloud, loadFromCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud } from "../cloud/auth.js";
 import { createGameDate } from "../systems/tick.js";
 import { t, getLocale } from "../i18n/index.js";
@@ -177,7 +177,6 @@ function buildStartMenu(root, route) {
     cloudStrip.appendChild(renderCloudPanel(route));
     heroCol.appendChild(cloudStrip);
   }
-  heroCol.appendChild(renderResetPanel(route));
   screen.appendChild(heroCol);
 
   // 4) 우측(가로) / 하단(세로): 핵심 게임 시작 메뉴
@@ -484,40 +483,6 @@ function renderCloudPanel(route) {
   return panel;
 }
 
-// 전체 데이터 초기화 — 세이브/회귀/설정 전부 삭제 (locale 유지).
-// 로그인 상태면 클라우드 문서도 삭제. 되돌릴 수 없으므로 danger confirm 모달 경유.
-function renderResetPanel(route) {
-  // 한 화면 절약 — 별도 패널/설명 없이 컴팩트한 텍스트 버튼만 (확인 모달에 설명 포함).
-  const wrap = document.createElement("div");
-  wrap.style.cssText = "text-align:center; margin-top:2px;";
-
-  const btn = button(t("menu.resetAll"), "", () => {
-    const cloudIncluded = isSignedIn();
-    showConfirmModal({
-      title: t("menu.resetAll"),
-      message: cloudIncluded ? t("menu.confirmResetAllCloud") : t("menu.confirmResetAll"),
-      confirmLabel: t("menu.resetAll"),
-      cancelLabel: t("common.cancel"),
-      danger: true,
-      onConfirm: async () => {
-        // 클라우드 문서 먼저 삭제 시도 — 실패해도 로컬 초기화는 진행.
-        if (cloudIncluded) {
-          const r = await deleteFromCloud();
-          if (!r.ok && r.reason !== "not_found") {
-            console.warn("[reset] cloud delete failed:", r.reason);
-          }
-        }
-        resetAllData();
-        location.reload();
-      },
-    });
-  });
-  btn.style.cssText = "background:none; border:none; color:var(--muted); font-size:11px; text-decoration:underline; opacity:0.7; padding:2px;";
-  wrap.appendChild(btn);
-
-  return wrap;
-}
-
 function renderShopEntryPanel(route) {
   const panel = document.createElement("section");
   panel.className = "panel";
@@ -704,7 +669,7 @@ function renderLoadModal(route) {
 
 // 재사용 가능한 confirm 모달 — body 에 직접 append (다른 모달 위에 겹쳐 노출).
 // 확인 클릭 시 onConfirm 실행 후 자기 자신만 제거 (배경 모달은 유지).
-function showConfirmModal({ title, message, confirmLabel, cancelLabel, danger, onConfirm }) {
+export function showConfirmModal({ title, message, confirmLabel, cancelLabel, danger, onConfirm }) {
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
 
@@ -922,11 +887,11 @@ function renderCustomRow() {
   const numInput = document.createElement("input");
   numInput.type = "number";
   numInput.min = "0";
-  numInput.max = "99";
+  numInput.max = "129";
   numInput.value = String(draft.jerseyNumber);
   numInput.style.width = "100%";
   numInput.addEventListener("input", (e) => {
-    const v = Math.max(0, Math.min(99, parseInt(e.target.value || "7", 10) || 0));
+    const v = Math.max(0, Math.min(129, parseInt(e.target.value || "7", 10) || 0));
     draft.jerseyNumber = v;
     refreshPreview();
   });

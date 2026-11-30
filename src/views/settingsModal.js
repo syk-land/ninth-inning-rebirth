@@ -4,11 +4,14 @@
 // 어디서든 호출 가능: openSettingsModal(route). closeSettingsModal() 로 닫음.
 // 모달 외부 클릭 또는 X 버튼으로도 닫힘.
 
-import { state, saveGame } from "../state.js";
+import { state, saveGame, resetAllData } from "../state.js";
 import { t, toggleLocale, localeToggleLabel, getLocale } from "../i18n/index.js";
 import { syncStateLocaleNames } from "../data/teams.js";
 import { setSetting, getSetting } from "../systems/settings.js";
 import { applyAudioSettings, sfx } from "../assets/audio.js";
+import { isSignedIn } from "../cloud/auth.js";
+import { deleteFromCloud } from "../cloud/cloudSave.js";
+import { showConfirmModal } from "./menu.js";
 
 const SPEEDS = [
   { label: "0.5x", ms: 1000 },
@@ -217,6 +220,41 @@ export function openSettingsModal(route) {
   });
   tutSection.appendChild(tutBtn);
   dialog.appendChild(tutSection);
+
+  // 4) 데이터 전체 초기화 (타이틀 전면 버튼에서 설정 모달 내부로 일원화)
+  const resetSection = document.createElement("section");
+  resetSection.style.marginTop = "14px";
+  resetSection.style.paddingTop = "12px";
+  resetSection.style.borderTop = "1px dashed var(--border)";
+
+  const resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.id = "settings-reset-all-btn";
+  resetBtn.className = "danger";
+  resetBtn.textContent = t("menu.resetAll");
+  resetBtn.style.cssText = "width:100%; padding:10px; font-size:12.5px; font-weight:700;";
+  resetBtn.addEventListener("click", () => {
+    const cloudIncluded = isSignedIn();
+    showConfirmModal({
+      title: t("menu.resetAll"),
+      message: cloudIncluded ? t("menu.confirmResetAllCloud") : t("menu.confirmResetAll"),
+      confirmLabel: t("menu.resetAll"),
+      cancelLabel: t("common.cancel"),
+      danger: true,
+      onConfirm: async () => {
+        if (cloudIncluded) {
+          const r = await deleteFromCloud();
+          if (!r.ok && r.reason !== "not_found") {
+            console.warn("[reset] cloud delete failed:", r.reason);
+          }
+        }
+        resetAllData();
+        location.reload();
+      },
+    });
+  });
+  resetSection.appendChild(resetBtn);
+  dialog.appendChild(resetSection);
 
   backdrop.appendChild(dialog);
 

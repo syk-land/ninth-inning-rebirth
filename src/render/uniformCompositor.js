@@ -121,6 +121,22 @@ export function renderClubEmblemCanvas({ club = null, palette = null, size = 64,
   return canvas;
 }
 
+function colorLuminance(hexColor) {
+  const s = String(hexColor || "").trim().replace(/^#/, "");
+  let r = 30, g = 41, b = 59;
+  if (s.length === 3) {
+    r = parseInt(s[0] + s[0], 16);
+    g = parseInt(s[1] + s[1], 16);
+    b = parseInt(s[2] + s[2], 16);
+  } else if (s.length >= 6) {
+    r = parseInt(s.slice(0, 2), 16);
+    g = parseInt(s.slice(2, 4), 16);
+    b = parseInt(s.slice(4, 6), 16);
+  }
+  if ([r, g, b].some(Number.isNaN)) return 50;
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
 function isDrawableImage(img) {
   if (!img) return false;
   if (img.naturalWidth === undefined) return true;
@@ -276,9 +292,13 @@ export function compositePlayerSpriteCanvas({
   }
   layersDrawn.push("club_trim_belt_socks");
 
-  // Layer 4: Pixel jersey number (developmental 100..129 uses horizontal compression; centered on torso mask)
-  const numFill = isHome ? (pal.numberFill || "#F8FAFC") : pal.primary;
-  const numStroke = pal.numberStroke || "#09090B";
+  // Layer 4: Pixel jersey number (luminance-guarded contrast on dark/light jerseys; centered on torso mask)
+  const effectiveJerseyBg = (hasBaseImg && hasMaskImg) ? accentColor : jerseyColor;
+  const isDarkJersey = colorLuminance(effectiveJerseyBg) < 145;
+  const numFill = isDarkJersey
+    ? "#F8FAFC"
+    : (pal.primary && colorLuminance(pal.primary) < 145 ? pal.primary : "#0F172A");
+  const numStroke = isDarkJersey ? "#09090B" : "#F8FAFC";
   const effectiveNumScale = hasBaseImg ? (isDevThreeDigit ? 0.65 : 0.78) : numberScale;
   const numCenterX = hasBaseImg ? 130 : (pose === "closeup_chest" ? 132 : 128);
   const numTopY = hasBaseImg ? 134 : (pose === "closeup_chest" ? 148 : 134);
