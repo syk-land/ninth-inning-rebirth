@@ -1371,9 +1371,9 @@ canvas, img, svg {
 }
 
 /* ==========================================================================
-   True Landscape Layout: Desktop (>= 900px) AND Mobile Landscape (>= 480px)
+   True Landscape Layout: Landscape Viewports (>= 480px)
    ========================================================================== */
-@media (min-width: 900px), ((orientation: landscape) and (min-width: 480px)) {
+@media (orientation: landscape) and (min-width: 480px) {
   #app {
     max-width: 1360px;
   }
@@ -1420,7 +1420,7 @@ canvas, img, svg {
     background: linear-gradient(180deg, rgba(10, 20, 14, 0.06) 0%, rgba(10, 20, 14, 0.24) 100%);
   }
   .start-bg img {
-    object-position: center 68%;
+    object-position: center 22%;
   }
   .start-title {
     text-align: left;
@@ -1622,9 +1622,10 @@ dialog.nir-modal::backdrop {
   border: 1px solid var(--border);
   background: var(--panel-2);
 }
-.trait-pill.grade-blue { background: #dbeafe; border: 1.5px solid #1d4ed8; color: #1e3a8a; }
-.trait-pill.grade-gold { background: #fef3c7; border: 1.5px solid #b45309; color: #78350f; }
-.trait-pill.grade-red  { background: #fee2e2; border: 1.5px solid #b91c1c; color: #7f1d1d; }
+.trait-pill.grade-blue   { background: #dbeafe; border: 1.5px solid #1d4ed8; color: #1e3a8a; }
+.trait-pill.grade-purple { background: #f3e8ff; border: 1.5px solid #7e22ce; color: #581c87; }
+.trait-pill.grade-gold   { background: #fef3c7; border: 1.5px solid #b45309; color: #78350f; }
+.trait-pill.grade-red    { background: #fee2e2; border: 1.5px solid #b91c1c; color: #7f1d1d; }
 
 /* ABS Zone HUD & Media Ticker */
 .abs-hud-card {
@@ -1776,6 +1777,29 @@ dialog.nir-modal::backdrop {
   }
   .start-cloud-strip .muted.small {
     display: none;
+  }
+  .start-bg img {
+    object-position: center 18%;
+  }
+  .modal-backdrop {
+    padding: 6px 12px;
+  }
+  .modal-dialog {
+    max-height: calc(100dvh - 14px);
+    padding: 12px 14px;
+  }
+  .modal-dialog section {
+    margin-bottom: 10px !important;
+  }
+  dialog.nir-modal[open] {
+    max-height: calc(100dvh - 14px);
+    padding: 10px 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #clutch-live-stage .pov-stage {
+    height: 158px !important;
+    max-width: 282px !important;
   }
   .start-actions {
     gap: 4px;
@@ -2405,7 +2429,7 @@ dialog.nir-modal::backdrop {
   }
 }
 
-@media (min-width: 900px), ((orientation: landscape) and (min-width: 480px)) {
+@media (orientation: landscape) and (min-width: 480px) {
   .minigame-lobby {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.9fr);

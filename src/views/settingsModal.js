@@ -5,7 +5,8 @@
 // 모달 외부 클릭 또는 X 버튼으로도 닫힘.
 
 import { state, saveGame } from "../state.js";
-import { t, toggleLocale, localeToggleLabel } from "../i18n/index.js";
+import { t, toggleLocale, localeToggleLabel, getLocale } from "../i18n/index.js";
+import { syncStateLocaleNames } from "../data/teams.js";
 import { setSetting, getSetting } from "../systems/settings.js";
 import { applyAudioSettings, sfx } from "../assets/audio.js";
 
@@ -56,7 +57,7 @@ export function openSettingsModal(route) {
   gameTitle.textContent = t("settingsModal.speed");
   gameSection.appendChild(gameTitle);
 
-  // 배속 4종
+  // 배속 4종 (시작 화면/주간 화면 모두 설정 가능하며 settings.js 에 영속화)
   const speedWrap = document.createElement("div");
   speedWrap.style.cssText = "display:grid; grid-template-columns:repeat(4,1fr); gap:4px;";
   for (const sp of SPEEDS) {
@@ -64,13 +65,11 @@ export function openSettingsModal(route) {
     b.type = "button";
     b.textContent = sp.label;
     b.style.cssText = "padding:10px 0; font-size:12px; font-weight:700; min-width:0;";
-    if (state.tickSpeed === sp.ms) b.classList.add("primary");
-    b.disabled = !gameActive;
-    if (!gameActive) b.style.opacity = "0.5";
+    if ((getSetting("tickSpeed") ?? state.tickSpeed) === sp.ms) b.classList.add("primary");
     b.addEventListener("click", () => {
-      if (!gameActive) return;
       state.tickSpeed = sp.ms;
-      saveGame();
+      setSetting("tickSpeed", sp.ms);
+      if (gameActive) saveGame();
       for (const x of speedWrap.children) x.classList.remove("primary");
       b.classList.add("primary");
       const speedBtn = document.getElementById("speed-toggle");
@@ -84,14 +83,6 @@ export function openSettingsModal(route) {
     speedWrap.appendChild(b);
   }
   gameSection.appendChild(speedWrap);
-
-  if (!gameActive) {
-    const hint = document.createElement("div");
-    hint.className = "muted small";
-    hint.style.cssText = "font-size:10.5px; margin-top:6px; line-height:1.4;";
-    hint.textContent = t("settingsModal.gameInactiveHint");
-    gameSection.appendChild(hint);
-  }
 
   dialog.appendChild(gameSection);
 
@@ -197,6 +188,7 @@ export function openSettingsModal(route) {
   langBtn.style.cssText = "width:100%; padding:12px; font-size:14px;";
   langBtn.addEventListener("click", () => {
     toggleLocale();
+    syncStateLocaleNames(state, getLocale());
     // 현재 뷰 재렌더 + chrome 갱신. 모달은 닫음.
     closeSettingsModal();
     route(state.view ?? "menu");

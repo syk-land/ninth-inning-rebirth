@@ -42,8 +42,8 @@ export function createSeason(stage) {
 // renderLastWeekBody 가 사용하는 필드: team.name/isPlayerTeam, score, mainPlayer.{roles,batterBox,pitcherBox,events,lineupSlot}.
 function slimGameResult(r) {
   return {
-    home: { team: { name: r.home?.team?.name, isPlayerTeam: !!r.home?.team?.isPlayerTeam }, score: r.home?.score ?? 0 },
-    away: { team: { name: r.away?.team?.name, isPlayerTeam: !!r.away?.team?.isPlayerTeam }, score: r.away?.score ?? 0 },
+    home: { team: { clubId: r.home?.team?.clubId ?? null, name: r.home?.team?.name, isPlayerTeam: !!r.home?.team?.isPlayerTeam }, score: r.home?.score ?? 0 },
+    away: { team: { clubId: r.away?.team?.clubId ?? null, name: r.away?.team?.name, isPlayerTeam: !!r.away?.team?.isPlayerTeam }, score: r.away?.score ?? 0 },
     mainPlayer: r.mainPlayer ? {
       roles: r.mainPlayer.roles,
       batterBox: r.mainPlayer.batterBox,
@@ -135,7 +135,7 @@ export function endWeek() {
             const isRevengeWin = (enc.mainRole === "batter" && (enc.outcomeType === "HR" || enc.outcomeType === "2B"))
               || (enc.mainRole === "pitcher" && enc.outcomeType === "K");
             if (isRevengeWin && isCrossRunNemesisEntry(meta.nemesisLedger?.[enc.rivalId], meta)) {
-              const av = resolveNemesisAvenged({ meta, rivalId: enc.rivalId });
+              const av = resolveNemesisAvenged({ meta, rivalId: enc.rivalId, applyToMeta: false });
               if (av.bonusRebirthPts > 0) {
                 addBalance(av.bonusRebirthPts);
                 metaDirty = true;
@@ -366,8 +366,11 @@ export function advanceToNextSeason() {
     kRate: (ss.pa ?? 0) > 0 ? (ss.k ?? 0) / ss.pa : 0.2,
     walkRate: (ss.pa ?? 0) > 0 ? (ss.bb ?? 0) / ss.pa : 0.08,
   });
+  let faSeasonsAdded = 0;
   if (!servedMidSeasonMilitary && player.stage === "pro1") {
-    updateFaRegistrationDays(player, Math.min(160, (ss.games ?? 0) * 6), 0, 0);
+    const beforeQ = Number(player.kboQualifiedSeasons ?? 0);
+    const faRes = updateFaRegistrationDays(player, Math.min(160, (ss.games ?? 0) * 6), 0, 0);
+    faSeasonsAdded = Math.max(0, (faRes?.kboQualifiedSeasons ?? beforeQ) - beforeQ);
   }
   // 리셋
   player.seasonStats = emptyStatsLike(player.seasonStats);
@@ -382,12 +385,17 @@ export function advanceToNextSeason() {
   if (!servedMidSeasonMilitary) {
     ageUp(player);
   }
-  // 계약 연차 감소 (프로/MLB 단계만). 단, 이번 휴식기에 FA 로 막 재계약했으면(_faJustResolved) 깎지 않음
-  // (재계약 4년이 같은 휴식기에 3년으로 줄던 버그 방지). 다음 시즌부터 정상 감소.
+  // 계약 연차 감소 (프로/MLB 단계만). 상무 복무 중 및 미등록 KBO 보류 연수는 동결.
   if (player._faJustResolved) {
     delete player._faJustResolved;
-  } else if (player.contract && player.contract.yearsLeft > 0) {
-    player.contract.yearsLeft -= 1;
+  } else if (player.stage !== "sangmu" && player.contract && player.contract.yearsLeft > 0) {
+    if (player.contract.isRookieReserve && !player.isFaSigned) {
+      if (player.stage === "pro1" && faSeasonsAdded > 0) {
+        player.contract.yearsLeft = Math.max(1, player.contract.yearsLeft - faSeasonsAdded);
+      }
+    } else {
+      player.contract.yearsLeft -= 1;
+    }
   }
   maybeShowSeasonAd(player.careerHistory.length);
   return { stage: player.stage, grade: player.grade };

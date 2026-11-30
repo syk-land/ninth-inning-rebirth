@@ -3,8 +3,13 @@
 // and strict exclusion of military service time from KBO FA registration days.
 
 import { state, pushLog, pushToast } from "../state.js";
-import { t } from "../i18n/index.js";
+import { t, getLocale } from "../i18n/index.js";
 import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame, nationalTeamRating } from "./player.js";
+import { createLeague } from "./league.js";
+import { createSeason } from "./week.js";
+import { resetGameDateForNewSeason } from "./tick.js";
+import { getClubById } from "../data/teams.js";
+import { localizedField } from "../data/dataLoader.js";
 
 export const MILITARY_STATE = {
   UNSERVED: "unserved",
@@ -134,6 +139,13 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
 
   player.careerHistory = player.careerHistory ?? [];
   const seasonsSkipped = 1; // 18개월 복무: 익년 풀시즌 + 내후년 7월 후반기 복귀
+  const playableSangmu = optionKey === "sangmu" && Boolean(state.season && state.league);
+  if (optionKey === "sangmu") {
+    player.preMilitaryClubId = player.clubId ?? player.favoriteClubId ?? null;
+    player.preMilitaryTeamName = player.teamName ?? null;
+    player.preMilitaryStage = player.stage ?? "pro2";
+  }
+
   player.careerHistory.push({
     age: player.age,
     grade: player.grade,
@@ -147,11 +159,8 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
     optionKey,
   });
 
-  player.age += seasonsSkipped;
-  player.grade += seasonsSkipped;
   // 군 보류 기간은 KBO FA 등록일수(kboQualifiedSeasons)에 절대 가산하지 않는다.
   player.militaryDone = true;
-  player.militaryState = MILITARY_STATE.DISCHARGED;
   player.militaryBranch = optionKey;
   player.militaryReturnMonth = opt.returnMonth;
   if (opts.midSeason) {
@@ -163,6 +172,29 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
     seasons: seasonsSkipped,
     returnMonth: opt.returnMonth,
   };
+
+  if (playableSangmu) {
+    const sangmuClub = getClubById("sangmu_phoenix");
+    const sangmuName = sangmuClub ? localizedField(sangmuClub, "name", getLocale()) : t("military.option.sangmu");
+    player.stage = "sangmu";
+    player.clubId = "sangmu_phoenix";
+    player.teamName = sangmuName;
+    player.militaryState = MILITARY_STATE.SERVING_SANGMU;
+    if (opts.midSeason) {
+      player.age += seasonsSkipped;
+      player.grade += seasonsSkipped;
+      resetGameDateForNewSeason(state.gameDate);
+      state.league = createLeague("sangmu", player.teamName, { player });
+      state.season = createSeason("sangmu");
+      state.offseason = null;
+    } else {
+      player._enteringSangmuSeason = true;
+    }
+  } else {
+    player.age += seasonsSkipped;
+    player.grade += seasonsSkipped;
+    player.militaryState = MILITARY_STATE.DISCHARGED;
+  }
 
   pushLog({
     msg: t("military.completed", { option: t("military.option." + optionKey) }),

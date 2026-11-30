@@ -63,6 +63,7 @@ export const TRAININGS = {
 // 호환: 옛 호출 `createPlayer({ name, talent, hand, faceId })` 그대로 동작.
 export function createPlayer({
   name, talent, hand = "right", faceId = "f1",
+  careerId = null,
   talents,
   startingStat = null,
   traits = [],
@@ -114,6 +115,7 @@ export function createPlayer({
   const { throws: throws_, bats } = decodeMainHand(hand);
 
   return {
+    careerId: careerId || ("car_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8)),
     name,
     talent: talentList[0],
     talents: talentList,
@@ -338,7 +340,9 @@ export function applyTraining(player, trainingKey, forcedStat = null) {
   const gained = {};
   const trainStats = forcedStat ? [forcedStat] : tr.stats;
   for (const stat of trainStats) {
-    const base = (0.5 + Math.random() * 0.9) * TRAIN_GAIN_COEFF * firstSeasonBoost * trainEff;
+    const capBonus = capBonusForStat(stat, state?.regression?.permanentPurchases?.statCaps);
+    const rebirthTrainMult = 1 + Math.min(0.50, capBonus * 0.006);
+    const base = (0.5 + Math.random() * 0.9) * TRAIN_GAIN_COEFF * firstSeasonBoost * trainEff * rebirthTrainMult;
     const boost = talentBoost[stat] ?? 1.0;
     const cap = getPlayerStatCap(player, stat);
     const target = player.batter[stat] !== undefined ? player.batter : player.pitcher;
@@ -679,16 +683,57 @@ export function roleOVRs(player) {
   };
 }
 
-// 대표팀/올스타 선발 평가 — 실제 선발처럼 "강한 포지션" 기준 + 양방향 프리미엄.
-//   - 순수 타자/투수(특화): 강한 쪽 OVR 으로 평가 (약한 쪽은 거의 영향 없음)
-//   - 양방향(둘 다 준수): 약한 쪽의 25% 가산 → 유틸리티/오타니형 프리미엄
-// overallScore(타×0.6+투×0.4 블렌드)와 달리 특화 선수를 불리하게 누르지 않음.
+// 대표팀/올스타 선발 평가 — 실제 선발처럼 "강한 포지션" 기준 + 특화 마스터리 + 양방향 프리미엄.
+//   - 순수 타자/투수(특화): 주력 포지션 피크(상위3개+평균) + 특화 마스터리 가산으로 Run 5 MLB 승격 가능
+//   - 양방향(둘 다 준수): 약한 쪽 65 초과분의 22% 가산 → 오타니형 유틸리티 프리미엄 유지
 export function nationalTeamRating(player) {
-  const { bat, pit } = roleOVRs(player);
-  const hi = Math.max(bat, pit);
-  const lo = Math.min(bat, pit);
-  // 주인공 능력치는 캡과 무관하게 훈련 한계로 ~옛 스케일에 머무므로 정규화하지 않는다(고정 임계 그대로 유효).
-  return +(hi + lo * 0.25).toFixed(1);
+  if (!player) return 0;
+  const b = player.batter ?? {};
+  const p = player.pitcher ?? {};
+  const batVals = BATTER_STATS.map((k) => Number(b[k] ?? 45)).sort((x, y) => y - x);
+  const pitVals = PITCHER_STATS.map((k) => Number(p[k] ?? 45)).sort((x, y) => y - x);
+  const avg5 = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
+  const top3 = (arr) => (arr[0] + arr[1] + arr[2]) / 3;
+  const top2 = (arr) => (arr[0] + arr[1]) / 2;
+
+  const batAvg = avg5(batVals);
+  const pitAvg = avg5(pitVals);
+  const batScore = top3(batVals) * 0.45 + batAvg * 0.55;
+  const pitScore = top3(pitVals) * 0.45 + pitAvg * 0.55;
+
+  const isBatPrimary = batScore >= pitScore;
+  const hi = isBatPrimary ? batScore : pitScore;
+  const lo = isBatPrimary ? pitAvg : batAvg;
+  const hiVals = isBatPrimary ? batVals : pitVals;
+  const hiAvg = isBatPrimary ? batAvg : pitAvg;
+
+  // 미육성 반대쪽 기본 기여(최대 60까지 ×0.20) + 본격 양방향(65 초과분 ×0.20)
+  const baseLo = Math.min(60, lo) * 0.20;
+  const twoWayBonus = Math.max(0, lo - 65) * 0.20;
+
+  // 특화형 마스터리 보너스 — 반대쪽을 포기한 순수 타자/투수가 정점 도달 시 보정
+  const specBonus = (hi - lo) >= 60
+    ? Math.min(16, Math.max(0, top2(hiVals) - hiAvg) * 0.28 + Math.max(0, hi - 155) * 0.22)
+    : 0;
+
+  // 시즌 특능 및 환생 누적 마스터리 보너스 (초회차 0, 회차·스탯캡·특능에 비례)
+  const db = state?.masterDb;
+  let goldCnt = 0;
+  let blueCnt = 0;
+  let redCnt = 0;
+  for (const tid of new Set(player.catalogTraits ?? [])) {
+    const gr = db?.traits?.byId?.get(tid)?.grade;
+    if (gr === "gold") goldCnt++;
+    else if (gr === "red") redCnt++;
+    else blueCnt++;
+  }
+  const catalogTraitBonus = Math.max(-10, Math.min(10, goldCnt * 3.0 + blueCnt * 1.2 - redCnt * 2.5));
+  const runsCompleted = Math.min(6, Number(state?.regression?.runs ?? 0));
+  const capOwnedBonus = maxCapBonus(state?.regression?.permanentPurchases?.statCaps) * 0.16;
+  const rebirthTraitCnt = (player.traits ?? []).length;
+  const rebirthBonus = Math.min(28, runsCompleted * 2.5 + capOwnedBonus + rebirthTraitCnt * 2.5);
+
+  return +(hi + baseLo + twoWayBonus + specBonus + catalogTraitBonus + rebirthBonus).toFixed(1);
 }
 
 // 컨디션 70 을 기준으로 +/− 작용. cond=70 → modifier 0, cond=100 → +0.43, cond=0 → -1.0.

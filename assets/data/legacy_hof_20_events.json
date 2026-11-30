@@ -57,7 +57,10 @@
         "mental": 4
       },
       "grantedTraitId": "two_strike_fighter",
-      "resultTextKo": "전생의 손감각이 근육 기억처럼 깨어나며 기본기 스탯 +6과 커트 장인 기질을 물려받았다."
+      "resultTextKo": "전생의 손감각이 근육 기억처럼 깨어나며 기본기 스탯 +6과 커트 장인 기질을 물려받았다.",
+      "titleEn": "Past-Life Shadow Standing as Your High-School Skipper",
+      "storyEn": "Opening the coach's office door, a familiar veteran casually demonstrates the exact bat grip and glove set you held for a lifetime.",
+      "resultTextEn": "Muscle memory awakens—core skills jump +6 alongside Two-Strike Fighter instincts."
     },
     {
       "index": 2,
@@ -73,7 +76,10 @@
         "velocity": 5
       },
       "grantedTraitId": "home_crowd_darling",
-      "resultTextKo": "홈구장 공간 지각력이 각성되어 안방마님 스타 특능과 핵심 능력치를 계승했다."
+      "resultTextKo": "홈구장 공간 지각력이 각성되어 안방마님 스타 특능과 핵심 능력치를 계승했다.",
+      "titleEn": "Dawn Resonance Before an Outfield Retired-Number Plaque",
+      "storyEn": "Standing alone in the quiet stadium beneath the golden retired-number plaque, the wind currents and wall angles snap back into crisp focus.",
+      "resultTextEn": "Spatial mastery awakens—gaining Home-Crowd Darling and key tool boosts."
     },
     {
       "index": 3,
@@ -88,7 +94,10 @@
         "power": 7
       },
       "grantedTraitId": "clutch_hitter_blue",
-      "resultTextKo": "전생에 완성했던 노림수 비전이 전수되어 타격 능력치 상승과 찬스 장인 특능을 획득했다."
+      "resultTextKo": "전생에 완성했던 노림수 비전이 전수되어 타격 능력치 상승과 찬스 장인 특능을 획득했다.",
+      "titleEn": "The Roving Minor-League Hitting Guru's Secret Notebook",
+      "storyEn": "After watching one cage round, the legendary roving advisor smiles—'Exact same hitch I fixed thirty years ago'—and hands you a worn notebook.",
+      "resultTextEn": "Your past-life hitting pitch-recognition returns, raising bat stats and unlocking Clutch Hitter."
     },
     {
       "index": 4,
@@ -103,7 +112,10 @@
         "control": 5
       },
       "grantedTraitId": "fork_master",
-      "resultTextKo": "전생의 주무기였던 마구 스플리터 궤적이 그 자리에서 완벽히 재현되었다!"
+      "resultTextKo": "전생의 주무기였던 마구 스플리터 궤적이 그 자리에서 완벽히 재현되었다!",
+      "titleEn": "The Legendary Pitching Coach's Bullpen Finger Split",
+      "storyEn": "Quietly stepping behind the mound, the grizzled pitching coach widens your index-and-middle finger seam spacing by exactly three millimeters.",
+      "resultTextEn": "The signature past-life splitter tumbles off the table right there in the pen!"
     },
     {
       "index": 5,
@@ -119,7 +131,10 @@
         "velocity": 6
       },
       "grantedTraitId": "iron_man_blue",
-      "resultTextKo": "전생의 무부상 관리 비결이 스며들어 강철 체질 특능과 피지컬 급성장을 얻었다."
+      "resultTextKo": "전생의 무부상 관리 비결이 스며들어 강철 체질 특능과 피지컬 급성장을 얻었다.",
+      "titleEn": "Veteran Legend's Special Lecture on the Mungyeong Parade Ground",
+      "storyEn": "Invited as a guest speaker, the retired star locks eyes with you across ranks of recruits and later shares his military core-conditioning routine.",
+      "resultTextEn": "Injury-proofing wisdom sets in—unlocking Iron Body and explosive physical gains."
     },
     {
       "index": 6,
@@ -135,7 +150,10 @@
         "velocity": 5
       },
       "grantedTraitId": "clutch_god_gold",
-      "resultTextKo": "전설의 등번호가 지닌 압도적 기운을 이어받아 초특능 [찬스의 신] 각성 조건을 단숨에 개방했다!"
+      "resultTextKo": "전설의 등번호가 지닌 압도적 기운을 이어받아 초특능 [찬스의 신] 각성 조건을 단숨에 개방했다!",
+      "titleEn": "Opening-Day Retired-Number Succession Ceremony",
+      "storyEn": "Before a sold-out Opening Day crowd, the franchise icon drapes his own retired jersey across your shoulders on the mound!",
+      "resultTextEn": "Inheriting the aura of the sacred number awakens God of Clutch potential!"
     },
     {
       "index": 7,
@@ -150,7 +168,10 @@
         "control": 8
       },
       "grantedTraitId": "hawk_eye_blue",
-      "resultTextKo": "해설 클립을 돌려보며 무릎을 탁 쳤다! 적특 징후가 사라지고 매의 선구안을 체득했다."
+      "resultTextKo": "해설 클립을 돌려보며 무릎을 탁 쳤다! 적특 징후가 사라지고 매의 선구안을 체득했다.",
+      "titleEn": "Booth Analyst's Razor-Sharp Broadcast Diagnosis",
+      "storyEn": "Mid-slump, the former-legend broadcaster dissects your lower-half tempo on live television—the exact key you used in a prior career.",
+      "resultTextEn": "Rewatching the clip triggers an instant click—gaining Hawk Eye and shedding bad habits."
     },
     {
       "index": 8,
@@ -166,7 +187,10 @@
         "breaking": 6
       },
       "grantedTraitId": "spray_hitter_blue",
-      "resultTextKo": "전생의 손에 맞춰진 완벽한 장비 밸런스로 컨택·수비·변화구와 부챗살 타법을 얻었다."
+      "resultTextKo": "전생의 손에 맞춰진 완벽한 장비 밸런스로 컨택·수비·변화구와 부챗살 타법을 얻었다.",
+      "titleEn": "The 40-Year Craftsman's Vault Mold",
+      "storyEn": "Deep inside an old gear shop, the master artisan pulls out a brass template: 'Made for our greatest legend—funny, it fits your hand identically.'",
+      "resultTextEn": "Heirloom balance boosts contact, defense, breaking stuff, and Spray Hitter instincts."
     },
     {
       "index": 9,
@@ -181,7 +205,10 @@
         "eye": 6
       },
       "grantedTraitId": "nemesis_slayer_blue",
-      "resultTextKo": "전생 숙적들의 볼배합 약점이 완전히 읽히며 [숙적 분쇄자] 특능이 활성화되었다!"
+      "resultTextKo": "전생 숙적들의 볼배합 약점이 완전히 읽히며 [숙적 분쇄자] 특능이 활성화되었다!",
+      "titleEn": "GM Hands Over the Cross-Life Nemesis Scouting Binder",
+      "storyEn": "Locked in the GM's desk sits a hand-written scouting ledger against rival aces—written in handwriting eerily identical to your own.",
+      "resultTextEn": "Rival pitch patterns turn crystal clear—activating Nemesis Slayer!"
     },
     {
       "index": 10,
@@ -196,7 +223,10 @@
         "power": 9
       },
       "grantedTraitId": "rising_cannon_gold",
-      "resultTextKo": "전생 정점 시절의 구위·타구 임팩트를 깨달아 초특능 [라이징 캐논볼] 비전을 전수받았다!"
+      "resultTextKo": "전생 정점 시절의 구위·타구 임팩트를 깨달아 초특능 [라이징 캐논볼] 비전을 전수받았다!",
+      "titleEn": "Electric One-Pitch Exhibition Against an All-Star Legend",
+      "storyEn": "Stepping in for an All-Star legend showcase, one fierce pitch sends a timeless shockwave down your spine.",
+      "resultTextEn": "Peak-era impact returns—igniting Rising Cannonball potential!"
     },
     {
       "index": 11,
@@ -212,7 +242,10 @@
         "control": 5
       },
       "grantedTraitId": "autumn_ace_blue",
-      "resultTextKo": "팀 전체 사기가 상승(+1.2)하고 큰 경기를 지배하는 가을 유전자가 개화했다!"
+      "resultTextKo": "팀 전체 사기가 상승(+1.2)하고 큰 경기를 지배하는 가을 유전자가 개화했다!",
+      "titleEn": "Postseason Game 1 Locker-Room Speech from a Dynasty Hero",
+      "storyEn": "Before the playoff opener, the franchise champion who ended an ancient drought delivers three quiet sentences that ignite the dugout.",
+      "resultTextEn": "Clubhouse spirit surges and your Autumn Ace postseason DNA awakens!"
     },
     {
       "index": 12,
@@ -227,7 +260,10 @@
         "eye": 9
       },
       "grantedTraitId": "abs_maestro_gold",
-      "resultTextKo": "보더라인 1cm를 꿰뚫는 감각이 이식되어 초특능 [ABS 정밀지배자]의 경지에 도달했다!"
+      "resultTextKo": "보더라인 1cm를 꿰뚫는 감각이 이식되어 초특능 [ABS 정밀지배자]의 경지에 도달했다!",
+      "titleEn": "Spring-Training Instructor's ABS Borderline Clinic",
+      "storyEn": "For two weeks in camp, a visiting Hall-of-Fame technician drills nothing but four-corner automated strike-zone command and eye.",
+      "resultTextEn": "Millimeter zone mastery locks in, unlocking ABS Grand Maestro!"
     },
     {
       "index": 13,
@@ -243,7 +279,10 @@
         "power": 7
       },
       "grantedTraitId": "world_series_ace_gold",
-      "resultTextKo": "국제대회 보스들을 상대할 강심장과 초특능 [가을의 전설] 잠재력이 깨어났다!"
+      "resultTextKo": "국제대회 보스들을 상대할 강심장과 초특능 [가을의 전설] 잠재력이 깨어났다!",
+      "titleEn": "Reuniting with a National-Team Hero on the Coaching Staff",
+      "storyEn": "In international camp, a national coach pulls you aside to whisper the ninth-inning breathing cadence that won Olympic glory.",
+      "resultTextEn": "Big-game composure surges alongside Legend of Fall awakening!"
     },
     {
       "index": 14,
@@ -259,7 +298,10 @@
         "breaking": 6
       },
       "grantedTraitId": "fastball_crusher",
-      "resultTextKo": "미국 진출 초기 적응 페널티가 완전히 면제되고 강속구 사냥꾼 특능을 얻었다!"
+      "resultTextKo": "미국 진출 초기 적응 페널티가 완전히 면제되고 강속구 사냥꾼 특능을 얻었다!",
+      "titleEn": "Pioneer's Dinner Invitation on Posting Night",
+      "storyEn": "The evening your MLB posting goes official, a Korean trailblazer invites you home to share bus-league survival and MLB ball secrets.",
+      "resultTextEn": "Early MLB adjustment pressure fades and Fastball Crusher activates!"
     },
     {
       "index": 15,
@@ -274,7 +316,10 @@
         "contact": 8
       },
       "grantedTraitId": "gyro_sweeper_gold",
-      "resultTextKo": "빅리그 콜업 평가치 급상승과 함께 초특능 [차원이탈 스위퍼] 궤적을 완성했다!"
+      "resultTextKo": "빅리그 콜업 평가치 급상승과 함께 초특능 [차원이탈 스위퍼] 궤적을 완성했다!",
+      "titleEn": "Special Advisor Appears at Triple-A Road Park",
+      "storyEn": "At a quiet Triple-A visitors' dugout, an Asian front-office advisor watches your session and personally signs your MLB callup memo.",
+      "resultTextEn": "Your callup stock skyrockets as Dimensional Sweeper clicks into place!"
     },
     {
       "index": 16,
@@ -290,7 +335,10 @@
         "mental": 8
       },
       "grantedTraitId": "clutch_king",
-      "resultTextKo": "전생이 남긴 불굴의 투지가 이어지며 초특능 [9회말의 지배자]를 계승했다!"
+      "resultTextKo": "전생이 남긴 불굴의 투지가 이어지며 초특능 [9회말의 지배자]를 계승했다!",
+      "titleEn": "Nameplate Inside Your New MLB Clubhouse Locker",
+      "storyEn": "Tucked inside your big-league corner locker is an engraved proverb from the legend who led this city to a World Series title.",
+      "resultTextEn": "Unbreakable ninth-inning poise carries forward—inheriting Lord of the Ninth!"
     },
     {
       "index": 17,
@@ -306,7 +354,10 @@
         "velocity": 6
       },
       "grantedTraitId": "iron_cy_young_gold",
-      "resultTextKo": "투타 겸업 주간 피로도가 25% 경감되고 초특능 [금강불괴 완투왕]을 터득했다!"
+      "resultTextKo": "투타 겸업 주간 피로도가 25% 경감되고 초특능 [금강불괴 완투왕]을 터득했다!",
+      "titleEn": "Hidden Two-Way Recovery Ledger Across Lifetimes",
+      "storyEn": "Just as two-way workload fatigue threatens to crack your arm, a forgotten recovery-and-workload ledger surfaces in your notes.",
+      "resultTextEn": "Weekly fatigue pressure drops as Iron Workhorse awakens!"
     },
     {
       "index": 18,
@@ -321,7 +372,10 @@
         "speed": 8
       },
       "grantedTraitId": "aegis_defender_gold",
-      "resultTextKo": "그라운드 위 수비 범위가 극대화되며 초특능 [이지스 수비신]이 각성되었다!"
+      "resultTextKo": "그라운드 위 수비 범위가 극대화되며 초특능 [이지스 수비신]이 각성되었다!",
+      "titleEn": "The Defensive Immortal's First-Step Secret",
+      "storyEn": "At winter defense camp, the greatest glove in club history teaches how to read swing pitch-tone for an explosive first jump.",
+      "resultTextEn": "Your defensive range expands across the diamond—unlocking Aegis Defender!"
     },
     {
       "index": 19,
@@ -336,7 +390,10 @@
         "eye": 6
       },
       "grantedTraitId": "arch_emperor_gold",
-      "resultTextKo": "빗맞은 타구조차 담장을 넘기는 초특능 [아치티스트 황제]를 완전히 체화했다!"
+      "resultTextKo": "빗맞은 타구조차 담장을 넘기는 초특능 [아치티스트 황제]를 완전히 체화했다!",
+      "titleEn": "The 29-Degree Launch-Angle Lesson in the MLB Cage",
+      "storyEn": "Before the Fall Classic, a legendary home-run king walks into the batting cage and adjusts your front-side brace by two degrees.",
+      "resultTextEn": "Even mistimed swings clear the wall—embodying Arch Emperor!"
     },
     {
       "index": 20,
@@ -354,7 +411,10 @@
         "mental": 10
       },
       "grantedTraitId": "hit_maestro_gold",
-      "resultTextKo": "수차례 환생 끝에 축적된 구도자의 경지! 전 스탯 고른 상승과 함께 [안타 제조 장인] 초특능에 도달했다!"
+      "resultTextKo": "수차례 환생 끝에 축적된 구도자의 경지! 전 스탯 고른 상승과 함께 [안타 제조 장인] 초특능에 도달했다!",
+      "titleEn": "Final Echo Linking KBO Glory and Cooperstown",
+      "storyEn": "On the brink of immortality, every memory across past lives converges—the 100-mph fastball suddenly looks slow as a beachball.",
+      "resultTextEn": "The pinnacle of multi-life mastery! All core stats rise with Maestro of Hits."
     }
   ]
 }

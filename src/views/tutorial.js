@@ -56,19 +56,42 @@
     } catch (_) {}
   }
 
+  function hasActiveSave() {
+    try {
+      return !!localStorage.getItem("ninthinning.save.v1");
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function notifyTutorialState() {
+    try {
+      window.dispatchEvent(new CustomEvent("nir:tutorial-state", { detail: { active: !!window.__tutorialActive } }));
+    } catch (_) {}
+  }
+
   function getSteps() {
     const ko = isKo();
+    const saved = hasActiveSave();
     return [
       {
         id: "menu_start",
         view: "start",
-        target: "#custom-create-btn, [data-tutorial-target='start-create'], [data-tutorial-target='start-quick']",
+        target: saved
+          ? "[data-tutorial-target='start-quick'], #custom-create-btn, [data-tutorial-target='start-create']"
+          : "#custom-create-btn, [data-tutorial-target='start-create'], [data-tutorial-target='start-quick']",
         allowPageInteraction: true,
         delegateOnAuto: true,
-        title: ko ? "1/5. 나만의 야구 유망주 입단" : "1/5. Create Your Baseball Prospect",
-        body: ko
-          ? "드림 구단과 등번호를 고르는 [커스텀 선수 생성] 또는 1클릭 [빠른 시작] 버튼을 눌러 첫 커리어를 시작하세요."
-          : "Choose [Custom Player] to pick your dream club and jersey number, or tap [Quick Start] to jump right in.",
+        title: saved
+          ? (ko ? "1/5. 이어하기 & 새 커리어 시작" : "1/5. Continue or New Prospect")
+          : (ko ? "1/5. 나만의 야구 유망주 입단" : "1/5. Create Your Baseball Prospect"),
+        body: saved
+          ? (ko
+            ? "저장된 커리어를 바로 [이어하기] 하거나 [새 게임]으로 새로운 유망주를 만들 수 있습니다."
+            : "Tap [Continue] to resume your saved career, or choose [New Game] to start fresh.")
+          : (ko
+            ? "드림 구단과 등번호를 고르는 [커스텀 선수 생성] 또는 1클릭 [빠른 시작] 버튼을 눌러 첫 커리어를 시작하세요."
+            : "Choose [Custom Player] to pick your dream club and jersey number, or tap [Quick Start] to jump right in."),
         hint: ko ? "매니저: 전국 대회 제패를 향해 첫걸음을 내디뎌 봅시다!" : "Manager: Let's kick off our road to the championship!",
         cta: ko ? "다음" : "Next",
       },
@@ -77,6 +100,7 @@
         view: "menu",
         target: "[data-tutorial-target='dream-club-grid'], #create-start-btn",
         allowPageInteraction: true,
+        delegateOnAuto: true,
         delegateSelector: "#create-start-btn",
         title: ko ? "2/5. 드림 구단 & 포지션 선택" : "2/5. Dream Club & Player Card",
         body: ko
@@ -111,7 +135,7 @@
       {
         id: "stadium_shop",
         view: "weekly",
-        target: "[data-tutorial-target='stadium-and-shop'], #open-career-shop-btn",
+        target: "[data-tutorial-target='stadium-and-shop'], #open-career-shop-btn, #open-career-shop-quick-btn",
         title: ko ? "5/5. 라이브 구장 & 구단 상점(40종)" : "5/5. Live Stadium & Career Shop",
         body: ko
           ? "중앙 라이브 구장과 ABS 탄착군·팬 뉴스로 경기 흐름을 보고, 자금이 모이면 [구단 상점]에서 장비·코치 스태프를 영입해 OVR을 끌어올리세요!"
@@ -182,6 +206,7 @@
       rootEl = null;
     }
     window.__tutorialActive = false;
+    notifyTutorialState();
     if (markComplete) {
       saveTutState({ completed: true, stepIdx: 0 });
     }
@@ -317,7 +342,7 @@
     } else {
       const fullDim = document.createElement("div");
       fullDim.className = "kairo-tut-seg";
-      fullDim.style.cssText = "inset:0;";
+      fullDim.style.cssText = activeMode === "manual" ? "inset:0;pointer-events:none;" : "inset:0;";
       rootEl.appendChild(fullDim);
     }
 
@@ -325,6 +350,9 @@
     skipAllBtn.type = "button";
     skipAllBtn.className = "kairo-tut-skipall";
     skipAllBtn.dataset.act = "skip-all";
+    const topbarRect = document.querySelector(".topbar")?.getBoundingClientRect?.();
+    const skipTop = Math.max(10, Math.round((topbarRect?.bottom ?? 0) + 6));
+    skipAllBtn.style.top = `${skipTop}px`;
     skipAllBtn.textContent = ko ? "튜토리얼 전체 건너뛰기" : "Skip Entire Tour";
     skipAllBtn.addEventListener("click", () => closeTutorial(true));
     rootEl.appendChild(skipAllBtn);
@@ -450,6 +478,7 @@
     document.body.appendChild(rootEl);
 
     window.__tutorialActive = true;
+    notifyTutorialState();
     lastTriggerTs = Date.now();
     requestAnimationFrame(renderStep);
   }
@@ -461,26 +490,27 @@
     if (st.completed && !rootEl) return;
 
     const STEPS = getSteps();
-    if (activeMode === "auto") {
+    if (activeMode === "auto" || rootEl) {
       if (view === "menu") {
         currentIdx = 1;
-        saveTutState({ stepIdx: 1 });
-        if (!rootEl) openTutorial({ startIdx: 1, mode: "auto" });
+        if (activeMode === "auto") saveTutState({ stepIdx: 1 });
+        if (!rootEl) openTutorial({ startIdx: 1, mode: activeMode });
         else requestAnimationFrame(renderStep);
       } else if (view === "weekly") {
-        const nextIdx = st.stepIdx >= 2 && st.stepIdx < STEPS.length ? st.stepIdx : 2;
+        const nextIdx = currentIdx >= 2 && currentIdx < STEPS.length ? currentIdx : 2;
         currentIdx = nextIdx;
-        saveTutState({ stepIdx: nextIdx });
-        if (!rootEl) openTutorial({ startIdx: nextIdx, mode: "auto" });
+        if (activeMode === "auto") saveTutState({ stepIdx: nextIdx });
+        if (!rootEl) openTutorial({ startIdx: nextIdx, mode: activeMode });
         else requestAnimationFrame(renderStep);
       } else if (view === "shop" && rootEl) {
         // Hide tour temporarily while shopping so controls stay unobstructed
-        closeTutorial(true);
+        closeTutorial(activeMode === "auto");
+      } else if (view === "start" && rootEl && currentIdx > 0) {
+        currentIdx = 0;
+        requestAnimationFrame(renderStep);
       } else if (rootEl) {
         requestAnimationFrame(renderStep);
       }
-    } else if (rootEl) {
-      requestAnimationFrame(renderStep);
     }
   }
 

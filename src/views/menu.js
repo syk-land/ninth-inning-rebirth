@@ -15,10 +15,10 @@ import { randomName } from "../data/names.js";
 import { createImage } from "../assets/images.js";
 import { sfx } from "../assets/audio.js";
 import { resetWeeklyCarousel } from "./weekly.js";
-import { getKboFanClubs, getClubById } from "../data/teams.js";
+import { getKboFanClubs, getClubById, syncStateLocaleNames } from "../data/teams.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
 import { ensureRunRivals } from "../systems/rivals.js";
-import { getWeeklyChallengeConfig } from "../systems/shareAndChallenge.js";
+import { getWeeklyChallengeConfig, createSeededRng } from "../systems/shareAndChallenge.js";
 import { checkSameNumberSuccession, applySameNumberSuccession } from "../systems/hallOfFame.js";
 import { hasClubEmblemAsset, getClubEmblemAsset } from "../assets/manifest.js";
 
@@ -205,7 +205,7 @@ function renderStartButtons(route) {
   if (hasSave()) {
     const cont = button(t("menu.continueBtn"), "primary", () => {
       sfx("good");
-      if (loadGame()) { resetWeeklyCarousel(); route("weekly"); }
+      if (loadGame()) { syncStateLocaleNames(state, getLocale()); resetWeeklyCarousel(); route("weekly"); }
       else alert(t("cloud.loadFailed"));   // 세이브 손상 등으로 로드 실패 시 안내
     });
     cont.dataset.tutorialTarget = "start-quick";
@@ -278,7 +278,8 @@ function renderStartButtons(route) {
   const wkCfg = getWeeklyChallengeConfig();
   const challengeBtn = button(`${t("v2.weeklyChallenge")}: ${getLocale() === "ko" ? wkCfg.titleKo : wkCfg.titleEn}`, "", () => {
     sfx("good");
-    const name = randomName(getLocale());
+    const rng = createSeededRng(wkCfg.seed);
+    const name = randomName(getLocale(), rng);
     const loadout = state.regression
       ? consumeLoadoutForCharacter()
       : { startingStat: null, traits: [], relics: [] };
@@ -296,11 +297,13 @@ function renderStartButtons(route) {
     });
     state.player.challengeThemeId = wkCfg.id;
     state.player.challengeWeekKey = wkCfg.isoWeekKey;
+    state.player.challengeSeed = wkCfg.seed;
+    state.player.challengeBonusMult = wkCfg.bonusMult ?? 1.25;
     state.player.isDevelopmental = wkCfg.startStatus === "developmental";
-    startHighSchoolCareer(name, state.player.talent, null);
-    ensureRunRivals(state);
+    startHighSchoolCareer(name, state.player.talent, null, rng);
+    ensureRunRivals(state, rng);
     state.gameDate = createGameDate();
-    state.autoMode = "two_way";
+    state.autoMode = wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way";
     state.paused = true;
     resetWeeklyCarousel();
     saveGame();
@@ -458,7 +461,7 @@ function renderCloudPanel(route) {
     const result = await loadFromCloud();
     if (result.ok) {
       // 클라우드 → 로컬 기록 후, 새로고침만 하지 말고 바로 게임으로 진입.
-      if (loadGame()) { resetWeeklyCarousel(); route("weekly"); }
+      if (loadGame()) { syncStateLocaleNames(state, getLocale()); resetWeeklyCarousel(); route("weekly"); }
       else location.reload();   // 로드 실패 시에만 새로고침 폴백
     } else {
       loadBtn.disabled = false;

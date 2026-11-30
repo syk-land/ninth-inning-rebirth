@@ -27,6 +27,17 @@ export function getIsoYearWeekKey(dateObj = new Date()) {
   return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
 }
 
+export function createSeededRng(seedVal) {
+  let t = typeof seedVal === "number" ? (seedVal >>> 0) : parseInt(fnv1aHashHex(String(seedVal ?? "NIR")), 16) >>> 0;
+  if (t === 0) t = 0x6D2B79F5;
+  return function rng() {
+    t += 0x6D2B79F5;
+    let x = Math.imul(t ^ (t >>> 15), 1 | t);
+    x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export function getWeeklyChallengeConfig(isoWeekKey = getIsoYearWeekKey()) {
   const seed = parseInt(fnv1aHashHex(`NIR_WEEKLY_${isoWeekKey}`), 16);
   const theme = WEEKLY_UNDERDOG_THEMES[seed % WEEKLY_UNDERDOG_THEMES.length];

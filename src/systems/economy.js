@@ -24,8 +24,30 @@ function getShopData() {
   };
 }
 
+export const KRW_MAN_PER_USD_MAN = 140;
+
 export function isMlbCurrencyStage(stage) {
   return stage === "mlb" || stage === "mlb_aaa" || stage === "mlb_aa" || stage === "mlb_a";
+}
+
+// KBO(만원) <-> MLB(만 달러) 단계 전환 시 보유 자금·표기 연봉 환율 변환 (1만 USD ≈ 140만원 unit)
+export function convertPlayerCurrencyOnStageChange(player, fromStage, toStage) {
+  if (!player || !fromStage || !toStage) return false;
+  const wasMlb = isMlbCurrencyStage(fromStage);
+  const nowMlb = isMlbCurrencyStage(toStage);
+  if (wasMlb === nowMlb) return false;
+  if (!wasMlb && nowMlb) {
+    player.money = Math.max(0, Math.round(Number(player.money ?? 0) / KRW_MAN_PER_USD_MAN));
+    if (typeof player.salary === "number" && player.salary > 0) {
+      player.salary = Math.max(1, Math.round(player.salary / KRW_MAN_PER_USD_MAN));
+    }
+  } else {
+    player.money = Math.max(0, Math.round(Number(player.money ?? 0) * KRW_MAN_PER_USD_MAN));
+    if (typeof player.salary === "number" && player.salary > 0) {
+      player.salary = Math.max(3000, Math.round(player.salary * KRW_MAN_PER_USD_MAN));
+    }
+  }
+  return true;
 }
 
 export function evaluateAnnualSalary(player, seasonStats = player?.seasonStats, club = null) {

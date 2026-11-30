@@ -31,13 +31,13 @@ function W(contact, power, eye, speed, defense, velocity, control, breaking, sta
 
 export const AUTO_PRESETS = {
   //                  컨택  파워  선구  주력  수비  구속  제구  변화  스태  멘탈
-  slugger:    { statWeights: W(0.75, 1.00, 0.75, 0.55, 0.55, 0, 0, 0, 0, 0) },          // 거포 — 파워 최우선
-  contact:    { statWeights: W(1.00, 0.55, 0.90, 0.70, 0.65, 0, 0, 0, 0, 0) },          // 교타자 — 컨택/선구
-  speedster:  { statWeights: W(0.80, 0.65, 0.70, 1.00, 0.75, 0, 0, 0, 0, 0) },          // 호타준족 — 주력 중심 호타
-  defender:   { statWeights: W(0.60, 0.45, 0.60, 0.85, 1.00, 0, 0, 0, 0, 0) },          // 수비형 — 수비/주력
+  slugger:    { statWeights: W(0.82, 1.00, 0.82, 0.64, 0.64, 0, 0, 0, 0, 0) },          // 거포 — 파워 최우선
+  contact:    { statWeights: W(1.00, 0.68, 0.92, 0.76, 0.70, 0, 0, 0, 0, 0) },          // 교타자 — 컨택/선구
+  speedster:  { statWeights: W(0.84, 0.70, 0.76, 1.00, 0.80, 0, 0, 0, 0, 0) },          // 호타준족 — 주력 중심 호타
+  defender:   { statWeights: W(0.72, 0.58, 0.70, 0.88, 1.00, 0, 0, 0, 0, 0) },          // 수비형 — 수비/주력
   batter_balance:  { statWeights: W(1, 1, 1, 1, 1, 0, 0, 0, 0, 0), equalize: true, equalizeStats: BATTER_STATS },   // 타자 밸런스 — 타격 5종 같은 값(최저 cap)으로
-  fireballer: { statWeights: W(0, 0, 0, 0, 0, 1.00, 0.65, 0.70, 0.85, 0.60) },          // 파워피처 — 구속/스태미나
-  finesse:    { statWeights: W(0, 0, 0, 0, 0, 0.60, 1.00, 0.90, 0.70, 0.85) },          // 기교파 — 제구/변화구/멘탈
+  fireballer: { statWeights: W(0, 0, 0, 0, 0, 1.00, 0.76, 0.78, 0.88, 0.70) },          // 파워피처 — 구속/스태미나
+  finesse:    { statWeights: W(0, 0, 0, 0, 0, 0.70, 1.00, 0.92, 0.76, 0.88) },          // 기교파 — 제구/변화구/멘탈
   pitcher_balance: { statWeights: W(0, 0, 0, 0, 0, 1, 1, 1, 1, 1), equalize: true, equalizeStats: PITCHER_STATS },  // 투수 밸런스 — 투구 5종 같은 값(최저 cap)으로
   two_way:    { statWeights: W(1, 1, 1, 1, 1, 1, 1, 1, 1, 1), equalize: true },          // 밸런스 — 전 스탯 같은 값(최저 cap)으로
   recovery:   { statWeights: W(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5), restBias: 0.6 }, // 회복 우선

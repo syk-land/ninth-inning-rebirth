@@ -91,14 +91,86 @@ export function findClubByTeamName(teamName) {
   const db = getMasterDb();
   if (!db || !teamName) return null;
   for (const club of db.clubs.byId.values()) {
-    if (club.nameKo === teamName || club.nameEn === teamName || club.id === teamName) {
+    if (
+      club.nameKo === teamName || club.nameEn === teamName || club.id === teamName
+      || club.shortNameKo === teamName || club.shortNameEn === teamName
+    ) {
       return club;
     }
     if (club.minorAffiliates) {
       if (Object.values(club.minorAffiliates).includes(teamName)) return club;
+      for (const lvl of ["aaa", "aa", "a"]) {
+        if (`${club.shortNameEn} (${lvl.toUpperCase()})` === teamName || `${club.shortNameKo} (${lvl.toUpperCase()})` === teamName) {
+          return club;
+        }
+      }
     }
   }
   return null;
+}
+
+const LEGACY_PAIR_POOLS = [
+  [HIGH_SCHOOL_TEAMS, HIGH_SCHOOL_TEAMS_EN],
+  [UNIV_TEAMS, UNIV_TEAMS_EN],
+  [PRO_TEAMS, PRO_TEAMS_EN],
+  [MLB_TEAMS, MLB_TEAMS_EN],
+];
+
+export function resolveLocalizedTeamName(teamOrName, stage = null, locale = "en") {
+  if (!teamOrName) return "";
+  const isObj = typeof teamOrName === "object";
+  const rawName = isObj ? (teamOrName.name || teamOrName.teamName || "") : String(teamOrName);
+  const clubId = isObj ? (teamOrName.parentClubId ?? teamOrName.clubId ?? null) : null;
+  const club = (clubId && getClubById(clubId)) || findClubByTeamName(rawName);
+  if (club) {
+    return mapClubToTeamEntry(club, stage || "pro1", locale).name;
+  }
+  for (const [koArr, enArr] of LEGACY_PAIR_POOLS) {
+    const koIdx = koArr.findIndex((t) => t.name === rawName);
+    if (koIdx >= 0) {
+      const targetArr = locale === "ko" ? koArr : enArr;
+      return (targetArr[koIdx] ?? enArr[koIdx % enArr.length])?.name ?? rawName;
+    }
+    const enIdx = enArr.findIndex((t) => t.name === rawName);
+    if (enIdx >= 0) {
+      const targetArr = locale === "ko" ? koArr : enArr;
+      return (targetArr[enIdx] ?? koArr[enIdx % koArr.length])?.name ?? rawName;
+    }
+  }
+  return rawName;
+}
+
+export function syncStateLocaleNames(appState, locale = "en") {
+  if (!appState) return;
+  const p = appState.player;
+  const stage = p?.stage ?? appState.league?.stage ?? "high";
+  if (p) {
+    p.teamName = resolveLocalizedTeamName({ clubId: p.clubId, name: p.teamName }, stage, locale);
+    for (const h of p.careerHistory ?? []) {
+      if (h.stage === "military") continue;
+      h.teamName = resolveLocalizedTeamName({ clubId: h.clubId, name: h.teamName }, h.stage || stage, locale);
+      for (const s of h.standings ?? []) {
+        s.name = resolveLocalizedTeamName(s.name, h.stage || stage, locale);
+      }
+    }
+  }
+  if (appState.league?.teams) {
+    const lgStage = appState.league.stage || stage;
+    for (const tm of appState.league.teams) {
+      const club = (tm.clubId && getClubById(tm.clubId)) || findClubByTeamName(tm.name);
+      if (club) {
+        const mapped = mapClubToTeamEntry(club, lgStage, locale);
+        tm.name = mapped.name;
+        tm.region = mapped.region;
+      } else {
+        tm.name = resolveLocalizedTeamName(tm.name, lgStage, locale);
+      }
+    }
+  }
+  for (const wr of appState.season?.weekResults ?? []) {
+    if (wr?.home?.team) wr.home.team.name = resolveLocalizedTeamName(wr.home.team, stage, locale);
+    if (wr?.away?.team) wr.away.team.name = resolveLocalizedTeamName(wr.away.team, stage, locale);
+  }
 }
 
 export function getKboFanClubs(locale = "en") {

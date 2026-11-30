@@ -28,7 +28,8 @@
             "traitGainOrCure": "autumn_ace_blue",
             "injuryRisk": 0.28,
             "teamStrengthDelta": 1.2,
-            "resultTextKo": "혼신의 148구 완투승으로 전국을 울리고 스카우트 1순위 표적을 꿰찼다!"
+            "resultTextKo": "혼신의 148구 완투승으로 전국을 울리고 스카우트 1순위 표적을 꿰찼다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +3, mental +6; Trait unlocked: autumn_ace_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -42,7 +43,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.35,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "접전 끝에 우승기를 지켜냈으나 팔꿈치에 묵직한 피로가 남았다."
+            "resultTextKo": "접전 끝에 우승기를 지켜냈으나 팔꿈치에 묵직한 피로가 남았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3, stamina +2)"
           },
           "bad": {
             "prob": 0.25,
@@ -56,9 +58,11 @@
             "traitGainOrCure": "glass_body",
             "injuryRisk": 0.7,
             "teamStrengthDelta": -0.3,
-            "resultTextKo": "9회말 구속이 급락하며 역전을 허용했고 팔꿈치 인대에 경미한 손상이 왔다."
+            "resultTextKo": "9회말 구속이 급락하며 역전을 허용했고 팔꿈치 인대에 경미한 손상이 왔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (velocity -3, control -2; Trait unlocked: glass_body)"
           }
-        }
+        },
+        "labelEn": "Push through on fumes to pitch the complete game and win the title"
       },
       {
         "labelKo": "팀 후배 투수를 믿고 자진 강판해 몸을 지킨다",
@@ -75,7 +79,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "후배가 무실점으로 막아내며 건강과 우승을 모두 챙겼다."
+            "resultTextKo": "후배가 무실점으로 막아내며 건강과 우승을 모두 챙겼다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +2, mental +2)"
           },
           "ok": {
             "prob": 0.4,
@@ -88,7 +93,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "아쉽게 준우승에 머물렀으나 스카우트들은 자기관리 능력을 높게 평가했다."
+            "resultTextKo": "아쉽게 준우승에 머물렀으나 스카우트들은 자기관리 능력을 높게 평가했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
           },
           "bad": {
             "prob": 0.15,
@@ -101,11 +107,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": -0.4,
-            "resultTextKo": "불펜 방화로 역전패하자 동문회에서 에이스가 피했다는 뒷말이 나왔다."
+            "resultTextKo": "불펜 방화로 역전패하자 동문회에서 에이스가 피했다는 뒷말이 나왔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Trust your junior reliever and step down to protect your arm"
       }
-    ]
+    ],
+    "titleEn": "150-Pitch Finals Grit vs Protecting Your Future",
+    "storyEn": "Eighth inning of the national finals—your pitch count is past 125, and the manager motions toward the pro scouts in the stands."
   },
   {
     "index": 2,
@@ -137,7 +147,8 @@
             "traitGainOrCure": "first_pitch_ambush",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "선배의 초구를 담장 밖으로 날려버려 실력으로 주전 자리를 쟁취했다!"
+            "resultTextKo": "선배의 초구를 담장 밖으로 날려버려 실력으로 주전 자리를 쟁취했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +4, power +3, mental +4; Trait unlocked: first_pitch_ambush)"
           },
           "ok": {
             "prob": 0.35,
@@ -151,7 +162,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "팽팽한 승부 끝에 코치님이 중재하여 공정한 훈련 시간표가 만들어졌다."
+            "resultTextKo": "팽팽한 승부 끝에 코치님이 중재하여 공정한 훈련 시간표가 만들어졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +2, mental +2)"
           },
           "bad": {
             "prob": 0.2,
@@ -164,9 +176,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": -0.5,
-            "resultTextKo": "삼진으로 물러나며 한 달간 배팅볼 수거 당번을 도맡았다."
+            "resultTextKo": "삼진으로 물러나며 한 달간 배팅볼 수거 당번을 도맡았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
           }
-        }
+        },
+        "labelEn": "Challenge the senior captain to an intrasquad duel for cage time"
       },
       {
         "labelKo": "묵묵히 공을 주우며 선배들의 구질과 스윙 궤적을 관찰한다",
@@ -183,7 +197,8 @@
             "traitGainOrCure": "hawk_eye_blue",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "수천 개의 공 궤적을 눈으로 익히며 선구안이 비약적으로 트였다."
+            "resultTextKo": "수천 개의 공 궤적을 눈으로 익히며 선구안이 비약적으로 트였다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +4, control +3; Trait unlocked: hawk_eye_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -197,7 +212,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "성실함을 인정받아 감독님의 눈도장을 찍었다."
+            "resultTextKo": "성실함을 인정받아 감독님의 눈도장을 찍었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +2, defense +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -210,11 +226,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "실전 스윙량이 부족해 타격 감각이 잠시 무뎌졌다."
+            "resultTextKo": "실전 스윙량이 부족해 타격 감각이 잠시 무뎌졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
-        }
+        },
+        "labelEn": "Shag balls quietly while studying the seniors' pitches and swing planes"
       }
-    ]
+    ],
+    "titleEn": "Seniors Hogging the Batting Cage",
+    "storyEn": "Third-year seniors lock down the cages all afternoon, leaving freshmen with zero swings before sunset."
   },
   {
     "index": 3,
@@ -245,7 +265,8 @@
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.08,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "스카우트 수첩 최상단에 별표 세 개가 그려지며 드림팀 지명 확률이 급등했다!"
+            "resultTextKo": "스카우트 수첩 최상단에 별표 세 개가 그려지며 드림팀 지명 확률이 급등했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, velocity +4; Trait unlocked: fastball_crusher)"
           },
           "ok": {
             "prob": 0.4,
@@ -259,7 +280,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "인상적인 잠재력을 보여주며 상위 라운드 후보군에 이름을 올렸다."
+            "resultTextKo": "인상적인 잠재력을 보여주며 상위 라운드 후보군에 이름을 올렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +2, velocity +2)"
           },
           "bad": {
             "prob": 0.2,
@@ -273,9 +295,11 @@
             "traitGainOrCure": "free_swinger_red",
             "injuryRisk": 0.12,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "힘이 너무 들어가 밸런스가 무너지며 거친 원석이라는 평가를 받았다."
+            "resultTextKo": "힘이 너무 들어가 밸런스가 무너지며 거친 원석이라는 평가를 받았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2, eye -2; Trait unlocked: free_swinger_red)"
           }
-        }
+        },
+        "labelEn": "Go max effort on every swing and fastball to flash ceiling"
       },
       {
         "labelKo": "안정적인 수비·제구 기본기로 즉시전력감을 어필한다",
@@ -293,7 +317,8 @@
             "traitGainOrCure": "pinpoint",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "고교생답지 않은 완성도에 스카우트 팀장이 감탄하며 명함을 건넸다."
+            "resultTextKo": "고교생답지 않은 완성도에 스카우트 팀장이 감탄하며 명함을 건넸다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +4, control +4, eye +3; Trait unlocked: pinpoint)"
           },
           "ok": {
             "prob": 0.4,
@@ -307,7 +332,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "무난하고 안정적인 유망주로 긍정적인 리포트가 작성되었다."
+            "resultTextKo": "무난하고 안정적인 유망주로 긍정적인 리포트가 작성되었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +2, control +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -320,11 +346,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "특출난 한 방이 아쉽다는 평이한 평가에 그쳤다."
+            "resultTextKo": "특출난 한 방이 아쉽다는 평이한 평가에 그쳤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
-        }
+        },
+        "labelEn": "Show smooth defense and command to look pro-ready right away"
       }
-    ]
+    ],
+    "titleEn": "Private Tryout with Your Dream Club",
+    "storyEn": "Scouts from the KBO club you grew up cheering for invite you to an unannounced workout."
   },
   {
     "index": 4,
@@ -355,7 +385,8 @@
             "traitGainOrCure": "power_hitter_blue",
             "injuryRisk": 0.1,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "나무배트 중심에 실리는 타구 속도가 시속 165km를 돌파했다!"
+            "resultTextKo": "나무배트 중심에 실리는 타구 속도가 시속 165km를 돌파했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, stamina +3; Trait unlocked: power_hitter_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -368,7 +399,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "비거리가 서서히 늘어나며 펜스 직격 2루타가 나오기 시작했다."
+            "resultTextKo": "비거리가 서서히 늘어나며 펜스 직격 2루타가 나오기 시작했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3)"
           },
           "bad": {
             "prob": 0.2,
@@ -381,9 +413,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.15,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "손목 피로가 누적되어 스윙 스피드가 일시적으로 둔화되었다."
+            "resultTextKo": "손목 피로가 누적되어 스윙 스피드가 일시적으로 둔화되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2)"
           }
-        }
+        },
+        "labelEn": "Attack heavy iron-bar swings and core lifts to overpower wood"
       },
       {
         "labelKo": "배트 한 마디를 짧게 쥐고 스윗스팟 정타율을 높인다",
@@ -400,7 +434,8 @@
             "traitGainOrCure": "spray_hitter_blue",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "부러지는 배트 없이 결대로 쪼개 치는 기술적 타격에 눈을 떴다!"
+            "resultTextKo": "부러지는 배트 없이 결대로 쪼개 치는 기술적 타격에 눈을 떴다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, eye +3; Trait unlocked: spray_hitter_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -413,7 +448,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "빗맞은 내야 뜬공이 줄고 라인드라이브 비율이 상승했다."
+            "resultTextKo": "빗맞은 내야 뜬공이 줄고 라인드라이브 비율이 상승했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -426,11 +462,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "장타 욕심을 줄이다 보니 타구 발사각이 다소 낮아졌다."
+            "resultTextKo": "장타 욕심을 줄이다 보니 타구 발사각이 다소 낮아졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (power -2)"
           }
-        }
+        },
+        "labelEn": "Choke up an inch and focus on crisp sweet-spot contact"
       }
-    ]
+    ],
+    "titleEn": "Hitting the Wood-Bat Wall",
+    "storyEn": "Switching from metal to wood bats turns your usual bloopers into jammed grounders and snapped barrels."
   },
   {
     "index": 5,
@@ -462,7 +502,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.09,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "하체 밸런스가 단단해져 구속과 주루 스타트가 몰라보게 향상되었다!"
+            "resultTextKo": "하체 밸런스가 단단해져 구속과 주루 스타트가 몰라보게 향상되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (speed +4, stamina +5, velocity +3; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -476,7 +517,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "기초 체력이 탄탄해지며 여름 대회 후반 체력 저하가 줄었다."
+            "resultTextKo": "기초 체력이 탄탄해지며 여름 대회 후반 체력 저하가 줄었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, speed +2)"
           },
           "bad": {
             "prob": 0.2,
@@ -489,9 +531,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.14,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "독감 기운과 근육통으로 다음 주 컨디션 조절에 애를 먹었다."
+            "resultTextKo": "독감 기운과 근육통으로 다음 주 컨디션 조절에 애를 먹었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
-        }
+        },
+        "labelEn": "Haul tires in the pouring rain to forge lower-half ground force"
       },
       {
         "labelKo": "시청각실에서 전국대회 강호 에이스들의 투구 영상을 분석한다",
@@ -509,7 +553,8 @@
             "traitGainOrCure": "breaking_reader",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "라이벌 투수들의 세트포지션 구종 노출 버릇을 완벽히 간파했다!"
+            "resultTextKo": "라이벌 투수들의 세트포지션 구종 노출 버릇을 완벽히 간파했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +4, breaking +3, mental +3; Trait unlocked: breaking_reader)"
           },
           "ok": {
             "prob": 0.4,
@@ -523,7 +568,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "충분한 휴식과 함께 수싸움 지식이 한층 깊어졌다."
+            "resultTextKo": "충분한 휴식과 함께 수싸움 지식이 한층 깊어졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +2, mental +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -534,11 +580,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "따뜻한 실내에서 졸음이 쏟아져 절반은 꾸벅꾸벅 졸고 말았다."
+            "resultTextKo": "따뜻한 실내에서 졸음이 쏟아져 절반은 꾸벅꾸벅 졸고 말았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Head inside to break down rival national aces on video"
       }
-    ]
+    ],
+    "titleEn": "Monsoon Mud Tire-Pull Drill",
+    "storyEn": "Torrents flood the outfield before regionals; the coach drags heavy tractor tires out onto the mud."
   },
   {
     "index": 6,
@@ -570,7 +620,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "배수의 진을 친 독기가 스카우트들에게 전해져 프로 지명 평가가 반등했다!"
+            "resultTextKo": "배수의 진을 친 독기가 스카우트들에게 전해져 프로 지명 평가가 반등했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +5, power +3, velocity +3)"
           },
           "ok": {
             "prob": 0.4,
@@ -583,7 +634,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "흔들림 없이 고3 후반기 봉황대기 준비에 매진했다."
+            "resultTextKo": "흔들림 없이 고3 후반기 봉황대기 준비에 매진했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.15,
@@ -596,9 +648,11 @@
             "traitGainOrCure": "choker_red",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "미지명 불안감에 시달리며 후반기 타석에서 어깨에 힘이 들어갔다."
+            "resultTextKo": "미지명 불안감에 시달리며 후반기 타석에서 어깨에 힘이 들어갔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3; Trait unlocked: choker_red)"
           }
-        }
+        },
+        "labelEn": "Declare straight for the pro draft and bet on your ceiling"
       },
       {
         "labelKo": "대학 감독의 조언도 경청하며 약점 기본기를 보완한다",
@@ -616,7 +670,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "진로 선택지를 넓혀 두자 마음이 편해져 오히려 고교 마지막 대회를 지배했다!"
+            "resultTextKo": "진로 선택지를 넓혀 두자 마음이 편해져 오히려 고교 마지막 대회를 지배했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +4, eye +4, defense +3)"
           },
           "ok": {
             "prob": 0.4,
@@ -630,7 +685,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "차분하게 약점 지표를 개선하며 프로·대학 양쪽 평가를 끌어올렸다."
+            "resultTextKo": "차분하게 약점 지표를 개선하며 프로·대학 양쪽 평가를 끌어올렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +2, eye +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -643,11 +699,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "프로 직행 의지가 약한 것 아니냐는 오해를 사기도 했다."
+            "resultTextKo": "프로 직행 의지가 약한 것 아니냐는 오해를 사기도 했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
-        }
+        },
+        "labelEn": "Hear out the college coach while tightening your fundamentals"
       }
-    ]
+    ],
+    "titleEn": "Elite University Scholarship Pitch",
+    "storyEn": "A top college skipper visits after practice offering a full-ride centerpiece spot if you pass on the draft."
   },
   {
     "index": 7,
@@ -679,7 +739,8 @@
             "traitGainOrCure": "autumn_dna_bat",
             "injuryRisk": 0.07,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "국제대회 맹활약으로 세계 청소년 올스타에 선정되며 전국구 스타가 되었다!"
+            "resultTextKo": "국제대회 맹활약으로 세계 청소년 올스타에 선정되며 전국구 스타가 되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +4, power +4, mental +5; Trait unlocked: autumn_dna_bat)"
           },
           "ok": {
             "prob": 0.38,
@@ -693,7 +754,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "동기 라이벌들과 기술을 교류하며 한 단계 성숙해졌다."
+            "resultTextKo": "동기 라이벌들과 기술을 교류하며 한 단계 성숙해졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, breaking +3)"
           },
           "bad": {
             "prob": 0.2,
@@ -706,9 +768,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "시차와 강행군 여파로 소속교 복귀 직후 피로가 누적되었다."
+            "resultTextKo": "시차와 강행군 여파로 소속교 복귀 직후 피로가 누적되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
-        }
+        },
+        "labelEn": "Go head-to-head with fellow prospects for the ace/cleanup job"
       },
       {
         "labelKo": "팀의 궂은일과 멀티 포지션·중간계투를 자처해 승리에 기여한다",
@@ -726,7 +790,8 @@
             "traitGainOrCure": "bunt_artisan_blue",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "희생정신과 야구 센스로 대표팀 감독과 프로 단장들의 극찬을 받았다!"
+            "resultTextKo": "희생정신과 야구 센스로 대표팀 감독과 프로 단장들의 극찬을 받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +4, control +4, speed +3; Trait unlocked: bunt_artisan_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -740,7 +805,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "꾸준한 출장으로 국제 무대 공인구 감각을 익혔다."
+            "resultTextKo": "꾸준한 출장으로 국제 무대 공인구 감각을 익혔다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +2, mental +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -751,11 +817,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "출장 이닝·타석이 분산되어 개인 기록은 평범하게 남았다."
+            "resultTextKo": "출장 이닝·타석이 분산되어 개인 기록은 평범하게 남았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Volunteer for utility defense and bridge relief to help the squad win"
       }
-    ]
+    ],
+    "titleEn": "U-18 National Team Training Camp",
+    "storyEn": "Every top prospect in the country is at camp fighting for the cleanup and ace spots."
   },
   {
     "index": 8,
@@ -786,7 +856,8 @@
             "traitGainOrCure": "two_strike_fighter",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "손끝에 걸리는 완벽한 감각을 깨우쳐 다음 날 라이벌전에서 대폭발했다!"
+            "resultTextKo": "손끝에 걸리는 완벽한 감각을 깨우쳐 다음 날 라이벌전에서 대폭발했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +5, contact +5; Trait unlocked: two_strike_fighter)"
           },
           "ok": {
             "prob": 0.4,
@@ -800,7 +871,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "불안감을 땀으로 씻어내고 개운하게 실전을 맞이했다."
+            "resultTextKo": "불안감을 땀으로 씻어내고 개운하게 실전을 맞이했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +2, contact +2)"
           },
           "bad": {
             "prob": 0.2,
@@ -813,9 +885,11 @@
             "traitGainOrCure": "slow_starter",
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "수면 부족으로 경기 초반 다리가 무거워 1회에 고전했다."
+            "resultTextKo": "수면 부족으로 경기 초반 다리가 무거워 1회에 고전했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2; Trait unlocked: slow_starter)"
           }
-        }
+        },
+        "labelEn": "Repeat 1,000 release-point and swing drills until 2 AM"
       },
       {
         "labelKo": "30분만 가볍게 땀을 내고 숙면을 취해 컨디션을 극대화한다",
@@ -832,7 +906,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "최상의 수면으로 경기 당일 절호조 컨디션을 달성했다!"
+            "resultTextKo": "최상의 수면으로 경기 당일 절호조 컨디션을 달성했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, stamina +2)"
           },
           "ok": {
             "prob": 0.35,
@@ -845,7 +920,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "몸이 가벼워져 안정적인 경기력을 발휘했다."
+            "resultTextKo": "몸이 가벼워져 안정적인 경기력을 발휘했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
           },
           "bad": {
             "prob": 0.1,
@@ -856,11 +932,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "평소와 다름없는 무난한 컨디션을 유지했다."
+            "resultTextKo": "평소와 다름없는 무난한 컨디션을 유지했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Stop after 30 light minutes and get deep sleep for peak sharpness"
       }
-    ]
+    ],
+    "titleEn": "Midnight Rooftop Shadow Drills",
+    "storyEn": "You cannot sleep before regionals; the rooftop sits empty under bright stadium moonshine."
   },
   {
     "index": 9,
@@ -891,7 +971,8 @@
             "traitGainOrCure": "breaking_reader",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "선배가 프로 구종 그립과 릴리스 차이를 1대1로 전수해 주었다!"
+            "resultTextKo": "선배가 프로 구종 그립과 릴리스 차이를 1대1로 전수해 주었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +4, breaking +4; Trait unlocked: breaking_reader)"
           },
           "ok": {
             "prob": 0.42,
@@ -905,7 +986,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "실전에 바로 쓸 수 있는 유익한 노하우를 얻었다."
+            "resultTextKo": "실전에 바로 쓸 수 있는 유익한 노하우를 얻었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +2, breaking +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -916,9 +998,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "아직 고교 수준에서는 체화하기 까다로운 고급 이론이었다."
+            "resultTextKo": "아직 고교 수준에서는 체화하기 까다로운 고급 이론이었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Ask how pro pitchers tunnel breaking balls and sequence hitters"
       },
       {
         "labelKo": "프로의 혹독한 144경기 체력·웨이트 루틴을 배운다",
@@ -936,7 +1020,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "코어 운동법과 함께 선배가 쓰던 새 배트·글러브 용돈까지 선물 받았다!"
+            "resultTextKo": "코어 운동법과 함께 선배가 쓰던 새 배트·글러브 용돈까지 선물 받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +4, power +3, velocity +3)"
           },
           "ok": {
             "prob": 0.4,
@@ -949,7 +1034,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "든든한 회식과 함께 프로식 몸만들기 식단을 전수받았다."
+            "resultTextKo": "든든한 회식과 함께 프로식 몸만들기 식단을 전수받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -960,11 +1046,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "선배의 고강도 시범을 따라 하다 온몸에 알이 배겼다."
+            "resultTextKo": "선배의 고강도 시범을 따라 하다 온몸에 알이 배겼다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Learn the brutal 144-game conditioning and weight routine"
       }
-    ]
+    ],
+    "titleEn": "Pro Alumnus Visit & One-Point Clinic",
+    "storyEn": "A drafted alumnus returns with new wood bats and offers one personalized lesson."
   },
   {
     "index": 10,
@@ -996,7 +1086,8 @@
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "소름 돋는 정면승부 탈삼진으로 구장 전체를 열광시켰다!"
+            "resultTextKo": "소름 돋는 정면승부 탈삼진으로 구장 전체를 열광시켰다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +4, mental +5, power +3; Trait unlocked: flame_fastball)"
           },
           "ok": {
             "prob": 0.36,
@@ -1009,7 +1100,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "아슬아슬한 파울팁 끝에 뜬공으로 이닝을 마무리했다."
+            "resultTextKo": "아슬아슬한 파울팁 끝에 뜬공으로 이닝을 마무리했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.2,
@@ -1022,9 +1114,11 @@
             "traitGainOrCure": "meltdown_red",
             "injuryRisk": 0.03,
             "teamStrengthDelta": -0.3,
-            "resultTextKo": "노림수에 걸려 장타를 허용하며 독단적이었다는 질책을 들었다."
+            "resultTextKo": "노림수에 걸려 장타를 허용하며 독단적이었다는 질책을 들었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3; Trait unlocked: meltdown_red)"
           }
-        }
+        },
+        "labelEn": "Shake off three times and challenge with your best heater"
       },
       {
         "labelKo": "포수의 리드를 전적으로 신뢰하고 사인대로 코스를 찌른다",
@@ -1041,7 +1135,8 @@
             "traitGainOrCure": "crisis_escape_blue",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "바깥쪽 보더라인에 완벽히 걸치며 배터리 호흡과 팀 조직력이 단단해졌다!"
+            "resultTextKo": "바깥쪽 보더라인에 완벽히 걸치며 배터리 호흡과 팀 조직력이 단단해졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +4, defense +3; Trait unlocked: crisis_escape_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -1054,7 +1149,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "땅볼 유도로 실점 없이 위기를 넘겼다."
+            "resultTextKo": "땅볼 유도로 실점 없이 위기를 넘겼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1067,11 +1163,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "변화구가 손에서 빠져 밀어내기 볼넷을 내주고 말았다."
+            "resultTextKo": "변화구가 손에서 빠져 밀어내기 볼넷을 내주고 말았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Trust your catcher's read and paint the called corner"
       }
-    ]
+    ],
+    "titleEn": "Battery Sign Disagreement with Your Catcher",
+    "storyEn": "Bases loaded in the ninth—your catcher calls an offspeed waste pitch, but you want heat."
   },
   {
     "index": 11,
@@ -1103,7 +1203,8 @@
             "traitGainOrCure": "nemesis_slayer_blue",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "약속을 지키는 결승 활약으로 고교야구 최고의 스타덤에 올랐다!"
+            "resultTextKo": "약속을 지키는 결승 활약으로 고교야구 최고의 스타덤에 올랐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, power +4, velocity +4; Trait unlocked: nemesis_slayer_blue)"
           },
           "ok": {
             "prob": 0.35,
@@ -1116,7 +1217,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "치열한 명승부 끝에 판정승을 거두며 자존심을 지켰다."
+            "resultTextKo": "치열한 명승부 끝에 판정승을 거두며 자존심을 지켰다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.25,
@@ -1129,9 +1231,11 @@
             "traitGainOrCure": "choker_red",
             "injuryRisk": 0.03,
             "teamStrengthDelta": -0.4,
-            "resultTextKo": "지나친 부담감에 무안타·실점으로 무너지며 커뮤니티 조롱거리가 되었다."
+            "resultTextKo": "지나친 부담감에 무안타·실점으로 무너지며 커뮤니티 조롱거리가 되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -4; Trait unlocked: choker_red)"
           }
-        }
+        },
+        "labelEn": "Fire back with a bold prediction in a counter-interview"
       },
       {
         "labelKo": "말 대신 그라운드 결과로 보여주겠다며 훈련에만 집중한다",
@@ -1149,7 +1253,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "차분한 냉정함으로 라이벌의 실투를 응징해 어른스러운 승자가 되었다!"
+            "resultTextKo": "차분한 냉정함으로 라이벌의 실투를 응징해 어른스러운 승자가 되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +4, control +4, eye +3; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -1163,7 +1268,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "흔들림 없이 자기 몫을 다해 팀 승리에 공헌했다."
+            "resultTextKo": "흔들림 없이 자기 몫을 다해 팀 승리에 공헌했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +2, control +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1174,11 +1280,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "경기는 이겼으나 스포트라이트는 다른 동료에게 돌아갔다."
+            "resultTextKo": "경기는 이겼으나 스포트라이트는 다른 동료에게 돌아갔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Ignore the mic and pour every ounce into extra reps"
       }
-    ]
+    ],
+    "titleEn": "Regional Rival's Trash Talk in the Press",
+    "storyEn": "The rival ace tells local reporters your lineup is overrated hype before the derby matchup."
   },
   {
     "index": 12,
@@ -1210,7 +1320,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "커진 체격에 맞는 부드러운 유연성을 확보해 부상 위험이 사라졌다!"
+            "resultTextKo": "커진 체격에 맞는 부드러운 유연성을 확보해 부상 위험이 사라졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +4, defense +3, control +3; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.35,
@@ -1223,7 +1334,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "통증 없이 건강하게 동계훈련을 마무리했다."
+            "resultTextKo": "통증 없이 건강하게 동계훈련을 마무리했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1236,9 +1348,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "조심스럽게 훈련하느라 순발력 향상이 다소 더뎠다."
+            "resultTextKo": "조심스럽게 훈련하느라 순발력 향상이 다소 더뎠다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
-        }
+        },
+        "labelEn": "Rebuild mechanics with rehab core work and mobility stretching"
       },
       {
         "labelKo": "통증을 참고 중량 스쿼트를 늘려 커진 체구에 근육을 입힌다",
@@ -1255,7 +1369,8 @@
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.18,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "압도적인 피지컬 괴물로 거듭나며 구속과 타구 비거리가 폭증했다!"
+            "resultTextKo": "압도적인 피지컬 괴물로 거듭나며 구속과 타구 비거리가 폭증했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +6, velocity +6; Trait unlocked: flame_fastball)"
           },
           "ok": {
             "prob": 0.37,
@@ -1269,7 +1384,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.15,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "근육량은 늘었으나 무릎 테이핑을 달고 시즌을 치러야 했다."
+            "resultTextKo": "근육량은 늘었으나 무릎 테이핑을 달고 시즌을 치러야 했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3, velocity +3)"
           },
           "bad": {
             "prob": 0.25,
@@ -1283,11 +1399,15 @@
             "traitGainOrCure": "glass_body",
             "injuryRisk": 0.45,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "슬개건 염증이 악화되어 봄 대회를 통째로 재활군에서 보냈다."
+            "resultTextKo": "슬개건 염증이 악화되어 봄 대회를 통째로 재활군에서 보냈다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -3, defense -2; Trait unlocked: glass_body)"
           }
-        }
+        },
+        "labelEn": "Power through squats and heavy lifts to pack muscle onto the frame"
       }
-    ]
+    ],
+    "titleEn": "Sudden Growth Spurt & Knee Soreness",
+    "storyEn": "Two inches taller in six months, your timing feels off and your knees ache after sprints."
   },
   {
     "index": 13,
@@ -1320,7 +1440,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.08,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "4월 퓨처스를 폭격하며 5월 1일 첫날 두 자릿수 등번호와 함께 1군 콜업 통보를 받았다!"
+            "resultTextKo": "4월 퓨처스를 폭격하며 5월 1일 첫날 두 자릿수 등번호와 함께 1군 콜업 통보를 받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, power +4, velocity +4, control +4; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -1334,7 +1455,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "정식선수 등록 계약을 따내며 어엿한 프로 선수 명단에 이름을 올렸다."
+            "resultTextKo": "정식선수 등록 계약을 따내며 어엿한 프로 선수 명단에 이름을 올렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
           "bad": {
             "prob": 0.17,
@@ -1347,9 +1469,11 @@
             "traitGainOrCure": "stamina_drain_red",
             "injuryRisk": 0.14,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "4월 말 과로로 페이스가 꺾여 전환 기회가 전반기 말로 미뤄졌다."
+            "resultTextKo": "4월 말 과로로 페이스가 꺾여 전환 기회가 전반기 말로 미뤄졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2; Trait unlocked: stamina_drain_red)"
           }
-        }
+        },
+        "labelEn": "Go all-in on dawn cages and bullpens to win Futures MVP of the Month"
       },
       {
         "labelKo": "수비·주루·불펜 궂은일 멀티 자원으로 1군 백업 빈틈을 노린다",
@@ -1367,7 +1491,8 @@
             "traitGainOrCure": "bunt_artisan_blue",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "1군 대주자·원포인트 공백이 생기며 감독 추천으로 정식 등록에 성공했다!"
+            "resultTextKo": "1군 대주자·원포인트 공백이 생기며 감독 추천으로 정식 등록에 성공했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +5, speed +4, stamina +4; Trait unlocked: bunt_artisan_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -1381,7 +1506,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "2군 코칭스태프의 절대적 신임을 얻어 후반기 콜업 1순위가 되었다."
+            "resultTextKo": "2군 코칭스태프의 절대적 신임을 얻어 후반기 콜업 1순위가 되었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +3, speed +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1392,11 +1518,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "안정적이지만 임팩트가 부족해 100번대 유니폼을 조금 더 입게 되었다."
+            "resultTextKo": "안정적이지만 임팩트가 부족해 100번대 유니폼을 조금 더 입게 되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Grind utility defense, baserunning, and mop-up relief for a callup opening"
       }
-    ]
+    ],
+    "titleEn": "Struggles of a #107 Developmental Player",
+    "storyEn": "Wearing a triple-digit jersey at dawn camp, first-team coaches barely glance toward the back fields."
   },
   {
     "index": 14,
@@ -1428,7 +1558,8 @@
             "traitGainOrCure": "deceptive_delivery",
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "잠재력이 대폭발하며 1군 에이스·중심타자급 하드웨어로 환골탈태했다!"
+            "resultTextKo": "잠재력이 대폭발하며 1군 에이스·중심타자급 하드웨어로 환골탈태했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +8, velocity +8, breaking +6; Trait unlocked: deceptive_delivery)"
           },
           "ok": {
             "prob": 0.34,
@@ -1442,7 +1573,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "새 폼이 어느 정도 손에 익으며 타구 질과 공 끝이 묵직해졌다."
+            "resultTextKo": "새 폼이 어느 정도 손에 익으며 타구 질과 공 끝이 묵직해졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3, velocity +3)"
           },
           "bad": {
             "prob": 0.28,
@@ -1456,9 +1588,11 @@
             "traitGainOrCure": "walk_risk",
             "injuryRisk": 0.08,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "기존 감각마저 잃어버리는 밸런스 붕괴가 찾아와 한동안 영점을 헤맸다."
+            "resultTextKo": "기존 감각마저 잃어버리는 밸런스 붕괴가 찾아와 한동안 영점을 헤맸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -5, control -5; Trait unlocked: walk_risk)"
           }
-        }
+        },
+        "labelEn": "Scrap the old motion and overhaul arm slot or swing path completely"
       },
       {
         "labelKo": "기존 내 폼을 유지한 채 미세 타이밍과 선구만 가다듬는다",
@@ -1476,7 +1610,8 @@
             "traitGainOrCure": "pinpoint",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "흔들림 없는 자기 확신으로 퓨처스 연속 경기 출루·무실점 기록을 세웠다!"
+            "resultTextKo": "흔들림 없는 자기 확신으로 퓨처스 연속 경기 출루·무실점 기록을 세웠다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +4, control +4, eye +4; Trait unlocked: pinpoint)"
           },
           "ok": {
             "prob": 0.35,
@@ -1490,7 +1625,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "기복 없이 성적을 유지하며 콜업 순번을 지켰다."
+            "resultTextKo": "기복 없이 성적을 유지하며 콜업 순번을 지켰다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +2, control +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1503,11 +1639,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "2군 코치진과의 미묘한 견해차로 출장 순서가 한 칸 밀렸다."
+            "resultTextKo": "2군 코치진과의 미묘한 견해차로 출장 순서가 한 칸 밀렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
-        }
+        },
+        "labelEn": "Keep your natural base while fine-tuning timing and plate discipline"
       }
-    ]
+    ],
+    "titleEn": "Futures Coordinator Proposes Total Mechanics Overhaul",
+    "storyEn": "Your minor-league skipper warns your current mechanics will stall in the top league."
   },
   {
     "index": 15,
@@ -1538,7 +1678,8 @@
             "traitGainOrCure": "inning_eater_blue",
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "폭염 속 맹타·호투 소식이 1군 감독 귀에 즉시 보고되었다!"
+            "resultTextKo": "폭염 속 맹타·호투 소식이 1군 감독 귀에 즉시 보고되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +5, mental +5; Trait unlocked: inning_eater_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -1552,7 +1693,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "무더위를 버텨내며 강인한 체력을 입증했다."
+            "resultTextKo": "무더위를 버텨내며 강인한 체력을 입증했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, mental +2)"
           },
           "bad": {
             "prob": 0.12,
@@ -1565,9 +1707,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.1,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "일사병 증세로 경기 후반 어지럼증을 겪으며 교체되었다."
+            "resultTextKo": "일사병 증세로 경기 후반 어지럼증을 겪으며 교체되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
-        }
+        },
+        "labelEn": "Stay locked in all afternoon with hydration and ice recovery"
       },
       {
         "labelKo": "동료들에게 자비로 수박 화채와 냉커피를 돌리며 분위기를 살린다",
@@ -1584,7 +1728,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "지쳐 있던 2군 선수단이 똘똘 뭉쳐 대승을 거두고 리더십 평판이 치솟았다!"
+            "resultTextKo": "지쳐 있던 2군 선수단이 똘똘 뭉쳐 대승을 거두고 리더십 평판이 치솟았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, eye +2)"
           },
           "ok": {
             "prob": 0.35,
@@ -1597,7 +1742,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "선후배들의 고마움 속에 화기애애하게 여름 고비를 넘겼다."
+            "resultTextKo": "선후배들의 고마움 속에 화기애애하게 여름 고비를 넘겼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1608,11 +1754,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "지갑은 얇아졌지만 더그아웃 온도는 한결 시원해졌다."
+            "resultTextKo": "지갑은 얇아졌지만 더그아웃 온도는 한결 시원해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Treat the exhausted clubhouse to iced coffee and fruit to lift morale"
       }
-    ]
+    ],
+    "titleEn": "1 PM Dog-Days Futures Doubleheader",
+    "storyEn": "Heat radiates off the provincial clay at 36C with a seven-inning twinbill ahead."
   },
   {
     "index": 16,
@@ -1644,7 +1794,8 @@
             "traitGainOrCure": "two_strike_fighter",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "수억 원짜리 과외나 다름없는 1군 생존 비결을 통째로 전수받았다!"
+            "resultTextKo": "수억 원짜리 과외나 다름없는 1군 생존 비결을 통째로 전수받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +5, mental +5, breaking +4; Trait unlocked: two_strike_fighter)"
           },
           "ok": {
             "prob": 0.38,
@@ -1658,7 +1809,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "1군 무대에 대한 막연한 두려움이 자신감으로 바뀌었다."
+            "resultTextKo": "1군 무대에 대한 막연한 두려움이 자신감으로 바뀌었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, mental +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1669,9 +1821,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "맛있는 고기를 얻어먹고 덕담을 나누며 기분 전환을 했다."
+            "resultTextKo": "맛있는 고기를 얻어먹고 덕담을 나누며 기분 전환을 했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Pepper the legend with questions about first-pitch plans and crunch time"
       },
       {
         "labelKo": "베테랑의 캐치볼·티배팅 파트너를 자처하며 함께 땀을 흘린다",
@@ -1689,7 +1843,8 @@
             "traitGainOrCure": "spray_hitter_blue",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "레전드가 1군 복귀 인터뷰에서 내 이름을 차기 주전감으로 직접 언급했다!"
+            "resultTextKo": "레전드가 1군 복귀 인터뷰에서 내 이름을 차기 주전감으로 직접 언급했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, control +5, defense +3; Trait unlocked: spray_hitter_blue)"
           },
           "ok": {
             "prob": 0.42,
@@ -1703,7 +1858,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "정교한 기본기 리듬을 몸으로 흡수했다."
+            "resultTextKo": "정교한 기본기 리듬을 몸으로 흡수했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -1714,11 +1870,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "오버페이스로 어깨가 잠시 뻐근해졌다."
+            "resultTextKo": "오버페이스로 어깨가 잠시 뻐근해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Volunteer as their daily catch and tee-batting partner"
       }
-    ]
+    ],
+    "titleEn": "Training Beside a Rehabbing Franchise Legend",
+    "storyEn": "A former MVP sent down for a brief rehab stint steps into your drill group."
   },
   {
     "index": 17,
@@ -1749,7 +1909,8 @@
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "타 구단 전력분석 팀장이 박수를 치며 2차 드래프트 1순위 영입 리스트에 올렸다!"
+            "resultTextKo": "타 구단 전력분석 팀장이 박수를 치며 2차 드래프트 1순위 영입 리스트에 올렸다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5; Trait unlocked: fastball_crusher)"
           },
           "ok": {
             "prob": 0.4,
@@ -1763,7 +1924,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "원소속팀 프런트도 긴장하여 보호선수 35인 편입을 진지하게 검토하기 시작했다."
+            "resultTextKo": "원소속팀 프런트도 긴장하여 보호선수 35인 편입을 진지하게 검토하기 시작했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +2, velocity +2)"
           },
           "bad": {
             "prob": 0.16,
@@ -1776,9 +1938,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "과욕을 부리다 범타와 볼넷이 겹쳐 아쉬움을 남겼다."
+            "resultTextKo": "과욕을 부리다 범타와 볼넷이 겹쳐 아쉬움을 남겼다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
-        }
+        },
+        "labelEn": "Show explosive home-run power and velocity to draw a 1st-round claim"
       },
       {
         "labelKo": "원소속팀 코치진에게 남고 싶다는 충성심과 성실함을 어필한다",
@@ -1795,7 +1959,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "구단이 나를 핵심 보호선수로 묶고 다음 시즌 스프링캠프 1군 명단에 포함시켰다!"
+            "resultTextKo": "구단이 나를 핵심 보호선수로 묶고 다음 시즌 스프링캠프 1군 명단에 포함시켰다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +4, mental +4)"
           },
           "ok": {
             "prob": 0.4,
@@ -1809,7 +1974,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "원소속팀 내 입지와 신뢰도가 한층 단단해졌다."
+            "resultTextKo": "원소속팀 내 입지와 신뢰도가 한층 단단해졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2, control +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -1820,11 +1986,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "변화 없이 기존 2군 로테이션을 소화했다."
+            "resultTextKo": "변화 없이 기존 2군 로테이션을 소화했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Show your current staff loyalty and steady club-first hustle"
       }
-    ]
+    ],
+    "titleEn": "Rule 5 / Secondary Draft Scouts in the Stands",
+    "storyEn": "Scouts from rival clubs line the backstop ahead of the biennial November draft."
   },
   {
     "index": 18,
@@ -1855,7 +2025,8 @@
             "traitGainOrCure": "hawk_eye_blue",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "ABS 로봇심판 존을 내 손바닥처럼 활용하며 볼삼비가 극적으로 개선되었다!"
+            "resultTextKo": "ABS 로봇심판 존을 내 손바닥처럼 활용하며 볼삼비가 극적으로 개선되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +6, control +6; Trait unlocked: hawk_eye_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -1869,7 +2040,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "기계 판정의 일관성에 완벽히 적응했다."
+            "resultTextKo": "기계 판정의 일관성에 완벽히 적응했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, control +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -1882,9 +2054,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "존 끝만 의식하다 정중앙 실투를 한두 번 흘려보냈다."
+            "resultTextKo": "존 끝만 의식하다 정중앙 실투를 한두 번 흘려보냈다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (power -1)"
           }
-        }
+        },
+        "labelEn": "Train specifically for the 55.75% top / 27.04% bottom ABS edges"
       },
       {
         "labelKo": "판정에 신경 쓰지 않고 배트 중심·구위 압도 훈련에 집중한다",
@@ -1902,7 +2076,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "판정 시비 자체가 필요 없는 장타와 헛스윙으로 경기를 지배했다!"
+            "resultTextKo": "판정 시비 자체가 필요 없는 장타와 헛스윙으로 경기를 지배했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, velocity +4, mental +3)"
           },
           "ok": {
             "prob": 0.4,
@@ -1916,7 +2091,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "묵직한 구위와 타구 속도를 회복했다."
+            "resultTextKo": "묵직한 구위와 타구 속도를 회복했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +2, velocity +2)"
           },
           "bad": {
             "prob": 0.16,
@@ -1929,11 +2105,15 @@
             "traitGainOrCure": "k_prone_red",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "체크스윙 삼진이 몇 차례 더 늘어나며 출루율이 소폭 감소했다."
+            "resultTextKo": "체크스윙 삼진이 몇 차례 더 늘어나며 출루율이 소폭 감소했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2; Trait unlocked: k_prone_red)"
           }
-        }
+        },
+        "labelEn": "Ignore the tech and focus purely on barreling the ball or overpowering hitters"
       }
-    ]
+    ],
+    "titleEn": "Adapting to Futures ABS Zone & Check-Swing Replay",
+    "storyEn": "Automated ball-strike calls and check-swing video checks expose borderline habits."
   },
   {
     "index": 19,
@@ -1965,7 +2145,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "아이들을 가르치며 내 기본기 원리까지 재정립하고 장비 구입비 450만 원을 벌었다!"
+            "resultTextKo": "아이들을 가르치며 내 기본기 원리까지 재정립하고 장비 구입비 450만 원을 벌었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +2, mental +3)"
           },
           "ok": {
             "prob": 0.4,
@@ -1978,7 +2159,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "든든한 부수입으로 새 배트와 스파이크를 장만했다."
+            "resultTextKo": "든든한 부수입으로 새 배트와 스파이크를 장만했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
           },
           "bad": {
             "prob": 0.1,
@@ -1989,9 +2171,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "개인 훈련 시간이 줄어 몸이 조금 무거워졌다."
+            "resultTextKo": "개인 훈련 시간이 줄어 몸이 조금 무거워졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Coach weekend youth clinics for extra cash and sharp fundamentals"
       },
       {
         "labelKo": "허리띠를 졸라매고 합숙소 식당 밥만 먹으며 야간 웨이트에 매진한다",
@@ -2009,7 +2193,8 @@
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "헝그리 정신으로 완성한 피지컬 덕분에 스프링캠프 자체 청백전 MVP에 뽑혔다!"
+            "resultTextKo": "헝그리 정신으로 완성한 피지컬 덕분에 스프링캠프 자체 청백전 MVP에 뽑혔다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5, stamina +4; Trait unlocked: flame_fastball)"
           },
           "ok": {
             "prob": 0.42,
@@ -2023,7 +2208,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "군살 없는 탄탄한 몸으로 새 시즌을 맞았다."
+            "resultTextKo": "군살 없는 탄탄한 몸으로 새 시즌을 맞았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, power +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -2036,11 +2222,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "영양 보충이 부족해 잔근육 피로가 오래갔다."
+            "resultTextKo": "영양 보충이 부족해 잔근육 피로가 오래갔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Tighten your belt, eat dorm meals, and live in the night weight room"
       }
-    ]
+    ],
+    "titleEn": "30M KRW Minimum-Salary Budget Crunch",
+    "storyEn": "Broken gear and off-month bills leave your rookies' bank balance near zero."
   },
   {
     "index": 20,
@@ -2072,7 +2262,8 @@
             "traitGainOrCure": "first_pitch_ambush",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "대타·구원 첫 등판에서 강렬한 임팩트를 남기며 1군 잔류 확정 도장을 찍었다!"
+            "resultTextKo": "대타·구원 첫 등판에서 강렬한 임팩트를 남기며 1군 잔류 확정 도장을 찍었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, eye +4, mental +5; Trait unlocked: first_pitch_ambush)"
           },
           "ok": {
             "prob": 0.38,
@@ -2086,7 +2277,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "침착한 플레이로 1군 코치진에게 확실한 눈도장을 남겼다."
+            "resultTextKo": "침착한 플레이로 1군 코치진에게 확실한 눈도장을 남겼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3, eye +2)"
           },
           "bad": {
             "prob": 0.16,
@@ -2099,9 +2291,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "수면 부족으로 긴장해 아쉽게 삼진으로 물러났다."
+            "resultTextKo": "수면 부족으로 긴장해 아쉽게 삼진으로 물러났다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -1)"
           }
-        }
+        },
+        "labelEn": "Stay up all night breaking down the opposing 1st-team starter on tape"
       },
       {
         "labelKo": "무조건 푹 자고 최상의 신체 컨디션으로 1군 구장에 출근한다",
@@ -2119,7 +2313,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "생생한 어깨와 다리로 호수비·강속구를 선보여 1군 더그아웃 박수를 받았다!"
+            "resultTextKo": "생생한 어깨와 다리로 호수비·강속구를 선보여 1군 더그아웃 박수를 받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (speed +4, velocity +4, defense +4)"
           },
           "ok": {
             "prob": 0.4,
@@ -2133,7 +2328,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "주눅 들지 않고 제 몫을 다해 등록일수를 늘렸다."
+            "resultTextKo": "주눅 들지 않고 제 몫을 다해 등록일수를 늘렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +2, stamina +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -2144,11 +2340,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "벤치 대기만 하다 경기 막판 한 타석 경험을 쌓았다."
+            "resultTextKo": "벤치 대기만 하다 경기 막판 한 타석 경험을 쌓았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Get full sleep first so your body hits the field at 100%"
       }
-    ]
+    ],
+    "titleEn": "Flu Outbreak Spurs Emergency 1st-Team Callup",
+    "storyEn": "A late-night call tells you to grab your bag and meet the big club by tomorrow afternoon."
   },
   {
     "index": 21,
@@ -2179,7 +2379,8 @@
             "traitGainOrCure": "fork_master",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "실전 감각 속에서 마구급 종변화와 정교한 밀어치기가 완전히 손에 익었다!"
+            "resultTextKo": "실전 감각 속에서 마구급 종변화와 정교한 밀어치기가 완전히 손에 익었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +7, contact +6; Trait unlocked: fork_master)"
           },
           "ok": {
             "prob": 0.4,
@@ -2193,7 +2394,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "절반의 성공을 거두며 레퍼토리가 한결 다양해졌다."
+            "resultTextKo": "절반의 성공을 거두며 레퍼토리가 한결 다양해졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +4, contact +3)"
           },
           "bad": {
             "prob": 0.18,
@@ -2207,9 +2409,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "실전 난타를 허용하며 당일 기록지가 지저분해졌다."
+            "resultTextKo": "실전 난타를 허용하며 당일 기록지가 지저분해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2, eye -2)"
           }
-        }
+        },
+        "labelEn": "Deploy the experimental pitch or batting stance in real games right away"
       },
       {
         "labelKo": "가장 자신 있는 제1구종과 주력 코스의 정밀도를 극한까지 끌어올린다",
@@ -2227,7 +2431,8 @@
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "알고도 못 치는 확실한 주무기 하나를 완성해 콜업 1순위 평가를 받았다!"
+            "resultTextKo": "알고도 못 치는 확실한 주무기 하나를 완성해 콜업 1순위 평가를 받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +4, power +4, control +3; Trait unlocked: flame_fastball)"
           },
           "ok": {
             "prob": 0.36,
@@ -2241,7 +2446,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "퓨처스 타이틀 경쟁 선두권을 굳건히 지켰다."
+            "resultTextKo": "퓨처스 타이틀 경쟁 선두권을 굳건히 지켰다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (velocity +2, power +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -2252,11 +2458,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "단조로운 패턴이 분석되어 후반 이닝 고전했다."
+            "resultTextKo": "단조로운 패턴이 분석되어 후반 이닝 고전했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Polish your signature primary weapon until it is untouchable"
       }
-    ]
+    ],
+    "titleEn": "Live-Game Trial of a New Pitch / Opposite Approach",
+    "storyEn": "With little to lose in midseason, coaches let you test a radical wrinkle."
   },
   {
     "index": 22,
@@ -2288,7 +2498,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.08,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "퓨처스 초대형 결승포·완봉투로 우승 상금과 내년 개막 엔트리 보장을 거머쥐었다!"
+            "resultTextKo": "퓨처스 초대형 결승포·완봉투로 우승 상금과 내년 개막 엔트리 보장을 거머쥐었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, power +4, velocity +4; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -2302,7 +2513,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "준수한 활약으로 팀 우승에 보탬이 되었다."
+            "resultTextKo": "준수한 활약으로 팀 우승에 보탬이 되었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3, contact +3)"
           },
           "bad": {
             "prob": 0.14,
@@ -2315,9 +2527,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "무리한 다이빙 끝에 가벼운 찰과상과 함께 준우승에 머물렀다."
+            "resultTextKo": "무리한 다이빙 끝에 가벼운 찰과상과 함께 준우승에 머물렀다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (defense -1)"
           }
-        }
+        },
+        "labelEn": "Throw your body around with fearless hustle plays for the trophy"
       },
       {
         "labelKo": "평정심을 유지하며 스카우트들에게 무결점 선구·제구를 보여준다",
@@ -2334,7 +2548,8 @@
             "traitGainOrCure": "quality_start_machine",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "위기에서도 흔들리지 않는 침착함으로 1군 감독의 극찬을 이끌어냈다!"
+            "resultTextKo": "위기에서도 흔들리지 않는 침착함으로 1군 감독의 극찬을 이끌어냈다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +5, control +5; Trait unlocked: quality_start_machine)"
           },
           "ok": {
             "prob": 0.38,
@@ -2348,7 +2563,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "깔끔한 경기 운영으로 성공적인 시즌 마침표를 찍었다."
+            "resultTextKo": "깔끔한 경기 운영으로 성공적인 시즌 마침표를 찍었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, control +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -2359,11 +2575,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "조용하고 안정적인 활약을 남겼다."
+            "resultTextKo": "조용하고 안정적인 활약을 남겼다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Stay ice-calm and showcase flawless command and plate eye for scouts"
       }
-    ]
+    ],
+    "titleEn": "Single-Game Futures Championship Decider",
+    "storyEn": "A packed weekend broadcast spotlights the developmental league's brightest young talent."
   },
   {
     "index": 23,
@@ -2397,7 +2617,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "체력 만점으로 상무 최종 합격 통지서를 거머쥐며 야구병 복무가 확정되었다!"
+            "resultTextKo": "체력 만점으로 상무 최종 합격 통지서를 거머쥐며 야구병 복무가 확정되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +6, speed +4, mental +5; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.35,
@@ -2411,7 +2632,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "턱걸이로 최종 합격 명단에 이름을 올리며 한시름 놓았다."
+            "resultTextKo": "턱걸이로 최종 합격 명단에 이름을 올리며 한시름 놓았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, mental +2)"
           },
           "bad": {
             "prob": 0.15,
@@ -2424,9 +2646,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.1,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "오버페이스로 발목이 삐끗해 예비 순번으로 밀려나는 아찔한 순간을 겪었다."
+            "resultTextKo": "오버페이스로 발목이 삐끗해 예비 순번으로 밀려나는 아찔한 순간을 겪었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
-        }
+        },
+        "labelEn": "Sprint through the final lap on pure grit for a record time"
       },
       {
         "labelKo": "규정 자세 정확도에 집중해 감점 0점 전략으로 안전하게 통과한다",
@@ -2443,7 +2667,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "정확한 자세와 면접 태도로 심사관의 호평을 받으며 무난히 합격했다!"
+            "resultTextKo": "정확한 자세와 면접 태도로 심사관의 호평을 받으며 무난히 합격했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +4, mental +4)"
           },
           "ok": {
             "prob": 0.35,
@@ -2456,7 +2681,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "기준 점수를 안정적으로 넘기며 문경행 열차에 올랐다."
+            "resultTextKo": "기준 점수를 안정적으로 넘기며 문경행 열차에 올랐다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -2469,11 +2695,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "경쟁자들의 기록이 예상보다 높아 아슬아슬한 커트라인 심사를 기다렸다."
+            "resultTextKo": "경쟁자들의 기록이 예상보다 높아 아슬아슬한 커트라인 심사를 기다렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Execute textbook form on every drill for zero point deductions"
       }
-    ]
+    ],
+    "titleEn": "Sangmu Phoenix Final Fitness & Skill Test",
+    "storyEn": "Final tryout day in Mungyeong—one hurdle stands between military baseball or regular enlistment."
   },
   {
     "index": 24,
@@ -2507,7 +2737,8 @@
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "근육량 8kg 순증에 성공해 타구 비거리와 직구 구속이 차원이 달라졌다!"
+            "resultTextKo": "근육량 8kg 순증에 성공해 타구 비거리와 직구 구속이 차원이 달라졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +9, velocity +8, stamina +6; Trait unlocked: flame_fastball)"
           },
           "ok": {
             "prob": 0.4,
@@ -2522,7 +2753,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "어깨와 허벅지가 몰라보게 두꺼워지며 퓨처스 장타력이 급상승했다."
+            "resultTextKo": "어깨와 허벅지가 몰라보게 두꺼워지며 퓨처스 장타력이 급상승했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +5, velocity +5, stamina +3)"
           },
           "bad": {
             "prob": 0.12,
@@ -2536,9 +2768,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.08,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "상체 근육이 다소 뻣뻣해져 유연성 보강 스트레칭이 필요해졌다."
+            "resultTextKo": "상체 근육이 다소 뻣뻣해져 유연성 보강 스트레칭이 필요해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (defense -2, breaking -1)"
           }
-        }
+        },
+        "labelEn": "Pour everything into maximum strength gains and explosive bulk"
       },
       {
         "labelKo": "적정 증량과 코어 밸런스·변화구 감각 유지를 5대5로 병행한다",
@@ -2557,7 +2791,8 @@
             "traitGainOrCure": "quality_start_machine",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "힘과 유연성을 완벽히 조화시켜 전역 즉시 1군을 폭격할 몸을 완성했다!"
+            "resultTextKo": "힘과 유연성을 완벽히 조화시켜 전역 즉시 1군을 폭격할 몸을 완성했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, control +5, power +4, velocity +4; Trait unlocked: quality_start_machine)"
           },
           "ok": {
             "prob": 0.36,
@@ -2571,7 +2806,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "부상 없이 전 구종과 스윙 밸런스를 끌어올렸다."
+            "resultTextKo": "부상 없이 전 구종과 스윙 밸런스를 끌어올렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
           "bad": {
             "prob": 0.08,
@@ -2582,11 +2818,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "완만하지만 착실하게 기초 체력을 다졌다."
+            "resultTextKo": "완만하지만 착실하게 기초 체력을 다졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Split effort 50/50 between lean power and crisp skill balance"
       }
-    ]
+    ],
+    "titleEn": "Military Base Iron-Gym Bulk-Up Project",
+    "storyEn": "Eighteen months of structured meals and the legendary military weight room await."
   },
   {
     "index": 25,
@@ -2620,7 +2860,8 @@
             "traitGainOrCure": "razor_slider",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "타 구단 에이스의 슬라이더·스플리터 비결을 흡수해 결정구 위력이 급등했다!"
+            "resultTextKo": "타 구단 에이스의 슬라이더·스플리터 비결을 흡수해 결정구 위력이 급등했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +7, eye +6, mental +3; Trait unlocked: razor_slider)"
           },
           "ok": {
             "prob": 0.38,
@@ -2634,7 +2875,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "전역 후 1군에서 만날 라이벌들의 구질 특성을 속속들이 파악했다."
+            "resultTextKo": "전역 후 1군에서 만날 라이벌들의 구질 특성을 속속들이 파악했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +4, eye +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -2647,9 +2889,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "내 버릇도 동기들에게 조금 읽혔지만 유익한 시간이었다."
+            "resultTextKo": "내 버릇도 동기들에게 조금 읽혔지만 유익한 시간이었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
-        }
+        },
+        "labelEn": "Open up about your best technique first to learn their signature grip"
       },
       {
         "labelKo": "전역 후 1군 맞대결을 대비해 내 패는 숨기고 상대 습관만 관찰한다",
@@ -2666,7 +2910,8 @@
             "traitGainOrCure": "nemesis_slayer_blue",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "9개 구단 핵심 유망주들의 약점 리포트를 머릿속에 완벽히 구축했다!"
+            "resultTextKo": "9개 구단 핵심 유망주들의 약점 리포트를 머릿속에 완벽히 구축했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +5, mental +5; Trait unlocked: nemesis_slayer_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -2679,7 +2924,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "조용히 상대의 루틴을 메모해 두었다."
+            "resultTextKo": "조용히 상대의 루틴을 메모해 두었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3)"
           },
           "bad": {
             "prob": 0.15,
@@ -2692,11 +2938,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "동기들 사이에서 깍쟁이라는 농담 섞인 핀잔을 들었다."
+            "resultTextKo": "동기들 사이에서 깍쟁이라는 농담 섞인 핀잔을 들었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Keep your trump cards hidden while studying their tells for post-discharge"
       }
-    ]
+    ],
+    "titleEn": "Trading Secrets with Rival Club Aces in Barracks",
+    "storyEn": "Top arms and bats from rival KBO teams share the same bunkroom for 18 months."
   },
   {
     "index": 26,
@@ -2730,7 +2980,8 @@
             "traitGainOrCure": "k_machine",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "퓨처스 무대를 완전히 초토화하며 원소속팀 팬들의 전역 카운트다운이 시작됐다!"
+            "resultTextKo": "퓨처스 무대를 완전히 초토화하며 원소속팀 팬들의 전역 카운트다운이 시작됐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5, mental +4; Trait unlocked: k_machine)"
           },
           "ok": {
             "prob": 0.4,
@@ -2744,7 +2995,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "2군 타이틀 트로피를 거머쥐며 존재감을 과시했다."
+            "resultTextKo": "2군 타이틀 트로피를 거머쥐며 존재감을 과시했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
           "bad": {
             "prob": 0.14,
@@ -2757,9 +3009,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.07,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "후반기 체력이 다소 떨어지며 후임들의 부러운 시선을 받았다."
+            "resultTextKo": "후반기 체력이 다소 떨어지며 후임들의 부러운 시선을 받았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
-        }
+        },
+        "labelEn": "Play every day to lock up a historic Futures Triple Crown"
       },
       {
         "labelKo": "후반기 출장을 후임들에게 양보하고 1군 복귀 맞춤 몸만들기에 집중한다",
@@ -2776,7 +3030,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "최상의 싱싱한 어깨와 체력을 비축한 채 원소속팀 후반기 복귀 준비를 마쳤다!"
+            "resultTextKo": "최상의 싱싱한 어깨와 체력을 비축한 채 원소속팀 후반기 복귀 준비를 마쳤다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +6, mental +5; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.35,
@@ -2790,7 +3045,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "후임들의 존경을 한 몸에 받으며 모범 분대장으로 표창을 받았다."
+            "resultTextKo": "후임들의 존경을 한 몸에 받으며 모범 분대장으로 표창을 받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, mental +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -2803,11 +3059,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "실전 타석 수가 약간 줄었으나 부상 위험은 0%였다."
+            "resultTextKo": "실전 타석 수가 약간 줄었으나 부상 위험은 0%였다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -1)"
           }
-        }
+        },
+        "labelEn": "Yield late-season reps to juniors and peak your body for 1st-team return"
       }
-    ]
+    ],
+    "titleEn": "Chasing the Futures Triple Crown vs Resting Juniors",
+    "storyEn": "You lead every category in July, while younger enlisted teammates beg for innings."
   },
   {
     "index": 27,
@@ -2840,7 +3100,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "극한의 고통을 이겨낸 강철 멘탈로 사단장 표창과 포상휴가를 획득했다!"
+            "resultTextKo": "극한의 고통을 이겨낸 강철 멘탈로 사단장 표창과 포상휴가를 획득했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +7, mental +8; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -2854,7 +3115,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "두 다리에 굳은살이 배기며 어떤 9회말 위기에도 떨지 않을 담력을 얻었다."
+            "resultTextKo": "두 다리에 굳은살이 배기며 어떤 9회말 위기에도 떨지 않을 담력을 얻었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +4, mental +5)"
           },
           "bad": {
             "prob": 0.12,
@@ -2867,9 +3129,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "발바닥 물집과 발목 피로로 자대 배치 초반 의무대를 찾았다."
+            "resultTextKo": "발바닥 물집과 발목 피로로 자대 배치 초반 의무대를 찾았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -2)"
           }
-        }
+        },
+        "labelEn": "Carry a struggling buddy's pack too and finish near the front"
       },
       {
         "labelKo": "일정한 보폭과 호흡 조절로 부상 없이 완주하는 데 집중한다",
@@ -2886,7 +3150,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "야구선수다운 체력 관리로 무사히 수료식을 마쳤다."
+            "resultTextKo": "야구선수다운 체력 관리로 무사히 수료식을 마쳤다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +4, mental +4)"
           },
           "ok": {
             "prob": 0.34,
@@ -2899,7 +3164,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "건강하게 자대 배치를 받아 개인 정비 시간을 확보했다."
+            "resultTextKo": "건강하게 자대 배치를 받아 개인 정비 시간을 확보했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.08,
@@ -2910,11 +3176,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "추운 날씨에 가벼운 코감기로 며칠 고생했다."
+            "resultTextKo": "추운 날씨에 가벼운 코감기로 며칠 고생했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Keep steady breathing and stride cadence to finish injury-free"
       }
-    ]
+    ],
+    "titleEn": "20km Night Full-Pack March in Basic Training",
+    "storyEn": "Cold rain pelts your helmet at kilometer 15 while squadmates stumble beside you."
   },
   {
     "index": 28,
@@ -2950,7 +3220,8 @@
             "traitGainOrCure": "light_ball_red",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "가벼운 공 약점을 완전히 지우고 입대 전보다 7km 더 빨라진 괴물 어깨를 만들었다!"
+            "resultTextKo": "가벼운 공 약점을 완전히 지우고 입대 전보다 7km 더 빨라진 괴물 어깨를 만들었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +10, velocity +10, stamina +6, contact -2, control -2; Trait unlocked: light_ball_red)"
           },
           "ok": {
             "prob": 0.4,
@@ -2964,7 +3235,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "우람해진 등 근육으로 부대 팔씨름과 체력왕을 석권했다."
+            "resultTextKo": "우람해진 등 근육으로 부대 팔씨름과 체력왕을 석권했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +6, velocity +6)"
           },
           "bad": {
             "prob": 0.15,
@@ -2978,9 +3250,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.07,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "힘은 세졌으나 섬세한 손끝 감각 복구에 시간이 필요해졌다."
+            "resultTextKo": "힘은 세졌으나 섬세한 손끝 감각 복구에 시간이 필요해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -4, control -4)"
           }
-        }
+        },
+        "labelEn": "Go all-in on iron bulk-up to shock everyone with post-army velocity/power"
       },
       {
         "labelKo": "대대장님 허락을 받아 공 휴가병·포수 출신 후임과 매일 캐치볼·섀도우를 한다",
@@ -2998,7 +3272,8 @@
             "traitGainOrCure": "pinpoint",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "현역 복무 중에도 실전 감각 저하를 완벽히 막아내 코치진을 놀라게 했다!"
+            "resultTextKo": "현역 복무 중에도 실전 감각 저하를 완벽히 막아내 코치진을 놀라게 했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +3, mental +5; Trait unlocked: pinpoint)"
           },
           "ok": {
             "prob": 0.38,
@@ -3011,7 +3286,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "부대 내 야구 붐을 일으키며 활기차게 복무 기간을 보냈다."
+            "resultTextKo": "부대 내 야구 붐을 일으키며 활기차게 복무 기간을 보냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -3024,11 +3300,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "실제 150km 구속을 볼 기회는 없어 동체시력은 약간 무뎌졌다."
+            "resultTextKo": "실제 150km 구속을 볼 기회는 없어 동체시력은 약간 무뎌졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2)"
           }
-        }
+        },
+        "labelEn": "Borrow a catcher buddy to run daily shadow throwing and swings"
       }
-    ]
+    ],
+    "titleEn": "Rusted Barbells at the Outpost Gym",
+    "storyEn": "After duty hours, an old weight shack and a spare pair of cleats are all you have."
   },
   {
     "index": 29,
@@ -3063,7 +3343,8 @@
             "traitGainOrCure": "autumn_dna_bat",
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "전역 이틀 만에 나선 1군 복귀전에서 결승타·무실점 구원으로 화려하게 부활했다!"
+            "resultTextKo": "전역 이틀 만에 나선 1군 복귀전에서 결승타·무실점 구원으로 화려하게 부활했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, power +5, velocity +5, control +5; Trait unlocked: autumn_dna_bat)"
           },
           "ok": {
             "prob": 0.4,
@@ -3078,7 +3359,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "군 공백이 전혀 느껴지지 않는 날카로운 몸 상태로 1군에 합류했다."
+            "resultTextKo": "군 공백이 전혀 느껴지지 않는 날카로운 몸 상태로 1군에 합류했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3, mental +3)"
           },
           "bad": {
             "prob": 0.12,
@@ -3091,9 +3373,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.09,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "복귀 의욕이 앞서 전역 직후 가벼운 근육 뭉침을 겪었다."
+            "resultTextKo": "복귀 의욕이 앞서 전역 직후 가벼운 근육 뭉침을 겪었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
-        }
+        },
+        "labelEn": "Skip terminal leave and ramp straight up to full-speed live reps"
       },
       {
         "labelKo": "말년 휴가 동안 구단 재활센터에 출근해 메디컬 체크부터 정밀하게 받는다",
@@ -3111,7 +3395,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "체지방률과 관절 가동성을 완벽히 세팅해 후반기 내내 무부상 맹활약을 펼쳤다!"
+            "resultTextKo": "체지방률과 관절 가동성을 완벽히 세팅해 후반기 내내 무부상 맹활약을 펼쳤다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +5, defense +4, eye +4; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.35,
@@ -3125,7 +3410,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "체계적인 빌드업으로 안정적인 복귀 연착륙에 성공했다."
+            "resultTextKo": "체계적인 빌드업으로 안정적인 복귀 연착륙에 성공했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, eye +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -3136,11 +3422,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "복귀 첫 주에는 대타·추격조로 천천히 감각을 끌어올렸다."
+            "resultTextKo": "복귀 첫 주에는 대타·추격조로 천천히 감각을 끌어올렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Use terminal leave to report to the club rehab lab for full medical prep"
       }
-    ]
+    ],
+    "titleEn": "D-100 Countdown to Second-Half 1st-Team Return",
+    "storyEn": "With 100 days to discharge, your parent club phones asking when you can slot into the lineup."
   },
   {
     "index": 30,
@@ -3174,7 +3464,8 @@
             "traitGainOrCure": "glass_body",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "고질적인 유리몸 적특을 완전히 치료하고 칼제구·선구안 달인으로 재탄생했다!"
+            "resultTextKo": "고질적인 유리몸 적특을 완전히 치료하고 칼제구·선구안 달인으로 재탄생했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +7, eye +7, stamina +5; Trait unlocked: glass_body)"
           },
           "ok": {
             "prob": 0.36,
@@ -3188,7 +3479,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "수술 후유증을 말끔히 씻어내고 건강한 몸을 되찾았다."
+            "resultTextKo": "수술 후유증을 말끔히 씻어내고 건강한 몸을 되찾았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +4, eye +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -3199,9 +3491,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "낮 근무와 밤 훈련 병행으로 피곤했지만 착실히 버텼다."
+            "resultTextKo": "낮 근무와 밤 훈련 병행으로 피곤했지만 착실히 버텼다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Dedicate 21 months to injury-proofing and pinpoint command/plate eye"
       },
       {
         "labelKo": "하체 폭발력 위주로 메커니즘을 뜯어고쳐 전성기 이상의 힘을 노린다",
@@ -3219,7 +3513,8 @@
             "traitGainOrCure": "deceptive_delivery",
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "팔 부담 없이 하체로 던지고 치는 새 메커니즘으로 구속·타구속도 개인 최고치를 경신했다!"
+            "resultTextKo": "팔 부담 없이 하체로 던지고 치는 새 메커니즘으로 구속·타구속도 개인 최고치를 경신했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +7, velocity +7, breaking +5; Trait unlocked: deceptive_delivery)"
           },
           "ok": {
             "prob": 0.4,
@@ -3233,7 +3528,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "힘 있는 공과 타구를 되찾으며 소집해제 날만 기다리게 되었다."
+            "resultTextKo": "힘 있는 공과 타구를 되찾으며 소집해제 날만 기다리게 되었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +4, velocity +4)"
           },
           "bad": {
             "prob": 0.18,
@@ -3246,11 +3542,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.08,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "새 하체 리듬 적응에 시간이 조금 더 걸렸다."
+            "resultTextKo": "새 하체 리듬 적응에 시간이 조금 더 걸렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
-        }
+        },
+        "labelEn": "Overhaul your lower-half power chain to come back stronger than your peak"
       }
-    ]
+    ],
+    "titleEn": "After-Hours Night Cage Grind During Alternative Service",
+    "storyEn": "For 21 months, every evening after 6 PM belongs to a dimly lit private academy."
   },
   {
     "index": 31,
@@ -3284,7 +3584,8 @@
             "traitGainOrCure": "autumn_ace_blue",
             "injuryRisk": 0.07,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "주말 3연전 압도적 퍼포먼스로 기술위원 만장일치 태극마크 승선에 성공했다!"
+            "resultTextKo": "주말 3연전 압도적 퍼포먼스로 기술위원 만장일치 태극마크 승선에 성공했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5, mental +6; Trait unlocked: autumn_ace_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -3298,7 +3599,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "꾸준한 성적을 인정받아 최종 엔트리에 당당히 이름을 올렸다."
+            "resultTextKo": "꾸준한 성적을 인정받아 최종 엔트리에 당당히 이름을 올렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
           "bad": {
             "prob": 0.16,
@@ -3311,9 +3613,11 @@
             "traitGainOrCure": "choker_red",
             "injuryRisk": 0.09,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "조급함에 무리한 승부를 하다 난타·무안타에 그치며 발탁 여부가 불투명해졌다."
+            "resultTextKo": "조급함에 무리한 승부를 하다 난타·무안타에 그치며 발탁 여부가 불투명해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -4; Trait unlocked: choker_red)"
           }
-        }
+        },
+        "labelEn": "Leave everything on the field in the final weekend series as a statement"
       },
       {
         "labelKo": "팀 승리에 집중하는 이타적 플레이로 대표팀 감독의 신뢰를 얻는다",
@@ -3331,7 +3635,8 @@
             "traitGainOrCure": "crisis_escape_blue",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "단기전 활용도 1순위 평가와 함께 대표팀 핵심 보직을 부여받았다!"
+            "resultTextKo": "단기전 활용도 1순위 평가와 함께 대표팀 핵심 보직을 부여받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +5, eye +4, control +4; Trait unlocked: crisis_escape_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -3345,7 +3650,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "안정감 있는 지표를 바탕으로 무난히 대표팀에 합류했다."
+            "resultTextKo": "안정감 있는 지표를 바탕으로 무난히 대표팀에 합류했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +3, mental +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -3356,11 +3662,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "경쟁자와 끝까지 저울질당하며 피 말리는 발표 방송을 지켜봤다."
+            "resultTextKo": "경쟁자와 끝까지 저울질당하며 피 말리는 발표 방송을 지켜봤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Play selfless team baseball to earn the national skipper's trust"
       }
-    ]
+    ],
+    "titleEn": "Final Night Before Asian Games Roster Lock",
+    "storyEn": "Rumors swirl that only one spot remains on the national roster before tomorrow's announcement."
   },
   {
     "index": 32,
@@ -3394,7 +3704,8 @@
             "traitGainOrCure": "world_series_ace_gold",
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "재개 직후 경기를 지배하며 금메달 확정과 함께 꿈에 그리던 예술·체육요원 특례를 획득했다!"
+            "resultTextKo": "재개 직후 경기를 지배하며 금메달 확정과 함께 꿈에 그리던 예술·체육요원 특례를 획득했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, velocity +4, contact +4; Trait unlocked: world_series_ace_gold)"
           },
           "ok": {
             "prob": 0.36,
@@ -3408,7 +3719,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "든든한 공헌으로 금메달을 목에 걸고 병역 문제를 단숨에 해결했다."
+            "resultTextKo": "든든한 공헌으로 금메달을 목에 걸고 병역 문제를 단숨에 해결했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4, eye +3)"
           },
           "bad": {
             "prob": 0.14,
@@ -3421,9 +3733,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "미끄러운 마운드와 배트에 고전하며 동료들의 도움만 간절히 바랐다."
+            "resultTextKo": "미끄러운 마운드와 배트에 고전하며 동료들의 도움만 간절히 바랐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
           }
-        }
+        },
+        "labelEn": "Stay hot in the tunnel with bands and dry swings to play hero"
       },
       {
         "labelKo": "동료 선수들의 멘탈을 다독이며 원팀 케미스트리로 결승전을 풀어간다",
@@ -3440,7 +3754,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "환상적인 팀워크와 결정적 수비·진루타로 값진 금메달을 합작했다!"
+            "resultTextKo": "환상적인 팀워크와 결정적 수비·진루타로 값진 금메달을 합작했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, defense +4; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -3453,7 +3768,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "차분하게 제 역할을 완수하며 시상대 가장 높은 곳에 올랐다."
+            "resultTextKo": "차분하게 제 역할을 완수하며 시상대 가장 높은 곳에 올랐다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -3466,11 +3782,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "접전 끝에 간신히 고비를 넘기며 진땀을 뺐다."
+            "resultTextKo": "접전 끝에 간신히 고비를 넘기며 진땀을 뺐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Calm tense teammates in the dugout to keep team chemistry locked in"
       }
-    ]
+    ],
+    "titleEn": "Gold Medal Game Rain Delay & Fateful At-Bat",
+    "storyEn": "Lightning halts the Asian Games final for 70 minutes with military exemption on the line."
   },
   {
     "index": 33,
@@ -3503,7 +3823,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "최우수 훈련병 수료 사진이 화제가 되며 국민 호감도와 명성이 크게 올랐다!"
+            "resultTextKo": "최우수 훈련병 수료 사진이 화제가 되며 국민 호감도와 명성이 크게 올랐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +5, stamina +3)"
           },
           "ok": {
             "prob": 0.35,
@@ -3516,7 +3837,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "건강하게 3주 훈련을 마치고 스프링캠프 출국길에 올랐다."
+            "resultTextKo": "건강하게 3주 훈련을 마치고 스프링캠프 출국길에 올랐다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.05,
@@ -3527,9 +3849,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "찬 바람에 가벼운 감기 기운만 살짝 스쳤다."
+            "resultTextKo": "찬 바람에 가벼운 감기 기운만 살짝 스쳤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Volunteer as squad leader and finish with spotless exemplary conduct"
       },
       {
         "labelKo": "유소년 야구 재능기부 특기봉사 544시간 계획을 세밀하게 설계한다",
@@ -3547,7 +3871,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "비시즌 유소년 봉사 캠프가 큰 감동을 주며 구단과 팬들의 절대적 지지를 얻었다!"
+            "resultTextKo": "비시즌 유소년 봉사 캠프가 큰 감동을 주며 구단과 팬들의 절대적 지지를 얻었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +3, contact +3, mental +4)"
           },
           "ok": {
             "prob": 0.36,
@@ -3560,7 +3885,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "성실한 봉사 이수로 체육요원 의무를 모범적으로 이행했다."
+            "resultTextKo": "성실한 봉사 이수로 체육요원 의무를 모범적으로 이행했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.06,
@@ -3571,11 +3897,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "서류 증빙 절차가 까다로워 에이전트가 분주히 움직였다."
+            "resultTextKo": "서류 증빙 절차가 까다로워 에이전트가 분주히 움직였다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Design a detailed 544-hour youth baseball clinic curriculum"
       }
-    ]
+    ],
+    "titleEn": "Three-Week Winter Basic Training for Exemptees",
+    "storyEn": "As a gold-medal exemptee, you enter winter camp for short basic training and community hours."
   },
   {
     "index": 34,
@@ -3609,7 +3939,8 @@
             "traitGainOrCure": "home_crowd_darling",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "복귀 첫 타석 장타·첫 이닝 삼자범퇴와 거수경례로 구장 전체가 떠나갈 듯 폭발했다!"
+            "resultTextKo": "복귀 첫 타석 장타·첫 이닝 삼자범퇴와 거수경례로 구장 전체가 떠나갈 듯 폭발했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, power +4, velocity +4; Trait unlocked: home_crowd_darling)"
           },
           "ok": {
             "prob": 0.38,
@@ -3622,7 +3953,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "뜨거운 기립박수 속에 군필 주전의 귀환을 알렸다."
+            "resultTextKo": "뜨거운 기립박수 속에 군필 주전의 귀환을 알렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -3635,9 +3967,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "힘이 잔뜩 들어가 첫 타석은 뜬공이었으나 팬들은 아낌없는 박수를 보냈다."
+            "resultTextKo": "힘이 잔뜩 들어가 첫 타석은 뜬공이었으나 팬들은 아낌없는 박수를 보냈다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
-        }
+        },
+        "labelEn": "Attack aggressively from pitch one, then snap a crisp military salute"
       },
       {
         "labelKo": "담담하게 모자를 벗어 90도 폴더 인사로 팬들의 기다림에 보답한다",
@@ -3655,7 +3989,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "한층 성숙해진 태도와 정교한 플레이로 후반기 팀 상승세의 기폭제가 되었다!"
+            "resultTextKo": "한층 성숙해진 태도와 정교한 플레이로 후반기 팀 상승세의 기폭제가 되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +4, eye +4, mental +4)"
           },
           "ok": {
             "prob": 0.36,
@@ -3669,7 +4004,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "차분하게 멀티출루·홀드를 기록하며 연착륙했다."
+            "resultTextKo": "차분하게 멀티출루·홀드를 기록하며 연착륙했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +2, eye +2)"
           },
           "bad": {
             "prob": 0.08,
@@ -3680,11 +4016,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "무난한 복귀전을 치르며 1군 공기 적응을 마쳤다."
+            "resultTextKo": "무난한 복귀전을 치르며 1군 공기 적응을 마쳤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Step off, remove your cap, and bow deeply to thank the fans"
       }
-    ]
+    ],
+    "titleEn": "Salute on the Mound / Box in First Home Game Back",
+    "storyEn": "With a fresh military buzzcut and roaring home crowd, your comeback pitch/at-bat arrives."
   },
   {
     "index": 35,
@@ -3716,7 +4056,8 @@
             "traitGainOrCure": "nemesis_slayer_blue",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 1.2,
-            "resultTextKo": "더그아웃 결속력이 최고조에 달하며 그 경기 대역전승과 함께 차기 주장감으로 추대됐다!"
+            "resultTextKo": "더그아웃 결속력이 최고조에 달하며 그 경기 대역전승과 함께 차기 주장감으로 추대됐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7, power +3, velocity +3; Trait unlocked: nemesis_slayer_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -3729,7 +4070,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "몸싸움 없이 기싸움에서 밀리지 않아 동료들의 신뢰를 얻었다."
+            "resultTextKo": "몸싸움 없이 기싸움에서 밀리지 않아 동료들의 신뢰를 얻었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.15,
@@ -3742,9 +4084,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.08,
             "teamStrengthDelta": -0.3,
-            "resultTextKo": "흥분하다 퇴장 및 제재금 500만 원 징계를 받아 다음 경기 결장했다."
+            "resultTextKo": "흥분하다 퇴장 및 제재금 500만 원 징계를 받아 다음 경기 결장했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Charge out first to shield your teammates and fire up the club"
       },
       {
         "labelKo": "흥분한 양 팀 선수들을 침착하게 말리고 다음 타석·이닝 실력으로 응징한다",
@@ -3762,7 +4106,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "직후 승부에서 통렬한 결승타·삼구삼진으로 가장 품격 있는 복수를 완성했다!"
+            "resultTextKo": "직후 승부에서 통렬한 결승타·삼구삼진으로 가장 품격 있는 복수를 완성했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +4, control +4, mental +5; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.36,
@@ -3776,7 +4121,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "심판진과 언론으로부터 성숙한 동업자 정신이라는 호평을 받았다."
+            "resultTextKo": "심판진과 언론으로부터 성숙한 동업자 정신이라는 호평을 받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3, eye +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -3787,11 +4133,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "일부 강성 팬들이 너무 점잖기만 하다며 아쉬워했다."
+            "resultTextKo": "일부 강성 팬들이 너무 점잖기만 하다며 아쉬워했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Hold hotheads back calmly, then make them pay on the scoreboard"
       }
-    ]
+    ],
+    "titleEn": "Inside Fastball Ignites Rivalry Bench-Clearing",
+    "storyEn": "A heater whizzes under a teammate's chin; both dugouts empty toward the mound."
   },
   {
     "index": 36,
@@ -3823,7 +4173,8 @@
             "traitGainOrCure": "home_crowd_darling",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 1.0,
-            "resultTextKo": "낭만 원클럽맨 선언에 팬들이 눈물을 흘리며 구단이 트레이드 불가를 공식 발표했다!"
+            "resultTextKo": "낭만 원클럽맨 선언에 팬들이 눈물을 흘리며 구단이 트레이드 불가를 공식 발표했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7, power +3, velocity +3; Trait unlocked: home_crowd_darling)"
           },
           "ok": {
             "prob": 0.38,
@@ -3836,7 +4187,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "단장이 고마움을 표하며 스토브리그 전력 보강을 약속했다."
+            "resultTextKo": "단장이 고마움을 표하며 스토브리그 전력 보강을 약속했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -3847,9 +4199,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "잔류는 확정됐으나 남은 시즌 하위권 순위 싸움은 계속 고단했다."
+            "resultTextKo": "잔류는 확정됐으나 남은 시즌 하위권 순위 싸움은 계속 고단했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Walk into the GM's office and vow to end the club's drought here"
       },
       {
         "labelKo": "프로의 세계에 맡기고 어느 팀에서든 우승 반지에 집중하겠다고 답한다",
@@ -3866,7 +4220,8 @@
             "traitGainOrCure": "autumn_dna_bat",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "트레이드는 무산됐으나 내 시장 가치가 재확인되며 비시즌 다년계약 협상력이 급등했다!"
+            "resultTextKo": "트레이드는 무산됐으나 내 시장 가치가 재확인되며 비시즌 다년계약 협상력이 급등했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +4, control +4; Trait unlocked: autumn_dna_bat)"
           },
           "ok": {
             "prob": 0.4,
@@ -3880,7 +4235,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "루머에 흔들리지 않고 8월 월간 성적을 끌어올렸다."
+            "resultTextKo": "루머에 흔들리지 않고 8월 월간 성적을 끌어올렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, breaking +3)"
           },
           "bad": {
             "prob": 0.16,
@@ -3893,11 +4249,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": -0.4,
-            "resultTextKo": "애매한 인터뷰에 홈 팬들이 서운해하며 잠시 야유가 나왔다."
+            "resultTextKo": "애매한 인터뷰에 홈 팬들이 서운해하며 잠시 야유가 나왔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
           }
-        }
+        },
+        "labelEn": "Stay professional and focus on winning wherever baseball takes you"
       }
-    ]
+    ],
+    "titleEn": "July 31 Trade Deadline Blockbuster Rumors",
+    "storyEn": "Media reports link your name to a contender as your struggling club weighs a rebuild."
   },
   {
     "index": 37,
@@ -3927,7 +4287,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 2.2,
-            "resultTextKo": "영입한 아시아쿼터 불펜이 25홀드 대박을 터뜨리며 팀 마운드 전력이 급상승했다!"
+            "resultTextKo": "영입한 아시아쿼터 불펜이 25홀드 대박을 터뜨리며 팀 마운드 전력이 급상승했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3)"
           },
           "ok": {
             "prob": 0.36,
@@ -3940,7 +4301,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.9,
-            "resultTextKo": "준수한 추격조·좌완 스페셜리스트 역할을 해내며 불펜 과부하를 덜었다."
+            "resultTextKo": "준수한 추격조·좌완 스페셜리스트 역할을 해내며 불펜 과부하를 덜었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
           },
           "bad": {
             "prob": 0.1,
@@ -3951,9 +4313,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": -0.4,
-            "resultTextKo": "적응에 실패해 전반기 후 교체 카드를 소모했다."
+            "resultTextKo": "적응에 실패해 전반기 후 교체 카드를 소모했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Push hard for a 153 km/h Japanese or Taiwanese lefty setup arm"
       },
       {
         "labelKo": "수비 불안을 지워줄 호주·일본 출신 유틸리티 내야수·포수 영입을 건의한다",
@@ -3970,7 +4334,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 1.9,
-            "resultTextKo": "내야 실책이 절반으로 줄어들며 투수진 전체 평균자책점이 동반 하락했다!"
+            "resultTextKo": "내야 실책이 절반으로 줄어들며 투수진 전체 평균자책점이 동반 하락했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +3, control +2)"
           },
           "ok": {
             "prob": 0.4,
@@ -3983,7 +4348,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "알토란 같은 작전 수행과 수비 백업으로 팀 뎁스가 두꺼워졌다."
+            "resultTextKo": "알토란 같은 작전 수행과 수비 백업으로 팀 뎁스가 두꺼워졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +1)"
           },
           "bad": {
             "prob": 0.1,
@@ -3994,11 +4360,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": -0.3,
-            "resultTextKo": "타격이 너무 약해 대수비 요원에 그쳤다."
+            "resultTextKo": "타격이 너무 약해 대수비 요원에 그쳤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Recommend a versatile defensive utility infielder/catcher from overseas"
       }
-    ]
+    ],
+    "titleEn": "GM Asks Your Input on Asia-Quota & Foreign Signings",
+    "storyEn": "Heading into winter meetings, the front office asks which weakness hurts most in the clubhouse."
   },
   {
     "index": 38,
@@ -4029,7 +4399,8 @@
             "traitGainOrCure": "home_crowd_darling",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 1.2,
-            "resultTextKo": "계약 부담에서 해방되어 커리어 하이를 찍고 구단 영구결번 공헌 점수를 대거 확보했다!"
+            "resultTextKo": "계약 부담에서 해방되어 커리어 하이를 찍고 구단 영구결번 공헌 점수를 대거 확보했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, stamina +4; Trait unlocked: home_crowd_darling)"
           },
           "ok": {
             "prob": 0.37,
@@ -4042,7 +4413,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "안정적인 목돈과 팬들의 찬사 속에 주장 완장을 찼다."
+            "resultTextKo": "안정적인 목돈과 팬들의 찬사 속에 주장 완장을 찼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.08,
@@ -4053,9 +4425,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "이듬해 FA 시세가 폭등해 금전적으로는 약간의 아쉬움이 남았다."
+            "resultTextKo": "이듬해 FA 시세가 폭등해 금전적으로는 약간의 아쉬움이 남았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Accept the club's respect and sign to build a lifelong legacy here"
       },
       {
         "labelKo": "정중히 고사하고 내년 FA(또는 해외 포스팅) 시장에서 내 진짜 가치를 시험한다",
@@ -4073,7 +4447,8 @@
             "traitGainOrCure": "clutch_king",
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "FA 로이드가 대폭발하며 다음 겨울 역대 최고액 경신 발판을 마련했다!"
+            "resultTextKo": "FA 로이드가 대폭발하며 다음 겨울 역대 최고액 경신 발판을 마련했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5, contact +4; Trait unlocked: clutch_king)"
           },
           "ok": {
             "prob": 0.38,
@@ -4087,7 +4462,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "긴장감을 유지한 채 준수한 예비 FA 시즌을 치렀다."
+            "resultTextKo": "긴장감을 유지한 채 준수한 예비 FA 시즌을 치렀다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
           "bad": {
             "prob": 0.16,
@@ -4100,11 +4476,15 @@
             "traitGainOrCure": "choker_red",
             "injuryRisk": 0.08,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "FA 직전 해 성적 강박에 시달리며 슬럼프가 찾아왔다."
+            "resultTextKo": "FA 직전 해 성적 강박에 시달리며 슬럼프가 찾아왔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -4; Trait unlocked: choker_red)"
           }
-        }
+        },
+        "labelEn": "Politely decline and bet on testing free agency or MLB posting next winter"
       }
-    ]
+    ],
+    "titleEn": "Surprise 5-Year Pre-FA Extension Offer",
+    "storyEn": "One season before free agency, the club places a massive long-term deal on your locker table."
   },
   {
     "index": 39,
@@ -4136,7 +4516,8 @@
             "traitGainOrCure": "hawk_eye_blue",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "무너졌던 하체 중심축을 정확히 찾아내며 거짓말 같은 연타석 장타·완투로 부활했다!"
+            "resultTextKo": "무너졌던 하체 중심축을 정확히 찾아내며 거짓말 같은 연타석 장타·완투로 부활했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +6, control +6, eye +4; Trait unlocked: hawk_eye_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -4150,7 +4531,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "빗맞은 안타와 삼진 하나로 기나긴 터널을 빠져나왔다."
+            "resultTextKo": "빗맞은 안타와 삼진 하나로 기나긴 터널을 빠져나왔다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
           "bad": {
             "prob": 0.12,
@@ -4163,9 +4545,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "생각이 너무 많아져 해결까지 1주가 더 걸렸다."
+            "resultTextKo": "생각이 너무 많아져 해결까지 1주가 더 걸렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
-        }
+        },
+        "labelEn": "Stay past midnight with biomechanics sheets and pitching machines"
       },
       {
         "labelKo": "방망이와 글러브를 하루 아예 내려놓고 삭발·루틴 교체로 멘탈을 비운다",
@@ -4183,7 +4567,8 @@
             "traitGainOrCure": "choker_red",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "머릿속 잡념과 새가슴 징크스가 씻은 듯 사라지며 첫 경기부터 대폭발했다!"
+            "resultTextKo": "머릿속 잡념과 새가슴 징크스가 씻은 듯 사라지며 첫 경기부터 대폭발했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, power +3, velocity +3; Trait unlocked: choker_red)"
           },
           "ok": {
             "prob": 0.42,
@@ -4196,7 +4581,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "충분한 휴식으로 뭉친 어깨가 풀리며 자연스럽게 감을 찾았다."
+            "resultTextKo": "충분한 휴식으로 뭉친 어깨가 풀리며 자연스럽게 감을 찾았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -4207,11 +4593,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "삭발 사진만 기사화되었지만 몸 상태는 한결 가벼워졌다."
+            "resultTextKo": "삭발 사진만 기사화되었지만 몸 상태는 한결 가벼워졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Lock your gear away for 24 hours and reset your head completely"
       }
-    ]
+    ],
+    "titleEn": "0-for-30 Slump / Three Straight Early Hooks",
+    "storyEn": "Fans boo after another rough night, and your swing or release feels alien."
   },
   {
     "index": 40,
@@ -4243,7 +4633,8 @@
             "traitGainOrCure": "home_crowd_darling",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "미스터 올스타 선정과 함께 전국구 슈퍼스타로 등극했다!"
+            "resultTextKo": "미스터 올스타 선정과 함께 전국구 슈퍼스타로 등극했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, control +4, mental +4; Trait unlocked: home_crowd_darling)"
           },
           "ok": {
             "prob": 0.4,
@@ -4256,7 +4647,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "유쾌한 팬서비스로 커뮤니티 인기 게시물을 독식했다."
+            "resultTextKo": "유쾌한 팬서비스로 커뮤니티 인기 게시물을 독식했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.12,
@@ -4269,9 +4661,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "큰 스윙 후유증으로 후반기 첫 3연전 타격 밸런스를 다시 잡아야 했다."
+            "resultTextKo": "큰 스윙 후유증으로 후반기 첫 3연전 타격 밸런스를 다시 잡아야 했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2)"
           }
-        }
+        },
+        "labelEn": "Put on a show in both the Derby/Skills contest and the main game"
       },
       {
         "labelKo": "본경기 1~2이닝만 깔끔히 소화하고 호텔 사우나에서 후반기 체력을 비축한다",
@@ -4288,7 +4682,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "후반기 시작과 동시에 체력 우위로 승수를 쓸어 담았다!"
+            "resultTextKo": "후반기 시작과 동시에 체력 우위로 승수를 쓸어 담았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +4, eye +2)"
           },
           "ok": {
             "prob": 0.36,
@@ -4301,7 +4696,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "부상 없이 산뜻하게 후반기 레이스에 돌입했다."
+            "resultTextKo": "부상 없이 산뜻하게 후반기 레이스에 돌입했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
           },
           "bad": {
             "prob": 0.06,
@@ -4312,11 +4708,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "조용히 올스타 휴식기를 재충전 시간으로 보냈다."
+            "resultTextKo": "조용히 올스타 휴식기를 재충전 시간으로 보냈다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Coast cleanly through an inning or two and save legs for the stretch run"
       }
-    ]
+    ],
+    "titleEn": "All-Star Gala & Home Run Derby Spotlight",
+    "storyEn": "Voted in as a fan favorite, you take center stage for the midseason showcase."
   },
   {
     "index": 41,
@@ -4346,7 +4746,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.22,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "이 악문 2주 출장으로 등록일수 145일을 돌파해 겨울 FA 대박 시장 티켓을 거머쥐었다!"
+            "resultTextKo": "이 악문 2주 출장으로 등록일수 145일을 돌파해 겨울 FA 대박 시장 티켓을 거머쥐었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6)"
           },
           "ok": {
             "prob": 0.33,
@@ -4359,7 +4760,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.3,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "간신히 일수는 채웠으나 포스트시즌 내내 통증 관리에 진땀을 뺐다."
+            "resultTextKo": "간신히 일수는 채웠으나 포스트시즌 내내 통증 관리에 진땀을 뺐다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.25,
@@ -4373,9 +4775,11 @@
             "traitGainOrCure": "glass_body",
             "injuryRisk": 0.65,
             "teamStrengthDelta": -0.5,
-            "resultTextKo": "근막 파열로 전치 6주 진단을 받아 일수도 못 채우고 가을야구까지 날아갔다."
+            "resultTextKo": "근막 파열로 전치 6주 진단을 받아 일수도 못 채우고 가을야구까지 날아갔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (power -4, velocity -4; Trait unlocked: glass_body)"
           }
-        }
+        },
+        "labelEn": "Tape it up quietly and gut out the two weeks to clinch FA status"
       },
       {
         "labelKo": "즉시 코치진에 알리고 부상자 명단(최대 30일 등록인정) 제도를 정석 활용한다",
@@ -4392,7 +4796,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "KBO 부상자 명단 예외 인정일수로 FA 자격도 챙기고 가을야구까지 건강하게 복귀했다!"
+            "resultTextKo": "KBO 부상자 명단 예외 인정일수로 FA 자격도 챙기고 가을야구까지 건강하게 복귀했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +3, mental +3; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.32,
@@ -4405,7 +4810,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "큰 부상을 미연에 방지하며 몸 상태를 완벽히 회복했다."
+            "resultTextKo": "큰 부상을 미연에 방지하며 몸 상태를 완벽히 회복했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
           },
           "bad": {
             "prob": 0.08,
@@ -4416,11 +4822,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "인정일수가 이틀 모자라 내년에 채워야 했지만 선수 생명은 온전히 지켰다."
+            "resultTextKo": "인정일수가 이틀 모자라 내년에 채워야 했지만 선수 생명은 온전히 지켰다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Report it right away and use the official 30-day IL credit window"
       }
-    ]
+    ],
+    "titleEn": "12 Roster Days Short of FA with Oblique Tightness",
+    "storyEn": "A nagging side tweak hits just 12 service days before qualifying for free agency."
   },
   {
     "index": 42,
@@ -4450,7 +4860,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "센스 있는 입담으로 광고 대박과 구단 유니폼 판매량 1위를 동시에 달성했다!"
+            "resultTextKo": "센스 있는 입담으로 광고 대박과 구단 유니폼 판매량 1위를 동시에 달성했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3)"
           },
           "ok": {
             "prob": 0.38,
@@ -4461,7 +4872,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "쏠쏠한 광고 수익으로 고급 장비와 트레이너 계약금을 마련했다."
+            "resultTextKo": "쏠쏠한 광고 수익으로 고급 장비와 트레이너 계약금을 마련했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum."
           },
           "bad": {
             "prob": 0.12,
@@ -4474,9 +4886,11 @@
             "traitGainOrCure": "slow_starter",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "개인 운동 시작이 늦어져 시범경기 초반 몸이 무거웠다."
+            "resultTextKo": "개인 운동 시작이 늦어져 시범경기 초반 몸이 무거웠다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2; Trait unlocked: slow_starter)"
           }
-        }
+        },
+        "labelEn": "Pack all shoots into a tight two-week offseason window for fame and cash"
       },
       {
         "labelKo": "모든 방송 섭외를 정중히 거절하고 해외 자비 개인 훈련장으로 직행한다",
@@ -4495,7 +4909,8 @@
             "traitGainOrCure": "quality_start_machine",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "야구에만 미친 구도자 행보에 팬들이 열광하며 개막전부터 괴물 성적을 찍었다!"
+            "resultTextKo": "야구에만 미친 구도자 행보에 팬들이 열광하며 개막전부터 괴물 성적을 찍었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5, contact +4, control +4; Trait unlocked: quality_start_machine)"
           },
           "ok": {
             "prob": 0.36,
@@ -4509,7 +4924,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "탄탄한 동계 훈련량으로 시즌 내내 기복 없는 체력을 확보했다."
+            "resultTextKo": "탄탄한 동계 훈련량으로 시즌 내내 기복 없는 체력을 확보했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +4, eye +3)"
           },
           "bad": {
             "prob": 0.08,
@@ -4520,11 +4936,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "조용히 내실을 다지며 새 시즌을 준비했다."
+            "resultTextKo": "조용히 내실을 다지며 새 시즌을 준비했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Turn down every camera and fly straight to private winter training"
       }
-    ]
+    ],
+    "titleEn": "Big-Budget TV Show & Endorsement Deals",
+    "storyEn": "Sponsors line up with major ad contracts after your breakout season."
   },
   {
     "index": 43,
@@ -4555,7 +4975,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 1.5,
-            "resultTextKo": "팀이 8연승 대반전에 성공하며 구단 역사상 최고의 캡틴으로 칭송받았다!"
+            "resultTextKo": "팀이 8연승 대반전에 성공하며 구단 역사상 최고의 캡틴으로 칭송받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7, defense +4; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -4568,7 +4989,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "어수선하던 더그아웃 기강과 사기가 빠르게 정상화되었다."
+            "resultTextKo": "어수선하던 더그아웃 기강과 사기가 빠르게 정상화되었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.12,
@@ -4582,9 +5004,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "후배들 고충까지 챙기느라 개인 성적 관리에 약간의 피로가 쌓였다."
+            "resultTextKo": "후배들 고충까지 챙기느라 개인 성적 관리에 약간의 피로가 쌓였다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2, control -2)"
           }
-        }
+        },
+        "labelEn": "Take the armband, host team dinners, and set the hustle standard"
       },
       {
         "labelKo": "아직은 야구 성적으로 팀을 끌고 가겠다며 고참 선배를 주장으로 추대한다",
@@ -4602,7 +5026,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "부담 없이 내 야구에 집중해 주간 타율 5할·2승으로 연패를 직접 끊어냈다!"
+            "resultTextKo": "부담 없이 내 야구에 집중해 주간 타율 5할·2승으로 연패를 직접 끊어냈다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, velocity +4, eye +3)"
           },
           "ok": {
             "prob": 0.4,
@@ -4616,7 +5041,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "고참 선배와 호흡을 맞춰 조용히 팀 반등을 도왔다."
+            "resultTextKo": "고참 선배와 호흡을 맞춰 조용히 팀 반등을 도왔다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +2, control +2)"
           },
           "bad": {
             "prob": 0.08,
@@ -4627,11 +5053,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": -0.1,
-            "resultTextKo": "책임감을 피했다는 일부 시선이 있었으나 성적으로 잠재웠다."
+            "resultTextKo": "책임감을 피했다는 일부 시선이 있었으나 성적으로 잠재웠다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Decline politely so you can lead through stats while backing a senior captain"
       }
-    ]
+    ],
+    "titleEn": "Manager Offers You the Team Captaincy",
+    "storyEn": "With the locker room sliding in May, the skipper asks you to wear the C."
   },
   {
     "index": 44,
@@ -4663,7 +5093,8 @@
             "traitGainOrCure": "breaking_reader",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "하단 존 걸치기 변화구를 모조리 우전 안타로 박살 내며 리그 적응왕이 되었다!"
+            "resultTextKo": "하단 존 걸치기 변화구를 모조리 우전 안타로 박살 내며 리그 적응왕이 되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, eye +5, breaking +5; Trait unlocked: breaking_reader)"
           },
           "ok": {
             "prob": 0.4,
@@ -4677,7 +5108,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "낮은 공 대처법과 하단 존 피칭 감각을 동시에 익혔다."
+            "resultTextKo": "낮은 공 대처법과 하단 존 피칭 감각을 동시에 익혔다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, breaking +3)"
           },
           "bad": {
             "prob": 0.12,
@@ -4690,9 +5122,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "앞으로 다가선 탓에 몸쪽 빠른 공에 한두 번 먹힌 타구가 나왔다."
+            "resultTextKo": "앞으로 다가선 탓에 몸쪽 빠른 공에 한두 번 먹힌 타구가 나왔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (power -2)"
           }
-        }
+        },
+        "labelEn": "Creep half a foot closer to the pitcher to catch breaking balls earlier"
       },
       {
         "labelKo": "내 존 설정을 흔들지 않고 높은 실투 하나만 노리는 장타 어프로치를 고수한다",
@@ -4709,7 +5143,8 @@
             "traitGainOrCure": "power_hitter_blue",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "루킹 삼진 하나 당한 뒤 다음 타석에서 곧바로 대형 아치로 되갚아 주었다!"
+            "resultTextKo": "루킹 삼진 하나 당한 뒤 다음 타석에서 곧바로 대형 아치로 되갚아 주었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +6, velocity +5; Trait unlocked: power_hitter_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -4723,7 +5158,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "자기 스윙을 잃지 않고 장타 생산력을 유지했다."
+            "resultTextKo": "자기 스윙을 잃지 않고 장타 생산력을 유지했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3, velocity +3)"
           },
           "bad": {
             "prob": 0.15,
@@ -4736,11 +5172,15 @@
             "traitGainOrCure": "k_prone_red",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "하단 보더라인 삼진이 몇 차례 누적되었다."
+            "resultTextKo": "하단 보더라인 삼진이 몇 차례 누적되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2; Trait unlocked: k_prone_red)"
           }
-        }
+        },
+        "labelEn": "Hold your anchor and hunt elevated mistakes you can drive"
       }
-    ]
+    ],
+    "titleEn": "27.04% Low ABS Knee-High Called Strike Debate",
+    "storyEn": "Backdoor curves and sinkers nip the bottom corner of the lowered automated zone."
   },
   {
     "index": 45,
@@ -4772,7 +5212,8 @@
             "traitGainOrCure": "pitch_clock_tempo",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "타자가 준비할 틈도 안 주는 초고속 템포로 이닝 당 투구수를 획기적으로 줄였다!"
+            "resultTextKo": "타자가 준비할 틈도 안 주는 초고속 템포로 이닝 당 투구수를 획기적으로 줄였다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +5, mental +5, eye +3; Trait unlocked: pitch_clock_tempo)"
           },
           "ok": {
             "prob": 0.38,
@@ -4786,7 +5227,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "피치클록 위반 0건을 기록하며 쾌적한 경기 리듬을 만들었다."
+            "resultTextKo": "피치클록 위반 0건을 기록하며 쾌적한 경기 리듬을 만들었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +3, mental +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -4799,9 +5241,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "서두르다 변화구 한 개가 밋밋하게 들어갔다."
+            "resultTextKo": "서두르다 변화구 한 개가 밋밋하게 들어갔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (breaking -1)"
           }
-        }
+        },
+        "labelEn": "Simplify PitchCom codes and work at a ruthless 12-second tempo"
       },
       {
         "labelKo": "타석당 허용된 타임아웃·견제 규칙을 끝까지 활용해 내 호흡을 지킨다",
@@ -4818,7 +5262,8 @@
             "traitGainOrCure": "pickoff_master",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "KBO 무제한 견제 규칙을 영리하게 활용해 주자 리드를 묶고 병살을 잡아냈다!"
+            "resultTextKo": "KBO 무제한 견제 규칙을 영리하게 활용해 주자 리드를 묶고 병살을 잡아냈다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +5, breaking +4; Trait unlocked: pickoff_master)"
           },
           "ok": {
             "prob": 0.42,
@@ -4831,7 +5276,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "노련한 시간 관리로 위기를 실점 없이 넘겼다."
+            "resultTextKo": "노련한 시간 관리로 위기를 실점 없이 넘겼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -4844,11 +5290,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "0.2초 늦어 자동 볼 선언을 한 번 당하며 진땀을 흘렸다."
+            "resultTextKo": "0.2초 늦어 자동 볼 선언을 한 번 당하며 진땀을 흘렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
-        }
+        },
+        "labelEn": "Use your allotted timeouts and disengagements smartly to control pace"
       }
-    ]
+    ],
+    "titleEn": "25-Second Pitch Clock Tension with Bases Loaded",
+    "storyEn": "With runners everywhere and the clock winding down, a violation looms."
   },
   {
     "index": 46,
@@ -4880,7 +5330,8 @@
             "traitGainOrCure": "korean_series_mvp_gold",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 1.4,
-            "resultTextKo": "최고의 응집력으로 7차전을 지배하며 대망의 한국시리즈 반지와 MVP를 차지했다!"
+            "resultTextKo": "최고의 응집력으로 7차전을 지배하며 대망의 한국시리즈 반지와 MVP를 차지했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, contact +4, velocity +4; Trait unlocked: korean_series_mvp_gold)"
           },
           "ok": {
             "prob": 0.38,
@@ -4893,7 +5344,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.7,
-            "resultTextKo": "평정심을 되찾고 7차전 승리에 결정적 공헌을 세웠다."
+            "resultTextKo": "평정심을 되찾고 7차전 승리에 결정적 공헌을 세웠다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +5)"
           },
           "bad": {
             "prob": 0.08,
@@ -4904,9 +5356,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "차분하게 준비를 마치고 후회 없는 경기를 펼쳤다."
+            "resultTextKo": "차분하게 준비를 마치고 후회 없는 경기를 펼쳤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Call a focused players-only resolve meeting, then get full rest"
       },
       {
         "labelKo": "호텔 지하 주차장에서 배트·수건이 닳도록 마지막 감각을 벼린다",
@@ -4923,7 +5377,8 @@
             "traitGainOrCure": "clutch_king",
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "벼랑 끝에서 벼려낸 한 방이 7차전 결승포·삼진으로 직결되었다!"
+            "resultTextKo": "벼랑 끝에서 벼려낸 한 방이 7차전 결승포·삼진으로 직결되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +6, breaking +6; Trait unlocked: clutch_king)"
           },
           "ok": {
             "prob": 0.38,
@@ -4937,7 +5392,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "날 선 감각으로 초반 기선 제압에 성공했다."
+            "resultTextKo": "날 선 감각으로 초반 기선 제압에 성공했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3, breaking +3)"
           },
           "bad": {
             "prob": 0.16,
@@ -4950,11 +5406,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "경기 후반 다리에 쥐가 올라와 투혼으로 버텨야 했다."
+            "resultTextKo": "경기 후반 다리에 쥐가 올라와 투혼으로 버텨야 했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
-        }
+        },
+        "labelEn": "Head down to the hotel garage to hone your timing until sweat drips"
       }
-    ]
+    ],
+    "titleEn": "Korean Series Game 7 Eve — Text from Your Old Coach",
+    "storyEn": "One win from glory, your phone buzzes at 11 PM in the team hotel."
   },
   {
     "index": 47,
@@ -4986,7 +5446,8 @@
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "MLB 스카우팅 리포트 등급이 한 단계 수직 상승하며 빅리그 보장 오퍼 확률이 열렸다!"
+            "resultTextKo": "MLB 스카우팅 리포트 등급이 한 단계 수직 상승하며 빅리그 보장 오퍼 확률이 열렸다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +6, power +6, breaking +4; Trait unlocked: fastball_crusher)"
           },
           "ok": {
             "prob": 0.38,
@@ -5000,7 +5461,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "강렬한 하드웨어 툴을 입증하며 긍정적 평가를 받았다."
+            "resultTextKo": "강렬한 하드웨어 툴을 입증하며 긍정적 평가를 받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (velocity +3, power +3)"
           },
           "bad": {
             "prob": 0.16,
@@ -5014,9 +5476,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "무리한 큰 스윙과 전력투구로 볼삼비가 나빠져 마이너 스플릿 평가가 적혔다."
+            "resultTextKo": "무리한 큰 스윙과 전력투구로 볼삼비가 나빠져 마이너 스플릿 평가가 적혔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2, control -2)"
           }
-        }
+        },
+        "labelEn": "Swing for statues or empty the tank with high heat and sweepers"
       },
       {
         "labelKo": "평소 루틴 그대로 선구안·출루·수비·완급조절의 완성도를 보여준다",
@@ -5034,7 +5498,8 @@
             "traitGainOrCure": "pinpoint",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "즉시 빅리그 로스터에 넣어도 계산이 서는 완성형 선수라는 극찬을 받았다!"
+            "resultTextKo": "즉시 빅리그 로스터에 넣어도 계산이 서는 완성형 선수라는 극찬을 받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +5, control +5, defense +4; Trait unlocked: pinpoint)"
           },
           "ok": {
             "prob": 0.38,
@@ -5048,7 +5513,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "팀 승리와 스카우트 호평 두 마리 토끼를 잡았다."
+            "resultTextKo": "팀 승리와 스카우트 호평 두 마리 토끼를 잡았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, control +3)"
           },
           "bad": {
             "prob": 0.08,
@@ -5059,11 +5525,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "안정적인 플로어(하한)를 증명했다."
+            "resultTextKo": "안정적인 플로어(하한)를 증명했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Stick to your true routine—discipline, OBP, defense, and pitch mix"
       }
-    ]
+    ],
+    "titleEn": "12 MLB Clubs Crowding Behind Home Plate",
+    "storyEn": "Cross-checkers and scouting directors raise radar guns on your big rivalry start."
   },
   {
     "index": 48,
@@ -5095,7 +5565,8 @@
             "traitGainOrCure": "world_series_ace_gold",
             "injuryRisk": 0.1,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "WBC 본선 맹활약으로 FA 등록일수 포상과 MLB 전국구 인지도를 단숨에 획득했다!"
+            "resultTextKo": "WBC 본선 맹활약으로 FA 등록일수 포상과 MLB 전국구 인지도를 단숨에 획득했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7, velocity +5, power +5; Trait unlocked: world_series_ace_gold)"
           },
           "ok": {
             "prob": 0.37,
@@ -5108,7 +5579,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.08,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "국민적 성원 속에 FA 보상 포인트와 값진 국제 경험을 쌓았다."
+            "resultTextKo": "국민적 성원 속에 FA 보상 포인트와 값진 국제 경험을 쌓았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.18,
@@ -5121,9 +5593,11 @@
             "traitGainOrCure": "stamina_drain_red",
             "injuryRisk": 0.18,
             "teamStrengthDelta": -0.3,
-            "resultTextKo": "봄철 오버페이스 후유증으로 정규시즌 5~6월 체력 저하에 시달렸다."
+            "resultTextKo": "봄철 오버페이스 후유증으로 정규시즌 5~6월 체력 저하에 시달렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -4; Trait unlocked: stamina_drain_red)"
           }
-        }
+        },
+        "labelEn": "Ramp up to 100% by January for national pride and international glory"
       },
       {
         "labelKo": "투구수·이닝 제한 규정을 철저히 지키며 스마트하게 대회와 시즌을 병행한다",
@@ -5141,7 +5615,8 @@
             "traitGainOrCure": "quality_start_machine",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "WBC 호성적과 정규시즌 개막 쾌조를 모두 달성하는 모범 사례를 남겼다!"
+            "resultTextKo": "WBC 호성적과 정규시즌 개막 쾌조를 모두 달성하는 모범 사례를 남겼다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +4, eye +4, stamina +4; Trait unlocked: quality_start_machine)"
           },
           "ok": {
             "prob": 0.36,
@@ -5155,7 +5630,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "부상 없이 FA 보상일수와 팀 컨디션을 챙겼다."
+            "resultTextKo": "부상 없이 FA 보상일수와 팀 컨디션을 챙겼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2, mental +2)"
           },
           "bad": {
             "prob": 0.08,
@@ -5166,11 +5642,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "무난하게 대표팀 일정을 완주했다."
+            "resultTextKo": "무난하게 대표팀 일정을 완주했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Follow strict pitch-count limits to balance global play with the pro grind"
       }
-    ]
+    ],
+    "titleEn": "March WBC Callup vs Regular-Season Pace",
+    "storyEn": "Reporting at 100% velocity in February risks a heavy workload before October."
   },
   {
     "index": 49,
@@ -5201,7 +5681,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.08,
             "teamStrengthDelta": 1.1,
-            "resultTextKo": "강철 체력으로 9연전 7승을 이끌며 팀을 가을야구 직행 티켓으로 밀어 올렸다!"
+            "resultTextKo": "강철 체력으로 9연전 7승을 이끌며 팀을 가을야구 직행 티켓으로 밀어 올렸다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +6, mental +6; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -5215,7 +5696,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "지친 팀원들의 정신적 기둥 역할을 훌륭히 해냈다."
+            "resultTextKo": "지친 팀원들의 정신적 기둥 역할을 훌륭히 해냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, mental +3)"
           },
           "bad": {
             "prob": 0.14,
@@ -5229,9 +5711,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "마지막 이틀은 방망이와 팔이 무거워 체력 한계를 절감했다."
+            "resultTextKo": "마지막 이틀은 방망이와 팔이 무거워 체력 한계를 절감했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2, control -2)"
           }
-        }
+        },
+        "labelEn": "Deploy recovery gear and volunteer to start all nine straight contests"
       },
       {
         "labelKo": "더블헤더 1경기는 휴식을 요청하고 핵심 라이벌전에 화력을 집중한다",
@@ -5249,7 +5733,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.7,
-            "resultTextKo": "선택과 집중 전략이 적중해 맞대결 승리와 컨디션 보존에 모두 성공했다!"
+            "resultTextKo": "선택과 집중 전략이 적중해 맞대결 승리와 컨디션 보존에 모두 성공했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, velocity +4, eye +3; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.37,
@@ -5263,7 +5748,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "부상 없이 잔여 일정을 슬기롭게 돌파했다."
+            "resultTextKo": "부상 없이 잔여 일정을 슬기롭게 돌파했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +2, control +2)"
           },
           "bad": {
             "prob": 0.08,
@@ -5274,11 +5760,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": -0.1,
-            "resultTextKo": "휴식한 경기를 아쉽게 내주어 순위표가 한층 촘촘해졌다."
+            "resultTextKo": "휴식한 경기를 아쉽게 내주어 순위표가 한층 촘촘해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Ask to sit Game 1 of the doubleheader to unleash everything vs rivals"
       }
-    ]
+    ],
+    "titleEn": "Brutal 9-Game Fall Make-Up Stretch",
+    "storyEn": "September rainouts force nine straight games including doubleheaders."
   },
   {
     "index": 50,
@@ -5310,7 +5800,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 1.3,
-            "resultTextKo": "후배가 거짓말처럼 각성해 후반기 활력소가 되며 팀 전체 전력이 크게 상승했다!"
+            "resultTextKo": "후배가 거짓말처럼 각성해 후반기 활력소가 되며 팀 전체 전력이 크게 상승했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +5, eye +3, control +3)"
           },
           "ok": {
             "prob": 0.36,
@@ -5323,7 +5814,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "팀 내 최고 덕장으로 존경받으며 라커룸 사기가 치솟았다."
+            "resultTextKo": "팀 내 최고 덕장으로 존경받으며 라커룸 사기가 치솟았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.08,
@@ -5334,9 +5826,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "후배는 2군에 다녀오게 됐지만 평생 잊지 못할 은인으로 나를 따르게 됐다."
+            "resultTextKo": "후배는 2군에 다녀오게 됐지만 평생 잊지 못할 은인으로 나를 따르게 됐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Gift him your custom gear and run week-long midnight 1-on-1 drills"
       },
       {
         "labelKo": "프로는 스스로 깨우쳐야 한다며 냉정한 한마디로 독기를 자극한다",
@@ -5354,7 +5848,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.7,
-            "resultTextKo": "오기가 생긴 후배가 이 악물고 반등하며 나 역시 초심을 다잡았다!"
+            "resultTextKo": "오기가 생긴 후배가 이 악물고 반등하며 나 역시 초심을 다잡았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, velocity +4, mental +3)"
           },
           "ok": {
             "prob": 0.42,
@@ -5367,7 +5862,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "엄격한 프로의 기준을 더그아웃에 각인시켰다."
+            "resultTextKo": "엄격한 프로의 기준을 더그아웃에 각인시켰다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.14,
@@ -5378,11 +5874,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": -0.3,
-            "resultTextKo": "후배가 더욱 위축되어 잠시 분위기가 가라앉았다."
+            "resultTextKo": "후배가 더욱 위축되어 잠시 분위기가 가라앉았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Give a tough-love reminder that pros must figure it out themselves"
       }
-    ]
+    ],
+    "titleEn": "Tears from a Struggling High-School Rookie",
+    "storyEn": "A terrified 19-year-old prospect reminds you of yourself and breaks down after an error."
   },
   {
     "index": 51,
@@ -5417,7 +5917,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "마이너 클럽하우스 리더로 인정받고 강인한 적응력으로 콜업 점수 1순위에 올랐다!"
+            "resultTextKo": "마이너 클럽하우스 리더로 인정받고 강인한 적응력으로 콜업 점수 1순위에 올랐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +6, mental +7, power +4; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -5431,7 +5932,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "영양 손실을 막아내며 원정 6연전을 거뜬히 버텼다."
+            "resultTextKo": "영양 손실을 막아내며 원정 6연전을 거뜬히 버텼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4, stamina +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -5442,9 +5944,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "버스 진동 탓에 허리가 뻐근했지만 잘 이겨냈다."
+            "resultTextKo": "버스 진동 탓에 허리가 뻐근했지만 잘 이겨냈다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Share home-cooked protein meals with teammates to lift clubhouse grit"
       },
       {
         "labelKo": "이어폰을 끼고 빅리그 투수·타자 트래킹 영상만 파고들며 조기 탈출을 다짐한다",
@@ -5462,7 +5966,8 @@
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "지긋지긋한 버스를 두 달 만에 졸업할 만큼 압도적인 마이너 성적을 찍었다!"
+            "resultTextKo": "지긋지긋한 버스를 두 달 만에 졸업할 만큼 압도적인 마이너 성적을 찍었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +6, breaking +6, contact +4; Trait unlocked: fastball_crusher)"
           },
           "ok": {
             "prob": 0.38,
@@ -5476,7 +5981,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "미국식 빠른 공과 스위퍼 궤적에 눈이 완벽히 익었다."
+            "resultTextKo": "미국식 빠른 공과 스위퍼 궤적에 눈이 완벽히 익었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, breaking +3)"
           },
           "bad": {
             "prob": 0.14,
@@ -5489,11 +5995,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "부실한 식사로 체중이 2kg 빠지며 후반 체력이 달렸다."
+            "resultTextKo": "부실한 식사로 체중이 2kg 빠지며 후반 체력이 달렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
-        }
+        },
+        "labelEn": "Put headphones on, study MLB pitch-tracking tape, and earn a fast promotion"
       }
-    ]
+    ],
+    "titleEn": "Double-A 12-Hour Overnight Bus & Cold Sandwiches",
+    "storyEn": "Cramped seats and gas-station snacks test whether you truly want the show."
   },
   {
     "index": 52,
@@ -5528,7 +6038,8 @@
             "traitGainOrCure": "gyro_sweeper_gold",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "MLB 공인구 반발력과 심 시프트 효과를 역이용해 회전수와 비거리가 대폭발했다!"
+            "resultTextKo": "MLB 공인구 반발력과 심 시프트 효과를 역이용해 회전수와 비거리가 대폭발했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +9, control +6, power +6; Trait unlocked: gyro_sweeper_gold)"
           },
           "ok": {
             "prob": 0.38,
@@ -5543,7 +6054,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "새 공인구가 손에 완전히 감기며 실투율이 급감했다."
+            "resultTextKo": "새 공인구가 손에 완전히 감기며 실투율이 급감했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +5, control +4, contact +4)"
           },
           "bad": {
             "prob": 0.16,
@@ -5556,9 +6068,11 @@
             "traitGainOrCure": "walk_risk",
             "injuryRisk": 0.1,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "손가락 물집이 터져 열흘간 제구 난조를 겪었다."
+            "resultTextKo": "손가락 물집이 터져 열흘간 제구 난조를 겪었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -3; Trait unlocked: walk_risk)"
           }
-        }
+        },
+        "labelEn": "Tweak finger pressure and spacing to unlock an MLB-ready sweeper/barrel path"
       },
       {
         "labelKo": "무리한 변형 그립 대신 포심·컨택 정타 중심의 단순한 어프로치로 돌파한다",
@@ -5576,7 +6090,8 @@
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "물집 부상 없이 묵직한 직구와 라인드라이브로 안정적인 연착륙에 성공했다!"
+            "resultTextKo": "물집 부상 없이 묵직한 직구와 라인드라이브로 안정적인 연착륙에 성공했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +5, contact +6, stamina +4; Trait unlocked: flame_fastball)"
           },
           "ok": {
             "prob": 0.38,
@@ -5590,7 +6105,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "기복 없는 성적으로 코칭스태프의 신뢰를 쌓았다."
+            "resultTextKo": "기복 없는 성적으로 코칭스태프의 신뢰를 쌓았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, velocity +3)"
           },
           "bad": {
             "prob": 0.08,
@@ -5601,11 +6117,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "큰 변화 없이 무난한 적응기를 보냈다."
+            "resultTextKo": "큰 변화 없이 무난한 적응기를 보냈다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Simplify to heater-up and crisp line-drive contact instead of forcing tweaks"
       }
-    ]
+    ],
+    "titleEn": "Slicker MLB Baseballs, Finger Blisters & Spin",
+    "storyEn": "Tighter seams and slicker leather make your fingers blister and change movement."
   },
   {
     "index": 53,
@@ -5640,7 +6160,8 @@
             "traitGainOrCure": "first_pitch_ambush",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "빅리그 데뷔전 첫 타석 장타·첫 이닝 연속 K로 현지 스포츠 채널 메인을 장식했다!"
+            "resultTextKo": "빅리그 데뷔전 첫 타석 장타·첫 이닝 연속 K로 현지 스포츠 채널 메인을 장식했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, power +6, velocity +6; Trait unlocked: first_pitch_ambush)"
           },
           "ok": {
             "prob": 0.4,
@@ -5655,7 +6176,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "주눅 들지 않는 당당한 플레이로 빅리그 더그아웃 신고식을 완벽히 치렀다."
+            "resultTextKo": "주눅 들지 않는 당당한 플레이로 빅리그 더그아웃 신고식을 완벽히 치렀다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +5, contact +4, control +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -5668,9 +6190,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "긴장과 시차로 첫날은 무안타·1실점이었으나 감독이 어깨를 두드려 주었다."
+            "resultTextKo": "긴장과 시차로 첫날은 무안타·1실점이었으나 감독이 어깨를 두드려 주었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -1)"
           }
-        }
+        },
+        "labelEn": "Break down the MLB starter's arsenal on the red-eye and ambush pitch one"
       },
       {
         "labelKo": "한국에 계신 부모님께 먼저 전화드리고 차분히 컨디션을 가다듬는다",
@@ -5688,7 +6212,8 @@
             "traitGainOrCure": "crisis_escape_blue",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "가슴 벅찬 초심으로 침착하게 볼넷·안타·무실점 데뷔전을 완수했다!"
+            "resultTextKo": "가슴 벅찬 초심으로 침착하게 볼넷·안타·무실점 데뷔전을 완수했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +9, eye +5, control +5; Trait unlocked: crisis_escape_blue)"
           },
           "ok": {
             "prob": 0.36,
@@ -5702,7 +6227,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "안정된 수비와 제구로 빅리그 로스터 생존 도장을 찍었다."
+            "resultTextKo": "안정된 수비와 제구로 빅리그 로스터 생존 도장을 찍었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +5, stamina +3)"
           },
           "bad": {
             "prob": 0.06,
@@ -5713,11 +6239,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "꿈에 그리던 3층 메가 스타디움 잔디를 밟으며 감격에 젖었다."
+            "resultTextKo": "꿈에 그리던 3층 메가 스타디움 잔디를 밟으며 감격에 젖었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Call your parents back home first and settle your nerves for tomorrow"
       }
-    ]
+    ],
+    "titleEn": "Called Into the AAA Manager's Office: MLB Debut Tomorrow",
+    "storyEn": "Your skipper smiles across the desk and hands over tomorrow's major-league flight."
   },
   {
     "index": 54,
@@ -5750,7 +6280,8 @@
             "traitGainOrCure": "home_crowd_darling",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "재치 만점 영어 한마디가 미국 전역 밈이 되며 현지 팬덤 최고 인기 스타로 떠올랐다!"
+            "resultTextKo": "재치 만점 영어 한마디가 미국 전역 밈이 되며 현지 팬덤 최고 인기 스타로 떠올랐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7; Trait unlocked: home_crowd_darling)"
           },
           "ok": {
             "prob": 0.38,
@@ -5763,7 +6294,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "동료들이 라커룸에서 박수갈채를 보내며 팀 융화도가 급상승했다."
+            "resultTextKo": "동료들이 라커룸에서 박수갈채를 보내며 팀 융화도가 급상승했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -5776,9 +6308,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "단어 실수로 웃음바다가 됐지만 오히려 귀엽다는 반응을 얻었다."
+            "resultTextKo": "단어 실수로 웃음바다가 됐지만 오히려 귀엽다는 반응을 얻었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
-        }
+        },
+        "labelEn": "Speak imperfect but heartfelt English with humor to win over home fans"
       },
       {
         "labelKo": "전담 통역을 통해 정교하고 프로페셔널한 승리 소감을 전달한다",
@@ -5796,7 +6330,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "품격 있고 겸손한 인터뷰로 현지 언론의 호평을 받았다!"
+            "resultTextKo": "품격 있고 겸손한 인터뷰로 현지 언론의 호평을 받았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, eye +2, control +2)"
           },
           "ok": {
             "prob": 0.36,
@@ -5809,7 +6344,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "오해 없는 깔끔한 메시지로 팀원을 먼저 치켜세웠다."
+            "resultTextKo": "오해 없는 깔끔한 메시지로 팀원을 먼저 치켜세웠다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
           "bad": {
             "prob": 0.06,
@@ -5820,11 +6356,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "정석적인 수훈선수 인터뷰를 마쳤다."
+            "resultTextKo": "정석적인 수훈선수 인터뷰를 마쳤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Deliver a polished, error-free quote through your team interpreter"
       }
-    ]
+    ],
+    "titleEn": "Postgame Live English Locker Interview Without Interpreter",
+    "storyEn": "Cameras push into your locker after a clutch hero night in front of 45,000 fans."
   },
   {
     "index": 55,
@@ -5859,7 +6399,8 @@
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "다음 시리즈 3연전 맹폭격 후 해당 기자가 공개 사과 칼럼을 쓰는 통쾌한 역전극을 썼다!"
+            "resultTextKo": "다음 시리즈 3연전 맹폭격 후 해당 기자가 공개 사과 칼럼을 쓰는 통쾌한 역전극을 썼다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +8, power +7, velocity +8; Trait unlocked: fastball_crusher)"
           },
           "ok": {
             "prob": 0.38,
@@ -5873,7 +6414,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "깔끔한 멀티히트·퀄리티스타트로 거품 논란을 잠재웠다."
+            "resultTextKo": "깔끔한 멀티히트·퀄리티스타트로 거품 논란을 잠재웠다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +4, velocity +4)"
           },
           "bad": {
             "prob": 0.16,
@@ -5886,9 +6428,11 @@
             "traitGainOrCure": "k_prone_red",
             "injuryRisk": 0.06,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "분노 스윙으로 삼진이 늘어 잠시 플래툰 벤치 대기를 겪었다."
+            "resultTextKo": "분노 스윙으로 삼진이 늘어 잠시 플래툰 벤치 대기를 겪었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -4; Trait unlocked: k_prone_red)"
           }
-        }
+        },
+        "labelEn": "Crank the machine to 100 mph, step in closer, and let box scores answer"
       },
       {
         "labelKo": "신문을 덮어버리고 빅리그 감독·코치와 데이터 미팅으로 약점 존만 보완한다",
@@ -5906,7 +6450,8 @@
             "traitGainOrCure": "abs_scanner_gold",
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "하이 패스트볼 대처 궤도를 수정하며 출루율과 WHIP이 리그 상위 5%로 도약했다!"
+            "resultTextKo": "하이 패스트볼 대처 궤도를 수정하며 출루율과 WHIP이 리그 상위 5%로 도약했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +7, control +7, mental +5; Trait unlocked: abs_scanner_gold)"
           },
           "ok": {
             "prob": 0.36,
@@ -5920,7 +6465,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "냉정한 대응으로 슬럼프 기간을 최소화했다."
+            "resultTextKo": "냉정한 대응으로 슬럼프 기간을 최소화했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +4, control +4)"
           },
           "bad": {
             "prob": 0.08,
@@ -5931,11 +6477,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "묵묵히 자기 루틴을 지키며 반등 발판을 다졌다."
+            "resultTextKo": "묵묵히 자기 루틴을 지키며 반등 발판을 다졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Ignore the noise and dive into data meetings with big-league coaches"
       }
-    ]
+    ],
+    "titleEn": "Brutal Big-City Tabloid Questions Your Transition",
+    "storyEn": "A sharp-tongued columnist claims your stats won't play against top velocity."
   },
   {
     "index": 56,
@@ -5969,7 +6519,8 @@
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.09,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "전국 생중계 경기에서 결승 활약을 펼치며 올스타·어워드 투표 표심을 쓸어 담았다!"
+            "resultTextKo": "전국 생중계 경기에서 결승 활약을 펼치며 올스타·어워드 투표 표심을 쓸어 담았다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +7, mental +7; Trait unlocked: iron_man_blue)"
           },
           "ok": {
             "prob": 0.38,
@@ -5983,7 +6534,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "피로 속에서도 팀 연승을 지켜내며 철인 이미지를 굳혔다."
+            "resultTextKo": "피로 속에서도 팀 연승을 지켜내며 철인 이미지를 굳혔다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +4, mental +3)"
           },
           "bad": {
             "prob": 0.18,
@@ -5997,9 +6549,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "시차 피로로 몸이 무거워 삼진과 볼넷을 허용했다."
+            "resultTextKo": "시차 피로로 몸이 무거워 삼진과 볼넷을 허용했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -3, control -3)"
           }
-        }
+        },
+        "labelEn": "Run IV/recovery routines and play full game to own the big-market stage"
       },
       {
         "labelKo": "감독과 상의해 시리즈 첫날은 지명타자·후반 대기로 체력을 세이브한다",
@@ -6016,7 +6570,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "둘째·셋째 날 쌩쌩한 체력으로 위닝 시리즈를 견인했다!"
+            "resultTextKo": "둘째·셋째 날 쌩쌩한 체력으로 위닝 시리즈를 견인했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +4, control +4)"
           },
           "ok": {
             "prob": 0.36,
@@ -6029,7 +6584,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "부상 위험 없이 162경기 장기 레이스 페이스를 유지했다."
+            "resultTextKo": "부상 위험 없이 162경기 장기 레이스 페이스를 유지했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
           },
           "bad": {
             "prob": 0.06,
@@ -6040,11 +6596,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "현명한 휴식으로 컨디션 하락을 방어했다."
+            "resultTextKo": "현명한 휴식으로 컨디션 하락을 방어했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Consult the manager to DH or come off the bench Day 1 to save energy"
       }
-    ]
+    ],
+    "titleEn": "Red-Eye Coast-to-Coast Flight Before a Day Game",
+    "storyEn": "Four hours of sleep across three time zones right before a national showcase."
   },
   {
     "index": 57,
@@ -6080,7 +6640,8 @@
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.05,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "3연전 연속 결정적 활약으로 단장이 다른 베테랑을 DFA 처리하고 내 자리를 확정했다!"
+            "resultTextKo": "3연전 연속 결정적 활약으로 단장이 다른 베테랑을 DFA 처리하고 내 자리를 확정했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +7, power +6, velocity +6, breaking +6; Trait unlocked: clutch_hitter_blue)"
           },
           "ok": {
             "prob": 0.36,
@@ -6094,7 +6655,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "마지막 날 멀티출루·무실점으로 빅리그 로스터 생존에 성공했다."
+            "resultTextKo": "마지막 날 멀티출루·무실점으로 빅리그 로스터 생존에 성공했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +4, control +4)"
           },
           "bad": {
             "prob": 0.16,
@@ -6107,9 +6669,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.06,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "아쉬운 결과로 열흘간 트리플A에 내려가 재정비 시간을 갖게 되었다."
+            "resultTextKo": "아쉬운 결과로 열흘간 트리플A에 내려가 재정비 시간을 갖게 되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
           }
-        }
+        },
+        "labelEn": "Aggressively adjust stance or tempo and put everything on these three games"
       },
       {
         "labelKo": "수비·주루·롱릴리프 헌신으로 감독이 절대 뺄 수 없는 전술적 가치를 증명한다",
@@ -6127,7 +6691,8 @@
             "traitGainOrCure": "aegis_defender_gold",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.6,
-            "resultTextKo": "연장전 슈퍼 캐치·무실점 구원으로 감독이 프런트에 내 잔류를 강력 요청해 관철했다!"
+            "resultTextKo": "연장전 슈퍼 캐치·무실점 구원으로 감독이 프런트에 내 잔류를 강력 요청해 관철했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +7, speed +5, stamina +5; Trait unlocked: aegis_defender_gold)"
           },
           "ok": {
             "prob": 0.36,
@@ -6141,7 +6706,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "로스터 마지막 한 자리를 지키는 데 성공했다."
+            "resultTextKo": "로스터 마지막 한 자리를 지키는 데 성공했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +4, stamina +3)"
           },
           "bad": {
             "prob": 0.1,
@@ -6152,11 +6718,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "코칭스태프에게 깊은 인상을 남기며 재콜업 1순위 약속을 받았다."
+            "resultTextKo": "코칭스태프에게 깊은 인상을 남기며 재콜업 1순위 약속을 받았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Show glue-guy defense, baserunning, and long relief the skipper cannot cut"
       }
-    ]
+    ],
+    "titleEn": "Final Option Warning: 3 Games Left to Stick",
+    "storyEn": "Front office hints a roster squeeze is coming unless you impact this series."
   },
   {
     "index": 58,
@@ -6191,7 +6761,8 @@
             "traitGainOrCure": "gap_runner_blue",
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.5,
-            "resultTextKo": "구장 특성을 200% 이용해 장타 폭격·땅볼 유도로 원정 이주의 선수(Player of the Week)에 선정됐다!"
+            "resultTextKo": "구장 특성을 200% 이용해 장타 폭격·땅볼 유도로 원정 이주의 선수(Player of the Week)에 선정됐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +7, breaking +7, eye +4; Trait unlocked: gap_runner_blue)"
           },
           "ok": {
             "prob": 0.4,
@@ -6205,7 +6776,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "까다로운 원정 6연전을 성공적으로 마쳤다."
+            "resultTextKo": "까다로운 원정 6연전을 성공적으로 마쳤다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +4, control +4)"
           },
           "bad": {
             "prob": 0.1,
@@ -6218,9 +6790,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "희박한 공기에 변화구 한 개가 덜 휘어 진땀을 뺐다."
+            "resultTextKo": "희박한 공기에 변화구 한 개가 덜 휘어 진땀을 뺐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
-        }
+        },
+        "labelEn": "Tailor launch angle or low sinkers/splitters specifically to exploit the park"
       },
       {
         "labelKo": "구장을 의식하지 않고 내 고유 메커니즘 일관성 유지에만 집중한다",
@@ -6238,7 +6812,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "원정 이후 홈 복귀 시 밸런스 후유증 0%로 시즌 전체 성적이 우상향했다!"
+            "resultTextKo": "원정 이후 홈 복귀 시 밸런스 후유증 0%로 시즌 전체 성적이 우상향했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, contact +5, velocity +5)"
           },
           "ok": {
             "prob": 0.4,
@@ -6252,7 +6827,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.1,
-            "resultTextKo": "평소 평균 성적을 흔들림 없이 지켜냈다."
+            "resultTextKo": "평소 평균 성적을 흔들림 없이 지켜냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3, contact +2)"
           },
           "bad": {
             "prob": 0.1,
@@ -6263,11 +6839,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "구장 변수로 진기한 2루타 몇 개를 주고받았다."
+            "resultTextKo": "구장 변수로 진기한 2루타 몇 개를 주고받았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Ignore the fences and lock strictly onto your repeatable mechanics"
       }
-    ]
+    ],
+    "titleEn": "Extreme Road Parks: Mile-High Air & Tall Left Walls",
+    "storyEn": "Ball flight and dimensions warp normal expectations across a wild road trip."
   },
   {
     "index": 59,
@@ -6302,7 +6882,8 @@
             "traitGainOrCure": "clutch_god_gold",
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.4,
-            "resultTextKo": "연봉 압박을 동기부여 삼아 MVP급 시즌을 찍고 천문학적 몸값을 예약했다!"
+            "resultTextKo": "연봉 압박을 동기부여 삼아 MVP급 시즌을 찍고 천문학적 몸값을 예약했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, power +5, velocity +5; Trait unlocked: clutch_god_gold)"
           },
           "ok": {
             "prob": 0.4,
@@ -6315,7 +6896,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "거액 연봉과 선택권을 모두 손에 쥐며 슈퍼스타 대우를 받았다."
+            "resultTextKo": "거액 연봉과 선택권을 모두 손에 쥐며 슈퍼스타 대우를 받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
           "bad": {
             "prob": 0.12,
@@ -6326,9 +6908,11 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.0,
-            "resultTextKo": "협상이 길어지며 스프링캠프 합류가 사흘 늦어졌다."
+            "resultTextKo": "협상이 길어지며 스프링캠프 합류가 사흘 늦어졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Demand a Year-3 opt-out to chase an even bigger mega-deal in prime FA"
       },
       {
         "labelKo": "노트레이드 조항이 포함된 종신 프랜차이즈 장기계약에 서명한다",
@@ -6345,7 +6929,8 @@
             "traitGainOrCure": "home_crowd_darling",
             "injuryRisk": 0.0,
             "teamStrengthDelta": 1.4,
-            "resultTextKo": "구단 역사상 첫 동양인 영구결번 유력 후보로 추대되며 팀 전체가 하나로 뭉쳤다!"
+            "resultTextKo": "구단 역사상 첫 동양인 영구결번 유력 후보로 추대되며 팀 전체가 하나로 뭉쳤다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, stamina +5; Trait unlocked: home_crowd_darling)"
           },
           "ok": {
             "prob": 0.36,
@@ -6358,7 +6943,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "평생 돈 걱정 없는 안정감 속에 야구에만 몰두할 환경이 갖춰졌다."
+            "resultTextKo": "평생 돈 걱정 없는 안정감 속에 야구에만 몰두할 환경이 갖춰졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.06,
@@ -6369,11 +6955,15 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.0,
             "teamStrengthDelta": 0.3,
-            "resultTextKo": "든든한 보장 계약으로 지역 사회의 영웅이 되었다."
+            "resultTextKo": "든든한 보장 계약으로 지역 사회의 영웅이 되었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Sign the full no-trade franchise pact and cement your legend in one city"
       }
-    ]
+    ],
+    "titleEn": "$200M Long-Term Extension vs Early Opt-Out Clause",
+    "storyEn": "Ownership offers generational security while your agent pitches an opt-out."
   },
   {
     "index": 60,
@@ -6408,7 +6998,8 @@
             "traitGainOrCure": "korean_series_mvp_gold",
             "injuryRisk": 0.24,
             "teamStrengthDelta": 2.0,
-            "resultTextKo": "핏빛 양말·붕대 투혼으로 월드시리즈 우승과 MVP를 석권하며 야구사 불멸의 전설이 되었다!"
+            "resultTextKo": "핏빛 양말·붕대 투혼으로 월드시리즈 우승과 MVP를 석권하며 야구사 불멸의 전설이 되었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +12, power +5, velocity +5; Trait unlocked: korean_series_mvp_gold)"
           },
           "ok": {
             "prob": 0.34,
@@ -6421,7 +7012,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.28,
             "teamStrengthDelta": 1.0,
-            "resultTextKo": "진통을 버텨내며 팀의 감격스러운 월드시리즈 우승 순간 마운드·그라운드 중심에 섰다."
+            "resultTextKo": "진통을 버텨내며 팀의 감격스러운 월드시리즈 우승 순간 마운드·그라운드 중심에 섰다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +6)"
           },
           "bad": {
             "prob": 0.2,
@@ -6435,9 +7027,11 @@
             "traitGainOrCure": "glass_body",
             "injuryRisk": 0.55,
             "teamStrengthDelta": -0.2,
-            "resultTextKo": "끝내 부상이 악화되어 교체되었으나 더그아웃에서 눈물의 반지를 함께 꼈다."
+            "resultTextKo": "끝내 부상이 악화되어 교체되었으나 더그아웃에서 눈물의 반지를 함께 꼈다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -4, control -3; Trait unlocked: glass_body)"
           }
-        }
+        },
+        "labelEn": "Tape it tight, gut through the pain, and seize the World Series ring"
       },
       {
         "labelKo": "선발 대신 9회 결정적 한 타석·한 타자 클러치 조커 대기를 자원한다",
@@ -6455,7 +7049,8 @@
             "traitGainOrCure": "clutch_king",
             "injuryRisk": 0.04,
             "teamStrengthDelta": 1.5,
-            "resultTextKo": "9회말 대타 끝내기·원포인트 세이브라는 영화 같은 명장면으로 부상 없이 반지를 차지했다!"
+            "resultTextKo": "9회말 대타 끝내기·원포인트 세이브라는 영화 같은 명장면으로 부상 없이 반지를 차지했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, eye +5, breaking +5; Trait unlocked: clutch_king)"
           },
           "ok": {
             "prob": 0.36,
@@ -6468,7 +7063,8 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
             "teamStrengthDelta": 0.8,
-            "resultTextKo": "승부처에서 냉정한 한 방을 보태며 현명하게 우승에 기여했다."
+            "resultTextKo": "승부처에서 냉정한 한 방을 보태며 현명하게 우승에 기여했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
           "bad": {
             "prob": 0.08,
@@ -6479,10 +7075,14 @@
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
             "teamStrengthDelta": 0.2,
-            "resultTextKo": "동료들이 일찌감치 점수 차를 벌려 건강하게 우승 샴페인을 터뜨렸다."
+            "resultTextKo": "동료들이 일찌감치 점수 차를 벌려 건강하게 우승 샴페인을 터뜨렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
-        }
+        },
+        "labelEn": "Volunteer as the lethal 9th-inning pinch-hit/closer clutch weapon"
       }
-    ]
+    ],
+    "titleEn": "World Series Game 7: Hand/Ankle Pain & Legend's Choice",
+    "storyEn": "Everything aches in late October with one final game for the championship ring."
   }
 ]

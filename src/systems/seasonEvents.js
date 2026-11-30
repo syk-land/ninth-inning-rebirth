@@ -519,6 +519,7 @@ export function applyDilemmaOutcome(player, eventObj, choiceIdx = 0, rng = Math.
     tier,
     statChanges,
     resultTextKo: picked.resultTextKo || "",
+    resultTextEn: picked.resultTextEn || "",
     outcome: picked,
   };
 }

@@ -11,13 +11,14 @@ import { resetGameDateForNewSeason } from "./tick.js";
 import { overallScore, addFame, nationalTeamRating } from "./player.js";
 import { effectAdd } from "./traitEffects.js";
 import { classifyFaGrade, offerPreFaMultiYearExtension, calcPostingFeeUsdMan } from "./faAndPosting.js";
+import { convertPlayerCurrencyOnStageChange } from "./economy.js";
 
-export function startHighSchoolCareer(playerName, talent, schoolName) {
+export function startHighSchoolCareer(playerName, talent, schoolName, rng = Math.random) {
   // 학교가 명시 안되면 현재 locale의 고교 풀에서 무작위 배정
   const pool = getTeamPool("high", getLocale());
   let picked = pool.find((tm) => tm.name === schoolName || tm.clubId === schoolName);
   if (!picked && pool.length > 0) {
-    picked = pool[Math.floor(Math.random() * pool.length)];
+    picked = pool[Math.floor(rng() * pool.length)];
   }
   state.player.teamName = picked?.name ?? schoolName;
   state.player.clubId = picked?.clubId ?? null;
@@ -48,12 +49,49 @@ export function transitionAfterSeason() {
     return { awaitingPath: true };
   }
 
+  // 상무 피닉스 실전 시즌 입대 진입
+  if (player._enteringSangmuSeason) {
+    delete player._enteringSangmuSeason;
+    resetGameDateForNewSeason(state.gameDate);
+    state.league = createLeague("sangmu", player.teamName, { player });
+    state.season = createSeason("sangmu");
+    pushLog({
+      msg: t("log.seasonStartPro", { team: player.teamName, age: player.age }),
+      kind: "info",
+    });
+    return { ended: false, enteredSangmu: true };
+  }
+
+  // 상무 피닉스 1시즌 완주 후 원소속 구단 복귀 (콜업 기준 충족 시 1군, 미달 시 원단계)
+  if (player.stage === "sangmu") {
+    player.militaryState = "discharged";
+    const promoStage = checkPromotion(player);
+    const returnStage = promoStage ?? (player.preMilitaryStage === "pro1" ? "pro1" : "pro2");
+    player.clubId = player.preMilitaryClubId ?? player.favoriteClubId ?? player.clubId;
+    const pool = getTeamPool(returnStage, getLocale());
+    const keepClub = teamForStageKeeping(pool, player);
+    player.stage = returnStage;
+    player.teamName = keepClub.name;
+    player.clubId = keepClub.parentClubId ?? keepClub.clubId ?? player.clubId;
+    player.gamesSinceLastPitch = 99;
+    player.injury = null;
+    resetGameDateForNewSeason(state.gameDate);
+    state.league = createLeague(returnStage, player.teamName, { player });
+    state.season = createSeason(returnStage);
+    pushLog({
+      msg: t("log.stageTransition", { stage: t("stage." + returnStage), team: player.teamName }),
+      kind: "good",
+    });
+    return { ended: false, promoted: returnStage === "pro1", discharged: true, fromStage: "sangmu", toStage: returnStage };
+  }
+
   // 콜업 체크 (KBO 2군/상무 → 1군 / MLB 마이너 각 단계 → 다음 단계)
   const promotion = checkPromotion(player);
   if (promotion) {
     const fromStage = player.stage;
     const pool = getTeamPool(promotion, getLocale());
     player.stage = promotion;
+    convertPlayerCurrencyOnStageChange(player, fromStage, promotion);
     const keepClub = teamForStageKeeping(pool, player);
     player.teamName = keepClub.name;
     player.clubId = keepClub.parentClubId ?? keepClub.clubId ?? player.clubId;
@@ -76,6 +114,7 @@ export function transitionAfterSeason() {
     const fromStage = player.stage;
     const pool = getTeamPool(demotion, getLocale());
     player.stage = demotion;
+    convertPlayerCurrencyOnStageChange(player, fromStage, demotion);
     const keepClub = teamForStageKeeping(pool, player);
     player.teamName = keepClub.name;
     player.clubId = keepClub.parentClubId ?? keepClub.clubId ?? player.clubId;
@@ -357,8 +396,10 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
     picked = pickTeamForStage(pool, player);
   }
 
+  const prevStage = player.stage;
   player.stage = targetStage;
   player.grade = 1;
+  convertPlayerCurrencyOnStageChange(player, prevStage, targetStage);
   if (targetStage === "univ") player.enteredViaUniv = true;
   player.teamName = picked?.name ?? teamNameOverride;
   player.clubId = picked?.parentClubId ?? picked?.clubId ?? player.clubId;
@@ -366,9 +407,15 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
   if (opts.jerseyNumber !== undefined) player.jerseyNumber = opts.jerseyNumber;
   player.gamesSinceLastPitch = 99;
   player.injury = null;
-  // 프로/MLB 진입 시 4년 계약. 학생(univ) 진학은 계약 없음.
+  // KBO 첫 진입은 고졸 8년·대졸 7년 FA 보류 기간, 이후 FA 재계약 및 MLB 진입은 4년 계약.
   if (targetStage !== "univ" && targetStage !== "sangmu" && targetStage !== "retire") {
-    player.contract = { yearsLeft: 4 };
+    if (targetStage === "pro1" || targetStage === "pro2") {
+      const reqYears = player.enteredViaUniv ? 7 : 8;
+      const remYears = Math.max(1, reqYears - (player.kboQualifiedSeasons ?? 0));
+      player.contract = player.isFaSigned ? { yearsLeft: 4 } : { yearsLeft: remYears, isRookieReserve: true };
+    } else {
+      player.contract = { yearsLeft: 4 };
+    }
   }
 
   resetGameDateForNewSeason(state.gameDate);
@@ -404,10 +451,11 @@ function pickTeamForStage(pool, player) {
 // 휴식기 직전 weekly.js 가 호출해 state.pendingFA 세팅.
 export function checkFreeAgency(player) {
   if (!player.contract) return null;
+  if (player.stage === "pro2" && !player.isFaSigned) return null;
   // 휴식기 진입(이 체크) 후 advanceToNextSeason 에서 yearsLeft 가 1 줄어든다. 즉 방금 끝난 시즌이
   // 계약 마지막 해(yearsLeft===1)면 이번 휴식기에 FA. (예전 ===0 은 +1시즌 늦게 발동하던 버그.)
   if (player.contract.yearsLeft > 1) return null;
-  if (player.stage === "high" || player.stage === "univ" || player.stage === "retire") return null;
+  if (player.stage === "high" || player.stage === "univ" || player.stage === "sangmu" || player.stage === "retire") return null;
   const score = compositeScore(player);
   // FA 오퍼: compositeScore + fame 으로 결정. 점수 낮으면 잔류 권장 (오퍼 없음).
   const pool = getTeamPool(player.stage, getLocale());
@@ -424,7 +472,24 @@ export function checkFreeAgency(player) {
   else if (score >= 100) offers = sorted.slice(0, Math.max(4, Math.ceil(n / 2)));  // 상위 절반(최소 4)
   else if (score >= 80)  offers = pickRandom(sorted, Math.min(3, n));              // 3팀
   else offers = [];
-  const faGrade = player.stage === "pro1" ? classifyFaGrade(player, []) : "C";
+
+  const leagueSalaries = [];
+  for (const tm of state.league?.teams ?? []) {
+    const str = Number(tm.strength ?? 70);
+    const roster = Array.isArray(tm.roster) && tm.roster.length > 0 ? tm.roster : null;
+    if (roster) {
+      roster.forEach((npc, idx) => {
+        const vals = npc.role === "pitcher"
+          ? Object.values(npc.pitcher ?? {})
+          : Object.values(npc.batter ?? {});
+        const avgStat = vals.length > 0 ? vals.reduce((s, v) => s + Number(v || 0), 0) / vals.length : str * 2.2;
+        const npcSal = Number(npc.salary ?? Math.round(3000 + Math.max(0, avgStat - 145) * 420 + (str - 68) * 180));
+        const isMulti = Boolean(npc.isMultiYearContract ?? (idx === 0 && avgStat >= 195));
+        leagueSalaries.push({ clubId: tm.clubId, salary: npcSal, isMultiYearContract: isMulti });
+      });
+    }
+  }
+  const faGrade = player.stage === "pro1" ? classifyFaGrade(player, leagueSalaries) : "C";
   const preFaExtension = player.stage === "pro1" ? offerPreFaMultiYearExtension(player, getClubById(player.clubId)) : null;
   return { offers, canStay: true, score, faGrade, preFaExtension };
 }

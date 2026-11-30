@@ -592,7 +592,10 @@ export function createPOVScene(mode = "bat", options = {}) {
   const bgImg = createImage(mode === "bat" ? "povBgBat" : "povBgPitch", {
     style: "position:absolute; inset:0; z-index:0;",
     imgStyle: "width:100%; height:100%; object-fit:cover;",
-    onload: () => { bgGroup.style.display = "none"; opponentGroup.style.display = "none"; },
+    onload: () => {
+      bgGroup.style.display = "none";
+      if (mode !== "bat") opponentGroup.style.display = "none";
+    },
   });
   const fgImg = createImage(mode === "bat" ? "povFgBat" : "povFgPitch", {
     style: `position:absolute; left:50%; bottom:-2%; height:48%; aspect-ratio:1/1; width:auto; z-index:2; will-change:transform; transform-origin:50% 100%; transform:translateX(-50%)${fgFlip ? " scaleX(-1)" : ""}; pointer-events:none;`,

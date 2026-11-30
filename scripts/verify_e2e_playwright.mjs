@@ -62,6 +62,7 @@ base_url = sys.argv[1]
 matrix = [
   (1280, 720, "en", True),
   (1280, 720, "ko", False),
+  (900, 1200, "ko", False),
   (844, 390, "ko", False),
   (844, 390, "en", False),
   (844, 335, "ko", False),
@@ -86,7 +87,7 @@ with sync_playwright() as p:
     def on_resp(res):
       if res.status >= 400:
         bad_responses.append((res.status, res.url))
-      if "/src/" in res.url and res.url.endswith(".js") and "v=20261130b" not in res.url:
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261130c" not in res.url:
         unversioned_src.append(res.url)
     page.on("response", on_resp)
 
@@ -97,7 +98,7 @@ with sync_playwright() as p:
 
     page.wait_for_function("(() => { const img = document.querySelector('.start-bg img'); return Boolean(img && img.complete && img.naturalWidth > 0); })()")
     hero_info = page.evaluate("(() => { const img = document.querySelector('.start-bg img'); return { src: img.currentSrc || img.src, nw: img.naturalWidth, nh: img.naturalHeight }; })()")
-    is_landscape_view = w >= 900 or (w > h and w >= 480)
+    is_landscape_view = w > h and w >= 480
     is_portrait_phone = h > w and w < 640
     if is_landscape_view:
       assert hero_info["src"].endswith("title-hero-landscape.webp"), f"Expected landscape hero at {w}x{h}, got {hero_info}"

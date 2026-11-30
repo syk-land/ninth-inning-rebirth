@@ -130,6 +130,10 @@ export function sfx(name, opts = {}) {
     return;
   }
   if (isMuted() || (typeof document !== "undefined" && document.hidden) || adPaused) return;
+  if (typeof window !== "undefined" && !unlocked) {
+    const ua = globalThis.navigator?.userActivation;
+    if (!ua || (!ua.hasBeenActive && !ua.isActive)) return;
+  }
   const vol = sfxVol();
   if (vol <= 0.001) return;
   const c = audioCtx();

@@ -11,7 +11,7 @@ export const IMAGES = {
   titleHero: {
     src: "assets/img/title-hero.webp",
     landscapeSrc: "assets/img/title-hero-landscape.webp",
-    landscapeMedia: "(min-width: 900px), ((orientation: landscape) and (min-width: 480px))",
+    landscapeMedia: "(orientation: landscape) and (min-width: 480px)",
     width: 540,
     height: 960,
     landscapeWidth: 960,
@@ -106,8 +106,8 @@ export function getSpriteAndMaskAssets(archetype = "two_way", poseKey = "card") 
   const arch = GENERATED_ARCHETYPES.has(archetype) ? archetype : "two_way";
   const pose = poseKey === "action" ? "action" : "card";
   return {
-    spriteSrc: `assets/img/sprites/${arch}_${pose}.webp?v=2`,
-    maskSrc: `assets/img/sprites/${arch}_${pose}_jersey_mask.webp?v=2`,
+    spriteSrc: `assets/img/sprites/${arch}_${pose}.webp?v=3`,
+    maskSrc: `assets/img/sprites/${arch}_${pose}_jersey_mask.webp?v=3`,
   };
 }
 

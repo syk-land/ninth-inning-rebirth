@@ -15,6 +15,7 @@ const DEFAULTS = {
   bgmVolume: 0.4,      // BGM 볼륨 0~1
   sfxVolume: 0.6,      // 효과음 볼륨 0~1
   manualPlay: true,    // 직접 조작 여부
+  tickSpeed: 500,      // 시뮬레이션 배속(ms) 영속화
 };
 
 export function loadSettings() {
@@ -24,6 +25,8 @@ export function loadSettings() {
   } catch (_) {
     state.settings = { ...DEFAULTS };
   }
+  const spd = Number(state.settings?.tickSpeed);
+  state.tickSpeed = Number.isFinite(spd) && spd >= 50 ? spd : 500;
   return state.settings;
 }
 

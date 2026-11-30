@@ -3,7 +3,7 @@
 // i18n: 사용자 표시 문자열은 모두 t() 호출. 데이터(team.name, player.name)는 생성 시점
 // locale 의 풀에서 뽑힌 식별자라 그대로 표시한다 (locale 토글해도 변경되지 않음).
 
-import { state, saveGame, pushToast } from "../state.js";
+import { state, saveGame, deleteSave, hasSave, pushToast } from "../state.js";
 import {
   BATTER_STATS, PITCHER_STATS, TALENTS, overallScore, nationalTeamRating, getStatLabels, getPlayerStatCap, getPlayerMaxStatCap, applyGameExperience, addFame,
 } from "../systems/player.js";
@@ -42,7 +42,7 @@ import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarR
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
 import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage } from "../systems/economy.js";
 import { offerPreFaMultiYearExtension, acceptPreFaMultiYearExtension, checkBiennialSecondaryDraft } from "../systems/faAndPosting.js";
-import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem } from "../systems/regression.js";
+import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem, hasScoredCareer } from "../systems/regression.js";
 import { generateChallengeProofCode, renderRetirementShareCard, exportOrShareCareerCard } from "../systems/shareAndChallenge.js";
 import { getCardTierSpec } from "../render/playerCard.js";
 import { saveToCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
@@ -245,8 +245,8 @@ function renderTraitsPanel(player, isKo) {
     for (const id of ids.slice(0, 8)) {
       const def = db?.traits?.byId?.get(id);
       const pill = document.createElement("span");
-      const grade = def?.grade ?? "blue";
-      const safeGrade = (grade === "blue" || grade === "gold" || grade === "red") ? grade : "blue";
+      const rawGrade = id === "nemesis_slayer_blue" || def?.grade === "purple" ? "purple" : (def?.grade ?? "blue");
+      const safeGrade = (rawGrade === "blue" || rawGrade === "gold" || rawGrade === "red" || rawGrade === "purple") ? rawGrade : "blue";
       pill.className = `trait-pill grade-${safeGrade}`;
       const badge = document.createElement("img");
       badge.className = "pixel-canvas";
@@ -352,7 +352,7 @@ function renderV2QuickActionsBar(player, route, isKo) {
 
   const shopBtn = document.createElement("button");
   shopBtn.type = "button";
-  shopBtn.id = "open-career-shop-btn";
+  shopBtn.id = "open-career-shop-quick-btn";
   shopBtn.style.cssText = "font-size:11px; padding:5px 8px; display:inline-flex; align-items:center; gap:5px;";
   const shopIcon = document.createElement("img");
   shopIcon.className = "pixel-canvas";
@@ -625,7 +625,7 @@ function showDilemmaModalIfNeeded(route) {
           ? (isKo ? "악재 발생" : "Setback")
           : (isKo ? "무난한 결과" : "Steady Outcome");
       resultBox.innerHTML = `<div style="font-weight:800; color:${tierColor}">${headline}</div>`
-        + `<div class="small" style="margin-top:4px">${isKo ? (res.resultTextKo || "") : (changesTxt || "Outcome applied.")}</div>`
+        + `<div class="small" style="margin-top:4px">${isKo ? (res.resultTextKo || "") : (res.resultTextEn || changesTxt || "Outcome applied.")}</div>`
         + (changesTxt ? `<div class="small muted" style="margin-top:4px">${changesTxt}</div>` : "");
 
       const closeBtn = document.createElement("button");
@@ -2153,13 +2153,19 @@ function renderTrainingDirectionBody(route) {
       const ok = await showRewardedAd();
       if (ok && state.player && state.season) {
         state.season.adCampUsed = true;
-        const cap = getPlayerStatCap(state.player);
-        for (const k of [...BATTER_STATS, ...PITCHER_STATS]) {
-          if (typeof state.player.stats?.[k] === "number") {
-            state.player.stats[k] = Math.min(cap, state.player.stats[k] + 2);
+        for (const k of BATTER_STATS) {
+          if (typeof state.player.batter?.[k] === "number") {
+            const cap = getPlayerStatCap(state.player, k);
+            state.player.batter[k] = +Math.min(cap, state.player.batter[k] + 2).toFixed(1);
           }
         }
-        state.player.stamina = Math.min(100, (state.player.stamina ?? 60) + 20);
+        for (const k of PITCHER_STATS) {
+          if (typeof state.player.pitcher?.[k] === "number") {
+            const cap = getPlayerStatCap(state.player, k);
+            state.player.pitcher[k] = +Math.min(cap, state.player.pitcher[k] + 2).toFixed(1);
+          }
+        }
+        state.player.stamina = Math.min(state.player.maxStamina ?? 100, (state.player.stamina ?? 60) + 20);
         sfx("milestone");
         pushToast(t("weekly.adProCampDone"), "good");
         saveGame();
@@ -3588,7 +3594,7 @@ function showDemotionModal(fromStage, toStage, route) {
     e.preventDefault();
     if (!confirm(t("careerPath.confirmRetire"))) return;
     transitionToStage("retire");
-    saveGame();
+    deleteSave();
     backdrop.remove();
     route("weekly");
     showInterstitialAd();   // 은퇴 시점 전면 광고
@@ -3928,11 +3934,13 @@ function renderCareerEndedPanel(route) {
   const hof = _computeHofForState();
   const rank = _hofRank(hof.total);
 
-  // 회귀 점수 적립 — 캐릭터당 1회. recordRun 이 멱등이 아니므로 player 플래그로 가드.
+  // 회귀 점수 적립 — 동일 커리어(careerId) 1회만 적립 + 활성 세이브 정리로 F5 무한 적립 차단.
   if (!state.regression) loadRegressionMeta();
   let retiredRes = null;
-  if (!state.player.regressionScored) {
-    recordRun(hof.total);
+  const challMult = state.player.challengeThemeId ? Number(state.player.challengeBonusMult ?? 1.25) : 1;
+  const effectiveHofTotal = Math.round((hof.total ?? 0) * challMult);
+  if (!state.player.regressionScored && !hasScoredCareer(state.player.careerId)) {
+    recordRun(effectiveHofTotal, state.player.careerId);
     retiredRes = inductClubRetiredNumber(state.player, state.player.careerHistory, state.regression);
     if (retiredRes?.inducted && !retiredRes.duplicate && retiredRes.bonusPts > 0) {
       addBalance(retiredRes.bonusPts);
@@ -3946,6 +3954,7 @@ function renderCareerEndedPanel(route) {
       }
     }
   }
+  deleteSave();
 
   const title = document.createElement("h3");
   title.style.cssText = "margin:0 0 8px; font-size:15px; color:var(--accent-2);";
@@ -3982,7 +3991,7 @@ function renderCareerEndedPanel(route) {
   regressionBox.style.cssText = "background:var(--panel-2); border:1px solid var(--accent); border-radius:6px; padding:10px; margin-bottom:10px; font-size:12px; text-align:center;";
   const earnLine = document.createElement("div");
   earnLine.style.cssText = "font-weight:700; color:var(--accent); margin-bottom:4px;";
-  earnLine.textContent = t("regression.scoreEarned", { score: hof.total });
+  earnLine.textContent = t("regression.scoreEarned", { score: effectiveHofTotal });
   regressionBox.appendChild(earnLine);
   const balLine = document.createElement("div");
   balLine.className = "muted small";
@@ -4031,7 +4040,7 @@ function renderCareerEndedPanel(route) {
     wsRings: (state.player.championships ?? []).filter((c) => c.stage === "mlb").length,
     mvpCount: (state.player.awards ?? []).filter((a) => /mvp/i.test(String(a.key ?? a))).length,
     isRetiredNumber: Boolean(state.player.isRetiredNumberInducted || retiredRes?.inducted),
-    earnedRebirthPts: (hof.total ?? 0) + (retiredRes?.bonusPts ?? 0),
+    earnedRebirthPts: effectiveHofTotal + (retiredRes?.bonusPts ?? 0),
   };
   shareSummary.proofCode = generateChallengeProofCode(shareSummary);
 
@@ -4051,9 +4060,8 @@ function renderCareerEndedPanel(route) {
   });
   panel.appendChild(shareBtn);
 
-  // Cloud save - shown only for non-anonymous Google sign-in.
-  // 은퇴 시점 = 캐릭터 종료 + 회귀 메타 적립. 영구 메타 보호 위해 cloud 백업이 유용.
-  if (isSignedIn() && !isAnonymousUser()) {
+  // Cloud save - shown only when an active local save remains (not after career termination).
+  if (hasSave() && isSignedIn() && !isAnonymousUser()) {
     const cloudBtn = document.createElement("button");
     cloudBtn.type = "button";
     cloudBtn.textContent = t("cloud.saveBtn");

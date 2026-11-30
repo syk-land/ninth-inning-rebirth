@@ -289,7 +289,7 @@ export function evaluateSeasonTraitProgression(player, seasonSummary = {}) {
   if (hr >= 35 && has("power_hitter_blue")) swap("power_hitter_blue", "arch_emperor_gold", result.upgraded);
   if (avg >= 0.355 && has("spray_hitter_blue")) swap("spray_hitter_blue", "hit_maestro_gold", result.upgraded);
   if (ip >= 130 && k9 >= 10.5 && has("k_machine")) swap("k_machine", "grim_reaper_k_gold", result.upgraded);
-  if (wins >= 15 && era <= 2.35 && has("inning_eater_blue")) swap("inning_eater_blue", "iron_ace_gold", result.upgraded);
+  if (wins >= 15 && era <= 2.35 && has("inning_eater_blue")) swap("inning_eater_blue", "iron_cy_young_gold", result.upgraded);
 
   // Red trait acquisitions / downgrades on severe slump
   if (pa >= 200 && avg > 0 && avg < 0.215 && add("choker_red")) result.downgraded.push({ from: null, to: "choker_red" });

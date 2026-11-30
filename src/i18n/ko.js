@@ -421,6 +421,7 @@ export const ko = {
   // 토스트 (단발 알림)
   toast: {
     hbpInjury: "사구 부상! ({type})",
+    mainReplaced: "강판됐다",
   },
 
   // 포스트시즌 (postseason.js)
@@ -516,16 +517,16 @@ export const ko = {
     noLocalSave:    "저장할 로컬 세이브가 없습니다",
     signInToSave:   "Google 로그인 후 클라우드 저장이 가능합니다 (기기 간 동기화).",
     signInHint:     "기기 간 동기화하려면 Google 로그인이 필요합니다",
+    saveFailed:     "클라우드 저장 실패",
+    loadFailed:     "클라우드 불러오기 실패",
+    confirmOverwriteLocal: "로컬 세이브가 클라우드보다 더 최근입니다. 클라우드 데이터로 덮어쓰시겠습니까?",
+    confirmOverwriteCloud: "클라우드 세이브가 더 최근입니다 (다른 기기에서 저장됨). 그래도 덮어쓰시겠습니까?",
   },
 
   // 광고 (인터스티셜)
   ads: {
     label:       "광고",
     continueBtn: "계속하기",
-    saveFailed:     "저장 실패",
-    loadFailed:     "불러오기 실패",
-    confirmOverwriteLocal: "로컬 세이브가 클라우드보다 더 최근입니다. 클라우드 데이터로 덮어쓰시겠습니까?",
-    confirmOverwriteCloud: "클라우드 세이브가 더 최근입니다 (다른 기기에서 저장됨). 그래도 덮어쓰시겠습니까?",
   },
 
   // 전역 설정 모달 (settingsModal.js)
@@ -746,10 +747,6 @@ export const ko = {
     PH:  "대타",
     PR:  "대주자",
     COLD_GAME: "콜드게임 종료",
-  },
-
-  toast: {
-    mainReplaced: "강판됐다",
   },
 
   hand: {

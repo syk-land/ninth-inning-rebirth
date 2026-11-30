@@ -44,6 +44,7 @@ export function defaultRegressionMeta() {
     },
     nemesisLedger: {},                              // 전생 숙적 및 설욕 기록장 (rivalId -> record map)
     hallOfRecords: {},                              // 구단별 영구결번·레전드 헌액 기록
+    scoredCareerIds: [],                            // 중복 환생 정산 방지용 완료 커리어 ID 목록
   };
 }
 
@@ -105,9 +106,24 @@ export function spendBalance(amount) {
   return true;
 }
 
+export function hasScoredCareer(careerId) {
+  if (!careerId) return false;
+  const m = state.regression;
+  return Array.isArray(m?.scoredCareerIds) && m.scoredCareerIds.includes(careerId);
+}
+
 // 회귀 1회 기록 — 은퇴 시 HoF 점수를 balance/totalEarned 에 추가하고 runs++.
-export function recordRun(score) {
+// careerId 가 주어지면 동일 커리어의 새로고침·중복 적립을 차단한다.
+export function recordRun(score, careerId = null) {
   const m = ensureMeta();
+  if (!Array.isArray(m.scoredCareerIds)) m.scoredCareerIds = [];
+  if (careerId) {
+    if (m.scoredCareerIds.includes(careerId)) return m;
+    m.scoredCareerIds.push(careerId);
+    if (m.scoredCareerIds.length > 50) {
+      m.scoredCareerIds = m.scoredCareerIds.slice(-50);
+    }
+  }
   m.runs += 1;
   if (Number.isFinite(score) && score > 0) {
     m.balance += score;

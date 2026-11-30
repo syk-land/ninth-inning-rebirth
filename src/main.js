@@ -11,7 +11,8 @@ import { renderShop } from "./views/shop.js";
 import { renderHomerunDerby } from "./views/homerunDerby.js";
 import { advanceOneDay } from "./systems/tick.js";
 import { loadRegressionMeta } from "./systems/regression.js";
-import { loadSettings } from "./systems/settings.js";
+import { loadSettings, setSetting } from "./systems/settings.js";
+import { syncStateLocaleNames } from "./data/teams.js";
 import { initFirebase } from "./cloud/firebase.js";
 import { initAuth } from "./cloud/auth.js";
 import {
@@ -284,7 +285,8 @@ function wireSettingsButton() {
 
 function setSimulationSpeed(ms) {
   state.tickSpeed = ms;
-  saveGame();
+  setSetting("tickSpeed", ms);
+  if (state.player && state.season) saveGame();
   updateChrome();
   if (!document.hidden) scheduleTick();
 }
@@ -316,6 +318,7 @@ function wireQuickLocaleButton() {
   if (!btn) return;
   btn.addEventListener("click", () => {
     toggleLocale();
+    syncStateLocaleNames(state, getLocale());
     updateChrome();
     updateTopbar();
     updateFooter();
@@ -347,7 +350,7 @@ function syncLandscapePromptVisibility() {
   let ack = false;
   try { ack = sessionStorage.getItem("nir_portrait_ack") === "1"; } catch (_) {}
   const isPortraitPhone = window.innerHeight > window.innerWidth && window.innerWidth < 640;
-  banner.hidden = !isPortraitPhone || ack;
+  banner.hidden = !isPortraitPhone || ack || Boolean(window.__tutorialActive);
   if (!banner.hidden) {
     const titleEl = banner.querySelector(".landscape-prompt-title");
     const descEl = banner.querySelector(".landscape-prompt-desc");
@@ -388,6 +391,7 @@ function setupLandscapePrompt() {
 
   banner.querySelector("#try-landscape-fullscreen-btn")?.addEventListener("click", async () => {
     try {
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
       await document.documentElement.requestFullscreen?.();
       await screen.orientation?.lock?.("landscape")?.catch?.(() => {});
     } catch (_) {}
@@ -399,6 +403,7 @@ function setupLandscapePrompt() {
   });
   window.addEventListener("resize", syncLandscapePromptVisibility, { passive: true });
   window.addEventListener("orientationchange", syncLandscapePromptVisibility, { passive: true });
+  window.addEventListener("nir:tutorial-state", syncLandscapePromptVisibility);
   syncLandscapePromptVisibility();
 }
 

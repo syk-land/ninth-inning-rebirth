@@ -305,12 +305,16 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
     },
     nemesisLedger,
     hallOfRecords,
+    scoredCareerIds: Array.isArray(src.scoredCareerIds) ? [...src.scoredCareerIds].slice(-50) : [],
   };
 }
 
 export function migrateActiveCareerPlayerState(playerState) {
   if (!playerState || typeof playerState !== "object") return playerState;
   const p = structuredClone(playerState);
+  if (!p.careerId) {
+    p.careerId = `car_legacy_${String(p.name || "p").replace(/\s+/g, "_")}_${Number(p.age ?? 16)}_${Number(p.careerStats?.games ?? 0)}`;
+  }
   if (!p.clubId) {
     const resolvedClub = resolveLegacyClubId(p.teamName, null);
     if (resolvedClub) p.clubId = resolvedClub;

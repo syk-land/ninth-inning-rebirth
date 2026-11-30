@@ -114,7 +114,7 @@ export function getNemesisStreakBreakLine(rival, locale = "en") {
   return `${name}: "Your streak stops right here against me."`;
 }
 
-export function resolveNemesisAvenged({ meta, rivalId, locale = "en" } = {}) {
+export function resolveNemesisAvenged({ meta, rivalId, locale = "en", applyToMeta = true } = {}) {
   const entry = getNemesisEntry(meta, rivalId);
   const rival = findRivalById(rivalId);
   if (!entry) {
@@ -137,8 +137,14 @@ export function resolveNemesisAvenged({ meta, rivalId, locale = "en" } = {}) {
   const bonusRebirthPts = 35 + Math.min(25, Math.floor((entry.bestStreakBroken || 0) / 2));
   entry.avengedCount = (entry.avengedCount || 0) + 1;
   entry.pendingRevenge = false;
-  if (typeof meta.rebirthPoints === "number") {
-    meta.rebirthPoints += bonusRebirthPts;
+  if (applyToMeta) {
+    if (typeof meta.balance === "number") {
+      meta.balance += bonusRebirthPts;
+      meta.totalEarned = (meta.totalEarned || 0) + bonusRebirthPts;
+    }
+    if (typeof meta.rebirthPoints === "number") {
+      meta.rebirthPoints += bonusRebirthPts;
+    }
   }
 
   return {

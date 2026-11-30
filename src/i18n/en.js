@@ -417,6 +417,7 @@ export const en = {
   // One-shot toasts
   toast: {
     hbpInjury: "Hit by pitch — injured! ({type})",
+    mainReplaced: "You were pulled from the mound",
   },
 
   // Postseason (postseason.js)
@@ -513,16 +514,16 @@ export const en = {
     noLocalSave:    "No local save to upload",
     signInToSave:   "Sign in with Google to save to the cloud (cross-device sync).",
     signInHint:     "Sign in with Google to sync across devices",
+    saveFailed:     "Cloud save failed",
+    loadFailed:     "Cloud load failed",
+    confirmOverwriteLocal: "Local save is newer than cloud. Overwrite with cloud data?",
+    confirmOverwriteCloud: "Cloud save is newer (saved from another device). Overwrite anyway?",
   },
 
   // Ads (interstitial)
   ads: {
     label:       "Advertisement",
     continueBtn: "Continue",
-    saveFailed:     "Save failed",
-    loadFailed:     "Load failed",
-    confirmOverwriteLocal: "Local save is newer than cloud. Overwrite with cloud data?",
-    confirmOverwriteCloud: "Cloud save is newer (saved from another device). Overwrite anyway?",
   },
 
   // Global settings modal (settingsModal.js)
@@ -742,10 +743,6 @@ export const en = {
     PH:  "Pinch hitter",
     PR:  "Pinch runner",
     COLD_GAME: "Game called (mercy rule)",
-  },
-
-  toast: {
-    mainReplaced: "You were pulled from the mound",
   },
 
   hand: {

@@ -185,6 +185,9 @@ export function loadGame() {
     if (!parsed || typeof parsed !== "object") return false;
     const data = migrateSave(parsed);
     Object.assign(state, data);
+    if (Number.isFinite(state.settings?.tickSpeed) && state.settings.tickSpeed >= 50) {
+      state.tickSpeed = state.settings.tickSpeed;
+    }
     // 이어하기/새로고침으로 들어올 때는 항상 일시정지 — 사용자가 ▶ 누를 때까지 대기
     state.paused = true;
     return true;
@@ -231,7 +234,9 @@ export function resetState() {
   state.autoMode = null;
   state.trainSwitchAcked = false;   // 훈련방향 cap 안내 확인 플래그 — 새 캐릭터마다 초기화
   state.paused = true;
-  state.tickSpeed = 500;
+  state.tickSpeed = Number.isFinite(state.settings?.tickSpeed) && state.settings.tickSpeed >= 50
+    ? state.settings.tickSpeed
+    : 500;
   state.gameDate = null;
   state.offseason = null;
   state.pendingFinal = null;
@@ -256,7 +261,12 @@ export function resetAllData({ keepLocale = true } = {}) {
     const toRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k || !k.startsWith("ninthinning.")) continue;
+      if (!k) continue;
+      const isAppKey = k.startsWith("ninthinning.")
+        || k.startsWith("ninth_inning_")
+        || k === "homerunderby_highscore"
+        || k === "pitchduel_highscore";
+      if (!isAppKey) continue;
       if (keepLocale && k === LOCALE_KEY) continue;
       toRemove.push(k);
     }
