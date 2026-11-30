@@ -551,10 +551,17 @@ export function generateMediaReaction(categoryOrTrigger = "milestone", ctx = {},
     || (loc === "ko" ? "구단" : "Club");
   const fullCtx = { ...ctx, clubName: resolvedClubName };
 
-  let candidates = templates.filter((m) =>
+  const completedRuns = Number(state.regression?.runs ?? 0);
+  const allowNemesisMedia = completedRuns >= 1
+    && (categoryOrTrigger === "nemesis_rematch_revenge" || String(categoryOrTrigger).startsWith("nemesis_"));
+  const safeTemplates = allowNemesisMedia
+    ? templates
+    : templates.filter((m) => m.category !== "nemesis_rematch_revenge");
+
+  let candidates = safeTemplates.filter((m) =>
     m.category === categoryOrTrigger || m.triggerCondition === categoryOrTrigger
   );
-  if (candidates.length === 0) candidates = templates;
+  if (candidates.length === 0) candidates = safeTemplates;
   const tpl = candidates.length > 0 ? candidates[Math.floor(rng() * candidates.length)] : null;
 
   let headline = "";

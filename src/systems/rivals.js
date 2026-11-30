@@ -49,12 +49,15 @@ export function recordNemesisEncounter({
   } else if (!meta.nemesisLedger || typeof meta.nemesisLedger !== "object") {
     meta.nemesisLedger = {};
   }
+  const currentRun = Number(meta?.runs ?? meta?.runCount ?? 0);
   const dbRival = findRivalById(rivalId);
   const resolvedName = rivalName || dbRival?.nameKo || dbRival?.nameEn || rivalId;
   const existing = meta.nemesisLedger[rivalId];
   if (existing) {
     existing.encounters = (existing.encounters || 0) + 1;
     existing.lastEncounterYear = year;
+    existing.lastEncounterRun = currentRun;
+    if (existing.firstSeenRun == null) existing.firstSeenRun = currentRun;
     existing.stage = stage;
     existing.streakBrokenType = streakBrokenType || existing.streakBrokenType;
     existing.bestStreakBroken = Math.max(existing.bestStreakBroken || 0, Number(streakValue) || 0);
@@ -73,6 +76,8 @@ export function recordNemesisEncounter({
     stage,
     firstSeenYear: year,
     lastEncounterYear: year,
+    firstSeenRun: currentRun,
+    lastEncounterRun: currentRun,
     avengedCount: 0,
     pendingRevenge: true,
     lastPlayerId: playerId,
@@ -143,7 +148,13 @@ export function resolveNemesisAvenged({ meta, rivalId, locale = "en" } = {}) {
   };
 }
 
+export function isCrossRunNemesisEntry(entry, meta) {
+  const completedRuns = Number(meta?.runs ?? meta?.runCount ?? 0);
+  if (!entry || !entry.pendingRevenge || completedRuns < 1) return false;
+  return Number(entry.firstSeenRun ?? 0) < completedRuns;
+}
+
 export function countPendingNemeses(meta) {
   if (!meta?.nemesisLedger) return 0;
-  return Object.values(meta.nemesisLedger).filter((e) => e && e.pendingRevenge).length;
+  return Object.values(meta.nemesisLedger).filter((e) => isCrossRunNemesisEntry(e, meta)).length;
 }

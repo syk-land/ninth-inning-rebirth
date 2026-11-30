@@ -166,13 +166,14 @@ export function pickLegacyMentorEvent(player, meta = {}, rng = Math.random) {
   const db = getMasterDb();
   const events = db?.legacy?.legacyMentorEvents ?? [];
   if (events.length === 0) return null;
-  const runs = Math.max(1, Number(meta?.runs ?? meta?.runCount ?? 1));
+  const playthrough = meta?.runs != null ? Number(meta.runs) + 1 : Number(meta?.runCount ?? 1);
+  if (playthrough < 2) return null;
   const stage = player?.stage || "high";
-  let pool = events.filter((ev) => runs >= (ev.minRunCount ?? 2) && (!ev.triggerStage || ev.triggerStage === stage));
+  let pool = events.filter((ev) => playthrough >= (ev.minRunCount ?? 2) && (!ev.triggerStage || ev.triggerStage === stage));
   if (pool.length === 0) {
-    pool = events.filter((ev) => runs >= (ev.minRunCount ?? 2));
+    pool = events.filter((ev) => playthrough >= (ev.minRunCount ?? 2));
   }
-  if (pool.length === 0) pool = events;
+  if (pool.length === 0) return null;
   return pool[Math.floor(rng() * pool.length)];
 }
 

@@ -112,6 +112,7 @@ assert.equal(succEffect.unlockSpecialMentorChain, true);
 
 // 4. All 20 legacy mentor events
 assert.equal(db.legacy.legacyMentorEvents.length, 20);
+assert.equal(pickLegacyMentorEvent({ ...kboLegend, stage: "high" }, { runs: 0 }, () => 0.1), null);
 const pickedMentor = pickLegacyMentorEvent({ ...kboLegend, stage: "high" }, meta, () => 0.1);
 assert.ok(pickedMentor);
 for (const ev of db.legacy.legacyMentorEvents) {

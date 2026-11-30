@@ -18,6 +18,7 @@ const {
   recordNemesisEncounter,
   getNemesisRematchLine,
   resolveNemesisAvenged,
+  countPendingNemeses,
 } = await import("../src/systems/rivals.js");
 
 const {
@@ -75,6 +76,7 @@ for (const r of runRivals) {
 }
 
 const meta = {
+  runs: 0,
   nemesisLedger: {},
   rebirthPoints: 0,
 };
@@ -90,6 +92,9 @@ const enc = recordNemesisEncounter({
 assert.ok(enc && meta.nemesisLedger[nemesisId]);
 assert.equal(meta.nemesisLedger[nemesisId].encounters, 1);
 assert.equal(meta.nemesisLedger[nemesisId].avengedCount, 0);
+assert.equal(countPendingNemeses(meta), 0, "Run 1 grudges must not count as cross-run past-life nemeses");
+meta.runs = 1;
+assert.equal(countPendingNemeses(meta), 1, "Run 2 should see pending cross-run nemesis from Run 1");
 
 const kang = db.namedPlayers.byId.get(nemesisId);
 const rematchKo = getNemesisRematchLine(kang, meta, "ko");
@@ -197,6 +202,12 @@ assert.ok(Number.isFinite(g.lastPitchTelemetry.pitchClockSec));
 assert.equal(db.events.clutchScenarios.length, 25);
 const pickedClutch = pickClutchScenario({ stage: "pro1", role: "batter" }, rng);
 assert.ok(pickedClutch && Array.isArray(pickedClutch.tacticalOptions));
+for (let i = 0; i < 200; i++) {
+  const sBat = pickClutchScenario({ stage: "pro1", role: "batter", allowPastLifeNemesis: false }, mulberry32(1000 + i));
+  const sPit = pickClutchScenario({ stage: "pro1", role: "pitcher", allowPastLifeNemesis: false }, mulberry32(2000 + i));
+  assert.notEqual(sBat.id, "cl_bat_04_nemesis_closer_showdown");
+  assert.notEqual(sPit.id, "cl_pit_16_nemesis_slugger_rematch");
+}
 for (const scenario of db.events.clutchScenarios) {
   assert.equal(scenario.tacticalOptions.length, 4);
   for (const opt of scenario.tacticalOptions) {
@@ -230,8 +241,9 @@ for (const ev of db.events.dilemmas) {
   }
 }
 
+state.regression = { runs: 0, nemesisLedger: {} };
 state.mediaFeed = [];
-for (let i = 0; i < 25; i++) {
+for (let i = 0; i < 60; i++) {
   const item = generateMediaReaction("milestone", {
     playerName: "Tester",
     clubName: "Gwangju Sabers",
@@ -239,6 +251,7 @@ for (let i = 0; i < 25; i++) {
     rivalName: "Taeyul Kang",
   }, "en", rng);
   assert.ok(item && !item.headline.includes("{playerName}") && item.headline.length > 3);
+  assert.notEqual(item.category, "nemesis_rematch_revenge", "Run 1 media must exclude past-life nemesis templates");
 }
 assert.equal(state.mediaFeed.length, 20);
 

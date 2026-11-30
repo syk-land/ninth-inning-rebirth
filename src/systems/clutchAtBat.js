@@ -18,15 +18,32 @@ const STYLE_EN_FALLBACK = {
   intentional_setup: { label: "Setup Double Play / IBB", winPlay: "Induced a twin-killing grounder to escape the jam!", losePlay: "Could not keep it on the ground; runner scores." },
 };
 
+export const PAST_LIFE_NEMESIS_CLUTCH_IDS = new Set([
+  "cl_bat_04_nemesis_closer_showdown",
+  "cl_pit_16_nemesis_slugger_rematch",
+]);
+
+export function isPastLifeClutchScenario(s) {
+  if (!s) return false;
+  if (PAST_LIFE_NEMESIS_CLUTCH_IDS.has(s.id)) return true;
+  return /nemesis/i.test(String(s.id || ""))
+    || /전생/.test(String(s.titleKo || ""))
+    || /전생/.test(String(s.situationKo || ""));
+}
+
 export function pickClutchScenario(context = {}, rng = Math.random) {
   const db = getMasterDb();
   const list = db?.events?.clutchScenarios ?? [];
   if (list.length === 0) return null;
 
+  const allowPastLife = Boolean(context.allowPastLifeNemesis);
+  const baseList = allowPastLife ? list : list.filter((s) => !isPastLifeClutchScenario(s));
+  if (baseList.length === 0) return null;
+
   const stage = context.stage ?? null;
   const role = context.role ?? null;
 
-  let candidates = list.filter((s) => {
+  let candidates = baseList.filter((s) => {
     if (stage && Array.isArray(s.stageScope) && !s.stageScope.includes(stage)) {
       // Allow pro2/sangmu/minors to sample pro1 or high scenarios
       const mapped = stage === "sangmu" || stage === "pro2" || stage === "univ" ? "high"
@@ -39,9 +56,9 @@ export function pickClutchScenario(context = {}, rng = Math.random) {
   });
 
   if (candidates.length === 0) {
-    candidates = role ? list.filter((s) => s.role === role) : list;
+    candidates = role ? baseList.filter((s) => s.role === role) : baseList;
   }
-  if (candidates.length === 0) candidates = list;
+  if (candidates.length === 0) candidates = baseList;
 
   return candidates[Math.floor(rng() * candidates.length)];
 }

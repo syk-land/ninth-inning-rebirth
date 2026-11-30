@@ -17,8 +17,8 @@ import { checkPostseasonAdvance } from "./postseason.js";
 import { directionTargets, clampStatsToDirection } from "./autoTrain.js";
 import { maybeShowSeasonAd } from "./ads.js";
 import { updateClubStrengthByContribution } from "./career.js";
-import { ensureRunRivals, recordNemesisEncounter, resolveNemesisAvenged } from "./rivals.js";
-import { pickClutchScenario } from "./clutchAtBat.js";
+import { ensureRunRivals, recordNemesisEncounter, resolveNemesisAvenged, isCrossRunNemesisEntry, countPendingNemeses } from "./rivals.js";
+import { pickClutchScenario, isPastLifeClutchScenario } from "./clutchAtBat.js";
 import { generateMediaReaction, pickDilemmaEvent } from "./seasonEvents.js";
 import { evaluateSeasonTraitProgression } from "./traitEffects.js";
 import { updateFaRegistrationDays } from "./faAndPosting.js";
@@ -134,7 +134,7 @@ export function endWeek() {
               || (enc.mainRole === "pitcher" && enc.outcomeType === "HR");
             const isRevengeWin = (enc.mainRole === "batter" && (enc.outcomeType === "HR" || enc.outcomeType === "2B"))
               || (enc.mainRole === "pitcher" && enc.outcomeType === "K");
-            if (isRevengeWin && meta.nemesisLedger?.[enc.rivalId]?.pendingRevenge) {
+            if (isRevengeWin && isCrossRunNemesisEntry(meta.nemesisLedger?.[enc.rivalId], meta)) {
               const av = resolveNemesisAvenged({ meta, rivalId: enc.rivalId });
               if (av.bonusRebirthPts > 0) {
                 addBalance(av.bonusRebirthPts);
@@ -159,12 +159,22 @@ export function endWeek() {
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
         if (!state.pendingClutch && !state.settings?.skipFinalsModal && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
           const oppRival = r.rivalEncounters?.[0] ?? null;
+          const metaForClutch = state.regression ?? loadRegressionMeta();
+          const completedRuns = Number(metaForClutch?.runs ?? 0);
+          const crossRunOpp = oppRival && isCrossRunNemesisEntry(metaForClutch?.nemesisLedger?.[oppRival.rivalId], metaForClutch);
+          const allowPastLifeNemesis = completedRuns >= 1 && (Boolean(crossRunOpp) || countPendingNemeses(metaForClutch) > 0);
           const scen = pickClutchScenario({
             stage: player.stage,
             role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter",
+            allowPastLifeNemesis,
           });
           if (scen) {
-            state.pendingClutch = { scenario: scen, rivalId: oppRival?.rivalId ?? null };
+            let clutchRivalId = oppRival?.rivalId ?? null;
+            if (isPastLifeClutchScenario(scen) && !crossRunOpp) {
+              const pendingEntry = Object.values(metaForClutch?.nemesisLedger ?? {}).find((e) => isCrossRunNemesisEntry(e, metaForClutch));
+              if (pendingEntry?.rivalId) clutchRivalId = pendingEntry.rivalId;
+            }
+            state.pendingClutch = { scenario: scen, rivalId: clutchRivalId };
             season.clutchCount = (season.clutchCount ?? 0) + 1;
           }
         }
@@ -173,7 +183,17 @@ export function endWeek() {
         const hitHR = (r.mainPlayer.batterBox?.hr ?? 0) > 0;
         const multiHit = (r.mainPlayer.batterBox?.h ?? 0) >= 2;
         if (hitHR || multiHit || Math.random() < 0.35) {
-          const cat = hitHR ? "win_streak_drought_end" : player.stage === "high" ? "hs_monster" : "milestone";
+          const cat = hitHR
+            ? "win_streak_drought_end"
+            : player.stage === "high"
+              ? "hs_monster"
+              : player.stage === "sangmu"
+                ? "military_sangmu_exempt"
+                : String(player.stage || "").startsWith("mlb")
+                  ? "mlb_posting_callup"
+                  : player.stage === "pro2"
+                    ? "draft_developmental"
+                    : "win_streak_drought_end";
           generateMediaReaction(cat, {
             playerName: player.name,
             clubId: player.clubId,

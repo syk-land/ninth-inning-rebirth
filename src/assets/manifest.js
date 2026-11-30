@@ -106,8 +106,8 @@ export function getSpriteAndMaskAssets(archetype = "two_way", poseKey = "card") 
   const arch = GENERATED_ARCHETYPES.has(archetype) ? archetype : "two_way";
   const pose = poseKey === "action" ? "action" : "card";
   return {
-    spriteSrc: `assets/img/sprites/${arch}_${pose}.webp`,
-    maskSrc: `assets/img/sprites/${arch}_${pose}_jersey_mask.webp`,
+    spriteSrc: `assets/img/sprites/${arch}_${pose}.webp?v=2`,
+    maskSrc: `assets/img/sprites/${arch}_${pose}_jersey_mask.webp?v=2`,
   };
 }
 

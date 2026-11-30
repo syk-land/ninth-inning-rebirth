@@ -166,7 +166,7 @@ export function compositePlayerSpriteCanvas({
   // Layer 0: Aura & watermark
   ctx.save();
   if (tierColor) {
-    ctx.globalAlpha = 0.25;
+    ctx.globalAlpha = hasBaseImg ? 0.12 : 0.25;
     ctx.fillStyle = tierColor;
     ctx.fillRect(16, 16, 224, 224);
   }
@@ -210,14 +210,19 @@ export function compositePlayerSpriteCanvas({
 
   // Layer 2: Club jersey base & cap base + uniform pattern
   const jerseyColor = isHome ? pal.primary : (pal.awayJerseyBase || "#E2E8F0");
+  const accentColor = pal.primary || "#1E6BD6";
   if (hasMaskImg && hasBaseImg) {
-    ctx.save();
-    ctx.drawImage(jerseyMaskImg, 12, 12, 232, 232);
-    ctx.globalCompositeOperation = "source-atop";
-    ctx.globalAlpha = 0.65;
-    ctx.fillStyle = jerseyColor;
-    ctx.fillRect(12, 12, 232, 232);
-    ctx.restore();
+    const tintCanvas = makeCanvas(256, 256);
+    const tintCtx = tintCanvas.getContext("2d");
+    tintCtx.imageSmoothingEnabled = false;
+    tintCtx.clearRect(0, 0, 256, 256);
+    tintCtx.drawImage(jerseyMaskImg, 12, 12, 232, 232);
+    tintCtx.globalCompositeOperation = "multiply";
+    tintCtx.fillStyle = accentColor;
+    tintCtx.fillRect(12, 12, 232, 232);
+    tintCtx.globalCompositeOperation = "destination-in";
+    tintCtx.drawImage(jerseyMaskImg, 12, 12, 232, 232);
+    ctx.drawImage(tintCanvas, 0, 0);
   } else if (!hasBaseImg) {
     ctx.fillStyle = jerseyColor;
     ctx.fillRect(shoulderX, 118, shoulderW, pose === "fullbody_front" ? 84 : 120);
@@ -239,13 +244,6 @@ export function compositePlayerSpriteCanvas({
     ctx.fillRect(88, 22, 80, 28);
     ctx.fillStyle = pal.accent || "#FACC15";
     ctx.fillRect(122, 28, 12, 12);
-  } else if (hasMaskImg) {
-    ctx.save();
-    ctx.drawImage(jerseyMaskImg, 12, 12, 232, 232);
-    ctx.globalCompositeOperation = "source-atop";
-    ctx.fillStyle = jerseyColor;
-    ctx.fillRect(12, 12, 232, 232);
-    ctx.restore();
   }
   layersDrawn.push("club_jersey_and_cap_base");
 

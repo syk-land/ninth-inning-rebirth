@@ -72,7 +72,7 @@ for (const k of Object.keys(IMAGES)) {
 
 assert.ok(assetRelPaths.size >= 72, `Expected >= 72 manifest assets, got ${assetRelPaths.size}`);
 for (const rel of assetRelPaths) {
-  const abs = path.resolve(REPO_ROOT, rel);
+  const abs = path.resolve(REPO_ROOT, rel.split("?")[0]);
   const st = await fs.stat(abs);
   assert.ok(st.isFile() && st.size > 100, `Missing or empty asset file: ${rel}`);
 }

@@ -86,7 +86,7 @@ with sync_playwright() as p:
     def on_resp(res):
       if res.status >= 400:
         bad_responses.append((res.status, res.url))
-      if "/src/" in res.url and res.url.endswith(".js") and "v=20261130a" not in res.url:
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261130b" not in res.url:
         unversioned_src.append(res.url)
     page.on("response", on_resp)
 
@@ -149,6 +149,12 @@ with sync_playwright() as p:
     if w == 844 and h == 390 and loc == "ko":
       page.screenshot(path="/tmp/e2e_create.png")
 
+    if w == 1280 and h == 720 and loc == "ko":
+      page.wait_for_timeout(250)
+      corner_px = page.evaluate("(() => { const c = document.querySelector('.nir-card-portrait'); const d = c.getContext('2d').getImageData(8, 8, 1, 1).data; return [d[0], d[1], d[2], d[3]]; })()")
+      assert corner_px[0] < 140, f"Sprite portrait corner tinted red/gray on Gwangju: {corner_px}"
+      page.screenshot(path="/tmp/e2e_create_gwangju.png")
+
     if is_landscape_view:
       cg_disp = page.evaluate("getComputedStyle(document.querySelector('.create-grid-desktop')).display")
       assert cg_disp == "grid", f"Create grid should be grid on {w}x{h}, got {cg_disp}"
@@ -157,6 +163,9 @@ with sync_playwright() as p:
       assert vr_create[2] <= vr_create[3] + 2, f"Start button clipped below fold at {w}x{h} ({loc}): {vr_create}"
 
     page.click("[data-club-id='kbo_busan']")
+    if w == 1280 and h == 720 and loc == "ko":
+      page.wait_for_timeout(120)
+      page.screenshot(path="/tmp/e2e_create_busan.png")
     page.click("#create-start-btn")
     page.wait_for_selector(".dashboard-grid")
     page.wait_for_selector(".kairo-stage-canvas")
