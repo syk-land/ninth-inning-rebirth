@@ -187,8 +187,8 @@ export function compositePlayerSpriteCanvas({
     ctx.fillRect(16, 16, 224, 224);
   }
   if (hasEmblemImg) {
-    ctx.globalAlpha = 0.22;
-    ctx.drawImage(emblemImg, 132, 16, 108, 108);
+    ctx.globalAlpha = 0.78;
+    ctx.drawImage(emblemImg, 184, 18, 52, 52);
   }
   ctx.restore();
   layersDrawn.push("aura_and_watermark");
@@ -294,13 +294,18 @@ export function compositePlayerSpriteCanvas({
     ? "#F8FAFC"
     : (pal.primary && colorLuminance(pal.primary) < 145 ? pal.primary : "#0F172A");
   const numStroke = isDarkJersey ? "#09090B" : "#F8FAFC";
-  const effectiveNumScale = hasBaseImg ? (isDevThreeDigit ? 0.65 : 0.78) : numberScale;
-  const numCenterX = hasBaseImg
-    ? (archetype === "fireballer" ? 128 : 130)
-    : (pose === "closeup_chest" ? 132 : 128);
-  const numTopY = hasBaseImg
-    ? (archetype === "fireballer" ? 116 : 134)
-    : (pose === "closeup_chest" ? 148 : 134);
+  const CHEST_ANCHORS = {
+    slugger: [133, 126],
+    speedster: [130, 124],
+    two_way: [125, 114],
+    fireballer: [128, 118],
+    finesse_pit: [131, 122],
+    technician: [127, 118],
+  };
+  const effectiveNumScale = hasBaseImg ? (isDevThreeDigit ? 0.52 : 0.62) : numberScale;
+  const [chestX, chestY] = CHEST_ANCHORS[archetype] || [128, 120];
+  const numCenterX = hasBaseImg ? chestX : (pose === "closeup_chest" ? 132 : 128);
+  const numTopY = hasBaseImg ? chestY : (pose === "closeup_chest" ? 148 : 134);
   drawPixelNumber(ctx, num, numCenterX, numTopY, effectiveNumScale, numFill, numStroke);
   layersDrawn.push("pixel_jersey_number");
 

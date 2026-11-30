@@ -554,6 +554,10 @@ export function createPOVScene(mode = "bat", options = {}) {
     ? (hand === "left" || hand === "mixed")
     : (hand === "left" || hand === "lefty_rb");
 
+  const rootWrap = document.createElement("div");
+  rootWrap.className = "pov-scene-wrap";
+  rootWrap.style.cssText = "width:100%; max-width:380px; margin:0 auto; display:flex; flex-direction:column; gap:6px;";
+
   const container = document.createElement("div");
   container.className = "pov-stage";
   container.dataset.povMode = mode;
@@ -595,7 +599,7 @@ export function createPOVScene(mode = "bat", options = {}) {
     moundPitcherImg.alt = "";
     moundPitcherImg.decoding = "async";
     moundPitcherImg.className = "pixel-canvas pov-mound-pitcher";
-    moundPitcherImg.style.cssText = "position:absolute; left:50%; top:13%; height:35%; width:auto; transform:translateX(-50%); z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));";
+    moundPitcherImg.style.cssText = "position:absolute; left:50%; top:30%; height:27%; width:auto; transform:translateX(-50%); z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));";
     moundPitcherImg.addEventListener("load", () => {
       moundPitcherImg.style.display = "block";
       opponentGroup.style.display = "none";
@@ -637,7 +641,9 @@ export function createPOVScene(mode = "bat", options = {}) {
   container.appendChild(svg);
   container.appendChild(fgImg);
   container.appendChild(overlaySvg);
-  container.appendChild(inlineDock);
+
+  rootWrap.appendChild(container);
+  rootWrap.appendChild(inlineDock);
 
   let destroyed = false;
   let activeController = null;
@@ -648,7 +654,8 @@ export function createPOVScene(mode = "bat", options = {}) {
   currentPitchChoice = ratings.pitches[0] || "fastball";
 
   const sceneApi = {
-    el: container,
+    el: rootWrap,
+    stageEl: container,
     bsoBoard,
     setCount(info) {
       bsoBoard.update(info);

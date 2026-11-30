@@ -254,7 +254,14 @@ html, body {
   position: relative;
   z-index: 2;
   text-align: center;
-  padding: 22px 16px 0;
+  padding: 10px 16px;
+  margin: 10px auto 0;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  background: rgba(13, 38, 19, 0.88);
+  border: 2.5px solid #4a3321;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #4a3321;
   flex-shrink: 0;
 }
 .start-title .logo-text {
@@ -1469,11 +1476,17 @@ canvas, img, svg {
   }
   .start-title {
     text-align: left;
-    padding: 12px 16px;
-    background: rgba(13, 38, 19, 0.78);
+    margin: 0;
+    width: fit-content;
+    max-width: min(420px, 100%);
+    padding: 12px 18px;
+    background: rgba(13, 38, 19, 0.86);
     border: 3px solid #4a3321;
     border-radius: 12px;
     box-shadow: 0 4px 0 #4a3321;
+  }
+  .start-cloud-drawer {
+    align-items: flex-start;
   }
   .start-actions {
     margin-top: 0;
@@ -1802,6 +1815,7 @@ dialog.nir-modal::backdrop {
   }
   .start-title {
     padding: 8px 12px;
+    margin: 0;
   }
   .start-title .logo-text {
     font-size: 18px;
@@ -1841,6 +1855,9 @@ dialog.nir-modal::backdrop {
     padding: 10px 14px;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  #clutch-live-stage .pov-scene-wrap {
+    max-width: 282px !important;
   }
   #clutch-live-stage .pov-stage {
     height: 158px !important;
@@ -2255,14 +2272,16 @@ dialog.nir-modal::backdrop {
 }
 
 .pov-inline-controls {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 6px;
-  z-index: 6;
+  position: relative;
+  width: 100%;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  background: rgba(15, 24, 34, 0.92);
+  border: 2px solid #4a3321;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .pov-inline-controls[hidden] {

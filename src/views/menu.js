@@ -158,7 +158,6 @@ function buildStartMenu(root, route) {
 
   const title = document.createElement("div");
   title.className = "start-title";
-  title.style.animation = "nir-fade .4s ease";
   const logo = document.createElement("div");
   logo.className = "logo-text";
   logo.textContent = t("app.logo");

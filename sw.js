@@ -1,4 +1,4 @@
-const CACHE = "ninth-inning-pwa-v15";
+const CACHE = "ninth-inning-pwa-v16";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(
