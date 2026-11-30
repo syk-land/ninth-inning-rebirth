@@ -589,22 +589,32 @@ export function createPOVScene(mode = "bat", options = {}) {
 
   const ball = ballEl();
   ball.setAttribute("cx", "160");
-  ball.setAttribute("cy", "58");
+  ball.setAttribute("cy", mode === "bat" ? "112" : "58");
   ball.style.opacity = "0";
   svg.appendChild(ball);
 
+  let moundDirtEl = null;
   let moundPitcherImg = null;
   if (mode === "bat") {
+    moundDirtEl = document.createElement("div");
+    moundDirtEl.className = "pov-mound-dirt";
+    moundDirtEl.style.cssText = "position:absolute; left:50%; top:63.5%; width:22%; height:7.5%; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at 50% 42%,#c97e4a 0%,#b36637 68%,#7c4220 100%); border:1.5px solid #5c3016; box-shadow:0 2px 0 rgba(0,0,0,0.28); z-index:1; pointer-events:none; display:none;";
+    const rubber = document.createElement("div");
+    rubber.style.cssText = "width:28%; height:22%; background:#f8fafc; border:1px solid #475569; margin:16% auto 0; border-radius:1px;";
+    moundDirtEl.appendChild(rubber);
+
     moundPitcherImg = document.createElement("img");
     moundPitcherImg.alt = "";
     moundPitcherImg.decoding = "async";
     moundPitcherImg.className = "pixel-canvas pov-mound-pitcher";
-    moundPitcherImg.style.cssText = "position:absolute; left:50%; top:30%; height:27%; width:auto; transform:translateX(-50%); z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));";
+    moundPitcherImg.style.cssText = "position:absolute; left:50%; top:46%; height:21.5%; width:auto; transform:translateX(-50%); z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));";
     moundPitcherImg.addEventListener("load", () => {
+      moundDirtEl.style.display = "block";
       moundPitcherImg.style.display = "block";
       opponentGroup.style.display = "none";
     });
     moundPitcherImg.addEventListener("error", () => {
+      moundDirtEl.remove();
       moundPitcherImg.remove();
       opponentGroup.style.display = "";
     });
@@ -619,8 +629,11 @@ export function createPOVScene(mode = "bat", options = {}) {
       if (mode !== "bat") opponentGroup.style.display = "none";
     },
   });
+  const fgLeft = mode === "bat" ? (fgFlip ? "72%" : "28%") : "50%";
+  const fgBottom = mode === "bat" ? "-4%" : "-2%";
+  const fgHeight = mode === "bat" ? "45%" : "48%";
   const fgImg = createImage(mode === "bat" ? "povFgBat" : "povFgPitch", {
-    style: `position:absolute; left:50%; bottom:-2%; height:48%; aspect-ratio:1/1; width:auto; z-index:2; will-change:transform; transform-origin:50% 100%; transform:translateX(-50%)${fgFlip ? " scaleX(-1)" : ""}; pointer-events:none;`,
+    style: `position:absolute; left:${fgLeft}; bottom:${fgBottom}; height:${fgHeight}; aspect-ratio:1/1; width:auto; z-index:2; will-change:transform; transform-origin:50% 100%; transform:${fgBaseTransform(swingRef)}; pointer-events:none;`,
     imgStyle: "height:100%; width:100%; object-fit:contain;",
     onload: () => { backGroup.style.display = "none"; swingRef.fg = fgImg; },
   });
@@ -637,6 +650,7 @@ export function createPOVScene(mode = "bat", options = {}) {
   inlineDock.hidden = true;
 
   container.appendChild(bgImg);
+  if (moundDirtEl) container.appendChild(moundDirtEl);
   if (moundPitcherImg) container.appendChild(moundPitcherImg);
   container.appendChild(svg);
   container.appendChild(fgImg);
@@ -725,7 +739,8 @@ export function createPOVScene(mode = "bat", options = {}) {
 }
 
 function fgBaseTransform(ref) {
-  return `translateX(-50%)${ref.flip ? " scaleX(-1)" : ""}`;
+  const base = `translateX(-50%)${ref.flip ? " scaleX(-1)" : ""}`;
+  return ref.mode === "bat" ? `${base} rotate(-20deg)` : base;
 }
 
 function pickEndPoint(spec, origin = null) {
@@ -914,7 +929,7 @@ function runSinglePitchInteractive({
   isDestroyed,
 }) {
   const ratings = getPlayerRatings(player);
-  const start = { x: 160, y: 58, r: 3.2 };
+  const start = { x: 160, y: mode === "bat" ? 112 : 58, r: 3.2 };
 
   return new Promise((resolve) => {
     let resolved = false;
@@ -1297,7 +1312,7 @@ function playPitchSequence({ container, svg, fxHost, targetHost, ball, labelHost
 function playPitchSequenceAuto({ svg, fxHost, ball, labelHost, swingRef, bsoBoard, event, mode }) {
   const spec = PLAYBOOK[event.type] ?? PLAYBOOK.OUT;
   const { contact, final } = pickEndPoint(spec);
-  const start = { x: 160, y: 58, r: 3 };
+  const start = { x: 160, y: mode === "bat" ? 112 : 58, r: 3 };
 
   bsoBoard.update({ balls: 0, strikes: 0, outs: 0, pitchText: event.pitchType ? t("pitch." + event.pitchType) : "-" });
   ball.style.opacity = "1";
@@ -1512,14 +1527,15 @@ function swingBat(ref) {
 
 function swingFgImage(ref) {
   const el = ref.fg;
-  const base = fgBaseTransform(ref);
+  const noRot = `translateX(-50%)${ref.flip ? " scaleX(-1)" : ""}`;
+  const rest = fgBaseTransform(ref);
   const m = speedMult();
   el.style.transition = `transform ${Math.round(70 * m)}ms ease-in`;
-  el.style.transform = `${base} rotate(30deg)`;
+  el.style.transform = `${noRot} rotate(34deg)`;
   setTimeout(() => {
     if (!el.isConnected) return;
     el.style.transition = `transform ${Math.round(170 * m)}ms ease-out`;
-    el.style.transform = `${base} rotate(0deg)`;
+    el.style.transform = rest;
   }, Math.round(80 * m));
 }
 

@@ -1857,11 +1857,15 @@ dialog.nir-modal::backdrop {
     overscroll-behavior: contain;
   }
   #clutch-live-stage .pov-scene-wrap {
-    max-width: 282px !important;
+    max-width: 316px !important;
   }
   #clutch-live-stage .pov-stage {
     height: 158px !important;
-    max-width: 282px !important;
+    max-width: 316px !important;
+  }
+  #clutch-live-stage .pov-act-btn {
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
   }
   .start-actions {
     gap: 4px;
@@ -2284,6 +2288,7 @@ dialog.nir-modal::backdrop {
   gap: 5px;
 }
 
+.stack[hidden],
 .pov-inline-controls[hidden] {
   display: none !important;
 }
@@ -2329,6 +2334,8 @@ dialog.nir-modal::backdrop {
   font-size: 11px !important;
   font-weight: 800;
   min-height: 32px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Standalone Minigame */

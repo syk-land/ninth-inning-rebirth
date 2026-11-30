@@ -475,7 +475,9 @@ function showClutchModalIfNeeded(route) {
   liveBtn.style.cssText = "text-align:center; padding:9px 12px; font-weight:800;";
   liveBtn.textContent = t("homerunDerby.directClutchBtn");
   liveBtn.addEventListener("click", async () => {
+    liveBtn.hidden = true;
     optsWrap.hidden = true;
+    desc.hidden = true;
     liveStageWrap.hidden = false;
     liveStageWrap.innerHTML = "";
     const duelMode = scen.role === "pitcher" ? "pit" : "bat";
