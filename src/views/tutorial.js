@@ -297,7 +297,17 @@
 
     const step = STEPS[currentIdx];
     const ko = isKo();
-    const targetEl = findVisibleTarget(step.target);
+    let targetEl = findVisibleTarget(step.target);
+    if (!targetEl && step.view === "weekly") {
+      if (step.id === "weekly_dock") {
+        const rightTabBtn = document.getElementById("tab-btn-right");
+        if (rightTabBtn) rightTabBtn.click();
+      } else if (step.id === "stadium_shop") {
+        const centerTabBtn = document.getElementById("tab-btn-center");
+        if (centerTabBtn) centerTabBtn.click();
+      }
+      targetEl = findVisibleTarget(step.target);
+    }
     if (targetEl && typeof targetEl.scrollIntoView === "function") {
       try { targetEl.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (_) {}
     }

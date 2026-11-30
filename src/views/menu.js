@@ -280,9 +280,6 @@ function renderStartButtons(route) {
     sfx("good");
     const rng = createSeededRng(wkCfg.seed);
     const name = randomName(getLocale(), rng);
-    const loadout = state.regression
-      ? consumeLoadoutForCharacter()
-      : { startingStat: null, traits: [], relics: [] };
     resetState();
     state.player = createPlayer({
       name,
@@ -290,15 +287,13 @@ function renderStartButtons(route) {
       favoriteClubId: wkCfg.clubId,
       jerseyNumber: wkCfg.jersey,
       archetype: wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way",
-      startingStat: loadout.startingStat,
-      traits: loadout.traits,
-      relics: loadout.relics,
-      relicLevels: loadout.relicLevels,
+      rng,
     });
     state.player.challengeThemeId = wkCfg.id;
     state.player.challengeWeekKey = wkCfg.isoWeekKey;
     state.player.challengeSeed = wkCfg.seed;
     state.player.challengeBonusMult = wkCfg.bonusMult ?? 1.25;
+    state.player.challengeStartStatus = wkCfg.startStatus ?? null;
     state.player.isDevelopmental = wkCfg.startStatus === "developmental";
     startHighSchoolCareer(name, state.player.talent, null, rng);
     ensureRunRivals(state, rng);

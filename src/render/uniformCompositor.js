@@ -276,12 +276,13 @@ export function compositePlayerSpriteCanvas({
   }
   layersDrawn.push("club_trim_belt_socks");
 
-  // Layer 4: Pixel jersey number (developmental 100..129 uses 0.78 horizontal compression)
+  // Layer 4: Pixel jersey number (developmental 100..129 uses horizontal compression; centered on torso mask)
   const numFill = isHome ? (pal.numberFill || "#F8FAFC") : pal.primary;
   const numStroke = pal.numberStroke || "#09090B";
-  const numCenterX = hasBaseImg ? 186 : (pose === "closeup_chest" ? 132 : 128);
-  const numTopY = hasBaseImg ? 196 : (pose === "closeup_chest" ? 148 : 134);
-  drawPixelNumber(ctx, num, numCenterX, numTopY, numberScale, numFill, numStroke);
+  const effectiveNumScale = hasBaseImg ? (isDevThreeDigit ? 0.65 : 0.78) : numberScale;
+  const numCenterX = hasBaseImg ? 130 : (pose === "closeup_chest" ? 132 : 128);
+  const numTopY = hasBaseImg ? 134 : (pose === "closeup_chest" ? 148 : 134);
+  drawPixelNumber(ctx, num, numCenterX, numTopY, effectiveNumScale, numFill, numStroke);
   layersDrawn.push("pixel_jersey_number");
 
   // Layer 5: Face, stage-overridden hair, and accessories

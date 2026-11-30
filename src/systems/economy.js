@@ -2,6 +2,7 @@
 
 import { getMasterDb } from "../data/dataLoader.js";
 import { getClubById } from "../data/teams.js";
+import { getPlayerStatCap } from "./player.js";
 
 const STAGE_ORDER = {
   high: 0,
@@ -167,14 +168,79 @@ export function getItemPriceForStage(item, stage) {
   return { currency: "KRW_MAN", price: Number(item.priceKboManWon ?? 0) };
 }
 
+const TEMPORARY_SHOP_DURATIONS = new Set(["durability_season", "season_contract", "consumable_event"]);
+
+export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) {
+  if (!player || !Array.isArray(player.ownedShopItems)) return [];
+  const curSeason = player.careerHistory?.length ?? 0;
+  const rolledSeason = player._lastShopSeason != null && curSeason > player._lastShopSeason;
+  player._lastShopSeason = curSeason;
+  const forceRoll = forceSeasonRoll || rolledSeason;
+  const leases = Array.isArray(player.shopItemLeases) ? player.shopItemLeases : [];
+  if (leases.length === 0 && !forceRoll) return [];
+
+  const { shopById } = getShopData();
+  const expiredIds = [];
+  const nextLeases = [];
+
+  for (const lease of leases) {
+    const shouldExpire = forceRoll || curSeason > (lease.boughtSeason ?? curSeason);
+    if (!shouldExpire) {
+      nextLeases.push(lease);
+      continue;
+    }
+    expiredIds.push(lease.itemId);
+    if (lease.durationType === "durability_season" || lease.durationType === "season_contract") {
+      for (const [statKey, delta] of Object.entries(lease.appliedBatter ?? {})) {
+        if (player.batter?.[statKey] != null && delta) {
+          player.batter[statKey] = +Math.max(20, player.batter[statKey] - delta).toFixed(1);
+        }
+      }
+      for (const [statKey, delta] of Object.entries(lease.appliedPitcher ?? {})) {
+        if (player.pitcher?.[statKey] != null && delta) {
+          player.pitcher[statKey] = +Math.max(20, player.pitcher[statKey] - delta).toFixed(1);
+        }
+      }
+    }
+  }
+
+  if (forceRoll) {
+    // 레거시 세이브 호환: lease 메타 없이 보유 중인 기간제/이벤트 아이템도 시즌 전환 시 만료 정리
+    for (const id of player.ownedShopItems) {
+      const it = shopById.get(id);
+      if (it && TEMPORARY_SHOP_DURATIONS.has(it.durationType) && !expiredIds.includes(id)) {
+        expiredIds.push(id);
+      }
+    }
+  }
+
+  if (expiredIds.length > 0) {
+    const removeCounts = new Map();
+    for (const id of expiredIds) removeCounts.set(id, (removeCounts.get(id) ?? 0) + 1);
+    player.ownedShopItems = player.ownedShopItems.filter((id) => {
+      const rem = removeCounts.get(id) ?? 0;
+      if (rem > 0) {
+        removeCounts.set(id, rem - 1);
+        return false;
+      }
+      const it = shopById.get(id);
+      if (forceRoll && it && TEMPORARY_SHOP_DURATIONS.has(it.durationType)) return false;
+      return true;
+    });
+  }
+  player.shopItemLeases = nextLeases;
+  return expiredIds;
+}
+
 export function purchaseCareerShopItem(player, itemId) {
   if (!player) return { ok: false, reason: "no_player" };
+  expireCareerShopItems(player);
   const { shopById } = getShopData();
   const item = shopById.get(itemId);
   if (!item) return { ok: false, reason: "unknown_item" };
 
   player.ownedShopItems = Array.isArray(player.ownedShopItems) ? player.ownedShopItems : [];
-  if (item.durationType !== "consumable_event" && player.ownedShopItems.includes(itemId)) {
+  if (player.ownedShopItems.includes(itemId)) {
     return { ok: false, reason: "already_owned" };
   }
 
@@ -188,17 +254,37 @@ export function purchaseCareerShopItem(player, itemId) {
   player.ownedShopItems.push(itemId);
 
   const eff = item.effect ?? {};
+  const appliedBatter = {};
+  const appliedPitcher = {};
   const batStatMap = { contactBonus: "contact", powerBonus: "power", eyeBonus: "eye", speedBonus: "speed", defenseBonus: "defense" };
   const pitStatMap = { velocityBonus: "velocity", controlBonus: "control", breakingBonus: "breaking", mentalBonus: "mental" };
   for (const [bKey, statKey] of Object.entries(batStatMap)) {
     if (typeof eff[bKey] === "number" && player.batter?.[statKey] != null) {
-      player.batter[statKey] = +Math.min(450, Math.max(20, player.batter[statKey] + eff[bKey])).toFixed(1);
+      const cap = getPlayerStatCap(player, statKey);
+      const prev = player.batter[statKey];
+      const next = +Math.min(cap, Math.max(20, prev + eff[bKey])).toFixed(1);
+      player.batter[statKey] = next;
+      if (next !== prev) appliedBatter[statKey] = +(next - prev).toFixed(1);
     }
   }
   for (const [bKey, statKey] of Object.entries(pitStatMap)) {
     if (typeof eff[bKey] === "number" && player.pitcher?.[statKey] != null) {
-      player.pitcher[statKey] = +Math.min(450, Math.max(20, player.pitcher[statKey] + eff[bKey])).toFixed(1);
+      const cap = getPlayerStatCap(player, statKey);
+      const prev = player.pitcher[statKey];
+      const next = +Math.min(cap, Math.max(20, prev + eff[bKey])).toFixed(1);
+      player.pitcher[statKey] = next;
+      if (next !== prev) appliedPitcher[statKey] = +(next - prev).toFixed(1);
     }
+  }
+  if (TEMPORARY_SHOP_DURATIONS.has(item.durationType)) {
+    player.shopItemLeases = Array.isArray(player.shopItemLeases) ? player.shopItemLeases : [];
+    player.shopItemLeases.push({
+      itemId,
+      durationType: item.durationType,
+      boughtSeason: player.careerHistory?.length ?? 0,
+      appliedBatter,
+      appliedPitcher,
+    });
   }
   if (eff.clubTrustDelta) {
     player.clubTrust = Math.max(0, Math.min(100, (player.clubTrust ?? 50) + eff.clubTrustDelta));
@@ -211,6 +297,7 @@ export function purchaseCareerShopItem(player, itemId) {
 }
 
 export function getEquippedShopBonuses(player) {
+  expireCareerShopItems(player);
   const { shopById } = getShopData();
   const out = {
     contactBonus: 0,

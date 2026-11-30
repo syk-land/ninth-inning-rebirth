@@ -298,12 +298,13 @@ export function resolveKboDraftOffer({
     }
   }
 
+  const rawJersey = Number(player?.jerseyNumber ?? 7);
   const developmentalOffer = {
     status: "developmental",
     stage: "pro2",
     clubId: favId,
     teamName: favName,
-    jerseyNumber: Math.max(100, Number(player?.jerseyNumber ?? 7) + 100),
+    jerseyNumber: rawJersey >= 100 ? rawJersey : Math.max(100, rawJersey + 100),
     signingBonus: 0,
     salaryManWon: 3000,
     canPromoteAfterWeek: 8,
@@ -478,13 +479,32 @@ export function checkFreeAgency(player) {
     const str = Number(tm.strength ?? 70);
     const roster = Array.isArray(tm.roster) && tm.roster.length > 0 ? tm.roster : null;
     if (roster) {
-      roster.forEach((npc, idx) => {
+      const scored = roster.map((npc) => {
         const vals = npc.role === "pitcher"
           ? Object.values(npc.pitcher ?? {})
           : Object.values(npc.batter ?? {});
         const avgStat = vals.length > 0 ? vals.reduce((s, v) => s + Number(v || 0), 0) / vals.length : str * 2.2;
-        const npcSal = Number(npc.salary ?? Math.round(3000 + Math.max(0, avgStat - 145) * 420 + (str - 68) * 180));
-        const isMulti = Boolean(npc.isMultiYearContract ?? (idx === 0 && avgStat >= 195));
+        return { npc, avgStat };
+      }).sort((a, b) => b.avgStat - a.avgStat);
+
+      scored.forEach(({ npc, avgStat }, clubIdx) => {
+        const isMulti = Boolean(npc.isMultiYearContract ?? (clubIdx === 0 && avgStat >= 188));
+        let estSal;
+        if (clubIdx === 0) {
+          estSal = 95000 + (str - 68) * 900 + Math.max(0, avgStat - 185) * 450;
+        } else if (clubIdx <= 3) {
+          // 구단 비다년 상위 1~3위(리그 상위 30명) = FA A등급 구간 (~50,000~86,000만원)
+          estSal = 50000 + (3 - clubIdx) * 14500 + (str - 68) * 420 + Math.max(0, avgStat - 180) * 240;
+        } else if (clubIdx <= 6) {
+          // 구단 4~6위(리그 31~60위) = FA B등급 핵심 구간 (~21,000~42,000만원)
+          estSal = 20500 + (6 - clubIdx) * 8500 + (str - 68) * 220 + Math.max(0, avgStat - 172) * 150;
+        } else if (clubIdx <= 10) {
+          // 구단 7~10위(리그 61~100위 경계) = 중하위 주전 (~11,500~18,500만원)
+          estSal = 11500 + (10 - clubIdx) * 1650 + (str - 68) * 120;
+        } else {
+          estSal = 3000 + Math.max(0, 24 - clubIdx) * 580 + Math.max(0, avgStat - 165) * 60;
+        }
+        const npcSal = Number(npc.salary ?? Math.max(3000, Math.round(estSal)));
         leagueSalaries.push({ clubId: tm.clubId, salary: npcSal, isMultiYearContract: isMulti });
       });
     }

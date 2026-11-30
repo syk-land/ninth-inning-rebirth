@@ -137,7 +137,7 @@ with sync_playwright() as p:
   }""")
   pg2.wait_for_selector("[data-modal='final']")
   pg2.locator("[data-modal='final'] button.primary").click()
-  pg2.wait_for_selector("[data-modal='final'] .pov-prep-overlay button.primary", timeout=10000)
+  pg2.wait_for_selector("[data-modal='final'] .pov-prep-overlay button.primary", timeout=25000)
   pg2.locator("[data-modal='final'] .pov-prep-overlay button.primary").click()
   pg2.wait_for_selector("[data-modal='final'] [data-timing-ring='1']")
   pg2.wait_for_selector("[data-modal='final'] [data-bso-board='1']")

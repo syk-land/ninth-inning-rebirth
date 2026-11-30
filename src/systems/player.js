@@ -75,6 +75,7 @@ export function createPlayer({
   skinTone = "medium",
   hair = "short_crop",
   accessory = "none",
+  rng = Math.random,
 }) {
   const talentList = Array.isArray(talents) && talents.length > 0 ? [...talents] : [talent];
   // 시작 스탯: 평균(50) 살짝 위 — 16세 유망주가 동급 또래보다 약간 두각. 회귀 시스템으로 더 높은 값에서 시작하는 안도 지원.
@@ -91,13 +92,14 @@ export function createPlayer({
     }
   }
   // 시작값 보정 — boost 1배 초과 stat 만 +8%
+  const randFn = typeof rng === "function" ? rng : Math.random;
   for (const stat of BATTER_STATS) {
     if ((boostsCombined[stat] ?? 1) > 1) batter[stat] = Math.round(batter[stat] * 1.08);
-    batter[stat] += rndInt(-4, 4);
+    batter[stat] += rndInt(-4, 4, randFn);
   }
   for (const stat of PITCHER_STATS) {
     if ((boostsCombined[stat] ?? 1) > 1) pitcher[stat] = Math.round(pitcher[stat] * 1.08);
-    pitcher[stat] += rndInt(-4, 4);
+    pitcher[stat] += rndInt(-4, 4, randFn);
   }
   // 회귀 상점 시작 능력치 가산
   const preset = startingStat ? STARTING_STAT_PRESETS[startingStat] : null;
@@ -115,7 +117,7 @@ export function createPlayer({
   const { throws: throws_, bats } = decodeMainHand(hand);
 
   return {
-    careerId: careerId || ("car_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8)),
+    careerId: careerId || ("car_" + Date.now().toString(36) + "_" + randFn().toString(36).slice(2, 8)),
     name,
     talent: talentList[0],
     talents: talentList,
@@ -138,7 +140,7 @@ export function createPlayer({
     batter,
     pitcher,
     pitches: assignPitches(pitcher),    // 메인 투수 stat 기반 구종 풀
-    position: decideMainPosition(talentList[0], batter, pitcher),
+    position: decideMainPosition(talentList[0], batter, pitcher, randFn),
     stamina: 100,
     maxStamina: 100,
     condition: 50,
@@ -194,17 +196,17 @@ export function addFame(player, amount) {
 
 // 메인 캐릭터 수비 포지션 자동 결정 — 재능 + 시작 stat 기반.
 // 한 번 결정되면 player.position 에 고정. 게임 흐름에 영향 X (단순 표시 + 미래 확장 hook).
-function decideMainPosition(talentKey, batter, pitcher) {
+function decideMainPosition(talentKey, batter, pitcher, rng = Math.random) {
   switch (talentKey) {
-    case "speedster": return Math.random() < 0.5 ? "CF" : "SS";
-    case "power":     return Math.random() < 0.5 ? "1B" : "RF";
-    case "defender":  return ["C", "SS", "CF"][Math.floor(Math.random() * 3)];
-    case "contact":   return Math.random() < 0.5 ? "2B" : "3B";
+    case "speedster": return rng() < 0.5 ? "CF" : "SS";
+    case "power":     return rng() < 0.5 ? "1B" : "RF";
+    case "defender":  return ["C", "SS", "CF"][Math.floor(rng() * 3)];
+    case "contact":   return rng() < 0.5 ? "2B" : "3B";
     case "fireball":
     case "finesse":
     case "breakerz":  return "DH";   // 투수형 — 타석 설 일 적음
     case "all_round":
-    default:          return Math.random() < 0.5 ? "LF" : "3B";
+    default:          return rng() < 0.5 ? "LF" : "3B";
   }
 }
 
@@ -698,25 +700,28 @@ export function nationalTeamRating(player) {
 
   const batAvg = avg5(batVals);
   const pitAvg = avg5(pitVals);
-  const batScore = top3(batVals) * 0.45 + batAvg * 0.55;
-  const pitScore = top3(pitVals) * 0.45 + pitAvg * 0.55;
+  const batRaw = top3(batVals) * 0.34 + batAvg * 0.66;
+  const pitRaw = top3(pitVals) * 0.34 + pitAvg * 0.66;
 
-  const isBatPrimary = batScore >= pitScore;
-  const hi = isBatPrimary ? batScore : pitScore;
+  const isBatPrimary = batRaw >= pitRaw;
+  const hiRaw = isBatPrimary ? batRaw : pitRaw;
   const lo = isBatPrimary ? pitAvg : batAvg;
   const hiVals = isBatPrimary ? batVals : pitVals;
   const hiAvg = isBatPrimary ? batAvg : pitAvg;
 
-  // 미육성 반대쪽 기본 기여(최대 60까지 ×0.20) + 본격 양방향(65 초과분 ×0.20)
-  const baseLo = Math.min(60, lo) * 0.20;
-  const twoWayBonus = Math.max(0, lo - 65) * 0.20;
+  // 148까지는 등가 반영(고교·드래프트·KBO 1군 승격 보존), 148 초과 구간은 완만 감쇠해 1회차 MLB 직행 폭주 억제
+  const hi = hiRaw <= 148 ? hiRaw : 148 + (hiRaw - 148) * 0.40;
 
-  // 특화형 마스터리 보너스 — 반대쪽을 포기한 순수 타자/투수가 정점 도달 시 보정
-  const specBonus = (hi - lo) >= 60
-    ? Math.min(16, Math.max(0, top2(hiVals) - hiAvg) * 0.28 + Math.max(0, hi - 155) * 0.22)
+  // 미육성 반대쪽 기본 기여(최대 58까지 ×0.20) + 양방향 프리미엄(62~150 구간 ×0.30, 150 초과 ×0.18)
+  const baseLo = Math.min(58, lo) * 0.20;
+  const twoWayBonus = Math.min(88, Math.max(0, lo - 62)) * 0.30 + Math.max(0, lo - 150) * 0.18;
+
+  // 특화형 마스터리 보너스 — 초고점(스탯캡 해금 구간, hiRaw 250+) 돌파 시에만 본격 가산
+  const specBonus = (hiRaw - lo) >= 85 && hiRaw > 250
+    ? Math.min(14, Math.max(0, top2(hiVals) - hiAvg) * 0.12 + (hiRaw - 250) * 0.14)
     : 0;
 
-  // 시즌 특능 및 환생 누적 마스터리 보너스 (초회차 0, 회차·스탯캡·특능에 비례)
+  // 시즌 특능 및 환생 누적 마스터리 보너스 (초회차 과잉 누적 억제, 다회차·스탯캡·특능에 비례)
   const db = state?.masterDb;
   let goldCnt = 0;
   let blueCnt = 0;
@@ -727,11 +732,12 @@ export function nationalTeamRating(player) {
     else if (gr === "red") redCnt++;
     else blueCnt++;
   }
-  const catalogTraitBonus = Math.max(-10, Math.min(10, goldCnt * 3.0 + blueCnt * 1.2 - redCnt * 2.5));
+  const catalogTraitBonus = Math.max(-8, Math.min(6, goldCnt * 2.0 + blueCnt * 0.8 - redCnt * 2.5));
   const runsCompleted = Math.min(6, Number(state?.regression?.runs ?? 0));
-  const capOwnedBonus = maxCapBonus(state?.regression?.permanentPurchases?.statCaps) * 0.16;
+  const capOwnedBonus = maxCapBonus(state?.regression?.permanentPurchases?.statCaps) * 0.22;
   const rebirthTraitCnt = (player.traits ?? []).length;
-  const rebirthBonus = Math.min(28, runsCompleted * 2.5 + capOwnedBonus + rebirthTraitCnt * 2.5);
+  const rebirthRelicCnt = (player.relics ?? []).length;
+  const rebirthBonus = Math.min(34, runsCompleted * 3.0 + capOwnedBonus + rebirthTraitCnt * 2.5 + rebirthRelicCnt * 1.5);
 
   return +(hi + baseLo + twoWayBonus + specBonus + catalogTraitBonus + rebirthBonus).toFixed(1);
 }
@@ -769,5 +775,5 @@ export function conditionInjuryMultiplier(condition) {
   return 1.0;
 }
 
-function rndInt(min, max) { return Math.floor(min + Math.random() * (max - min + 1)); }
+function rndInt(min, max, rng = Math.random) { return Math.floor(min + rng() * (max - min + 1)); }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }

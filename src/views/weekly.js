@@ -4145,10 +4145,15 @@ function renderCareerPathPanel(route) {
   const grid = document.createElement("div");
   grid.style.cssText = "display:grid; grid-template-columns:1fr 1fr; gap:8px;";
 
+  const isDevChallenge = Boolean(
+    state.player?.challengeThemeId
+    && (state.player?.challengeStartStatus === "developmental" || state.player?.isDevelopmental)
+    && state.player?.stage === "high"
+  );
   const options = [
-    { key: "univ",   labelKey: "univLabel",   descKey: "univDesc",   enabled: eligible.univ },
+    { key: "univ",   labelKey: "univLabel",   descKey: "univDesc",   enabled: eligible.univ && !isDevChallenge },
     { key: "kbo",    labelKey: "kboLabel",    descKey: "kboDesc",    enabled: eligible.kbo },
-    { key: "mlb",    labelKey: "mlbLabel",    descKey: "mlbDesc",    enabled: eligible.mlb },
+    { key: "mlb",    labelKey: "mlbLabel",    descKey: "mlbDesc",    enabled: eligible.mlb && !isDevChallenge },
     { key: "retire", labelKey: "retireLabel", descKey: "retireDesc", enabled: eligible.retire },
   ];
 
@@ -4243,7 +4248,14 @@ function chooseCareerPath(key, eligible, route) {
 // KBO 드래프트 라이브 모달 — 라운드별 픽 라인 누적 → 본인 호명 → 결과 카드.
 // onClose 콜백에 { picked, stage, round, signingBonus, teamName, clubId, isDevelopmental, jerseyNumber } 전달.
 function openDraftLiveModal(player, onClose) {
-  const draft = kboDraft(player);
+  const isDevChallenge = Boolean(
+    player?.challengeThemeId
+    && (player?.challengeStartStatus === "developmental" || player?.isDevelopmental)
+  );
+  const rawDraft = kboDraft(player);
+  const draft = isDevChallenge
+    ? { ...rawDraft, picked: false, status: "undrafted", stage: null, round: null, signingBonus: 0 }
+    : rawDraft;
   const locale = getLocale();
   const teamPool = getTeamPool("pro1", locale);
   const teamNames = teamPool.map(t => t.name);
@@ -4313,22 +4325,14 @@ function openDraftLiveModal(player, onClose) {
 
       if (draft.picked) dialog.appendChild(eventCut("eventDraft"));   // 입단 컷
 
-      const btn = document.createElement("button");
-      btn.className = "primary";
-      btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
-      btn.textContent = draft.picked ? t("careerPath.draftResultBtn") : t("careerPath.draftRetireBtn");
-      btn.addEventListener("pointerdown", e => {
-        e.preventDefault();
-        backdrop.remove();
-        onClose({ ...draft, teamName: myTeamName });
-      });
-      dialog.appendChild(btn);
-
       if (!draft.picked && draft.developmentalOffer) {
         const dev = draft.developmentalOffer;
         const devBtn = document.createElement("button");
         devBtn.type = "button";
-        devBtn.style.cssText = "width:100%; padding:10px; margin-top:6px; border-color:var(--accent-2); color:var(--accent-2); font-weight:700;";
+        devBtn.className = isDevChallenge ? "primary" : "";
+        devBtn.style.cssText = isDevChallenge
+          ? "width:100%; padding:12px; margin-bottom:6px; font-weight:700;"
+          : "width:100%; padding:10px; margin-bottom:6px; border-color:var(--accent-2); color:var(--accent-2); font-weight:700;";
         devBtn.textContent = locale === "ko"
           ? `${dev.teamName} 육성선수 입단 (#${dev.jerseyNumber})`
           : `Join ${dev.teamName} as Developmental (#${dev.jerseyNumber})`;
@@ -4348,6 +4352,17 @@ function openDraftLiveModal(player, onClose) {
         });
         dialog.appendChild(devBtn);
       }
+
+      const btn = document.createElement("button");
+      btn.className = draft.picked ? "primary" : "";
+      btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
+      btn.textContent = draft.picked ? t("careerPath.draftResultBtn") : t("careerPath.draftRetireBtn");
+      btn.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        backdrop.remove();
+        onClose({ ...draft, teamName: myTeamName });
+      });
+      dialog.appendChild(btn);
     }
   }
 
