@@ -7,7 +7,7 @@ import { svgEl } from "./svg.js";
 import { t, getLocale } from "../i18n/index.js";
 import { state } from "../state.js";
 import { createImage } from "../assets/images.js";
-import { sfx } from "../assets/audio.js";
+import { sfx, playBgm, getCurrentBgmKey } from "../assets/audio.js";
 
 const W = 320, H = 220;
 const ZONE = { x: 128, y: 90, w: 64, h: 68 };
@@ -17,28 +17,28 @@ const TAIL_MAX_P = 1.16;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-const PITCH_CATALOG = {
-  fastball: { speedBase: 147, durMs: 1020, breakX: 3, breakY: 4 },
-  two_seam: { speedBase: 144, durMs: 1060, breakX: 11, breakY: 9 },
-  cutter:   { speedBase: 142, durMs: 1080, breakX: -10, breakY: 6 },
-  slider:   { speedBase: 135, durMs: 1150, breakX: -18, breakY: 12 },
-  curve:    { speedBase: 124, durMs: 1260, breakX: -12, breakY: 24 },
-  changeup: { speedBase: 129, durMs: 1220, breakX: 10, breakY: 18 },
-  splitter: { speedBase: 136, durMs: 1160, breakX: 4, breakY: 22 },
-  forkball: { speedBase: 133, durMs: 1180, breakX: 2, breakY: 23 },
+export const PITCH_CATALOG = {
+  fastball: { speedBase: 148, durMs: 990,  breakX: -2,  breakY: 4,  trailColor: "#ffffff" },
+  two_seam: { speedBase: 144, durMs: 1050, breakX: 11,  breakY: 9,  trailColor: "#f8fafc" },
+  cutter:   { speedBase: 142, durMs: 1070, breakX: -12, breakY: 6,  trailColor: "#bae6fd" },
+  slider:   { speedBase: 135, durMs: 1140, breakX: -24, breakY: 11, trailColor: "#38bdf8" },
+  curve:    { speedBase: 123, durMs: 1280, breakX: -9,  breakY: 36, trailColor: "#c084fc" },
+  changeup: { speedBase: 129, durMs: 1220, breakX: 13,  breakY: 16, trailColor: "#4ade80" },
+  splitter: { speedBase: 137, durMs: 1120, breakX: 3,   breakY: 28, trailColor: "#fb923c" },
+  forkball: { speedBase: 133, durMs: 1160, breakX: 2,   breakY: 29, trailColor: "#fb923c" },
 };
 
 const PLAYBOOK = {
-  K:    { swing: false, ballEnd: "zone",     accent: "#ff5050" },
-  BB:   { swing: false, ballEnd: "wide",     accent: "#5aff87" },
-  "1B": { swing: true,  ballEnd: "forward",  accent: "#5aff87" },
-  "2B": { swing: true,  ballEnd: "side-mid", accent: "#5aff87" },
-  "3B": { swing: true,  ballEnd: "deep",     accent: "#5aff87" },
-  HR:   { swing: true,  ballEnd: "homerun",  accent: "#ffb84e", firework: true },
-  OUT:  { swing: true,  ballEnd: "side-roll",accent: "#94a3b8" },
-  FOUL: { swing: true,  ballEnd: "foul",     accent: "#fbbf24" },
-  BALL: { swing: false, ballEnd: "wide",     accent: "#60a5fa" },
-  STRIKE: { swing: false, ballEnd: "zone",   accent: "#f87171" },
+  K:      { swing: false, ballEnd: "zone",      accent: "#ff5050" },
+  BB:     { swing: false, ballEnd: "wide",      accent: "#5aff87" },
+  "1B":   { swing: true,  ballEnd: "forward",   accent: "#86efac" },
+  "2B":   { swing: true,  ballEnd: "side-mid",  accent: "#fde047" },
+  "3B":   { swing: true,  ballEnd: "deep",      accent: "#38bdf8" },
+  HR:     { swing: true,  ballEnd: "homerun",   accent: "#ffd166", firework: true },
+  OUT:    { swing: true,  ballEnd: "side-roll", accent: "#94a3b8" },
+  FOUL:   { swing: true,  ballEnd: "foul",      accent: "#fbbf24" },
+  BALL:   { swing: false, ballEnd: "wide",      accent: "#60a5fa" },
+  STRIKE: { swing: false, ballEnd: "zone",      accent: "#f87171" },
 };
 
 const AI_PITCH_POOL = ["fastball", "slider", "curve", "changeup", "splitter"];
@@ -56,9 +56,116 @@ export function getPlayerRatings(player) {
     contact: Number(bat.contact ?? player?.contact ?? 55),
     power: Number(bat.power ?? player?.power ?? 55),
     eye: Number(bat.eye ?? player?.eye ?? 55),
+    speed: Number(bat.speed ?? player?.speed ?? 55),
     control: Number(pit.control ?? player?.control ?? 55),
     stuff: Number(pit.stuff ?? derivedStuff),
     pitches,
+  };
+}
+
+export function computePitchTrajectoryPoint(
+  pitchType = "fastball",
+  p = 0,
+  start = { x: 160, y: 112, r: 3.2 },
+  target = { x: 160, y: 124 },
+  pitcherThrows = "R"
+) {
+  const spec = PITCH_CATALOG[pitchType] || PITCH_CATALOG.fastball;
+  const handSign = pitcherThrows === "L" ? -1 : 1;
+  const releaseX = start.x - 4.5 * handSign;
+  const releaseY = start.y;
+  const startR = start.r ?? 3.2;
+
+  const evalAt = (bp) => {
+    let u = bp, dx = 0, dy = 0;
+    if (pitchType === "slider" || pitchType === "cutter") {
+      const amp = pitchType === "cutter" ? 13 : 24;
+      u = Math.pow(bp, 0.96);
+      dx = -amp * handSign * Math.sin(Math.PI * Math.pow(bp, 1.45));
+      dy = -5.5 * Math.sin(Math.PI * Math.pow(bp, 1.35));
+    } else if (pitchType === "curve") {
+      u = 0.72 * bp + 0.28 * bp * bp;
+      dx = -8.5 * handSign * Math.sin(Math.PI * bp);
+      dy = -36.0 * Math.sin(Math.PI * Math.pow(bp, 0.88));
+    } else if (pitchType === "changeup") {
+      u = 1 - Math.pow(1 - bp, 1.62);
+      dx = 12.5 * handSign * Math.sin(Math.PI * Math.pow(bp, 1.5));
+      dy = -15.5 * Math.sin(Math.PI * Math.pow(bp, 1.65));
+    } else if (pitchType === "splitter" || pitchType === "forkball") {
+      u = Math.pow(bp, 0.93);
+      const cliff = Math.sin(Math.PI * Math.pow(bp, 2.55));
+      dx = 2.8 * handSign * cliff;
+      dy = -28.0 * cliff;
+    } else if (pitchType === "two_seam") {
+      u = Math.pow(bp, 0.90);
+      dx = 11.0 * handSign * Math.sin(Math.PI * Math.pow(bp, 1.35));
+      dy = -4.0 * Math.sin(Math.PI * bp);
+    } else {
+      u = Math.pow(bp, 0.88);
+      const s = Math.sin(Math.PI * bp);
+      dx = -2.0 * handSign * s;
+      dy = -3.8 * s;
+    }
+    return {
+      x: releaseX + (target.x - releaseX) * u + dx,
+      y: releaseY + (target.y - releaseY) * u + dy,
+      r: startR + (7.2 - startR) * u,
+      u,
+    };
+  };
+
+  const cp = clamp(p, 0, TAIL_MAX_P);
+  if (cp <= 1.0) return { ...evalAt(cp), trailColor: spec.trailColor };
+  const p0 = evalAt(0.95), p1 = evalAt(1.0), ex = (cp - 1.0) / 0.05;
+  return {
+    x: p1.x + (p1.x - p0.x) * ex * 0.65,
+    y: p1.y + Math.max(1.2, p1.y - p0.y) * ex * 0.75,
+    r: p1.r + ex * 0.18,
+    u: cp,
+    trailColor: spec.trailColor,
+  };
+}
+
+function createPitchTrailLayer(svg, beforeNode) {
+  const g = svgEl("g", { class: "pov-pitch-trail", "pointer-events": "none" });
+  const segs = [], dots = [], N = 6, hist = [];
+  for (let i = 0; i < N - 1; i++) {
+    const ln = svgEl("line", { x1: 160, y1: 112, x2: 160, y2: 112, stroke: "#fff", "stroke-linecap": "round", opacity: "0" });
+    g.appendChild(ln); segs.push(ln);
+  }
+  for (let i = 0; i < N; i++) {
+    const c = svgEl("circle", { cx: 160, cy: 112, r: 2, fill: "#fff", opacity: "0" });
+    g.appendChild(c); dots.push(c);
+  }
+  svg.insertBefore(g, beforeNode);
+  return {
+    push(x, y, r, color = "#ffffff") {
+      hist.unshift({ x, y, r });
+      if (hist.length > N + 1) hist.pop();
+      for (let i = 0; i < dots.length; i++) {
+        const pt = hist[i + 1], f = 1 - i / dots.length;
+        if (!pt) { dots[i].setAttribute("opacity", "0"); continue; }
+        dots[i].setAttribute("cx", pt.x.toFixed(1));
+        dots[i].setAttribute("cy", pt.y.toFixed(1));
+        dots[i].setAttribute("r", Math.max(1.1, pt.r * (0.28 + 0.56 * f)).toFixed(1));
+        dots[i].setAttribute("fill", color);
+        dots[i].setAttribute("opacity", (0.52 * f * f).toFixed(2));
+      }
+      for (let i = 0; i < segs.length; i++) {
+        const a = hist[i], b = hist[i + 1], f = 1 - i / segs.length;
+        if (!a || !b) { segs[i].setAttribute("opacity", "0"); continue; }
+        segs[i].setAttribute("x1", a.x.toFixed(1)); segs[i].setAttribute("y1", a.y.toFixed(1));
+        segs[i].setAttribute("x2", b.x.toFixed(1)); segs[i].setAttribute("y2", b.y.toFixed(1));
+        segs[i].setAttribute("stroke", color);
+        segs[i].setAttribute("stroke-width", Math.max(1.2, a.r * 1.15 * f).toFixed(1));
+        segs[i].setAttribute("opacity", (0.62 * f).toFixed(2));
+      }
+    },
+    clear() {
+      hist.length = 0;
+      for (const d of dots) d.setAttribute("opacity", "0");
+      for (const s of segs) s.setAttribute("opacity", "0");
+    },
   };
 }
 
@@ -203,7 +310,7 @@ function createBsoBoardNode(showOuts = true) {
 
   return {
     el: bar,
-    update({ balls = 0, strikes = 0, outs = 0, pitchText = null } = {}) {
+    update({ balls = 0, strikes = 0, outs = 0, pitchText = null, pillColor = null } = {}) {
       bar.dataset.balls = String(balls);
       bar.dataset.strikes = String(strikes);
       bar.dataset.outs = String(outs);
@@ -211,6 +318,7 @@ function createBsoBoardNode(showOuts = true) {
       sGrp.dots.forEach((d, i) => d.classList.toggle("on", i < strikes));
       if (oGrp) oGrp.dots.forEach((d, i) => d.classList.toggle("on", i < outs));
       if (pitchText != null) pitchPill.textContent = pitchText;
+      if (pillColor) pitchPill.style.borderColor = pillColor;
     },
   };
 }
@@ -265,10 +373,11 @@ function buildTimingReticle(hostSvg, tx, ty) {
   };
 }
 
-function pickPitchSample(balls, strikes, ratings) {
+function pickPitchSample(balls, strikes, ratings, forcedThrows = null) {
   const avail = AI_PITCH_POOL;
   const pitchType = avail[Math.floor(Math.random() * avail.length)] || "fastball";
   const spec = PITCH_CATALOG[pitchType] || PITCH_CATALOG.fastball;
+  const pitcherThrows = forcedThrows || (Math.random() < 0.25 ? "L" : "R");
   // In real counts: pitchers challenge on 3-ball counts (~80% strike), tease on 0-2 / 1-2 (~50% strike).
   let strikeProb = 0.64;
   if (balls >= 3) strikeProb = 0.80;
@@ -302,6 +411,7 @@ function pickPitchSample(balls, strikes, ratings) {
   const eyeBonusMs = clamp((Number(ratings?.eye ?? 55) - 55) * 1.4, -20, 90);
   return {
     pitchType,
+    pitcherThrows,
     isStrike,
     tx,
     ty,
@@ -333,72 +443,112 @@ function pickPitcherTargetSpot(intent = "zone") {
   return { x: c.x + (Math.random() * 6 - 3), y: c.y + (Math.random() * 6 - 3), isChase: false };
 }
 
-export function resolveBatPitch({ action, grade, isStrike, strikes, balls, ratings }) {
-  const { power } = ratings;
-  const hrRatio = clamp(0.45 + (power - 50) * 0.0045, 0.30, 0.85);
+function estimateHitDistance(hitType, power = 55, rng = Math.random) {
+  if (hitType === "1B") return Math.round(55 + rng() * 23);
+  if (hitType === "2B") return Math.round(85 + rng() * 17);
+  if (hitType === "3B") return Math.round(100 + rng() * 14);
+  if (hitType === "HR") {
+    const pNorm = clamp((Number(power || 75) - 65) / 50, 0, 1);
+    return clamp(Math.round(115 + pNorm * 24 + rng() * 6), 115, 145);
+  }
+  return 0;
+}
+
+function packBatOutcome(base, power = 55, rng = Math.random) {
+  const hitType = (base.paOutcome === "1B" || base.paOutcome === "2B" || base.paOutcome === "3B" || base.paOutcome === "HR")
+    ? base.paOutcome : null;
+  return {
+    ...base,
+    outcome: base.paOutcome ?? base.callType,
+    hitType,
+    distanceM: hitType ? estimateHitDistance(hitType, power, rng) : 0,
+  };
+}
+
+export function resolveBatPitch({
+  action = "swing",
+  grade = "MISS",
+  isStrike = true,
+  strikes = 0,
+  balls = 0,
+  ratings = {},
+  rng = Math.random,
+} = {}) {
+  const power = Number(ratings?.power ?? 55);
+  const speed = Number(ratings?.speed ?? 55);
+  const g = typeof grade === "string" ? grade.toUpperCase() : "MISS";
 
   if (action === "take") {
     if (!isStrike) {
       const nextBalls = balls + 1;
       if (nextBalls >= 4) {
-        return { callType: "BB", labelKey: "homerunDerby.walkCall", color: "#4ade80", balls: nextBalls, strikes, paOutcome: "BB", grade: "PERFECT" };
+        return packBatOutcome({ callType: "BB", labelKey: "homerunDerby.walkCall", color: "#4ade80", balls: nextBalls, strikes, paOutcome: "BB", grade: "PERFECT" }, power, rng);
       }
-      return { callType: "BALL", labelKey: "homerunDerby.ballCall", color: "#60a5fa", balls: nextBalls, strikes, paOutcome: null, grade: "GOOD" };
+      return packBatOutcome({ callType: "BALL", labelKey: "homerunDerby.ballCall", color: "#60a5fa", balls: nextBalls, strikes, paOutcome: null, grade: "GOOD" }, power, rng);
     }
     const nextStrikes = strikes + 1;
     if (nextStrikes >= 3) {
-      return { callType: "K", labelKey: "homerunDerby.lookingK", color: "#f87171", balls, strikes: nextStrikes, paOutcome: "K", grade: "MISS" };
+      return packBatOutcome({ callType: "K", labelKey: "homerunDerby.lookingK", color: "#f87171", balls, strikes: nextStrikes, paOutcome: "K", grade: "MISS" }, power, rng);
     }
-    return { callType: "STRIKE", labelKey: "homerunDerby.strikeCall", color: "#fbbf24", balls, strikes: nextStrikes, paOutcome: null, grade: "MISS" };
+    return packBatOutcome({ callType: "STRIKE", labelKey: "homerunDerby.strikeCall", color: "#fbbf24", balls, strikes: nextStrikes, paOutcome: null, grade: "MISS" }, power, rng);
   }
 
-  // Swung bat
   if (isStrike) {
-    if (grade === "PERFECT") {
-      const outcome = Math.random() < hrRatio ? "HR" : (Math.random() < 0.55 ? "2B" : "3B");
-      return { callType: outcome, labelKey: "homerunDerby.perfect", color: "#ffd166", balls, strikes, paOutcome: outcome, grade };
-    }
-    if (grade === "GOOD") {
-      const r = Math.random();
-      const outcome = r < 0.62 ? "1B" : r < 0.88 ? "2B" : "HR";
-      return { callType: outcome, labelKey: "homerunDerby.good", color: "#4ade80", balls, strikes, paOutcome: outcome, grade };
-    }
-    if (grade === "EARLY" || grade === "LATE") {
-      if (Math.random() < 0.58) {
-        const nextStrikes = Math.min(2, strikes + 1);
-        return { callType: "FOUL", labelKey: "homerunDerby.foul", color: "#fbbf24", balls, strikes: nextStrikes, paOutcome: null, grade };
+    if (g === "PERFECT") {
+      let outcome;
+      if (power < 65) {
+        const p3b = speed >= 70 ? clamp(0.28 + (speed - 70) * 0.008, 0.28, 0.46) : 0;
+        outcome = rng() < p3b ? "3B" : "2B";
+      } else if (power < 85) {
+        const pHr = clamp(0.18 + ((power - 65) / 20) * 0.36, 0.18, 0.54);
+        if (rng() < pHr) outcome = "HR";
+        else {
+          const p3b = speed >= 70 ? clamp(0.28 + (speed - 70) * 0.006, 0.28, 0.44) : 0.14;
+          outcome = rng() < p3b ? "3B" : "2B";
+        }
+      } else {
+        const pHr = clamp(0.70 + (power - 85) * 0.008, 0.70, 0.90);
+        if (rng() < pHr) outcome = "HR";
+        else outcome = rng() < (speed >= 70 ? 0.38 : 0.22) ? "3B" : "2B";
       }
-      return { callType: "OUT", labelKey: grade === "EARLY" ? "homerunDerby.early" : "homerunDerby.late", color: "#fb923c", balls, strikes, paOutcome: "OUT", grade };
+      return packBatOutcome({ callType: outcome, labelKey: "homerunDerby.perfect", color: "#ffd166", balls, strikes, paOutcome: outcome, grade: g }, power, rng);
+    }
+    if (g === "GOOD") {
+      const r = rng();
+      let outcome;
+      if (power < 65) outcome = r < 0.70 ? "1B" : (speed >= 75 && r >= 0.94 ? "3B" : "2B");
+      else if (power < 85) outcome = r < 0.64 ? "1B" : r < 0.91 ? "2B" : "HR";
+      else outcome = r < 0.56 ? "1B" : r < 0.82 ? "2B" : "HR";
+      return packBatOutcome({ callType: outcome, labelKey: "homerunDerby.good", color: "#4ade80", balls, strikes, paOutcome: outcome, grade: g }, power, rng);
+    }
+    if (g === "EARLY" || g === "LATE") {
+      if (rng() < 0.58) {
+        return packBatOutcome({ callType: "FOUL", labelKey: "homerunDerby.foul", color: "#fbbf24", balls, strikes: Math.min(2, strikes + 1), paOutcome: null, grade: g }, power, rng);
+      }
+      return packBatOutcome({ callType: "OUT", labelKey: g === "EARLY" ? "homerunDerby.early" : "homerunDerby.late", color: "#fb923c", balls, strikes, paOutcome: "OUT", grade: g }, power, rng);
     }
     const nextStrikes = strikes + 1;
     if (nextStrikes >= 3) {
-      return { callType: "K", labelKey: "homerunDerby.swingingK", color: "#f87171", balls, strikes: nextStrikes, paOutcome: "K", grade };
+      return packBatOutcome({ callType: "K", labelKey: "homerunDerby.swingingK", color: "#f87171", balls, strikes: nextStrikes, paOutcome: "K", grade: g }, power, rng);
     }
-    return { callType: "STRIKE", labelKey: "homerunDerby.miss", color: "#f87171", balls, strikes: nextStrikes, paOutcome: null, grade };
+    return packBatOutcome({ callType: "STRIKE", labelKey: "homerunDerby.miss", color: "#f87171", balls, strikes: nextStrikes, paOutcome: null, grade: g }, power, rng);
   }
 
-  // Swung at an out-of-zone Ball
-  if (grade === "PERFECT") {
-    const r = Math.random();
-    if (r < 0.52) {
-      return { callType: "FOUL", labelKey: "homerunDerby.foul", color: "#fbbf24", balls, strikes: Math.min(2, strikes + 1), paOutcome: null, grade };
-    }
-    if (r < 0.78) {
-      return { callType: "1B", labelKey: "homerunDerby.good", color: "#4ade80", balls, strikes, paOutcome: "1B", grade };
-    }
-    return { callType: "OUT", labelKey: "homerunDerby.late", color: "#fb923c", balls, strikes, paOutcome: "OUT", grade };
+  if (g === "PERFECT") {
+    const r = rng();
+    if (r < 0.52) return packBatOutcome({ callType: "FOUL", labelKey: "homerunDerby.foul", color: "#fbbf24", balls, strikes: Math.min(2, strikes + 1), paOutcome: null, grade: g }, power, rng);
+    if (r < 0.78) return packBatOutcome({ callType: "1B", labelKey: "homerunDerby.good", color: "#4ade80", balls, strikes, paOutcome: "1B", grade: g }, power, rng);
+    return packBatOutcome({ callType: "OUT", labelKey: "homerunDerby.late", color: "#fb923c", balls, strikes, paOutcome: "OUT", grade: g }, power, rng);
   }
-  if (grade === "GOOD") {
-    if (Math.random() < 0.58) {
-      return { callType: "FOUL", labelKey: "homerunDerby.foul", color: "#fbbf24", balls, strikes: Math.min(2, strikes + 1), paOutcome: null, grade };
-    }
-    return { callType: "OUT", labelKey: "homerunDerby.early", color: "#fb923c", balls, strikes, paOutcome: "OUT", grade };
+  if (g === "GOOD") {
+    if (rng() < 0.58) return packBatOutcome({ callType: "FOUL", labelKey: "homerunDerby.foul", color: "#fbbf24", balls, strikes: Math.min(2, strikes + 1), paOutcome: null, grade: g }, power, rng);
+    return packBatOutcome({ callType: "OUT", labelKey: "homerunDerby.early", color: "#fb923c", balls, strikes, paOutcome: "OUT", grade: g }, power, rng);
   }
   const nextStrikes = strikes + 1;
   if (nextStrikes >= 3) {
-    return { callType: "K", labelKey: "homerunDerby.swingingK", color: "#f87171", balls, strikes: nextStrikes, paOutcome: "K", grade };
+    return packBatOutcome({ callType: "K", labelKey: "homerunDerby.swingingK", color: "#f87171", balls, strikes: nextStrikes, paOutcome: "K", grade: g }, power, rng);
   }
-  return { callType: "STRIKE", labelKey: "homerunDerby.miss", color: "#f87171", balls, strikes: nextStrikes, paOutcome: null, grade };
+  return packBatOutcome({ callType: "STRIKE", labelKey: "homerunDerby.miss", color: "#f87171", balls, strikes: nextStrikes, paOutcome: null, grade: g }, power, rng);
 }
 
 export function resolvePitcherPitch({ grade, intent, strikes, balls, ratings }) {
@@ -549,10 +699,13 @@ export function resolvePitcherPitch({ grade, intent, strikes, balls, ratings }) 
 }
 
 export function createPOVScene(mode = "bat", options = {}) {
-  const hand = state.player?.hand ?? "right";
+  const playerObj = options.player || state.player;
+  const hand = playerObj?.hand ?? "right";
   const fgFlip = mode === "bat"
     ? (hand === "left" || hand === "mixed")
     : (hand === "left" || hand === "lefty_rb");
+  const aiPitcherThrows = options.pitcherThrows || (Math.random() < 0.25 ? "L" : "R");
+  const userPitcherThrows = (hand === "left" || hand === "lefty_rb" || hand === "L") ? "L" : "R";
 
   const rootWrap = document.createElement("div");
   rootWrap.className = "pov-scene-wrap";
@@ -592,6 +745,7 @@ export function createPOVScene(mode = "bat", options = {}) {
   ball.setAttribute("cy", mode === "bat" ? "112" : "58");
   ball.style.opacity = "0";
   svg.appendChild(ball);
+  const pitchTrail = createPitchTrailLayer(svg, ball);
 
   let moundDirtEl = null;
   let moundPitcherImg = null;
@@ -607,7 +761,7 @@ export function createPOVScene(mode = "bat", options = {}) {
     moundPitcherImg.alt = "";
     moundPitcherImg.decoding = "async";
     moundPitcherImg.className = "pixel-canvas pov-mound-pitcher";
-    moundPitcherImg.style.cssText = "position:absolute; left:50%; top:46%; height:21.5%; width:auto; transform:translateX(-50%); z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));";
+    moundPitcherImg.style.cssText = `position:absolute; left:50%; top:46%; height:21.5%; width:auto; transform:translateX(-50%)${aiPitcherThrows === "L" ? " scaleX(-1)" : ""}; z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));`;
     moundPitcherImg.addEventListener("load", () => {
       moundDirtEl.style.display = "block";
       moundPitcherImg.style.display = "block";
@@ -663,8 +817,20 @@ export function createPOVScene(mode = "bat", options = {}) {
   let activeController = null;
   let currentPitchChoice = "fastball";
   let currentIntent = "zone";
+  let prevBgmBeforeFinal = null;
 
-  const ratings = getPlayerRatings(options.player || state.player);
+  const enterFinalBgm = () => {
+    const cur = getCurrentBgmKey();
+    if (cur && cur !== "final") { prevBgmBeforeFinal = cur; playBgm("final"); }
+    else if (!cur && state.view === "weekly") { prevBgmBeforeFinal = "game"; playBgm("final"); }
+  };
+  const restorePrevBgm = () => {
+    if (prevBgmBeforeFinal && getCurrentBgmKey() === "final") {
+      const k = prevBgmBeforeFinal; prevBgmBeforeFinal = null; playBgm(k);
+    }
+  };
+
+  const ratings = getPlayerRatings(playerObj);
   currentPitchChoice = ratings.pitches[0] || "fastball";
 
   const sceneApi = {
@@ -688,22 +854,17 @@ export function createPOVScene(mode = "bat", options = {}) {
     },
     destroy() {
       destroyed = true;
+      pitchTrail.clear();
       activeController?.cancel?.();
       activeController = null;
+      restorePrevBgm();
     },
     playSinglePitchInteractive(pitchOpts = {}) {
+      enterFinalBgm();
       return runSinglePitchInteractive({
-        container,
-        svg,
-        fxHost: overlaySvg,
-        targetHost,
-        ball,
-        labelHost,
-        swingRef,
-        bsoBoard,
-        inlineDock,
-        mode,
-        player: pitchOpts.player || options.player || state.player,
+        container, svg, fxHost: overlaySvg, targetHost, ball, pitchTrail, labelHost,
+        swingRef, bsoBoard, inlineDock, mode, aiPitcherThrows, userPitcherThrows,
+        player: pitchOpts.player || playerObj,
         balls: pitchOpts.balls ?? 0,
         strikes: pitchOpts.strikes ?? 0,
         outs: pitchOpts.outs ?? 0,
@@ -718,19 +879,12 @@ export function createPOVScene(mode = "bat", options = {}) {
       });
     },
     playPitch(event) {
+      enterFinalBgm();
       return playPitchSequence({
-        container,
-        svg,
-        fxHost: overlaySvg,
-        targetHost,
-        ball,
-        labelHost,
-        swingRef,
-        bsoBoard,
-        inlineDock,
-        event,
-        mode,
-        sceneApi,
+        container, svg, fxHost: overlaySvg, targetHost, ball, pitchTrail, labelHost,
+        swingRef, bsoBoard, inlineDock, event, mode, aiPitcherThrows, userPitcherThrows, sceneApi,
+      }).finally(() => {
+        setTimeout(() => { if (!container.isConnected) restorePrevBgm(); }, 260);
       });
     },
   };
@@ -788,12 +942,203 @@ function pickEndPoint(spec, origin = null) {
   return { contact, final };
 }
 
-function playResultSfx(type) {
-  if (type === "HR") { sfx("homerun"); sfx("crowd"); }
-  else if (type === "1B" || type === "2B" || type === "3B") sfx("hit");
-  else if (type === "OUT" || type === "E" || type === "DP" || type === "SF" || type === "FOUL") sfx("out");
-  else if (type === "K" || type === "STRIKE") sfx("strikeout");
-  else if (type === "BB" || type === "BALL") sfx("click");
+export function buildHitFlightProfile(hitType, origin = null, ratings = {}, forcedDistanceM = null, rng = Math.random) {
+  const cx = ZONE.x + ZONE.w / 2, cy = ZONE.y + ZONE.h / 2;
+  const contact = origin ? { x: origin.x, y: origin.y } : { x: cx + (rng() - 0.5) * 20, y: cy + (rng() - 0.5) * 18 };
+  const power = Number(ratings?.power ?? 65);
+  const isKo = getLocale() === "ko";
+
+  if (hitType === "1B") {
+    const distanceM = forcedDistanceM || estimateHitDistance("1B", power, rng);
+    const s = rng();
+    const tx = s < 0.34 ? 68 + rng() * 44 : s < 0.67 ? 136 + rng() * 48 : 208 + rng() * 44;
+    const ty = 123 + rng() * 13;
+    return {
+      hitType: "1B", contact, landing: { x: tx, y: ty, r: 2.5, opacity: 0.92 },
+      rollEnd: { x: clamp(tx + (tx - 160) * 0.14, 24, W - 24), y: ty - 5, r: 2.1, opacity: 0.55 },
+      arcLift: 15 + rng() * 7, flightMs: 430, distanceM, trailColor: "#ffffff", accentColor: "#86efac",
+      bannerText: isKo ? `1루타! · ${distanceM}m` : `1B SINGLE! · ${distanceM}m`,
+      sfxKey: "bat_single", exitVeloKmh: 148 + Math.round(rng() * 14),
+    };
+  }
+  if (hitType === "2B") {
+    const distanceM = forcedDistanceM || estimateHitDistance("2B", power, rng);
+    const leftGap = rng() < 0.5;
+    const tx = leftGap ? (58 + rng() * 42) : (220 + rng() * 42);
+    const ty = 107 + rng() * 9;
+    return {
+      hitType: "2B", contact, landing: { x: tx, y: ty, r: 2.2, opacity: 0.9 },
+      rollEnd: { x: clamp(tx + (leftGap ? -12 : 12), 18, W - 18), y: ty - 4, r: 1.9, opacity: 0.5 },
+      arcLift: 36 + rng() * 9, flightMs: 560, distanceM, trailColor: "#fde047", accentColor: "#fde047",
+      bannerText: `2B DOUBLE! · ${distanceM}m`, sfxKey: "bat_double", exitVeloKmh: 160 + Math.round(rng() * 12),
+    };
+  }
+  if (hitType === "3B") {
+    const distanceM = forcedDistanceM || estimateHitDistance("3B", power, rng);
+    const leftCorner = rng() < 0.5;
+    const tx = leftCorner ? (20 + rng() * 28) : (272 + rng() * 28);
+    const ty = 101 + rng() * 8;
+    return {
+      hitType: "3B", contact, landing: { x: tx, y: ty, r: 2.0, opacity: 0.88 },
+      rollEnd: { x: clamp(tx + (leftCorner ? 14 : -14), 16, W - 16), y: ty + 4, r: 1.8, opacity: 0.48 },
+      arcLift: 48 + rng() * 10, flightMs: 620, distanceM, trailColor: "#fb923c", accentColor: "#38bdf8",
+      bannerText: `3B TRIPLE! · ${distanceM}m`, sfxKey: "bat_triple", exitVeloKmh: 168 + Math.round(rng() * 12),
+    };
+  }
+  const distanceM = forcedDistanceM || estimateHitDistance("HR", power, rng);
+  const pNorm = clamp((distanceM - 115) / 30, 0, 1);
+  const d = rng();
+  const tx = d < 0.36 ? 40 + rng() * 66 : d < 0.68 ? 126 + rng() * 68 : 214 + rng() * 66;
+  const ty = 22 - pNorm * 38 + (rng() * 8 - 4);
+  return {
+    hitType: "HR", contact, landing: { x: tx, y: ty, r: 1.5, opacity: 0.18 }, rollEnd: null,
+    arcLift: 88 + pNorm * 28, flightMs: 780, distanceM, trailColor: "#ffd166", accentColor: "#ffd166",
+    bannerText: `HOME RUN! ${distanceM}m`, sfxKey: "bat_homerun", exitVeloKmh: 174 + Math.round(pNorm * 16),
+  };
+}
+
+function playNonHitOutcomeSfx(callType, didSwing = false, velocityKmh = 148) {
+  if (callType === "FOUL") { sfx("foul_tick"); return; }
+  if (callType === "OUT" || callType === "E" || callType === "DP" || callType === "SF") { sfx("out"); return; }
+  if (callType === "K") {
+    sfx(didSwing ? "swing_miss" : "mitt_pop", { velocityKmh });
+    setTimeout(() => sfx("strikeoutSiren"), 80);
+    return;
+  }
+  if (callType === "STRIKE") { sfx(didSwing ? "swing_miss" : "mitt_pop", { velocityKmh }); return; }
+  if (callType === "BALL" || callType === "BB") {
+    sfx("mitt_pop", { velocityKmh });
+    if (callType === "BB") setTimeout(() => sfx("good"), 90);
+  }
+}
+
+function pulseStageClass(container, cls, ms = 440) {
+  if (!container) return;
+  container.classList.remove(cls);
+  void container.offsetWidth;
+  container.classList.add(cls);
+  setTimeout(() => { if (container.isConnected) container.classList.remove(cls); }, ms);
+}
+
+function spawnImpactBurst(fxHost, x, y, color = "#ffffff", maxR = 26, withSpeedLines = false) {
+  const layer = svgEl("g", { "pointer-events": "none" });
+  const ring = svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: "4", fill: "none", stroke: color, "stroke-width": "2.4", opacity: "0.95" });
+  layer.appendChild(ring);
+  const lines = [];
+  if (withSpeedLines) {
+    for (let i = 0; i < 14; i++) {
+      const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.16;
+      const ln = svgEl("line", { x1: x, y1: y, x2: x, y2: y, stroke: i % 2 === 0 ? "#fb923c" : "#38bdf8", "stroke-width": "2.0", "stroke-linecap": "round" });
+      layer.appendChild(ln);
+      lines.push({ ln, ang, r0: 14 + Math.random() * 10, r1: 75 + Math.random() * 65 });
+    }
+  }
+  fxHost.appendChild(layer);
+  const dur = Math.max(90, 320 * speedMult());
+  let elapsed = 0, lastNow = performance.now();
+  function frame(now) {
+    if (!layer.isConnected) return;
+    const dt = document.hidden ? 0 : Math.min(Math.max(now - lastNow, 0), 50);
+    lastNow = now; elapsed += dt;
+    const p = Math.min(1, elapsed / dur);
+    ring.setAttribute("r", (4 + (maxR - 4) * p).toFixed(1));
+    ring.setAttribute("opacity", (0.95 * (1 - p)).toFixed(2));
+    for (const it of lines) {
+      const a = it.r0 + p * 38, b = it.r0 + p * it.r1;
+      it.ln.setAttribute("x1", (x + Math.cos(it.ang) * a).toFixed(1));
+      it.ln.setAttribute("y1", (y + Math.sin(it.ang) * a).toFixed(1));
+      it.ln.setAttribute("x2", (x + Math.cos(it.ang) * b).toFixed(1));
+      it.ln.setAttribute("y2", (y + Math.sin(it.ang) * b).toFixed(1));
+      it.ln.setAttribute("opacity", (0.92 * (1 - p)).toFixed(2));
+    }
+    if (p < 1) requestAnimationFrame(frame); else layer.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+async function playHitBallPresentation({ container, svg, fxHost, ball, labelHost, hitType, origin, ratings, forcedDistanceM = null }) {
+  const prof = buildHitFlightProfile(hitType, origin, ratings, forcedDistanceM);
+  const host = fxHost ?? svg;
+  sfx(prof.sfxKey, { exitVeloKmh: prof.exitVeloKmh, distanceM: prof.distanceM });
+  showLabel(labelHost, prof.bannerText, prof.accentColor, hitType);
+
+  if (hitType === "1B") spawnImpactBurst(host, prof.contact.x, prof.contact.y, "#ffffff", 26, false);
+  else if (hitType === "2B") { spawnImpactBurst(host, prof.contact.x, prof.contact.y, "#fde047", 32, false); pulseStageClass(container, "pov-shake-xbh", 240); }
+  else if (hitType === "3B") { spawnImpactBurst(host, prof.contact.x, prof.contact.y, "#38bdf8", 36, true); pulseStageClass(container, "pov-shake-xbh", 280); }
+  else if (hitType === "HR") {
+    if (container) {
+      const fl = document.createElement("div"); fl.className = "pov-hr-flash"; container.appendChild(fl);
+      setTimeout(() => fl.remove(), 420);
+    }
+    spawnImpactBurst(host, prof.contact.x, prof.contact.y, "#ffd166", 46, false);
+    pulseStageClass(container, "pov-shake-hr", 460);
+  }
+
+  const trace = svgEl("g", { "pointer-events": "none" });
+  const arc = svgEl("path", { d: "", fill: "none", stroke: prof.trailColor, "stroke-width": hitType === "HR" ? "3.0" : "2.3", "stroke-linecap": "round", opacity: "0.84" });
+  trace.appendChild(arc);
+  const secArc = hitType === "3B" ? svgEl("path", { d: "", fill: "none", stroke: "#38bdf8", "stroke-width": "1.6", "stroke-linecap": "round", opacity: "0.78" }) : null;
+  if (secArc) trace.appendChild(secArc);
+  host.appendChild(trace);
+
+  const dur = Math.max(24, prof.flightMs * speedMult());
+  const pts = [], sparks = [];
+  await new Promise((resolve) => {
+    let elapsed = 0, lastNow = performance.now(), spTick = 0;
+    function frame(now) {
+      if (!ball.isConnected) { resolve(); return; }
+      const dt = document.hidden ? 0 : Math.min(Math.max(now - lastNow, 0), 50);
+      lastNow = now; elapsed += dt;
+      const p = Math.min(1, elapsed / dur);
+      const ep = 1 - Math.pow(1 - p, hitType === "1B" ? 1.25 : 1.45);
+      const bx = prof.contact.x + (prof.landing.x - prof.contact.x) * ep;
+      const by = prof.contact.y + (prof.landing.y - prof.contact.y) * ep - prof.arcLift * Math.sin(Math.PI * Math.pow(p, hitType === "HR" ? 0.86 : 0.95));
+      const br = 6.4 + (prof.landing.r - 6.4) * ep;
+      ball.style.opacity = (1 - (1 - prof.landing.opacity) * p).toFixed(2);
+      ball.setAttribute("cx", bx.toFixed(1)); ball.setAttribute("cy", by.toFixed(1)); ball.setAttribute("r", br.toFixed(1));
+      pts.push([bx, by]);
+      const tail = pts.slice(-14);
+      arc.setAttribute("d", tail.map((c, i) => `${i ? "L" : "M"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" "));
+      if (secArc) secArc.setAttribute("d", tail.map((c, i) => `${i ? "L" : "M"}${(c[0] + 2.2).toFixed(1)},${(c[1] + 2.2).toFixed(1)}`).join(" "));
+      spTick += dt;
+      if ((hitType === "2B" || hitType === "HR") && spTick >= 28 && p < 0.94) {
+        spTick = 0;
+        const sp = svgEl("circle", { cx: (bx + (Math.random() - 0.5) * 5).toFixed(1), cy: (by + (Math.random() - 0.5) * 5).toFixed(1), r: hitType === "HR" ? "2.4" : "1.9", fill: Math.random() < 0.5 ? "#fde047" : "#fb923c", opacity: "0.9" });
+        trace.appendChild(sp); sparks.push({ el: sp, life: 0 });
+      }
+      for (const s of sparks) { s.life += dt / 240; s.el.setAttribute("opacity", Math.max(0, 0.9 * (1 - s.life)).toFixed(2)); }
+      if (p < 1) requestAnimationFrame(frame); else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+
+  trace.remove();
+  if (hitType === "HR") { spawnFireworks(host); await waitMs(800); }
+  else {
+    if (prof.rollEnd) { spawnImpactBurst(host, prof.landing.x, prof.landing.y, prof.trailColor, 12, false); await animateBall(ball, prof.landing, prof.rollEnd, 150); }
+    await waitMs(300);
+  }
+}
+
+function animatePitchFlightWithTrail(ball, pitchTrail, pitchType, start, target, pitcherThrows, durationMs) {
+  const dur = Math.max(24, durationMs * speedMult());
+  const spec = PITCH_CATALOG[pitchType] || PITCH_CATALOG.fastball;
+  pitchTrail.clear();
+  ball.style.opacity = "1";
+  return new Promise((resolve) => {
+    let elapsed = 0, lastNow = performance.now();
+    function frame(now) {
+      if (!ball.isConnected) { pitchTrail.clear(); resolve(); return; }
+      const dt = document.hidden ? 0 : Math.min(Math.max(now - lastNow, 0), 50);
+      lastNow = now; elapsed += dt;
+      const p = Math.min(1, elapsed / dur);
+      const pt = computePitchTrajectoryPoint(pitchType, p, start, target, pitcherThrows);
+      ball.setAttribute("cx", pt.x.toFixed(1)); ball.setAttribute("cy", pt.y.toFixed(1)); ball.setAttribute("r", pt.r.toFixed(1));
+      pitchTrail.push(pt.x, pt.y, pt.r, spec.trailColor);
+      if (p < 1) requestAnimationFrame(frame); else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
 }
 
 let isInteractiveActive = false;
@@ -832,7 +1177,7 @@ function renderInlinePitchControls({
   if (mode === "pit") {
     const pickRow = document.createElement("div");
     pickRow.className = "pov-inline-pills";
-    for (const pk of ratings.pitches.slice(0, 4)) {
+    for (const pk of ratings.pitches.slice(0, 5)) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "pov-mini-pill" + (getPitchChoice() === pk ? " active" : "");
@@ -910,11 +1255,14 @@ function runSinglePitchInteractive({
   fxHost,
   targetHost,
   ball,
+  pitchTrail,
   labelHost,
   swingRef,
   bsoBoard,
   inlineDock,
   mode,
+  aiPitcherThrows = "R",
+  userPitcherThrows = "R",
   player,
   balls,
   strikes,
@@ -937,7 +1285,7 @@ function runSinglePitchInteractive({
     let pitchTriggered = false;
     let skipped = false;
 
-    const batSample = mode === "bat" ? pickPitchSample(balls, strikes, ratings) : null;
+    const batSample = mode === "bat" ? pickPitchSample(balls, strikes, ratings, aiPitcherThrows) : null;
     const pitSpot = mode === "pit" ? pickPitcherTargetSpot(getIntentChoice()) : null;
     const pitKey = mode === "pit" ? (getPitchChoice() || "fastball") : batSample.pitchType;
     const pitSpec = PITCH_CATALOG[pitKey] || PITCH_CATALOG.fastball;
@@ -954,10 +1302,12 @@ function runSinglePitchInteractive({
       strikes,
       outs,
       pitchText: `${t("pitch." + pitKey)} ${kmh}km`,
+      pillColor: pitSpec.trailColor,
     });
 
     while (targetHost.firstChild) targetHost.removeChild(targetHost.firstChild);
     hideLabel(labelHost);
+    pitchTrail.clear();
 
     const reticle = buildTimingReticle(targetHost, tx, ty);
     reticle.setProgress(0);
@@ -986,6 +1336,7 @@ function runSinglePitchInteractive({
     };
 
     const cleanup = () => {
+      pitchTrail.clear();
       if (rafId != null) cancelAnimationFrame(rafId);
       rafId = null;
       container.removeEventListener("click", onContainerClick);
@@ -1010,44 +1361,42 @@ function runSinglePitchInteractive({
       });
 
       reticle.remove();
+      pitchTrail.clear();
       bsoBoard.update({ balls: outcome.balls, strikes: outcome.strikes, outs });
 
       if (action === "swing") {
         swingBat(swingRef);
       }
 
-      const labelStr = t(outcome.labelKey);
-      showLabel(labelHost, labelStr, outcome.color);
-      playResultSfx(outcome.callType);
-
       const curX = parseFloat(ball.getAttribute("cx")) || tx;
       const curY = parseFloat(ball.getAttribute("cy")) || ty;
       const curR = parseFloat(ball.getAttribute("r")) || 6.5;
+
+      if (outcome.hitType) {
+        playHitBallPresentation({
+          container, svg, fxHost: fxHost ?? svg, ball, labelHost,
+          hitType: outcome.hitType, origin: { x: curX, y: curY }, ratings, forcedDistanceM: outcome.distanceM,
+        }).then(() => {
+          ball.style.opacity = "0";
+          hideLabel(labelHost);
+          finishResolve({ ...outcome, pitchType: pitKey, kmh, isStrikePitch: batSample.isStrike, skipped: false });
+        });
+        return;
+      }
+
+      showLabel(labelHost, t(outcome.labelKey), outcome.color);
+      playNonHitOutcomeSfx(outcome.callType, action === "swing", kmh);
+
       const spec = PLAYBOOK[outcome.callType] ?? PLAYBOOK.OUT;
       const { final } = pickEndPoint(spec, { x: curX, y: curY });
-
-      const flyDur = (outcome.callType === "BALL" || outcome.callType === "BB" || outcome.callType === "STRIKE" || outcome.callType === "K")
-        ? 220
-        : 580;
+      const flyDur = (outcome.callType === "BALL" || outcome.callType === "BB" || outcome.callType === "STRIKE" || outcome.callType === "K") ? 200 : 480;
 
       animateBall(ball, { x: curX, y: curY, r: curR }, final, flyDur)
-        .then(() => {
-          if (spec.firework) {
-            spawnFireworks(fxHost ?? svg);
-            return new Promise((r) => setTimeout(r, 780));
-          }
-          return new Promise((r) => setTimeout(r, 340));
-        })
+        .then(() => new Promise((r) => setTimeout(r, 320)))
         .then(() => {
           ball.style.opacity = "0";
           hideLabel(labelHost);
-          finishResolve({
-            ...outcome,
-            pitchType: pitKey,
-            kmh,
-            isStrikePitch: batSample.isStrike,
-            skipped: false,
-          });
+          finishResolve({ ...outcome, pitchType: pitKey, kmh, isStrikePitch: batSample.isStrike, skipped: false });
         });
     };
 
@@ -1078,32 +1427,28 @@ function runSinglePitchInteractive({
         pitchText: `${t("pitch." + livePit)} ${kmh}km`,
       });
 
-      showLabel(labelHost, t(outcome.labelKey), outcome.color);
       sfx("pitch");
       if (swingRef.fg) throwPush(swingRef);
 
-      ball.style.opacity = "1";
-      ball.setAttribute("cx", start.x.toFixed(1));
-      ball.setAttribute("cy", start.y.toFixed(1));
-      ball.setAttribute("r", "3.2");
-
-      const spec = PLAYBOOK[outcome.callType] ?? PLAYBOOK.OUT;
-      const { final } = pickEndPoint(spec, { x: liveSpot.x, y: liveSpot.y });
-
-      animateBall(ball, { x: start.x, y: start.y, r: 3.2 }, { x: liveSpot.x, y: liveSpot.y, r: 6.5 }, 320)
+      animatePitchFlightWithTrail(ball, pitchTrail, livePit, start, { x: liveSpot.x, y: liveSpot.y }, userPitcherThrows, 360)
         .then(() => {
-          playResultSfx(outcome.callType);
+          pitchTrail.clear();
+          const isHit = outcome.callType === "1B" || outcome.callType === "2B" || outcome.callType === "3B" || outcome.callType === "HR";
+          if (isHit) {
+            return playHitBallPresentation({
+              container, svg, fxHost: fxHost ?? svg, ball, labelHost,
+              hitType: outcome.callType, origin: { x: liveSpot.x, y: liveSpot.y }, ratings: { power: 75 },
+            });
+          }
+          showLabel(labelHost, t(outcome.labelKey), outcome.color);
+          playNonHitOutcomeSfx(outcome.callType, Boolean(outcome.batterSwung), kmh);
           if (outcome.callType === "BALL" || outcome.callType === "BB" || outcome.callType === "STRIKE" || outcome.callType === "K") {
             return new Promise((r) => setTimeout(r, 280));
           }
-          return animateBall(ball, { x: liveSpot.x, y: liveSpot.y, r: 6.5 }, final, 540);
-        })
-        .then(() => {
-          if (spec.firework) {
-            spawnFireworks(fxHost ?? svg);
-            return new Promise((r) => setTimeout(r, 700));
-          }
-          return new Promise((r) => setTimeout(r, 280));
+          const spec = PLAYBOOK[outcome.callType] ?? PLAYBOOK.OUT;
+          const { final } = pickEndPoint(spec, { x: liveSpot.x, y: liveSpot.y });
+          return animateBall(ball, { x: liveSpot.x, y: liveSpot.y, r: 6.5 }, final, 480)
+            .then(() => new Promise((r) => setTimeout(r, 260)));
         })
         .then(() => {
           ball.style.opacity = "0";
@@ -1209,14 +1554,11 @@ function runSinglePitchInteractive({
       reticle.setProgress(p);
 
       if (mode === "bat") {
-        const bp = clamp(p, 0, 1);
-        const curve = Math.sin(bp * Math.PI);
-        const bx = start.x + (tx - start.x) * bp + batSample.breakX * curve * 0.45;
-        const by = start.y + (ty - start.y) * bp - batSample.breakY * curve * 0.18;
-        const br = start.r + (7.2 - start.r) * bp;
-        ball.setAttribute("cx", bx.toFixed(1));
-        ball.setAttribute("cy", by.toFixed(1));
-        ball.setAttribute("r", br.toFixed(1));
+        const pt = computePitchTrajectoryPoint(pitKey, p, start, { x: tx, y: ty }, batSample.pitcherThrows);
+        ball.setAttribute("cx", pt.x.toFixed(1));
+        ball.setAttribute("cy", pt.y.toFixed(1));
+        ball.setAttribute("r", pt.r.toFixed(1));
+        pitchTrail.push(pt.x, pt.y, pt.r, pitSpec.trailColor);
       }
 
       if (p >= TAIL_MAX_P) {
@@ -1301,43 +1643,40 @@ export async function runInteractiveAtBat({
   }
 }
 
-function playPitchSequence({ container, svg, fxHost, targetHost, ball, labelHost, swingRef, bsoBoard, inlineDock, event, mode, sceneApi }) {
+function playPitchSequence({ container, svg, fxHost, targetHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, inlineDock, event, mode, aiPitcherThrows, userPitcherThrows, sceneApi }) {
   const isManual = state.settings?.manualPlay !== false;
   if (isManual) {
-    return playPitchSequenceManual({ container, svg, fxHost, targetHost, ball, labelHost, swingRef, bsoBoard, inlineDock, event, mode, sceneApi });
+    return playPitchSequenceManual({ container, svg, fxHost, targetHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, inlineDock, event, mode, aiPitcherThrows, userPitcherThrows, sceneApi });
   }
-  return playPitchSequenceAuto({ svg, fxHost, ball, labelHost, swingRef, bsoBoard, event, mode });
+  return playPitchSequenceAuto({ container, svg, fxHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, event, mode, aiPitcherThrows, userPitcherThrows });
 }
 
-function playPitchSequenceAuto({ svg, fxHost, ball, labelHost, swingRef, bsoBoard, event, mode }) {
+function playPitchSequenceAuto({ container, svg, fxHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, event, mode, aiPitcherThrows = "R", userPitcherThrows = "R" }) {
   const spec = PLAYBOOK[event.type] ?? PLAYBOOK.OUT;
+  const pitchKey = PITCH_CATALOG[event.pitchType] ? event.pitchType : (AI_PITCH_POOL[Math.floor(Math.random() * AI_PITCH_POOL.length)] || "fastball");
+  const pitSpec = PITCH_CATALOG[pitchKey] || PITCH_CATALOG.fastball;
   const { contact, final } = pickEndPoint(spec);
-  const start = { x: 160, y: mode === "bat" ? 112 : 58, r: 3 };
+  const start = { x: 160, y: mode === "bat" ? 112 : 58, r: 3.2 };
+  const throwsHand = mode === "bat" ? aiPitcherThrows : userPitcherThrows;
+  const kmh = Math.round(pitSpec.speedBase + (Math.random() * 6 - 3));
 
-  bsoBoard.update({ balls: 0, strikes: 0, outs: 0, pitchText: event.pitchType ? t("pitch." + event.pitchType) : "-" });
-  ball.style.opacity = "1";
-  ball.setAttribute("cx", start.x);
-  ball.setAttribute("cy", start.y);
-  ball.setAttribute("r", start.r);
-
+  bsoBoard.update({ balls: 0, strikes: 0, outs: 0, pitchText: `${t("pitch." + pitchKey)} ${kmh}km`, pillColor: pitSpec.trailColor });
   sfx("pitch");
   if (mode === "pit" && swingRef.fg) throwPush(swingRef);
 
-  return animateBall(ball, start, { x: contact.x, y: contact.y, r: 5 }, 380)
+  return animatePitchFlightWithTrail(ball, pitchTrail, pitchKey, start, contact, throwsHand, 400)
     .then(() => {
-      if (spec.swing && mode === "bat" && (swingRef.fg || swingRef.bat)) {
-        swingBat(swingRef);
+      pitchTrail.clear();
+      if (spec.swing && mode === "bat" && (swingRef.fg || swingRef.bat)) swingBat(swingRef);
+      if (event.type === "1B" || event.type === "2B" || event.type === "3B" || event.type === "HR") {
+        return playHitBallPresentation({
+          container, svg, fxHost: fxHost ?? svg, ball, labelHost,
+          hitType: event.type, origin: contact, ratings: getPlayerRatings(state.player),
+        });
       }
-      playResultSfx(event.type);
+      playNonHitOutcomeSfx(event.type, Boolean(spec.swing), kmh);
       showLabel(labelHost, t("event." + event.type), spec.accent);
-      return animateBall(ball, { x: contact.x, y: contact.y, r: 5 }, final, 700);
-    })
-    .then(() => {
-      if (spec.firework) {
-        spawnFireworks(fxHost ?? svg);
-        return waitMs(900);
-      }
-      return waitMs(220);
+      return animateBall(ball, { x: contact.x, y: contact.y, r: 5 }, final, 520).then(() => waitMs(220));
     })
     .then(() => {
       ball.style.opacity = "0";
@@ -1396,13 +1735,13 @@ function showPreparationOverlay(container, mode) {
   });
 }
 
-async function playPitchSequenceManual({ container, svg, fxHost, ball, labelHost, swingRef, bsoBoard, event, mode, sceneApi }) {
+async function playPitchSequenceManual({ container, svg, fxHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, event, mode, aiPitcherThrows, userPitcherThrows, sceneApi }) {
   isInteractiveActive = true;
   try {
     const choice = await showPreparationOverlay(container, mode);
     if (!container.isConnected) return;
     if (choice === "auto") {
-      await playPitchSequenceAuto({ svg, fxHost, ball, labelHost, swingRef, bsoBoard, event, mode });
+      await playPitchSequenceAuto({ container, svg, fxHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, event, mode, aiPitcherThrows, userPitcherThrows });
       return;
     }
     const paRes = await runInteractiveAtBat({
@@ -1578,15 +1917,18 @@ function swingSvgBat(bat) {
   requestAnimationFrame(frame);
 }
 
-function showLabel(host, text, color) {
+function showLabel(host, text, color, tier = null) {
   while (host.firstChild) host.removeChild(host.firstChild);
-  const g = svgEl("g", {});
+  const isHr = tier === "HR";
+  const boxW = isHr ? 250 : 236, boxH = isHr ? 36 : 34;
+  const boxY = tier ? 38 : 92;
+  const g = svgEl("g", { class: isHr ? "pov-hit-banner is-hr" : "pov-hit-banner" });
   g.appendChild(svgEl("rect", {
-    x: 42, y: 92, width: 236, height: 34, rx: 6,
-    fill: "rgba(4,9,18,0.84)", stroke: color, "stroke-width": 1.4,
+    x: (W - boxW) / 2, y: boxY, width: boxW, height: boxH, rx: 6,
+    fill: isHr ? "rgba(24,14,4,0.92)" : "rgba(4,9,18,0.86)", stroke: color, "stroke-width": isHr ? 2.2 : 1.5,
   }));
   const txt = svgEl("text", {
-    x: 160, y: 115, "text-anchor": "middle", "font-size": 16, "font-weight": "800",
+    x: 160, y: boxY + 23, "text-anchor": "middle", "font-size": isHr ? 16.5 : 15, "font-weight": "800",
     fill: color, "letter-spacing": "0.6px",
   });
   txt.textContent = text;

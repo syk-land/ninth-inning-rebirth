@@ -10,17 +10,31 @@ export class ProceduralBaseballAudio {
     this.AudioContextClass = AudioContextClass;
     this.ctx = null;
     this.masterVolume = 0.65;
+    this.bgmVolume = 0.4;
     this.muted = false;
+    this._gestureUnlocked = false;
     this._heartbeatTimer = null;
+    this._bgmTimer = null;
+    this._bgmKey = null;
+    this._bgmStep = 0;
+    this._bgmNextTime = 0;
+    this._bgmGain = null;
+  }
+
+  markUserGestureUnlocked() { this._gestureUnlocked = true; }
+
+  hasUserActivation() {
+    if (this._gestureUnlocked || typeof window === "undefined") return true;
+    const ua = globalThis.navigator?.userActivation;
+    return Boolean(ua && (ua.hasBeenActive || ua.isActive));
   }
 
   ensureContext() {
-    if (this.muted || !this.AudioContextClass) return null;
-    if (!this.ctx) {
-      this.ctx = new this.AudioContextClass();
-    }
+    if (this.muted || !this.AudioContextClass || !this.hasUserActivation()) return null;
+    if (!this.ctx) this.ctx = new this.AudioContextClass();
     if (this.ctx.state === "suspended" && typeof this.ctx.resume === "function") {
-      this.ctx.resume();
+      const p = this.ctx.resume();
+      if (p?.catch) p.catch(() => {});
     }
     return this.ctx;
   }
@@ -28,10 +42,16 @@ export class ProceduralBaseballAudio {
   setMuted(flag) {
     this.muted = Boolean(flag);
     if (this.muted) this.stopClutchHeartbeat();
+    this._syncBgmBus();
   }
 
   setVolume(vol0to1) {
     this.masterVolume = Math.max(0, Math.min(1, Number(vol0to1)));
+  }
+
+  setBgmVolume(vol0to1) {
+    this.bgmVolume = Math.max(0, Math.min(1, Number(vol0to1)));
+    this._syncBgmBus();
   }
 
   _createNoiseBuffer(ctx, durationSec) {
@@ -113,6 +133,16 @@ export class ProceduralBaseballAudio {
     osc.connect(gain).connect(ctx.destination);
     osc.start(t);
     osc.stop(t + 0.085);
+    const snap = ctx.createBufferSource();
+    snap.buffer = this._createNoiseBuffer(ctx, 0.03);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1380, t);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(this.masterVolume * 0.5, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+    snap.connect(bp).connect(sg).connect(ctx.destination);
+    snap.start(t);
     return true;
   }
 
@@ -281,4 +311,270 @@ export class ProceduralBaseballAudio {
     noise.start(t);
     return true;
   }
+
+  // 13~16. 타구음 4단계 차등화 (1B / 2B / 3B / HR) + 헛스윙·파울 보강
+  playBatSingle(exitVeloKmh = 152) {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(1620 + Math.min(180, exitVeloKmh) * 2.8, t);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.05);
+    g.gain.setValueAtTime(this.masterVolume * 0.78, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.068);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.072);
+    const ns = ctx.createBufferSource();
+    ns.buffer = this._createNoiseBuffer(ctx, 0.05);
+    const bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+    bp.type = "bandpass"; bp.frequency.setValueAtTime(2400, t);
+    ng.gain.setValueAtTime(this.masterVolume * 0.62, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    ns.connect(bp).connect(ng).connect(ctx.destination);
+    ns.start(t);
+    return true;
+  }
+
+  playBatDouble(exitVeloKmh = 164) {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const t = ctx.currentTime;
+    this.playBatCrack(exitVeloKmh);
+    [523.25, 659.25].forEach((hz, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "square";
+      o.frequency.setValueAtTime(hz, t + 0.03 + i * 0.055);
+      g.gain.setValueAtTime(this.masterVolume * 0.24, t + 0.03 + i * 0.055);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.17 + i * 0.055);
+      o.connect(g).connect(ctx.destination);
+      o.start(t + 0.03 + i * 0.055); o.stop(t + 0.18 + i * 0.055);
+    });
+    this._roar(ctx, 0.58, 0.34, 1150);
+    return true;
+  }
+
+  playBatTriple(exitVeloKmh = 172) {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const t = ctx.currentTime;
+    this.playBatCrack(exitVeloKmh);
+    const wh = ctx.createBufferSource();
+    wh.buffer = this._createNoiseBuffer(ctx, 0.24);
+    const bp = ctx.createBiquadFilter(), wg = ctx.createGain();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(900, t + 0.02);
+    bp.frequency.exponentialRampToValueAtTime(2800, t + 0.22);
+    wg.gain.setValueAtTime(this.masterVolume * 0.42, t + 0.02);
+    wg.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    wh.connect(bp).connect(wg).connect(ctx.destination);
+    wh.start(t + 0.02);
+    [587.33, 783.99, 987.77].forEach((hz, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(hz, t + 0.035 + i * 0.05);
+      g.gain.setValueAtTime(this.masterVolume * 0.28, t + 0.035 + i * 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.21 + i * 0.05);
+      o.connect(g).connect(ctx.destination);
+      o.start(t + 0.035 + i * 0.05); o.stop(t + 0.22 + i * 0.05);
+    });
+    this._roar(ctx, 0.92, 0.48, 1380);
+    return true;
+  }
+
+  playBatHomerun(exitVeloKmh = 180) {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const t = ctx.currentTime;
+    this.playBatCrack(exitVeloKmh);
+    const sub = ctx.createOscillator(), sg = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(185, t);
+    sub.frequency.exponentialRampToValueAtTime(46, t + 0.22);
+    sg.gain.setValueAtTime(this.masterVolume * 0.92, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    sub.connect(sg).connect(ctx.destination);
+    sub.start(t); sub.stop(t + 0.25);
+    this.playHomeRunFanfare();
+    this._roar(ctx, 1.45, 0.68, 1650);
+    return true;
+  }
+
+  playSwingMiss() {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const t = ctx.currentTime;
+    const ns = ctx.createBufferSource();
+    ns.buffer = this._createNoiseBuffer(ctx, 0.17);
+    const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+    flt.type = "bandpass"; flt.Q.value = 1.8;
+    flt.frequency.setValueAtTime(1550, t);
+    flt.frequency.exponentialRampToValueAtTime(280, t + 0.16);
+    g.gain.setValueAtTime(0.005, t);
+    g.gain.linearRampToValueAtTime(this.masterVolume * 0.58, t + 0.035);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+    ns.connect(flt).connect(g).connect(ctx.destination);
+    ns.start(t);
+    return true;
+  }
+
+  playFoulTick() {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(2750, t);
+    o.frequency.exponentialRampToValueAtTime(920, t + 0.038);
+    g.gain.setValueAtTime(this.masterVolume * 0.62, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + 0.05);
+    const ns = ctx.createBufferSource();
+    ns.buffer = this._createNoiseBuffer(ctx, 0.035);
+    const hp = ctx.createBiquadFilter(), ng = ctx.createGain();
+    hp.type = "highpass"; hp.frequency.setValueAtTime(3200, t);
+    ng.gain.setValueAtTime(this.masterVolume * 0.5, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+    ns.connect(hp).connect(ng).connect(ctx.destination);
+    ns.start(t);
+    return true;
+  }
+
+  _roar(ctx, dur, scale, cutoff) {
+    const t = ctx.currentTime;
+    const ns = ctx.createBufferSource();
+    ns.buffer = this._createNoiseBuffer(ctx, dur);
+    const lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(cutoff, t);
+    g.gain.setValueAtTime(0.008, t);
+    g.gain.linearRampToValueAtTime(this.masterVolume * scale, t + Math.min(0.16, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    ns.connect(lp).connect(g).connect(ctx.destination);
+    ns.start(t);
+  }
+
+  // 17. 16-bit 레트로 야구 칩튠 BGM 3종 시퀀서 (타이틀 menu / 주간 game / 결승전 final)
+  _syncBgmBus() {
+    if (!this._bgmGain || !this.ctx) return;
+    const target = (this.muted || this.bgmVolume <= 0.001) ? 0.0001 : Math.max(0.0001, this.bgmVolume * 0.28);
+    try { this._bgmGain.gain.setValueAtTime(target, this.ctx.currentTime); } catch (_) { this._bgmGain.gain.value = target; }
+  }
+
+  startBgm(key = "menu", vol0to1 = null) {
+    const resolved = (key === "title" || key === "menu" || key === "start" || key === "shop") ? "menu"
+      : (key === "final" || key === "finals" || key === "clutch") ? "final"
+      : (key === "game" || key === "weekly" || key === "homerunderby") ? "game" : null;
+    if (!resolved) { this.stopBgm(); return false; }
+    if (vol0to1 != null) this.bgmVolume = Math.max(0, Math.min(1, Number(vol0to1)));
+    const ctx = this.ensureContext();
+    if (!ctx || this.bgmVolume <= 0.001) return false;
+    if (this._bgmKey === resolved && this._bgmTimer) { this._syncBgmBus(); return true; }
+
+    this.stopBgm();
+    this._bgmKey = resolved;
+    this._bgmStep = 0;
+    this._bgmNextTime = ctx.currentTime + 0.04;
+    if (!this._bgmGain || this._bgmGain._ctx !== ctx) {
+      this._bgmGain = ctx.createGain();
+      this._bgmGain._ctx = ctx;
+      this._bgmGain.connect(ctx.destination);
+    }
+    this._syncBgmBus();
+
+    const tick = () => {
+      if (!this._bgmKey || this.muted || this.bgmVolume <= 0.001) return;
+      if (typeof document !== "undefined" && document.hidden) return;
+      const c = this.ctx;
+      if (!c || c.state !== "running") return;
+      const tr = CHIPTUNE_TRACKS[this._bgmKey];
+      const stepSec = (60 / tr.bpm) / 2;
+      if (this._bgmNextTime < c.currentTime - 0.08) this._bgmNextTime = c.currentTime + 0.03;
+      while (this._bgmNextTime < c.currentTime + 0.22) {
+        this._scheduleBgmStep(c, this._bgmGain, tr, this._bgmStep, this._bgmNextTime, stepSec);
+        this._bgmStep = (this._bgmStep + 1) % tr.lead.length;
+        this._bgmNextTime += stepSec;
+      }
+    };
+    tick();
+    this._bgmTimer = setInterval(tick, 90);
+    return true;
+  }
+
+  stopBgm() {
+    if (this._bgmTimer) { clearInterval(this._bgmTimer); this._bgmTimer = null; }
+    this._bgmKey = null;
+    if (this._bgmGain && this.ctx) {
+      try { this._bgmGain.gain.setValueAtTime(0.0001, this.ctx.currentTime); } catch (_) {}
+    }
+  }
+
+  _scheduleBgmStep(ctx, bus, tr, i, when, stepSec) {
+    const voice = (note, wave, peak, gate, lpHz) => {
+      const hz = NOTE_HZ[note];
+      if (!hz) return;
+      const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = wave; o.frequency.setValueAtTime(hz, when);
+      flt.type = "lowpass"; flt.frequency.setValueAtTime(lpHz, when);
+      const dur = Math.max(0.04, stepSec * gate);
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(peak, when + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(flt).connect(g).connect(bus);
+      o.start(when); o.stop(when + dur + 0.015);
+    };
+    voice(tr.lead[i], tr.leadWave, 0.34, 0.82, tr.leadWave === "sawtooth" ? 2400 : 3100);
+    voice(tr.harm[i], tr.harmWave, 0.17, 0.74, 2400);
+    voice(tr.bass[i], "triangle", 0.38, 0.88, 1200);
+    const d = tr.drums[i % tr.drums.length];
+    if (d === "K") {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(125, when);
+      o.frequency.exponentialRampToValueAtTime(42, when + 0.065);
+      g.gain.setValueAtTime(0.35, when); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.075);
+      o.connect(g).connect(bus); o.start(when); o.stop(when + 0.08);
+    } else if (d === "S" || d === "H") {
+      const ns = ctx.createBufferSource();
+      const dur = d === "S" ? 0.07 : 0.028;
+      ns.buffer = this._createNoiseBuffer(ctx, dur);
+      const flt = ctx.createBiquadFilter(), g = ctx.createGain();
+      flt.type = d === "S" ? "bandpass" : "highpass";
+      flt.frequency.setValueAtTime(d === "S" ? 1900 : 5200, when);
+      g.gain.setValueAtTime(d === "S" ? 0.23 : 0.09, when);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      ns.connect(flt).connect(g).connect(bus); ns.start(when);
+    }
+  }
 }
+
+const NOTE_HZ = {
+  "-": 0, C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54, B2: 123.47,
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94,
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33, B5: 987.77,
+  C6: 1046.50, D6: 1174.66, E6: 1318.51,
+};
+
+const CHIPTUNE_TRACKS = {
+  menu: {
+    bpm: 116, leadWave: "square", harmWave: "triangle",
+    lead: "G4 C5 E5 G5 G5 F5 E5 D5 C5 E5 A5 G5 E5 C5 D5 - F4 A4 C5 F5 E5 D5 C5 A4 G4 B4 D5 G5 F5 D5 B4 -".split(" "),
+    harm: "E4 G4 C5 E5 E5 D5 C5 B4 A4 C5 E5 E5 C5 A4 B4 - C4 F4 A4 C5 C5 A4 G4 F4 D4 G4 B4 D5 D5 B4 G4 -".split(" "),
+    bass: "C3 - G2 C3 C3 - G2 B2 A2 - E2 A2 A2 - E2 G2 F2 - C3 F2 F2 - C3 E2 G2 - D3 G2 G2 A2 B2 G2".split(" "),
+    drums: "KHSHKKSHKHSHKHSSKHSHKKSHKHSHKSKS",
+  },
+  game: {
+    bpm: 132, leadWave: "square", harmWave: "triangle",
+    lead: "F5 - A5 F5 C6 A5 G5 F5 E5 G5 C6 G5 Bb5 A5 G5 - D5 F5 A5 D6 C6 A5 F5 D5 G5 A5 Bb5 G5 C6 - G5 E5".split(" "),
+    harm: "A4 - C5 A4 F5 C5 Bb4 A4 G4 C5 E5 C5 E5 F5 E5 - F4 A4 D5 F5 F5 C5 A4 F4 Bb4 C5 D5 Bb4 E5 - C5 Bb4".split(" "),
+    bass: "F2 C3 F2 C3 F2 C3 A2 C3 C3 G2 C3 G2 C3 G2 Bb2 C3 D3 A2 D3 A2 F2 C3 F2 A2 G2 D3 Bb2 G2 C3 C3 G2 C2".split(" "),
+    drums: "KHSHKHSHKHSHKKSHKHSHKHSHKKSHKSKS",
+  },
+  final: {
+    bpm: 152, leadWave: "sawtooth", harmWave: "square",
+    lead: "D5 D5 F5 G5 A5 - Bb5 A5 G5 F5 E5 F5 G5 E5 C5 A4 Bb4 D5 F5 Bb5 A5 G5 F5 E5 A4 C5 E5 A5 A5 G5 F5 E5".split(" "),
+    harm: "A4 A4 D5 E5 F5 - G5 F5 E5 D5 C5 D5 E5 C5 G4 E4 F4 Bb4 D5 F5 F5 E5 D5 C5 E4 A4 C5 E5 E5 E5 D5 C5".split(" "),
+    bass: "D2 D3 D2 D3 D2 D3 F2 G2 C2 C3 C2 C3 C2 C3 E2 C2 Bb2 F2 Bb2 F2 G2 D3 G2 Bb2 A2 E2 A2 E2 A2 B2 C3 A2".split(" "),
+    drums: "KHSHKKSHKHSHKSKSKHSHKKSHKSKSKSSS",
+  },
+};

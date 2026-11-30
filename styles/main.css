@@ -2548,3 +2548,58 @@ dialog.nir-modal::backdrop {
     font-size: 10px;
   }
 }
+
+/* ── 1B / 2B / 3B / HR 타구 임팩트·화면 쉐이크·배너 연출 ── */
+@keyframes pov-hr-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  14% { transform: translate3d(-5px, -3px, 0) rotate(-0.6deg); }
+  28% { transform: translate3d(5px, 3px, 0) rotate(0.6deg); }
+  44% { transform: translate3d(-4px, 2px, 0) rotate(-0.4deg); }
+  62% { transform: translate3d(3px, -2px, 0) rotate(0.3deg); }
+  80% { transform: translate3d(-2px, 1px, 0); }
+}
+
+@keyframes pov-xbh-jolt {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-2.5px, 1.5px, 0); }
+  55% { transform: translate3d(2.5px, -1.5px, 0); }
+}
+
+@keyframes pov-hr-flash-anim {
+  0% { opacity: 0.78; }
+  35% { opacity: 0.36; }
+  100% { opacity: 0; }
+}
+
+@keyframes pov-banner-pop {
+  0% { transform: scale(0.84); }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.pov-stage.pov-shake-hr {
+  animation: pov-hr-shake 440ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.pov-stage.pov-shake-xbh {
+  animation: pov-xbh-jolt 240ms ease-out;
+}
+
+.pov-hr-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 54%, rgba(255, 250, 210, 0.92) 0%, rgba(255, 196, 70, 0.45) 48%, rgba(255, 180, 40, 0) 82%);
+  animation: pov-hr-flash-anim 400ms ease-out forwards;
+}
+
+.pov-hit-banner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pov-banner-pop 210ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.pov-hit-banner.is-hr rect {
+  filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.65));
+}

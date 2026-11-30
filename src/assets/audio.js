@@ -27,7 +27,14 @@ export function getProceduralAudio() {
   return procAudio;
 }
 
+function hasActiveUserGesture() {
+  if (unlocked || typeof window === "undefined") return true;
+  const ua = globalThis.navigator?.userActivation;
+  return Boolean(ua && (ua.hasBeenActive || ua.isActive));
+}
+
 function audioCtx() {
+  if (!hasActiveUserGesture()) return null;
   if (!ctx) {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (AC) ctx = new AC();
@@ -55,13 +62,31 @@ function ensureBgmElement(key) {
   return el;
 }
 
+const CHIPTUNE_BGM_KEYS = new Set(["menu", "title", "start", "shop", "game", "weekly", "homerunderby", "final", "finals", "clutch"]);
+
 function startPendingBgmIfReady() {
-  if (!currentBgm || !unlocked || isMuted() || document.hidden || adPaused) return;
-  if (!currentBgm.el) {
-    currentBgm.el = ensureBgmElement(currentBgm.key);
+  if (!currentBgm || isMuted() || adPaused || !hasActiveUserGesture()) return;
+  if (typeof document !== "undefined" && document.hidden) return;
+  const vol = bgmVol(), pa = getProceduralAudio();
+  pa.setMuted(false);
+  pa.setBgmVolume(vol);
+  if (vol <= 0.001) { pa.stopBgm(); return; }
+  const c = audioCtx();
+  if (c) {
+    if (unlocked) pa.markUserGestureUnlocked();
+    pa.ctx = c;
+    if (c.state === "suspended") {
+      c.resume().then(() => {
+        if (currentBgm && !isMuted() && !adPaused && !(typeof document !== "undefined" && document.hidden)) {
+          pa.startBgm(currentBgm.key, bgmVol());
+        }
+      }).catch(() => {});
+    }
+    if (pa.startBgm(currentBgm.key, vol)) return;
   }
+  if (!currentBgm.el) currentBgm.el = ensureBgmElement(currentBgm.key);
   if (!currentBgm.el) return;
-  currentBgm.el.volume = bgmVol();
+  currentBgm.el.volume = vol;
   currentBgm.el.play().catch(() => {});
 }
 
@@ -72,8 +97,10 @@ export function initAudioUnlock() {
 
   const handler = () => {
     unlocked = true;
+    const pa = getProceduralAudio();
+    pa.markUserGestureUnlocked();
     const c = audioCtx();
-    if (c && c.state === "suspended") c.resume().catch(() => {});
+    if (c) { pa.ctx = c; if (c.state === "suspended") c.resume().catch(() => {}); }
     startPendingBgmIfReady();
     window.removeEventListener("pointerdown", handler);
     window.removeEventListener("keydown", handler);
@@ -83,6 +110,7 @@ export function initAudioUnlock() {
 
   // 모바일/탭 백그라운드 대응: 화면이 가려지면 BGM·AudioContext 정지, 복귀 시 이어서 재생.
   const onHidden = () => {
+    if (procAudio) procAudio.stopBgm();
     if (currentBgm?.el) { try { currentBgm.el.pause(); } catch (_) {} }
     if (ctx && ctx.state === "running") { ctx.suspend().catch(() => {}); }
   };
@@ -139,7 +167,29 @@ export function sfx(name, opts = {}) {
   const c = audioCtx();
   if (c) pa.ctx = c;
 
+  if (unlocked) pa.markUserGestureUnlocked();
   switch (name) {
+    case "bat_single":
+      pa.playBatSingle(opts.exitVeloKmh ?? 152);
+      return;
+    case "bat_double":
+      pa.playBatDouble(opts.exitVeloKmh ?? 164);
+      return;
+    case "bat_triple":
+      pa.playBatTriple(opts.exitVeloKmh ?? 172);
+      return;
+    case "bat_homerun":
+      pa.playBatHomerun(opts.exitVeloKmh ?? 180);
+      return;
+    case "swing_miss":
+      pa.playSwingMiss();
+      return;
+    case "mitt_pop":
+      pa.playMittPop(opts.velocityKmh ?? 152);
+      return;
+    case "foul_tick":
+      pa.playFoulTick();
+      return;
     case "absBeep":
       pa.playAbsStrikeBeep(Boolean(opts.isBorderlineClip));
       return;
@@ -285,20 +335,23 @@ export function sfx(name, opts = {}) {
 }
 
 // ── BGM (지연 로드 파일) ──────────────────────────────────────────
+export function getCurrentBgmKey() {
+  return currentBgm?.key ?? null;
+}
+
 export function playBgm(key) {
-  const def = BGM[key];
-  if (!def) { stopBgm(); return; }
+  if (!key || (!CHIPTUNE_BGM_KEYS.has(key) && !BGM[key])) { stopBgm(); return; }
   if (currentBgm?.key === key) {
     startPendingBgmIfReady();
     return;
   }
   stopBgm();
-  // unlocked && !isMuted() 전에는 Audio 요소를 생성/다운로드하지 않고 key만 기억.
   currentBgm = { key, el: null };
   startPendingBgmIfReady();
 }
 
 export function stopBgm() {
+  if (procAudio) procAudio.stopBgm();
   if (!currentBgm) return;
   if (currentBgm.el) {
     try { currentBgm.el.pause(); currentBgm.el.currentTime = 0; } catch (_) {}
@@ -308,11 +361,15 @@ export function stopBgm() {
 
 // 설정(음소거/볼륨) 변경 시 호출 — 현재 BGM 에 즉시 반영.
 export function applyAudioSettings() {
+  if (procAudio) {
+    procAudio.setMuted(isMuted());
+    procAudio.setVolume(sfxVol());
+    procAudio.setBgmVolume(bgmVol());
+  }
   if (!currentBgm) return;
-  if (isMuted()) {
-    if (currentBgm.el) {
-      try { currentBgm.el.pause(); } catch (_) {}
-    }
+  if (isMuted() || bgmVol() <= 0.001) {
+    if (procAudio) procAudio.stopBgm();
+    if (currentBgm.el) { try { currentBgm.el.pause(); } catch (_) {} }
     return;
   }
   startPendingBgmIfReady();
