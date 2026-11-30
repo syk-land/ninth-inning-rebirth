@@ -668,6 +668,15 @@ button.danger {
   color: #b91c1c !important;
   border-color: #991b1b !important;
 }
+button:disabled,
+button.primary:disabled {
+  background: #e2d5b5 !important;
+  color: #6e5a44 !important;
+  border-color: #9c8669 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
 
 /* Start screen card readability */
 .start-actions .panel {
@@ -1180,6 +1189,10 @@ canvas, img, svg {
   box-shadow: 0 2px 0 #4a3321;
 }
 .kairo-dock-tab img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
   flex-shrink: 0;
 }
 .kairo-dock-tab[aria-selected="true"] {
@@ -1212,10 +1225,20 @@ canvas, img, svg {
   border-color: #d97706 !important;
   box-shadow: 0 2px 0 #4a3321, inset 0 0 0 1px #ffffff;
 }
+.kairo-preset-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  background: rgba(74, 51, 33, 0.08);
+  border-radius: 4px;
+  padding: 1px;
+}
 .kairo-preset-head {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-size: 11px;
   font-weight: 800;
   color: #2f1f14;
@@ -1332,10 +1355,31 @@ canvas, img, svg {
   gap: 6px;
   min-inline-size: 0;
 }
+.start-cloud-drawer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.start-cloud-pill {
+  background: rgba(15, 24, 34, 0.78) !important;
+  color: #fff9ea !important;
+  border: 1.5px solid rgba(255, 226, 89, 0.55) !important;
+  border-radius: 999px !important;
+  padding: 5px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
 .start-cloud-strip {
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+}
+.start-cloud-strip[hidden] {
+  display: none !important;
 }
 .start-cloud-strip .panel {
   margin: 0;

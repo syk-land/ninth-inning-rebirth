@@ -99,6 +99,8 @@
         id: "create_club",
         view: "menu",
         target: "[data-tutorial-target='dream-club-grid'], #create-start-btn",
+        preferPlacement: "bottom",
+        avoidSelector: ".nir-player-card, .create-preview-col",
         allowPageInteraction: true,
         delegateOnAuto: true,
         delegateSelector: "#create-start-btn",
@@ -216,7 +218,7 @@
     }
   }
 
-  function positionCard(cardEl, rect, arrowEl) {
+  function positionCard(cardEl, rect, arrowEl, step = null) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const cw = cardEl.offsetWidth || Math.min(360, vw - 24);
@@ -230,10 +232,18 @@
       return;
     }
 
-    const candidates = [];
-    // Prefer placing beside target in wide/landscape screens
+    const avoidEl = step?.avoidSelector ? findVisibleTarget(step.avoidSelector) : null;
+    const avoidRect = avoidEl ? avoidEl.getBoundingClientRect() : null;
+    const overlapsAvoid = (cand) => {
+      if (!avoidRect) return false;
+      const rRight = cand.left + cw;
+      const rBottom = cand.top + ch;
+      return !(rRight <= avoidRect.left + 4 || cand.left >= avoidRect.right - 4 || rBottom <= avoidRect.top + 4 || cand.top >= avoidRect.bottom - 4);
+    };
+
+    const sideCandidates = [];
     if (rect.right + 14 + cw <= vw - pad) {
-      candidates.push({
+      sideCandidates.push({
         left: rect.right + 14,
         top: Math.max(pad, Math.min(vh - ch - pad, rect.top + (rect.height - ch) / 2)),
         arrow: "◀",
@@ -242,7 +252,7 @@
       });
     }
     if (rect.left - 14 - cw >= pad) {
-      candidates.push({
+      sideCandidates.push({
         left: rect.left - 14 - cw,
         top: Math.max(pad, Math.min(vh - ch - pad, rect.top + (rect.height - ch) / 2)),
         arrow: "▶",
@@ -250,17 +260,22 @@
         ay: Math.max(pad, Math.min(vh - 24, rect.top + rect.height / 2 - 10)),
       });
     }
+
+    const vertCandidates = [];
     if (rect.bottom + 14 + ch <= vh - pad) {
-      candidates.push({
-        left: Math.max(pad, Math.min(vw - cw - pad, rect.left + (rect.width - cw) / 2)),
+      const alignedLeft = step?.preferPlacement === "bottom"
+        ? Math.max(pad, Math.min(vw - cw - pad, rect.left))
+        : Math.max(pad, Math.min(vw - cw - pad, rect.left + (rect.width - cw) / 2));
+      vertCandidates.push({
+        left: alignedLeft,
         top: rect.bottom + 14,
         arrow: "▲",
-        ax: Math.max(pad, Math.min(vw - 24, rect.left + rect.width / 2 - 8)),
+        ax: Math.max(pad, Math.min(vw - 24, alignedLeft + Math.min(cw / 2, rect.width / 2) - 8)),
         ay: rect.bottom + 2,
       });
     }
     if (rect.top - 14 - ch >= pad) {
-      candidates.push({
+      vertCandidates.push({
         left: Math.max(pad, Math.min(vw - cw - pad, rect.left + (rect.width - cw) / 2)),
         top: rect.top - 14 - ch,
         arrow: "▼",
@@ -269,12 +284,19 @@
       });
     }
 
-    const chosen = candidates[0] || {
-      left: Math.max(pad, Math.round((vw - cw) / 2)),
-      top: rect.top > vh / 2 ? pad : Math.max(pad, vh - ch - pad),
-      arrow: rect.top > vh / 2 ? "▼" : "▲",
+    const ordered = step?.preferPlacement === "bottom"
+      ? [...vertCandidates, ...sideCandidates]
+      : [...sideCandidates, ...vertCandidates];
+    const safeOrdered = ordered.filter((c) => !overlapsAvoid(c));
+    const fallbackLeft = avoidRect && avoidRect.left > vw * 0.45
+      ? pad
+      : Math.max(pad, Math.round((vw - cw) / 2));
+    const chosen = safeOrdered[0] || ordered[0] || {
+      left: fallbackLeft,
+      top: Math.max(pad, vh - ch - pad),
+      arrow: "▲",
       ax: Math.max(pad, Math.min(vw - 24, rect.left + rect.width / 2 - 8)),
-      ay: rect.top > vh / 2 ? Math.max(pad, rect.top - 22) : Math.min(vh - 24, rect.bottom + 2),
+      ay: Math.min(vh - 24, rect.bottom + 2),
     };
 
     cardEl.style.left = `${Math.round(chosen.left)}px`;
@@ -393,7 +415,7 @@
       </div>
     `;
     rootEl.appendChild(card);
-    positionCard(card, rect, arrowEl);
+    positionCard(card, rect, arrowEl, step);
 
     const nextBtn = card.querySelector("[data-act='next']");
     card.querySelector("[data-act='skip']").addEventListener("click", () => closeTutorial(true));

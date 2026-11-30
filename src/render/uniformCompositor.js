@@ -186,14 +186,9 @@ export function compositePlayerSpriteCanvas({
     ctx.fillStyle = tierColor;
     ctx.fillRect(16, 16, 224, 224);
   }
-  ctx.globalAlpha = 0.22;
   if (hasEmblemImg) {
+    ctx.globalAlpha = 0.22;
     ctx.drawImage(emblemImg, 132, 16, 108, 108);
-  } else {
-    ctx.fillStyle = pal.primary;
-    ctx.fillRect(132, 16, 108, 108);
-    ctx.fillStyle = pal.accent;
-    ctx.fillRect(156, 40, 60, 60);
   }
   ctx.restore();
   layersDrawn.push("aura_and_watermark");
@@ -300,8 +295,12 @@ export function compositePlayerSpriteCanvas({
     : (pal.primary && colorLuminance(pal.primary) < 145 ? pal.primary : "#0F172A");
   const numStroke = isDarkJersey ? "#09090B" : "#F8FAFC";
   const effectiveNumScale = hasBaseImg ? (isDevThreeDigit ? 0.65 : 0.78) : numberScale;
-  const numCenterX = hasBaseImg ? 130 : (pose === "closeup_chest" ? 132 : 128);
-  const numTopY = hasBaseImg ? 134 : (pose === "closeup_chest" ? 148 : 134);
+  const numCenterX = hasBaseImg
+    ? (archetype === "fireballer" ? 128 : 130)
+    : (pose === "closeup_chest" ? 132 : 128);
+  const numTopY = hasBaseImg
+    ? (archetype === "fireballer" ? 116 : 134)
+    : (pose === "closeup_chest" ? 148 : 134);
   drawPixelNumber(ctx, num, numCenterX, numTopY, effectiveNumScale, numFill, numStroke);
   layersDrawn.push("pixel_jersey_number");
 

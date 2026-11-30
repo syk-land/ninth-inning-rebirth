@@ -32,6 +32,7 @@ import {
   purchaseCareerShopItem,
   isMlbCurrencyStage,
 } from "../systems/economy.js";
+import { getIconAsset } from "../assets/manifest.js";
 
 let shopMode = "rebirth"; // "rebirth" | "career"
 let activeTab = "talent";
@@ -106,10 +107,14 @@ function renderHeader() {
 
   if (shopMode === "career" && activeCareer) {
     const isMlb = isMlbCurrencyStage(state.player.stage);
-    const unit = isMlb ? (getLocale() === "ko" ? "만$" : "0K USD") : (getLocale() === "ko" ? "만원" : "0K KRW");
+    const isKo = getLocale() === "ko";
+    const rawMoney = Math.round(state.player.money ?? 0);
+    const moneyText = isKo
+      ? `${rawMoney.toLocaleString()}${isMlb ? "만$" : "만원"}`
+      : (isMlb ? `$${(rawMoney * 10).toLocaleString()}K` : `${(rawMoney * 10).toLocaleString()}K KRW`);
     const cashBar = document.createElement("div");
     cashBar.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px; display:flex; justify-content:space-between; font-size:12px;";
-    cashBar.innerHTML = `<span>${getLocale() === "ko" ? "보유 자산" : "Cash"}: <strong>${Math.round(state.player.money ?? 0).toLocaleString()} ${unit}</strong></span><span>${getLocale() === "ko" ? "구단 신뢰도" : "Club Trust"}: <strong>${state.player.clubTrust ?? 50}</strong></span>`;
+    cashBar.innerHTML = `<span>${isKo ? "보유 자산" : "Cash"}: <strong>${moneyText}</strong></span><span>${isKo ? "구단 신뢰도" : "Club Trust"}: <strong>${state.player.clubTrust ?? 50}</strong></span>`;
     panel.appendChild(cashBar);
     return panel;
   }
@@ -143,16 +148,25 @@ function renderTabBar() {
   if (shopMode === "career") {
     row.style.cssText = "display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;";
     const cats = [
-      { key: "gear", ko: "장비(12)", en: "Gear (12)" },
-      { key: "staff", ko: "스태프(8)", en: "Staff (8)" },
-      { key: "lifestyle", ko: "주거/차량(10)", en: "Lifestyle (10)" },
-      { key: "philanthropy", ko: "기부/회식(10)", en: "Charity (10)" },
+      { key: "gear", ko: "장비(12)", en: "Gear (12)", icon: "shop_custom_gear" },
+      { key: "staff", ko: "스태프(8)", en: "Staff (8)", icon: "shop_coach_whistle" },
+      { key: "lifestyle", ko: "주거/차량(10)", en: "Lifestyle (10)", icon: "trait_badge_gold" },
+      { key: "philanthropy", ko: "기부/회식(10)", en: "Charity (10)", icon: "honor_retired_plaque" },
     ];
     for (const c of cats) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = getLocale() === "ko" ? c.ko : c.en;
-      btn.style.cssText = "padding:8px 4px; font-size:11px; min-width:0;";
+      btn.style.cssText = "padding:7px 4px; font-size:11px; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:4px;";
+      const cIco = document.createElement("img");
+      cIco.className = "pixel-canvas";
+      cIco.width = 16;
+      cIco.height = 16;
+      cIco.alt = "";
+      cIco.src = getIconAsset(c.icon);
+      btn.appendChild(cIco);
+      const cSpan = document.createElement("span");
+      cSpan.textContent = getLocale() === "ko" ? c.ko : c.en;
+      btn.appendChild(cSpan);
       if (careerCategory === c.key) btn.classList.add("primary");
       btn.addEventListener("click", () => {
         careerCategory = c.key;
@@ -213,11 +227,15 @@ function renderCareerShopTab() {
     const owned = item.durationType !== "consumable_event" && (p.ownedShopItems ?? []).includes(item.id);
     const { price, currency } = getItemPriceForStage(item, p.stage);
     const canBuy = !owned && (p.money ?? 0) >= price;
-    const costLabel = `${price.toLocaleString()} ${currency === "USD_MAN" ? (loc === "ko" ? "만$" : "0K$") : (loc === "ko" ? "만원" : "0KW")}`;
+    const costLabel = currency === "USD_MAN"
+      ? (loc === "ko" ? `${price.toLocaleString()}만$` : `$${(price * 10).toLocaleString()}K`)
+      : (loc === "ko" ? `${price.toLocaleString()}만원` : `${(price * 10).toLocaleString()}K KRW`);
     grid.appendChild(makeShopCard({
       title: localizedField(item, "name", loc),
       desc: loc === "ko" ? (item.descKo || "") : `${item.subType?.toUpperCase() || item.category} (${costLabel})`,
       cost: costLabel,
+      rawCostLabel: true,
+      iconKey: pickCareerShopIconKey(item),
       state: owned ? "owned" : (canBuy ? "buyable" : "insufficient"),
       onClick: () => {
         const res = purchaseCareerShopItem(p, item.id);
@@ -501,62 +519,96 @@ function fmtRelicVal(key, v) {
 
 // ── 카드 컴포넌트 ────────────────────────────────────────────────
 // state: "buyable" | "owned" | "equipped" | "equippable" | "insufficient" | "locked" | "lockedAchievement" | "full"
-function makeShopCard({ title, desc, cost, state: cardState, onClick }) {
+function pickCareerShopIconKey(item) {
+  const id = String(item?.id || "");
+  if (item?.category === "gear") {
+    if (id.includes("bat")) return "drill_batting";
+    if (id.includes("glove")) return "drill_fielding";
+    if (id.includes("spike")) return "drill_running";
+    return "shop_custom_gear";
+  }
+  if (item?.category === "staff") return "shop_coach_whistle";
+  if (item?.category === "lifestyle") return "trait_badge_gold";
+  if (item?.category === "philanthropy") return "honor_retired_plaque";
+  return "shop_custom_gear";
+}
+
+function defaultRebirthTabIconKey() {
+  if (activeTab === "talent") return "trait_badge_gold";
+  if (activeTab === "cap") return "drill_weight";
+  if (activeTab === "start") return "drill_batting";
+  if (activeTab === "trait") return "trait_badge_purple";
+  return "honor_retired_plaque";
+}
+
+function makeShopCard({ title, desc, cost, rawCostLabel = false, iconKey = null, state: cardState, onClick }) {
   const card = document.createElement("button");
   card.type = "button";
+  card.className = "shop-item-card";
 
   const isDisabled = cardState === "locked" || cardState === "lockedAchievement" || cardState === "insufficient" || cardState === "full" || cardState === "owned";
   const highlighted = cardState === "owned" || cardState === "equipped" || cardState === "equippable";
-  const accent = highlighted ? "var(--accent)" : "var(--border)";
-  const opacity = isDisabled && !highlighted ? "0.55" : "1";
+  const borderCol = highlighted ? "#d97706" : "#4a3321";
+  const bgCol = highlighted ? "#fffbeb" : (isDisabled ? "#efe4c8" : "#fff9ea");
 
   card.style.cssText = `
     display:block; width:100%; padding:10px; margin-bottom:6px;
-    background:var(--panel-2); border:1.5px solid ${accent}; border-radius:6px;
-    text-align:left; color:inherit; font-family:inherit;
-    cursor:${isDisabled ? "not-allowed" : "pointer"}; opacity:${opacity};
+    background:${bgCol} !important; border:2px solid ${borderCol} !important; border-radius:8px;
+    text-align:left; color:#2f1f14 !important; font-family:inherit;
+    cursor:${isDisabled ? "not-allowed" : "pointer"}; opacity:1 !important;
   `;
   card.disabled = isDisabled;
 
   const row = document.createElement("div");
   row.style.cssText = "display:flex; justify-content:space-between; align-items:flex-start; gap:8px;";
 
+  const ico = document.createElement("img");
+  ico.className = "pixel-canvas shop-card-icon";
+  ico.width = 24;
+  ico.height = 24;
+  ico.alt = "";
+  ico.src = getIconAsset(iconKey || defaultRebirthTabIconKey());
+  ico.style.cssText = "width:24px; height:24px; object-fit:contain; flex-shrink:0; margin-top:1px;";
+  row.appendChild(ico);
+
   const left = document.createElement("div");
   left.style.cssText = "flex:1; min-width:0;";
   const titleEl = document.createElement("div");
-  titleEl.style.cssText = "font-weight:700; font-size:13px; margin-bottom:2px; color:var(--accent);";
+  titleEl.className = "shop-card-title";
+  titleEl.style.cssText = "font-weight:800; font-size:13px; margin-bottom:2px; color:#1e3a5f;";
   titleEl.textContent = title;
   left.appendChild(titleEl);
   if (desc) {
     const descEl = document.createElement("div");
-    descEl.style.cssText = "font-size:10.5px; color:var(--muted); line-height:1.4;";
+    descEl.style.cssText = "font-size:11px; color:#523c27; line-height:1.4; font-weight:600;";
     descEl.textContent = desc;
     left.appendChild(descEl);
   }
   row.appendChild(left);
 
   const right = document.createElement("div");
-  right.style.cssText = "text-align:right; min-width:60px; font-size:11px; font-weight:700;";
+  right.style.cssText = "text-align:right; min-width:68px; font-size:11.5px; font-weight:800; flex-shrink:0;";
+  const formattedCost = rawCostLabel ? String(cost) : t("shop.cost", { cost });
   const statusLabel = {
-    buyable: t("shop.cost", { cost }),
+    buyable: formattedCost,
     owned:   t("shop.owned"),
     equipped: t("shop.equipped"),
     equippable: t("shop.equippable"),
-    insufficient: t("shop.cost", { cost }),
+    insufficient: formattedCost,
     locked:  t("shop.lockedTier"),
     lockedAchievement: t("shop.lockedAchievement"),
     full:    t("shop.full"),
   }[cardState] ?? "";
   const statusColor = {
-    buyable: "var(--accent)",
-    owned: "var(--accent-2)",
-    equipped: "var(--accent-2)",
-    equippable: "var(--accent)",
-    insufficient: "var(--danger, #c66)",
-    locked: "var(--muted)",
-    lockedAchievement: "var(--muted)",
-    full: "var(--muted)",
-  }[cardState] ?? "var(--muted)";
+    buyable: "#14532d",
+    owned: "#b45309",
+    equipped: "#b45309",
+    equippable: "#1e3a5f",
+    insufficient: "#b91c1c",
+    locked: "#6e5a44",
+    lockedAchievement: "#6e5a44",
+    full: "#6e5a44",
+  }[cardState] ?? "#6e5a44";
   right.style.color = statusColor;
   right.textContent = statusLabel;
   row.appendChild(right);

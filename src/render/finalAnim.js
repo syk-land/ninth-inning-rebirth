@@ -589,6 +589,24 @@ export function createPOVScene(mode = "bat", options = {}) {
   ball.style.opacity = "0";
   svg.appendChild(ball);
 
+  let moundPitcherImg = null;
+  if (mode === "bat") {
+    moundPitcherImg = document.createElement("img");
+    moundPitcherImg.alt = "";
+    moundPitcherImg.decoding = "async";
+    moundPitcherImg.className = "pixel-canvas pov-mound-pitcher";
+    moundPitcherImg.style.cssText = "position:absolute; left:50%; top:13%; height:35%; width:auto; transform:translateX(-50%); z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));";
+    moundPitcherImg.addEventListener("load", () => {
+      moundPitcherImg.style.display = "block";
+      opponentGroup.style.display = "none";
+    });
+    moundPitcherImg.addEventListener("error", () => {
+      moundPitcherImg.remove();
+      opponentGroup.style.display = "";
+    });
+    moundPitcherImg.src = "assets/img/sprites/fireballer_action.webp?v=4";
+  }
+
   const bgImg = createImage(mode === "bat" ? "povBgBat" : "povBgPitch", {
     style: "position:absolute; inset:0; z-index:0;",
     imgStyle: "width:100%; height:100%; object-fit:cover;",
@@ -615,6 +633,7 @@ export function createPOVScene(mode = "bat", options = {}) {
   inlineDock.hidden = true;
 
   container.appendChild(bgImg);
+  if (moundPitcherImg) container.appendChild(moundPitcherImg);
   container.appendChild(svg);
   container.appendChild(fgImg);
   container.appendChild(overlaySvg);

@@ -171,11 +171,40 @@ function buildStartMenu(root, route) {
 
   const portal = isPortalEmbed();
   if (!portal && isSignedIn()) {
+    const cloudWrap = document.createElement("div");
+    cloudWrap.className = "start-cloud-drawer";
+
+    const isAnon = isAnonymousUser();
+    const userLabel = isAnon
+      ? (getLocale() === "ko" ? "클라우드 동기화 / Google 연동" : "Cloud Sync & Google Link")
+      : (state.cloudUser?.displayName || state.cloudUser?.email || t("auth.signedInTitle"));
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "start-cloud-pill";
+    toggleBtn.setAttribute("aria-expanded", "false");
+
     const cloudStrip = document.createElement("div");
     cloudStrip.className = "start-cloud-strip";
+    cloudStrip.hidden = true;
     cloudStrip.appendChild(renderAuthPanel(route));
     cloudStrip.appendChild(renderCloudPanel(route));
-    heroCol.appendChild(cloudStrip);
+
+    const syncLabel = () => {
+      const open = !cloudStrip.hidden;
+      toggleBtn.setAttribute("aria-expanded", String(open));
+      toggleBtn.textContent = `☁️ ${userLabel} ${open ? "▴" : "▾"}`;
+    };
+    syncLabel();
+    toggleBtn.addEventListener("click", () => {
+      sfx("click");
+      cloudStrip.hidden = !cloudStrip.hidden;
+      syncLabel();
+    });
+
+    cloudWrap.appendChild(toggleBtn);
+    cloudWrap.appendChild(cloudStrip);
+    heroCol.appendChild(cloudWrap);
   }
   screen.appendChild(heroCol);
 
@@ -275,7 +304,14 @@ function renderStartButtons(route) {
   subGrid.appendChild(derbyBtn);
 
   const wkCfg = getWeeklyChallengeConfig();
-  const challengeBtn = button(`${t("v2.weeklyChallenge")}: ${getLocale() === "ko" ? wkCfg.titleKo : wkCfg.titleEn}`, "", () => {
+  const challengeClub = getClubById(wkCfg.clubId);
+  const shortClubName = getLocale() === "ko"
+    ? (challengeClub?.shortNameKo || challengeClub?.nameKo || "KBO")
+    : (challengeClub?.shortNameEn || challengeClub?.nameEn || "KBO");
+  const challengeLabel = getLocale() === "ko"
+    ? `${t("v2.weeklyChallenge")} · ${shortClubName} #${wkCfg.jersey}`
+    : `${t("v2.weeklyChallenge")} · ${shortClubName} #${wkCfg.jersey}`;
+  const challengeBtn = button(challengeLabel, "", () => {
     sfx("good");
     const rng = createSeededRng(wkCfg.seed);
     const name = randomName(getLocale(), rng);
@@ -304,7 +340,8 @@ function renderStartButtons(route) {
     route("weekly");
   });
   challengeBtn.id = "weekly-challenge-btn";
-  challengeBtn.style.cssText = "width:100%; padding:9px 6px; font-size:11.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+  challengeBtn.title = getLocale() === "ko" ? wkCfg.titleKo : wkCfg.titleEn;
+  challengeBtn.style.cssText = "width:100%; padding:9px 6px; font-size:11.5px; font-weight:700; line-height:1.25; white-space:normal; word-break:keep-all;";
   subGrid.appendChild(challengeBtn);
   startPanel.appendChild(subGrid);
 

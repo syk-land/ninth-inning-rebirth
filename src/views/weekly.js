@@ -1651,14 +1651,14 @@ function renderWeeklyCarousel(route, player, league, season) {
     {
       key: "stats",
       tabLabel: t("v2.dockStats"),
-      icon: "drill_eye_drill",
+      icon: "trait_badge_blue",
       title: t("weekly.statsTitle"),
       render: () => renderAttributesBody(player),
     },
     {
       key: "record",
       tabLabel: t("v2.dockRecord"),
-      icon: "honor_mvp_trophy",
+      icon: "honor_retired_plaque",
       title: t("weekly.seasonStatsTitle"),
       render: () => renderSeasonBody(player),
     },
@@ -1672,7 +1672,7 @@ function renderWeeklyCarousel(route, player, league, season) {
     {
       key: "rank",
       tabLabel: t("v2.dockRank"),
-      icon: "honor_ks_trophy",
+      icon: "trait_badge_gold",
       title: t("weekly.standingsTitle"),
       render: () => renderStandingsBody(league),
     },
@@ -1706,8 +1706,8 @@ function renderWeeklyCarousel(route, player, league, season) {
 
     const ico = document.createElement("img");
     ico.className = "pixel-canvas";
-    ico.width = 18;
-    ico.height = 18;
+    ico.width = 22;
+    ico.height = 22;
     ico.alt = "";
     ico.src = getIconAsset(s.icon);
     btn.appendChild(ico);
@@ -2520,9 +2520,9 @@ const PRESET_ICON_MAP = {
   contact: "drill_batting",
   speedster: "drill_running",
   defender: "drill_fielding",
-  batter_balance: "drill_eye_drill",
+  batter_balance: "shop_custom_gear",
   fireballer: "drill_pitching",
-  finesse: "drill_breaking_drill",
+  finesse: "shop_coach_whistle",
   pitcher_balance: "drill_pitching",
   two_way: "drill_batting",
   recovery: "drill_mental",
@@ -2542,9 +2542,9 @@ function renderAutoPanel(route) {
     const head = document.createElement("div");
     head.className = "kairo-preset-head";
     const ico = document.createElement("img");
-    ico.className = "pixel-canvas";
-    ico.width = 18;
-    ico.height = 18;
+    ico.className = "pixel-canvas kairo-preset-icon";
+    ico.width = 24;
+    ico.height = 24;
     ico.alt = "";
     ico.src = getIconAsset(PRESET_ICON_MAP[key] || "drill_batting");
     head.appendChild(ico);
