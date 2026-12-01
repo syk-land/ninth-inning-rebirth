@@ -23,6 +23,7 @@ export const state = {
   pendingClutch: null,   // 9회말 클러치 개입 모달 상태
   pendingDilemma: null,  // 60종 딜레마 이벤트 모달
   pendingMentor: null,   // 20종 전생 멘토 이벤트 모달
+  pendingGearRebuy: [],  // 내구도 소진 장비 재구매 확인 큐
   rivals: null,          // 회차별 150인 네임드 라이벌 풀
   mediaFeed: [],         // 뉴스/커뮤니티 반응 피드
   masterDb: null,        // 15종 마스터 JSON 캐시 참조
@@ -246,6 +247,7 @@ export function resetState() {
   state.pendingClutch = null;
   state.pendingDilemma = null;
   state.pendingMentor = null;
+  state.pendingGearRebuy = [];
   state.lastPitchTelemetry = null;
   state.rivals = null;
   state.mediaFeed = [];

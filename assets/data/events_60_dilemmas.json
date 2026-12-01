@@ -8,7 +8,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_01_scout_150_pitches",
     "titleKo": "청룡기 결승 150구 투혼 vs 미래 보호",
     "storyKo": "전국대회 결승 8회, 이미 투구수가 125구를 넘겼지만 감독님은 본부석의 프로 스카우트들을 가리키며 완투를 암시한다.",
@@ -92,7 +92,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "아쉽게 준우승에 머물렀으나 스카우트들은 자기관리 능력을 높게 평가했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
           },
@@ -126,7 +126,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_02_senior_hazing_duel",
     "titleKo": "3학년 선배들의 배팅 케이지 독점",
     "storyKo": "야간 자율훈련 시간, 부진한 3학년 주전 선배들이 배팅 케이지를 독점하며 신입생들에게 공 줍기만 강요하고 있다.",
@@ -225,7 +225,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "실전 스윙량이 부족해 타격 감각이 잠시 무뎌졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
@@ -245,7 +245,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_03_dream_club_showcase",
     "titleKo": "응원 구단 스카우트 비공개 트라이아웃",
     "storyKo": "어릴 적부터 응원하던 드림팀 스카우트 팀장이 학교를 방문해 주무기 한 가지를 보여달라고 요청했다.",
@@ -264,7 +264,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.08,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "스카우트 수첩 최상단에 별표 세 개가 그려지며 드림팀 지명 확률이 급등했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, velocity +4; Trait unlocked: fastball_crusher)"
           },
@@ -279,7 +279,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "인상적인 잠재력을 보여주며 상위 라운드 후보군에 이름을 올렸다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +2, velocity +2)"
           },
@@ -294,7 +294,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "free_swinger_red",
             "injuryRisk": 0.12,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "힘이 너무 들어가 밸런스가 무너지며 거친 원석이라는 평가를 받았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2, eye -2; Trait unlocked: free_swinger_red)"
           }
@@ -316,7 +316,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "pinpoint",
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "고교생답지 않은 완성도에 스카우트 팀장이 감탄하며 명함을 건넸다.",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +4, control +4, eye +3; Trait unlocked: pinpoint)"
           },
@@ -331,7 +331,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "무난하고 안정적인 유망주로 긍정적인 리포트가 작성되었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +2, control +2)"
           },
@@ -345,7 +345,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "특출난 한 방이 아쉽다는 평이한 평가에 그쳤다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
@@ -365,7 +365,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_04_wooden_bat_shock",
     "titleKo": "알루미늄에서 나무배트로의 벽",
     "storyKo": "고교 무대의 반발력 낮은 나무배트에 막혀 잘 맞은 타구가 연일 외야 워닝트랙 앞에서 잡히고 있다.",
@@ -398,7 +398,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "비거리가 서서히 늘어나며 펜스 직격 2루타가 나오기 시작했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3)"
           },
@@ -412,7 +412,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.15,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "손목 피로가 누적되어 스윙 스피드가 일시적으로 둔화되었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2)"
           }
@@ -447,7 +447,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "빗맞은 내야 뜬공이 줄고 라인드라이브 비율이 상승했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3)"
           },
@@ -461,7 +461,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "장타 욕심을 줄이다 보니 타구 발사각이 다소 낮아졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (power -2)"
           }
@@ -481,7 +481,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_05_rainy_tire_pull",
     "titleKo": "장마철 진흙탕 타이어 끌기 특훈",
     "storyKo": "일주일째 이어진 장마로 운동장이 잠기자 코치님이 폐타이어 하체 단련과 실내 이미지 트레이닝 중 자율 선택을 지시했다.",
@@ -530,7 +530,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.14,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "독감 기운과 근육통으로 다음 주 컨디션 조절에 애를 먹었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
@@ -551,7 +551,7 @@
             "fameDelta": 4,
             "moneyDelta": 0,
             "traitGainOrCure": "breaking_reader",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.3,
             "resultTextKo": "라이벌 투수들의 세트포지션 구종 노출 버릇을 완벽히 간파했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +4, breaking +3, mental +3; Trait unlocked: breaking_reader)"
@@ -566,7 +566,7 @@
             "fameDelta": 1,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.1,
             "resultTextKo": "충분한 휴식과 함께 수싸움 지식이 한층 깊어졌다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +2, mental +2)"
@@ -578,8 +578,8 @@
             "fameDelta": 0,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "따뜻한 실내에서 졸음이 쏟아져 절반은 꾸벅꾸벅 졸고 말았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -599,7 +599,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_06_univ_vs_pro_dilemma",
     "titleKo": "명문대 체육특기자 스카우트 제의",
     "storyKo": "드래프트 순번이 애매할 수 있다는 소문이 도는 가운데, 대학 강호 감독이 4년 전액 장학금과 주전 보장을 조건으로 진학을 권유한다.",
@@ -619,7 +619,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "배수의 진을 친 독기가 스카우트들에게 전해져 프로 지명 평가가 반등했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +5, power +3, velocity +3)"
           },
@@ -633,7 +633,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "흔들림 없이 고3 후반기 봉황대기 준비에 매진했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
@@ -647,7 +647,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "choker_red",
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "미지명 불안감에 시달리며 후반기 타석에서 어깨에 힘이 들어갔다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3; Trait unlocked: choker_red)"
           }
@@ -669,7 +669,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "진로 선택지를 넓혀 두자 마음이 편해져 오히려 고교 마지막 대회를 지배했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +4, eye +4, defense +3)"
           },
@@ -684,7 +684,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "차분하게 약점 지표를 개선하며 프로·대학 양쪽 평가를 끌어올렸다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +2, eye +2)"
           },
@@ -698,7 +698,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "프로 직행 의지가 약한 것 아니냐는 오해를 사기도 했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
@@ -718,7 +718,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_07_youth_nt_callup",
     "titleKo": "U-18 청소년 국가대표팀 합숙 차출",
     "storyKo": "전국 고교 최고 스타들이 모이는 U-18 대표팀에 선발되어 일본·미국·대만 초고교급 유망주들과 맞붙게 되었다.",
@@ -738,7 +738,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "autumn_dna_bat",
             "injuryRisk": 0.07,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "국제대회 맹활약으로 세계 청소년 올스타에 선정되며 전국구 스타가 되었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +4, power +4, mental +5; Trait unlocked: autumn_dna_bat)"
           },
@@ -753,7 +753,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "동기 라이벌들과 기술을 교류하며 한 단계 성숙해졌다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, breaking +3)"
           },
@@ -767,7 +767,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "시차와 강행군 여파로 소속교 복귀 직후 피로가 누적되었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
@@ -789,7 +789,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "bunt_artisan_blue",
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "희생정신과 야구 센스로 대표팀 감독과 프로 단장들의 극찬을 받았다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +4, control +4, speed +3; Trait unlocked: bunt_artisan_blue)"
           },
@@ -804,7 +804,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "꾸준한 출장으로 국제 무대 공인구 감각을 익혔다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +2, mental +2)"
           },
@@ -816,7 +816,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "출장 이닝·타석이 분산되어 개인 기록은 평범하게 남았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -836,7 +836,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_08_midnight_shadow_pitching",
     "titleKo": "기숙사 옥상 달빛 섀도우 피칭·스윙",
     "storyKo": "중요한 주말리그 라이벌전을 앞두고 잠이 오지 않아 수건을 들고 기숙사 옥상에 올라왔다.",
@@ -855,7 +855,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "two_strike_fighter",
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "손끝에 걸리는 완벽한 감각을 깨우쳐 다음 날 라이벌전에서 대폭발했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +5, contact +5; Trait unlocked: two_strike_fighter)"
           },
@@ -870,7 +870,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "불안감을 땀으로 씻어내고 개운하게 실전을 맞이했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +2, contact +2)"
           },
@@ -884,7 +884,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "slow_starter",
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "수면 부족으로 경기 초반 다리가 무거워 1회에 고전했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2; Trait unlocked: slow_starter)"
           }
@@ -904,8 +904,8 @@
             "fameDelta": 2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "최상의 수면으로 경기 당일 절호조 컨디션을 달성했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, stamina +2)"
           },
@@ -918,8 +918,8 @@
             "fameDelta": 1,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "몸이 가벼워져 안정적인 경기력을 발휘했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
           },
@@ -930,8 +930,8 @@
             "fameDelta": 0,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "평소와 다름없는 무난한 컨디션을 유지했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -951,7 +951,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_09_alumni_bat_donation",
     "titleKo": "프로 진출 선배의 방문과 원포인트 레슨",
     "storyKo": "비시즌 모교를 찾은 프로 1군 주전 선배가 후배들을 모아놓고 프로에서 살아남는 비결 하나를 전수해 주겠다고 한다.",
@@ -996,8 +996,8 @@
             "fameDelta": 0,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "아직 고교 수준에서는 체화하기 까다로운 고급 이론이었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -1045,7 +1045,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "선배의 고강도 시범을 따라 하다 온몸에 알이 배겼다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -1065,7 +1065,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_10_catcher_signal_clash",
     "titleKo": "포수 동기와 구종 사인 충돌",
     "storyKo": "9회 2사 만루 위기, 단짝 포수는 안전하게 바깥쪽 변화구를 요구하지만 내 손끝은 한복판 직구 승부를 외치고 있다.",
@@ -1099,7 +1099,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "아슬아슬한 파울팁 끝에 뜬공으로 이닝을 마무리했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
@@ -1162,7 +1162,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "변화구가 손에서 빠져 밀어내기 볼넷을 내주고 말았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
@@ -1182,7 +1182,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_11_regional_rival_provocation",
     "titleKo": "지역 라이벌 에이스의 언론 도발",
     "storyKo": "대회 개막 전 인터뷰에서 옆 학교 라이벌 에이스가 우리 학교 타선을 두고 연습경기 상대도 안 된다며 공개 도발했다.",
@@ -1279,7 +1279,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "경기는 이겼으나 스포트라이트는 다른 동료에게 돌아갔다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -1299,7 +1299,7 @@
     ],
     "minAge": 16,
     "maxAge": 18,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_hs_12_growth_pain_knee",
     "titleKo": "급격한 키 성장과 무릎 성장통",
     "storyKo": "겨울방학 사이 키가 부쩍 자라면서 무릎과 어깨 관절에 뻐근한 성장통이 찾아왔다.",
@@ -1318,8 +1318,8 @@
             "fameDelta": 2,
             "moneyDelta": 0,
             "traitGainOrCure": "iron_man_blue",
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "커진 체격에 맞는 부드러운 유연성을 확보해 부상 위험이 사라졌다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +4, defense +3, control +3; Trait unlocked: iron_man_blue)"
           },
@@ -1332,8 +1332,8 @@
             "fameDelta": 0,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "통증 없이 건강하게 동계훈련을 마무리했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
           },
@@ -1347,7 +1347,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "조심스럽게 훈련하느라 순발력 향상이 다소 더뎠다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
@@ -1368,7 +1368,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.18,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "압도적인 피지컬 괴물로 거듭나며 구속과 타구 비거리가 폭증했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +6, velocity +6; Trait unlocked: flame_fastball)"
           },
@@ -1383,7 +1383,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.15,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "근육량은 늘었으나 무릎 테이핑을 달고 시즌을 치러야 했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3, velocity +3)"
           },
@@ -1398,7 +1398,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "glass_body",
             "injuryRisk": 0.45,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "슬개건 염증이 악화되어 봄 대회를 통째로 재활군에서 보냈다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -3, defense -2; Trait unlocked: glass_body)"
           }
@@ -1418,7 +1418,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_01_hundred_jersey_sorrow",
     "titleKo": "등번호 107번 육성선수의 설움",
     "storyKo": "2군 원정 버스에 자리가 모자라 보조석에 구겨 앉아 이동하던 날, 구단 프런트가 5월 1일 정식선수 전환 잔여 티켓이 단 1장뿐이라고 귀띔한다.",
@@ -1468,7 +1468,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "stamina_drain_red",
             "injuryRisk": 0.14,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "4월 말 과로로 페이스가 꺾여 전환 기회가 전반기 말로 미뤄졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2; Trait unlocked: stamina_drain_red)"
           }
@@ -1517,7 +1517,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "안정적이지만 임팩트가 부족해 100번대 유니폼을 조금 더 입게 되었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -1537,7 +1537,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_02_form_overhaul_gamble",
     "titleKo": "2군 총괄코치의 전면 폼 개조 제안",
     "storyKo": "1군 벽에 막혀 정체된 나에게 2군 총괄코치가 레그킥/팔 각도를 전면 수정해 구위와 장타를 키우자며 위험한 개조를 제안한다.",
@@ -1557,7 +1557,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "deceptive_delivery",
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "잠재력이 대폭발하며 1군 에이스·중심타자급 하드웨어로 환골탈태했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +8, velocity +8, breaking +6; Trait unlocked: deceptive_delivery)"
           },
@@ -1572,7 +1572,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "새 폼이 어느 정도 손에 익으며 타구 질과 공 끝이 묵직해졌다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3, velocity +3)"
           },
@@ -1587,7 +1587,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "walk_risk",
             "injuryRisk": 0.08,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "기존 감각마저 잃어버리는 밸런스 붕괴가 찾아와 한동안 영점을 헤맸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -5, control -5; Trait unlocked: walk_risk)"
           }
@@ -1609,7 +1609,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "pinpoint",
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "흔들림 없는 자기 확신으로 퓨처스 연속 경기 출루·무실점 기록을 세웠다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +4, control +4, eye +4; Trait unlocked: pinpoint)"
           },
@@ -1624,7 +1624,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "기복 없이 성적을 유지하며 콜업 순번을 지켰다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +2, control +2)"
           },
@@ -1638,7 +1638,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "2군 코치진과의 미묘한 견해차로 출장 순서가 한 칸 밀렸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
@@ -1658,7 +1658,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_03_summer_hampyeong_heat",
     "titleKo": "한여름 낮 1시 땡볕 퓨처스 더블헤더",
     "storyKo": "관중 한 명 없는 지방 2군 구장, 지열이 42도까지 치솟은 낮 경기에서 모두가 지쳐 쓰러지기 직전이다.",
@@ -1692,7 +1692,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "무더위를 버텨내며 강인한 체력을 입증했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, mental +2)"
           },
@@ -1706,7 +1706,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.1,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "일사병 증세로 경기 후반 어지럼증을 겪으며 교체되었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
@@ -1753,7 +1753,7 @@
             "moneyDelta": -80,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "지갑은 얇아졌지만 더그아웃 온도는 한결 시원해졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -1773,7 +1773,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_04_rehabbing_superstar_advice",
     "titleKo": "재활군에 내려온 1군 레전드와의 동행",
     "storyKo": "경미한 담 증세로 2군에 잠시 내려온 팀 간판 베테랑이 저녁 식사를 사주며 내 루틴 노트를 유심히 들여다본다.",
@@ -1792,7 +1792,7 @@
             "fameDelta": 10,
             "moneyDelta": 0,
             "traitGainOrCure": "two_strike_fighter",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.3,
             "resultTextKo": "수억 원짜리 과외나 다름없는 1군 생존 비결을 통째로 전수받았다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +5, mental +5, breaking +4; Trait unlocked: two_strike_fighter)"
@@ -1807,7 +1807,7 @@
             "fameDelta": 4,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.1,
             "resultTextKo": "1군 무대에 대한 막연한 두려움이 자신감으로 바뀌었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, mental +2)"
@@ -1819,8 +1819,8 @@
             "fameDelta": 1,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "맛있는 고기를 얻어먹고 덕담을 나누며 기분 전환을 했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -1869,7 +1869,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "오버페이스로 어깨가 잠시 뻐근해졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -1889,7 +1889,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_05_secondary_draft_showcase",
     "titleKo": "격년 11월 2차 드래프트 타 구단 전력분석관 방문",
     "storyKo": "소속팀 1군 주전 벽이 너무 두꺼워 2군에 머무는 사이, 타 구단 스카우트들이 2차 드래프트 지명 대상자를 물색하러 왔다.",
@@ -1908,7 +1908,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "타 구단 전력분석 팀장이 박수를 치며 2차 드래프트 1순위 영입 리스트에 올렸다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5; Trait unlocked: fastball_crusher)"
           },
@@ -1923,7 +1923,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "원소속팀 프런트도 긴장하여 보호선수 35인 편입을 진지하게 검토하기 시작했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +2, velocity +2)"
           },
@@ -1937,7 +1937,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "과욕을 부리다 범타와 볼넷이 겹쳐 아쉬움을 남겼다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
@@ -1985,7 +1985,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "변화 없이 기존 2군 로테이션을 소화했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -2005,7 +2005,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_06_abs_futures_checkswing",
     "titleKo": "퓨처스 ABS 존과 체크스윙 비디오판독 적응",
     "storyKo": "퓨처스 구장에 도입된 ABS 보더라인과 체크스윙 카메라 판독에서 연거푸 불리한 콜이 나와 타이밍이 흔들리고 있다.",
@@ -2039,7 +2039,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "기계 판정의 일관성에 완벽히 적응했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, control +3)"
           },
@@ -2053,7 +2053,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "존 끝만 의식하다 정중앙 실투를 한두 번 흘려보냈다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (power -1)"
           }
@@ -2090,7 +2090,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "묵직한 구위와 타구 속도를 회복했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +2, velocity +2)"
           },
@@ -2104,7 +2104,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "k_prone_red",
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "체크스윙 삼진이 몇 차례 더 늘어나며 출루율이 소폭 감소했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2; Trait unlocked: k_prone_red)"
           }
@@ -2124,7 +2124,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_07_broken_bat_parttime_tempt",
     "titleKo": "최저연봉 3,000만 원의 가계부 위기",
     "storyKo": "월세와 원정 식비, 부러진 나무배트 값까지 빼고 나니 통장 잔고가 바닥나 비시즌 유소년 레슨 단기 알바 제의가 들어왔다.",
@@ -2144,7 +2144,7 @@
             "moneyDelta": 450,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "아이들을 가르치며 내 기본기 원리까지 재정립하고 장비 구입비 450만 원을 벌었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +2, mental +3)"
           },
@@ -2158,7 +2158,7 @@
             "moneyDelta": 350,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "든든한 부수입으로 새 배트와 스파이크를 장만했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
           },
@@ -2170,7 +2170,7 @@
             "moneyDelta": 250,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "개인 훈련 시간이 줄어 몸이 조금 무거워졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -2192,7 +2192,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "헝그리 정신으로 완성한 피지컬 덕분에 스프링캠프 자체 청백전 MVP에 뽑혔다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5, stamina +4; Trait unlocked: flame_fastball)"
           },
@@ -2207,7 +2207,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "군살 없는 탄탄한 몸으로 새 시즌을 맞았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, power +2)"
           },
@@ -2221,7 +2221,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "영양 보충이 부족해 잔근육 피로가 오래갔다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
@@ -2241,7 +2241,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_08_emergency_double_callup",
     "titleKo": "1군 집단 감기 사태와 긴급 대체 콜업 전화",
     "storyKo": "새벽 1시, 2군 매니저가 방문을 두드리며 내일 잠실 원정 1군 엔트리에 하루짜리 땜빵 콜업이 결정됐다고 소리친다.",
@@ -2290,7 +2290,7 @@
             "moneyDelta": 100,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "수면 부족으로 긴장해 아쉽게 삼진으로 물러났다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -1)"
           }
@@ -2338,8 +2338,8 @@
             "fameDelta": 3,
             "moneyDelta": 100,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "벤치 대기만 하다 경기 막판 한 타석 경험을 쌓았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -2359,7 +2359,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_09_new_pitch_or_switch_experiment",
     "titleKo": "퓨처스 연습경기 신구종·반대타석 실험",
     "storyKo": "순위 부담이 없는 2군 후반기 경기, 코치가 실전에서 스플리터/커터 신구종이나 밀어치기 어프로치를 시험해 보라고 권한다.",
@@ -2378,7 +2378,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "fork_master",
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "실전 감각 속에서 마구급 종변화와 정교한 밀어치기가 완전히 손에 익었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +7, contact +6; Trait unlocked: fork_master)"
           },
@@ -2393,7 +2393,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "절반의 성공을 거두며 레퍼토리가 한결 다양해졌다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +4, contact +3)"
           },
@@ -2408,7 +2408,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "실전 난타를 허용하며 당일 기록지가 지저분해졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2, eye -2)"
           }
@@ -2445,7 +2445,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "퓨처스 타이틀 경쟁 선두권을 굳건히 지켰다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (velocity +2, power +2)"
           },
@@ -2457,7 +2457,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "단조로운 패턴이 분석되어 후반 이닝 고전했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -2477,7 +2477,7 @@
     ],
     "minAge": 18,
     "maxAge": 28,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_10_futures_championship_final",
     "titleKo": "신설 퓨처스리그 챔피언결정전 단판 승부",
     "storyKo": "2025년 신설된 남부·북부 1위 단판 퓨처스 챔피언결정전 무대에 올랐다. 전 구단 단장과 언론 카메라가 집결해 있다.",
@@ -2574,7 +2574,7 @@
             "moneyDelta": 100,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "조용하고 안정적인 활약을 남겼다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -2616,7 +2616,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "체력 만점으로 상무 최종 합격 통지서를 거머쥐며 야구병 복무가 확정되었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +6, speed +4, mental +5; Trait unlocked: iron_man_blue)"
           },
@@ -2631,7 +2631,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "턱걸이로 최종 합격 명단에 이름을 올리며 한시름 놓았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, mental +2)"
           },
@@ -2645,7 +2645,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.1,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "오버페이스로 발목이 삐끗해 예비 순번으로 밀려나는 아찔한 순간을 겪었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -1)"
           }
@@ -2666,7 +2666,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "정확한 자세와 면접 태도로 심사관의 호평을 받으며 무난히 합격했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +4, mental +4)"
           },
@@ -2680,7 +2680,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "기준 점수를 안정적으로 넘기며 문경행 열차에 올랐다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
@@ -2694,7 +2694,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "경쟁자들의 기록이 예상보다 높아 아슬아슬한 커트라인 심사를 기다렸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
@@ -2736,7 +2736,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "근육량 8kg 순증에 성공해 타구 비거리와 직구 구속이 차원이 달라졌다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +9, velocity +8, stamina +6; Trait unlocked: flame_fastball)"
           },
@@ -2752,7 +2752,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "어깨와 허벅지가 몰라보게 두꺼워지며 퓨처스 장타력이 급상승했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +5, velocity +5, stamina +3)"
           },
@@ -2767,7 +2767,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.08,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "상체 근육이 다소 뻣뻣해져 유연성 보강 스트레칭이 필요해졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (defense -2, breaking -1)"
           }
@@ -2790,7 +2790,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "quality_start_machine",
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "힘과 유연성을 완벽히 조화시켜 전역 즉시 1군을 폭격할 몸을 완성했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +5, control +5, power +4, velocity +4; Trait unlocked: quality_start_machine)"
           },
@@ -2805,7 +2805,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "부상 없이 전 구종과 스윙 밸런스를 끌어올렸다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
@@ -2817,7 +2817,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "완만하지만 착실하게 기초 체력을 다졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -2859,7 +2859,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "razor_slider",
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "타 구단 에이스의 슬라이더·스플리터 비결을 흡수해 결정구 위력이 급등했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +7, eye +6, mental +3; Trait unlocked: razor_slider)"
           },
@@ -2874,7 +2874,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "전역 후 1군에서 만날 라이벌들의 구질 특성을 속속들이 파악했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +4, eye +4)"
           },
@@ -2887,8 +2887,8 @@
             "fameDelta": 0,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "내 버릇도 동기들에게 조금 읽혔지만 유익한 시간이었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
@@ -2908,8 +2908,8 @@
             "fameDelta": 6,
             "moneyDelta": 0,
             "traitGainOrCure": "nemesis_slayer_blue",
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "9개 구단 핵심 유망주들의 약점 리포트를 머릿속에 완벽히 구축했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +5, mental +5; Trait unlocked: nemesis_slayer_blue)"
           },
@@ -2922,8 +2922,8 @@
             "fameDelta": 2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "조용히 상대의 루틴을 메모해 두었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3)"
           },
@@ -2936,8 +2936,8 @@
             "fameDelta": -3,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "동기들 사이에서 깍쟁이라는 농담 섞인 핀잔을 들었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
@@ -2979,7 +2979,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "k_machine",
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "퓨처스 무대를 완전히 초토화하며 원소속팀 팬들의 전역 카운트다운이 시작됐다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +5, velocity +5, mental +4; Trait unlocked: k_machine)"
           },
@@ -2994,7 +2994,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "2군 타이틀 트로피를 거머쥐며 존재감을 과시했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
@@ -3008,7 +3008,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.07,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "후반기 체력이 다소 떨어지며 후임들의 부러운 시선을 받았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
@@ -3028,7 +3028,7 @@
             "fameDelta": 14,
             "moneyDelta": 0,
             "traitGainOrCure": "iron_man_blue",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.3,
             "resultTextKo": "최상의 싱싱한 어깨와 체력을 비축한 채 원소속팀 후반기 복귀 준비를 마쳤다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +6, mental +5; Trait unlocked: iron_man_blue)"
@@ -3043,7 +3043,7 @@
             "fameDelta": 6,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.1,
             "resultTextKo": "후임들의 존경을 한 몸에 받으며 모범 분대장으로 표창을 받았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, mental +3)"
@@ -3057,8 +3057,8 @@
             "fameDelta": 2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "실전 타석 수가 약간 줄었으나 부상 위험은 0%였다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -1)"
           }
@@ -3099,7 +3099,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "iron_man_blue",
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "극한의 고통을 이겨낸 강철 멘탈로 사단장 표창과 포상휴가를 획득했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +7, mental +8; Trait unlocked: iron_man_blue)"
           },
@@ -3114,7 +3114,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "두 다리에 굳은살이 배기며 어떤 9회말 위기에도 떨지 않을 담력을 얻었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +4, mental +5)"
           },
@@ -3128,7 +3128,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "발바닥 물집과 발목 피로로 자대 배치 초반 의무대를 찾았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (speed -2)"
           }
@@ -3149,7 +3149,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "야구선수다운 체력 관리로 무사히 수료식을 마쳤다.",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +4, mental +4)"
           },
@@ -3163,7 +3163,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "건강하게 자대 배치를 받아 개인 정비 시간을 확보했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
@@ -3175,7 +3175,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "추운 날씨에 가벼운 코감기로 며칠 고생했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -3219,7 +3219,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "light_ball_red",
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "가벼운 공 약점을 완전히 지우고 입대 전보다 7km 더 빨라진 괴물 어깨를 만들었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +10, velocity +10, stamina +6, contact -2, control -2; Trait unlocked: light_ball_red)"
           },
@@ -3234,7 +3234,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "우람해진 등 근육으로 부대 팔씨름과 체력왕을 석권했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +6, velocity +6)"
           },
@@ -3249,7 +3249,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.07,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "힘은 세졌으나 섬세한 손끝 감각 복구에 시간이 필요해졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -4, control -4)"
           }
@@ -3271,7 +3271,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "pinpoint",
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "현역 복무 중에도 실전 감각 저하를 완벽히 막아내 코치진을 놀라게 했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +3, mental +5; Trait unlocked: pinpoint)"
           },
@@ -3285,7 +3285,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "부대 내 야구 붐을 일으키며 활기차게 복무 기간을 보냈다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
@@ -3299,7 +3299,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "실제 150km 구속을 볼 기회는 없어 동체시력은 약간 무뎌졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2)"
           }
@@ -3372,7 +3372,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.09,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "복귀 의욕이 앞서 전역 직후 가벼운 근육 뭉침을 겪었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
@@ -3393,7 +3393,7 @@
             "fameDelta": 10,
             "moneyDelta": 0,
             "traitGainOrCure": "iron_man_blue",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.4,
             "resultTextKo": "체지방률과 관절 가동성을 완벽히 세팅해 후반기 내내 무부상 맹활약을 펼쳤다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +5, defense +4, eye +4; Trait unlocked: iron_man_blue)"
@@ -3408,7 +3408,7 @@
             "fameDelta": 5,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "체계적인 빌드업으로 안정적인 복귀 연착륙에 성공했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +3, eye +2)"
@@ -3420,8 +3420,8 @@
             "fameDelta": 2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "복귀 첫 주에는 대타·추격조로 천천히 감각을 끌어올렸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -3463,7 +3463,7 @@
             "moneyDelta": -200,
             "traitGainOrCure": "glass_body",
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "고질적인 유리몸 적특을 완전히 치료하고 칼제구·선구안 달인으로 재탄생했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +7, eye +7, stamina +5; Trait unlocked: glass_body)"
           },
@@ -3478,7 +3478,7 @@
             "moneyDelta": -200,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "수술 후유증을 말끔히 씻어내고 건강한 몸을 되찾았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +4, eye +4)"
           },
@@ -3490,7 +3490,7 @@
             "moneyDelta": -200,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "낮 근무와 밤 훈련 병행으로 피곤했지만 착실히 버텼다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -3512,7 +3512,7 @@
             "moneyDelta": -300,
             "traitGainOrCure": "deceptive_delivery",
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "팔 부담 없이 하체로 던지고 치는 새 메커니즘으로 구속·타구속도 개인 최고치를 경신했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +7, velocity +7, breaking +5; Trait unlocked: deceptive_delivery)"
           },
@@ -3527,7 +3527,7 @@
             "moneyDelta": -300,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "힘 있는 공과 타구를 되찾으며 소집해제 날만 기다리게 되었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +4, velocity +4)"
           },
@@ -3541,7 +3541,7 @@
             "moneyDelta": -300,
             "traitGainOrCure": null,
             "injuryRisk": 0.08,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "새 하체 리듬 적응에 시간이 조금 더 걸렸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
@@ -3661,7 +3661,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "경쟁자와 끝까지 저울질당하며 피 말리는 발표 방송을 지켜봤다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -3703,7 +3703,7 @@
             "moneyDelta": 2000,
             "traitGainOrCure": "world_series_ace_gold",
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "재개 직후 경기를 지배하며 금메달 확정과 함께 꿈에 그리던 예술·체육요원 특례를 획득했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, velocity +4, contact +4; Trait unlocked: world_series_ace_gold)"
           },
@@ -3718,7 +3718,7 @@
             "moneyDelta": 1000,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "든든한 공헌으로 금메달을 목에 걸고 병역 문제를 단숨에 해결했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4, eye +3)"
           },
@@ -3732,7 +3732,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "미끄러운 마운드와 배트에 고전하며 동료들의 도움만 간절히 바랐다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
           }
@@ -3753,7 +3753,7 @@
             "moneyDelta": 1500,
             "traitGainOrCure": "clutch_hitter_blue",
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "환상적인 팀워크와 결정적 수비·진루타로 값진 금메달을 합작했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, defense +4; Trait unlocked: clutch_hitter_blue)"
           },
@@ -3767,7 +3767,7 @@
             "moneyDelta": 1000,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "차분하게 제 역할을 완수하며 시상대 가장 높은 곳에 올랐다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
@@ -3781,7 +3781,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "접전 끝에 간신히 고비를 넘기며 진땀을 뺐다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
@@ -3821,7 +3821,7 @@
             "fameDelta": 18,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "최우수 훈련병 수료 사진이 화제가 되며 국민 호감도와 명성이 크게 올랐다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +5, stamina +3)"
@@ -3835,8 +3835,8 @@
             "fameDelta": 8,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "건강하게 3주 훈련을 마치고 스프링캠프 출국길에 올랐다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
@@ -3848,7 +3848,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "찬 바람에 가벼운 감기 기운만 살짝 스쳤다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -3869,7 +3869,7 @@
             "fameDelta": 20,
             "moneyDelta": -300,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.3,
             "resultTextKo": "비시즌 유소년 봉사 캠프가 큰 감동을 주며 구단과 팬들의 절대적 지지를 얻었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +3, contact +3, mental +4)"
@@ -3883,7 +3883,7 @@
             "fameDelta": 10,
             "moneyDelta": -150,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.1,
             "resultTextKo": "성실한 봉사 이수로 체육요원 의무를 모범적으로 이행했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
@@ -3895,8 +3895,8 @@
             "fameDelta": 2,
             "moneyDelta": -100,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "서류 증빙 절차가 까다로워 에이전트가 분주히 움직였다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -3966,7 +3966,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "힘이 잔뜩 들어가 첫 타석은 뜬공이었으나 팬들은 아낌없는 박수를 보냈다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
@@ -4002,7 +4002,7 @@
             "fameDelta": 10,
             "moneyDelta": 100,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "차분하게 멀티출루·홀드를 기록하며 연착륙했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +2, eye +2)"
@@ -4014,8 +4014,8 @@
             "fameDelta": 5,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "무난한 복귀전을 치르며 1군 공기 적응을 마쳤다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -4035,7 +4035,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_01_benches_clearing_rivalry",
     "titleKo": "라이벌 더비 빈볼 시비와 벤치클리어링",
     "storyKo": "만원 관중 라이벌 더비 7회, 상대 필승조의 위협구가 우리 팀 고참 머리 위로 날아들며 양 팀 선수단이 마운드로 쏟아져 나왔다.",
@@ -4131,7 +4131,7 @@
             "fameDelta": -3,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": -0.2,
             "resultTextKo": "일부 강성 팬들이 너무 점잖기만 하다며 아쉬워했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
@@ -4152,7 +4152,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_02_july31_trade_deadline_rumor",
     "titleKo": "7월 31일 트레이드 마감 시한 블록버스터 루머",
     "storyKo": "하위권에 처진 우리 팀과 달리 대권을 노리는 1위 구단이 유망주 2명을 내주고 나를 영입하려 한다는 스포츠신문 단독 기사가 터졌다.",
@@ -4172,7 +4172,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "home_crowd_darling",
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 1.0,
+            "teamStrengthDelta": 1,
             "resultTextKo": "낭만 원클럽맨 선언에 팬들이 눈물을 흘리며 구단이 트레이드 불가를 공식 발표했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7, power +3, velocity +3; Trait unlocked: home_crowd_darling)"
           },
@@ -4198,7 +4198,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "잔류는 확정됐으나 남은 시즌 하위권 순위 싸움은 계속 고단했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -4234,7 +4234,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "루머에 흔들리지 않고 8월 월간 성적을 끌어올렸다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, breaking +3)"
           },
@@ -4268,7 +4268,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_03_gm_asian_quarter_advice",
     "titleKo": "단장과의 독대: 2026 아시아쿼터 및 외인 보강 건의",
     "storyKo": "팀의 간판스타로 자리 잡은 비시즌, 단장이 저녁 자리에서 내년 아시아쿼터(20만 달러 상한) 슬롯을 어느 포지션으로 뽑을지 의견을 묻는다.",
@@ -4285,7 +4285,7 @@
             "fameDelta": 10,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 2.2,
             "resultTextKo": "영입한 아시아쿼터 불펜이 25홀드 대박을 터뜨리며 팀 마운드 전력이 급상승했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3)"
@@ -4299,7 +4299,7 @@
             "fameDelta": 4,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.9,
             "resultTextKo": "준수한 추격조·좌완 스페셜리스트 역할을 해내며 불펜 과부하를 덜었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
@@ -4311,7 +4311,7 @@
             "fameDelta": -2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": -0.4,
             "resultTextKo": "적응에 실패해 전반기 후 교체 카드를 소모했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
@@ -4332,7 +4332,7 @@
             "fameDelta": 10,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 1.9,
             "resultTextKo": "내야 실책이 절반으로 줄어들며 투수진 전체 평균자책점이 동반 하락했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (defense +3, control +2)"
@@ -4346,7 +4346,7 @@
             "fameDelta": 4,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.8,
             "resultTextKo": "알토란 같은 작전 수행과 수비 백업으로 팀 뎁스가 두꺼워졌다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (defense +1)"
@@ -4358,7 +4358,7 @@
             "fameDelta": -2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": -0.3,
             "resultTextKo": "타격이 너무 약해 대수비 요원에 그쳤다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
@@ -4379,7 +4379,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_04_pre_fa_non_fa_multiyear_offer",
     "titleKo": "FA 1년 전 구단의 비FA 5년 다년계약 기습 제안",
     "storyKo": "내년이면 대망의 첫 FA 자격을 얻는데, 원소속팀이 시장 과열을 막겠다며 총액 60억 원 규모의 비FA 다년계약을 먼저 내밀었다.",
@@ -4397,7 +4397,7 @@
             "fameDelta": 30,
             "moneyDelta": 12000,
             "traitGainOrCure": "home_crowd_darling",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 1.2,
             "resultTextKo": "계약 부담에서 해방되어 커리어 하이를 찍고 구단 영구결번 공헌 점수를 대거 확보했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +6, stamina +4; Trait unlocked: home_crowd_darling)"
@@ -4411,7 +4411,7 @@
             "fameDelta": 18,
             "moneyDelta": 10000,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.6,
             "resultTextKo": "안정적인 목돈과 팬들의 찬사 속에 주장 완장을 찼다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
@@ -4423,7 +4423,7 @@
             "fameDelta": 8,
             "moneyDelta": 9000,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "이듬해 FA 시세가 폭등해 금전적으로는 약간의 아쉬움이 남았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
@@ -4461,7 +4461,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "긴장감을 유지한 채 준수한 예비 FA 시즌을 치렀다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
@@ -4495,7 +4495,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_05_slump_shaman_vs_biomech",
     "titleKo": "30타석 무안타·3연속 조기강판 극심한 슬럼프",
     "storyKo": "데뷔 이래 최악의 아홉수 슬럼프에 빠졌다. 어머니는 유명한 사찰 부적을 보내오셨고, 전력분석팀은 릴리스/히팅포인트 3cm 수정표를 가져왔다.",
@@ -4530,7 +4530,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "빗맞은 안타와 삼진 하나로 기나긴 터널을 빠져나왔다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, control +3)"
           },
@@ -4544,7 +4544,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "생각이 너무 많아져 해결까지 1주가 더 걸렸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
@@ -4565,7 +4565,7 @@
             "fameDelta": 12,
             "moneyDelta": 0,
             "traitGainOrCure": "choker_red",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.3,
             "resultTextKo": "머릿속 잡념과 새가슴 징크스가 씻은 듯 사라지며 첫 경기부터 대폭발했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, power +3, velocity +3; Trait unlocked: choker_red)"
@@ -4579,7 +4579,7 @@
             "fameDelta": 5,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.1,
             "resultTextKo": "충분한 휴식으로 뭉친 어깨가 풀리며 자연스럽게 감을 찾았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
@@ -4591,8 +4591,8 @@
             "fameDelta": -2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "삭발 사진만 기사화되었지만 몸 상태는 한결 가벼워졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -4612,7 +4612,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_06_allstar_homerun_derby_show",
     "titleKo": "올스타전 출전과 홈런레이스·퍼펙트피처 참가",
     "storyKo": "전반기 팬투표 최다 득표권으로 올스타전에 초청받았다. 체력 휴식을 취할지 전야제 이벤트 우승까지 노릴지 결정해야 한다.",
@@ -4646,7 +4646,7 @@
             "moneyDelta": 200,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "유쾌한 팬서비스로 커뮤니티 인기 게시물을 독식했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
@@ -4660,7 +4660,7 @@
             "moneyDelta": 100,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "큰 스윙 후유증으로 후반기 첫 3연전 타격 밸런스를 다시 잡아야 했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2)"
           }
@@ -4680,7 +4680,7 @@
             "fameDelta": 12,
             "moneyDelta": 100,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.3,
             "resultTextKo": "후반기 시작과 동시에 체력 우위로 승수를 쓸어 담았다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +4, eye +2)"
@@ -4694,7 +4694,7 @@
             "fameDelta": 8,
             "moneyDelta": 100,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.1,
             "resultTextKo": "부상 없이 산뜻하게 후반기 레이스에 돌입했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
@@ -4706,8 +4706,8 @@
             "fameDelta": 4,
             "moneyDelta": 100,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "조용히 올스타 휴식기를 재충전 시간으로 보냈다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -4727,7 +4727,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_07_fa_contract_year_painkiller",
     "titleKo": "FA 자격 취득까지 등록일수 단 12일, 옆구리 미세 통증",
     "storyKo": "시즌 막판 1군 등록일수 12일만 더 채우면 대망의 8시즌 FA 완성인데, 스윙·투구 도중 옆구리에 찌릿한 담 증세가 올라왔다.",
@@ -4759,7 +4759,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.3,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "간신히 일수는 채웠으나 포스트시즌 내내 통증 관리에 진땀을 뺐다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
           },
@@ -4794,7 +4794,7 @@
             "fameDelta": 8,
             "moneyDelta": 0,
             "traitGainOrCure": "iron_man_blue",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.4,
             "resultTextKo": "KBO 부상자 명단 예외 인정일수로 FA 자격도 챙기고 가을야구까지 건강하게 복귀했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +3, mental +3; Trait unlocked: iron_man_blue)"
@@ -4808,7 +4808,7 @@
             "fameDelta": 4,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.1,
             "resultTextKo": "큰 부상을 미연에 방지하며 몸 상태를 완벽히 회복했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
@@ -4820,8 +4820,8 @@
             "fameDelta": 0,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "인정일수가 이틀 모자라 내년에 채워야 했지만 선수 생명은 온전히 지켰다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -4841,7 +4841,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_08_variety_tv_commercial_offer",
     "titleKo": "비시즌 공중파 예능 & 대형 광고 모델 섭외",
     "storyKo": "가을야구 맹활약 직후 국민 예능 출연과 스포츠 음료 단독 CF 모델 제안(개런티 1,500만~3,000만 원)이 동시에 쏟아졌다.",
@@ -4885,7 +4885,7 @@
             "moneyDelta": 1500,
             "traitGainOrCure": "slow_starter",
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "개인 운동 시작이 늦어져 시범경기 초반 몸이 무거웠다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2; Trait unlocked: slow_starter)"
           }
@@ -4935,7 +4935,7 @@
             "moneyDelta": -500,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "조용히 내실을 다지며 새 시즌을 준비했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -4953,9 +4953,9 @@
     "stageScope": [
       "pro1"
     ],
-    "minAge": 19,
+    "minAge": 25,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_09_captain_armband_burden",
     "titleKo": "위기의 팀, 감독님의 주장(Captain) 완장 제안",
     "storyKo": "팀이 개막 6연패 수렁에 빠지자 감독님이 라커룸 분위기를 바꿀 새 주장 완장을 나에게 맡기려 한다.",
@@ -5061,7 +5061,8 @@
       }
     ],
     "titleEn": "Manager Offers You the Team Captaincy",
-    "storyEn": "With the locker room sliding in May, the skipper asks you to wear the C."
+    "storyEn": "With the locker room sliding in May, the skipper asks you to wear the C.",
+    "minProSeasons": 4
   },
   {
     "index": 44,
@@ -5072,7 +5073,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_10_abs_low_curve_meta_clash",
     "titleKo": "2025 하향 ABS 존(27.04%) 무릎 아래 루킹 삼진 논쟁",
     "storyKo": "0.6%p 낮아진 ABS 하단 존 끝에 상대 투수의 커브가 스치듯 걸려 삼진 콜이 났다. 더그아웃 태블릿을 보니 공 실밥 한 올이 걸쳤다.",
@@ -5107,7 +5108,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "낮은 공 대처법과 하단 존 피칭 감각을 동시에 익혔다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, breaking +3)"
           },
@@ -5121,7 +5122,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "앞으로 다가선 탓에 몸쪽 빠른 공에 한두 번 먹힌 타구가 나왔다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (power -2)"
           }
@@ -5157,7 +5158,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "자기 스윙을 잃지 않고 장타 생산력을 유지했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (power +3, velocity +3)"
           },
@@ -5171,7 +5172,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "k_prone_red",
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "하단 보더라인 삼진이 몇 차례 누적되었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -2; Trait unlocked: k_prone_red)"
           }
@@ -5191,7 +5192,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_11_pitch_clock_violation_crisis",
     "titleKo": "피치클록 25초 카운트다운과 만루 수싸움",
     "storyKo": "주자 만루 위기, 포수와 사인을 세 번 주고받다 보니 전광판 피치클록 시계가 벌써 `3초 —  2초 — `로 깜빡이고 있다.",
@@ -5240,7 +5241,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "서두르다 변화구 한 개가 밋밋하게 들어갔다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (breaking -1)"
           }
@@ -5275,7 +5276,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "노련한 시간 관리로 위기를 실점 없이 넘겼다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +3)"
           },
@@ -5289,7 +5290,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "0.2초 늦어 자동 볼 선언을 한 번 당하며 진땀을 흘렸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
@@ -5309,7 +5310,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_12_korean_series_game7_eve",
     "titleKo": "한국시리즈 7차전 전야, 숙소로 찾아온 은사님 문자",
     "storyKo": "구단의 수십 년 우승 숙원이 걸린 한국시리즈 최종 7차전 전날 밤, 긴장감에 심장 소리가 귀에 들릴 정도다.",
@@ -5405,7 +5406,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "경기 후반 다리에 쥐가 올라와 투혼으로 버텨야 했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
@@ -5425,7 +5426,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_13_mlb_scout_radar_gun_pressure",
     "titleKo": "본부석 MLB 12개 구단 스카우트 총집결 데이",
     "storyKo": "포스팅 자격 취득 시즌, 메이저리그 단장급 인사들이 스피드건과 트래킹 장비를 들고 내 일거수일투족을 촬영 중이다.",
@@ -5460,7 +5461,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "강렬한 하드웨어 툴을 입증하며 긍정적 평가를 받았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (velocity +3, power +3)"
           },
@@ -5524,7 +5525,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "안정적인 플로어(하한)를 증명했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -5544,7 +5545,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_14_wbc_premier12_spring_overwork",
     "titleKo": "3월 WBC 국가대표 차출과 정규시즌 오버페이스 딜레마",
     "storyKo": "병역특례는 없지만 국가적 관심이 집중된 3월 WBC 대표팀 차출 요청이 왔다. 예년보다 두 달 일찍 몸을 100%로 올려야 한다.",
@@ -5564,7 +5565,7 @@
             "moneyDelta": 1500,
             "traitGainOrCure": "world_series_ace_gold",
             "injuryRisk": 0.1,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "WBC 본선 맹활약으로 FA 등록일수 포상과 MLB 전국구 인지도를 단숨에 획득했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7, velocity +5, power +5; Trait unlocked: world_series_ace_gold)"
           },
@@ -5578,7 +5579,7 @@
             "moneyDelta": 800,
             "traitGainOrCure": null,
             "injuryRisk": 0.08,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "국민적 성원 속에 FA 보상 포인트와 값진 국제 경험을 쌓았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
           },
@@ -5641,7 +5642,7 @@
             "moneyDelta": 300,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "무난하게 대표팀 일정을 완주했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -5661,7 +5662,7 @@
     ],
     "minAge": 19,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_15_dome_vs_rainout_doubleheader",
     "titleKo": "가을 장마 잔여경기 지옥의 9연전",
     "storyKo": "우천 순연이 쌓여 9월 순위 싸움 한복판에 월요일 경기와 더블헤더가 포함된 살인적인 9연전이 편성되었다.",
@@ -5710,7 +5711,7 @@
             "moneyDelta": -400,
             "traitGainOrCure": null,
             "injuryRisk": 0.12,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "마지막 이틀은 방망이와 팔이 무거워 체력 한계를 절감했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2, control -2)"
           }
@@ -5758,7 +5759,7 @@
             "fameDelta": -2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": -0.1,
             "resultTextKo": "휴식한 경기를 아쉽게 내주어 순위표가 한층 촘촘해졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
@@ -5777,9 +5778,9 @@
     "stageScope": [
       "pro1"
     ],
-    "minAge": 19,
+    "minAge": 24,
     "maxAge": 38,
-    "triggerWeight": 1.0,
+    "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_16_veteran_mentor_rookie_slump",
     "titleKo": "내 뒤를 따르는 고졸 신인 후배의 눈물",
     "storyKo": "어느덧 팀의 중심이 된 나에게, 연일 삼진과 실책으로 2군 강등 위기에 몰린 19세 신인이 찾아와 조언을 구한다.",
@@ -5846,7 +5847,7 @@
             "fameDelta": 6,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.7,
             "resultTextKo": "오기가 생긴 후배가 이 악물고 반등하며 나 역시 초심을 다잡았다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +4, velocity +4, mental +3)"
@@ -5860,7 +5861,7 @@
             "fameDelta": 2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "엄격한 프로의 기준을 더그아웃에 각인시켰다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
@@ -5872,7 +5873,7 @@
             "fameDelta": -2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": -0.3,
             "resultTextKo": "후배가 더욱 위축되어 잠시 분위기가 가라앉았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
@@ -5882,7 +5883,8 @@
       }
     ],
     "titleEn": "Tears from a Struggling High-School Rookie",
-    "storyEn": "A terrified 19-year-old prospect reminds you of yourself and breaks down after an error."
+    "storyEn": "A terrified 19-year-old prospect reminds you of yourself and breaks down after an error.",
+    "minProSeasons": 3
   },
   {
     "index": 51,
@@ -5943,7 +5945,7 @@
             "moneyDelta": -15,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "버스 진동 탓에 허리가 뻐근했지만 잘 이겨냈다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -5965,7 +5967,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "fastball_crusher",
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "지긋지긋한 버스를 두 달 만에 졸업할 만큼 압도적인 마이너 성적을 찍었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +6, breaking +6, contact +4; Trait unlocked: fastball_crusher)"
           },
@@ -5980,7 +5982,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "미국식 빠른 공과 스위퍼 궤적에 눈이 완벽히 익었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +3, breaking +3)"
           },
@@ -5994,7 +5996,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "부실한 식사로 체중이 2kg 빠지며 후반 체력이 달렸다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
           }
@@ -6037,7 +6039,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "gyro_sweeper_gold",
             "injuryRisk": 0.05,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "MLB 공인구 반발력과 심 시프트 효과를 역이용해 회전수와 비거리가 대폭발했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (breaking +9, control +6, power +6; Trait unlocked: gyro_sweeper_gold)"
           },
@@ -6053,7 +6055,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.04,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "새 공인구가 손에 완전히 감기며 실투율이 급감했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (breaking +5, control +4, contact +4)"
           },
@@ -6067,7 +6069,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "walk_risk",
             "injuryRisk": 0.1,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "손가락 물집이 터져 열흘간 제구 난조를 겪었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -3; Trait unlocked: walk_risk)"
           }
@@ -6089,7 +6091,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": "flame_fastball",
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "물집 부상 없이 묵직한 직구와 라인드라이브로 안정적인 연착륙에 성공했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +5, contact +6, stamina +4; Trait unlocked: flame_fastball)"
           },
@@ -6104,7 +6106,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "기복 없는 성적으로 코칭스태프의 신뢰를 쌓았다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +3, velocity +3)"
           },
@@ -6116,7 +6118,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "큰 변화 없이 무난한 적응기를 보냈다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6189,7 +6191,7 @@
             "moneyDelta": 76,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "긴장과 시차로 첫날은 무안타·1실점이었으나 감독이 어깨를 두드려 주었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (eye -1)"
           }
@@ -6210,7 +6212,7 @@
             "fameDelta": 32,
             "moneyDelta": 76,
             "traitGainOrCure": "crisis_escape_blue",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.4,
             "resultTextKo": "가슴 벅찬 초심으로 침착하게 볼넷·안타·무실점 데뷔전을 완수했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +9, eye +5, control +5; Trait unlocked: crisis_escape_blue)"
@@ -6225,7 +6227,7 @@
             "fameDelta": 18,
             "moneyDelta": 76,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "안정된 수비와 제구로 빅리그 로스터 생존 도장을 찍었다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +5, stamina +3)"
@@ -6237,8 +6239,8 @@
             "fameDelta": 10,
             "moneyDelta": 76,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "꿈에 그리던 3층 메가 스타디움 잔디를 밟으며 감격에 젖었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6278,7 +6280,7 @@
             "fameDelta": 42,
             "moneyDelta": 20,
             "traitGainOrCure": "home_crowd_darling",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.8,
             "resultTextKo": "재치 만점 영어 한마디가 미국 전역 밈이 되며 현지 팬덤 최고 인기 스타로 떠올랐다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +7; Trait unlocked: home_crowd_darling)"
@@ -6292,7 +6294,7 @@
             "fameDelta": 20,
             "moneyDelta": 10,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.4,
             "resultTextKo": "동료들이 라커룸에서 박수갈채를 보내며 팀 융화도가 급상승했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
@@ -6306,8 +6308,8 @@
             "fameDelta": 6,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "단어 실수로 웃음바다가 됐지만 오히려 귀엽다는 반응을 얻었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
           }
@@ -6328,7 +6330,7 @@
             "fameDelta": 22,
             "moneyDelta": 5,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.4,
             "resultTextKo": "품격 있고 겸손한 인터뷰로 현지 언론의 호평을 받았다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, eye +2, control +2)"
@@ -6342,7 +6344,7 @@
             "fameDelta": 12,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "오해 없는 깔끔한 메시지로 팀원을 먼저 치켜세웠다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
@@ -6354,8 +6356,8 @@
             "fameDelta": 6,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "정석적인 수훈선수 인터뷰를 마쳤다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6476,7 +6478,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "묵묵히 자기 루틴을 지키며 반등 발판을 다졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6568,7 +6570,7 @@
             "fameDelta": 12,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.4,
             "resultTextKo": "둘째·셋째 날 쌩쌩한 체력으로 위닝 시리즈를 견인했다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +4, control +4)"
@@ -6582,7 +6584,7 @@
             "fameDelta": 6,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.2,
             "resultTextKo": "부상 위험 없이 162경기 장기 레이스 페이스를 유지했다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
@@ -6594,8 +6596,8 @@
             "fameDelta": 2,
             "moneyDelta": 0,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
-            "teamStrengthDelta": 0.0,
+            "injuryRisk": 0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "현명한 휴식으로 컨디션 하락을 방어했다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6668,7 +6670,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.06,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "아쉬운 결과로 열흘간 트리플A에 내려가 재정비 시간을 갖게 되었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
           }
@@ -6717,7 +6719,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "코칭스태프에게 깊은 인상을 남기며 재콜업 1순위 약속을 받았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6789,7 +6791,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.03,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "희박한 공기에 변화구 한 개가 덜 휘어 진땀을 뺐다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2)"
           }
@@ -6838,7 +6840,7 @@
             "moneyDelta": 0,
             "traitGainOrCure": null,
             "injuryRisk": 0.01,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "구장 변수로 진기한 2루타 몇 개를 주고받았다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6907,7 +6909,7 @@
             "moneyDelta": 400,
             "traitGainOrCure": null,
             "injuryRisk": 0.02,
-            "teamStrengthDelta": 0.0,
+            "teamStrengthDelta": 0,
             "resultTextKo": "협상이 길어지며 스프링캠프 합류가 사흘 늦어졌다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
           }
@@ -6927,7 +6929,7 @@
             "fameDelta": 45,
             "moneyDelta": 550,
             "traitGainOrCure": "home_crowd_darling",
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 1.4,
             "resultTextKo": "구단 역사상 첫 동양인 영구결번 유력 후보로 추대되며 팀 전체가 하나로 뭉쳤다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +8, stamina +5; Trait unlocked: home_crowd_darling)"
@@ -6941,7 +6943,7 @@
             "fameDelta": 25,
             "moneyDelta": 450,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.8,
             "resultTextKo": "평생 돈 걱정 없는 안정감 속에 야구에만 몰두할 환경이 갖춰졌다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +4)"
@@ -6953,7 +6955,7 @@
             "fameDelta": 15,
             "moneyDelta": 400,
             "traitGainOrCure": null,
-            "injuryRisk": 0.0,
+            "injuryRisk": 0,
             "teamStrengthDelta": 0.3,
             "resultTextKo": "든든한 보장 계약으로 지역 사회의 영웅이 되었다.",
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness."
@@ -6997,7 +6999,7 @@
             "moneyDelta": 1000,
             "traitGainOrCure": "korean_series_mvp_gold",
             "injuryRisk": 0.24,
-            "teamStrengthDelta": 2.0,
+            "teamStrengthDelta": 2,
             "resultTextKo": "핏빛 양말·붕대 투혼으로 월드시리즈 우승과 MVP를 석권하며 야구사 불멸의 전설이 되었다!",
             "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +12, power +5, velocity +5; Trait unlocked: korean_series_mvp_gold)"
           },
@@ -7011,7 +7013,7 @@
             "moneyDelta": 500,
             "traitGainOrCure": null,
             "injuryRisk": 0.28,
-            "teamStrengthDelta": 1.0,
+            "teamStrengthDelta": 1,
             "resultTextKo": "진통을 버텨내며 팀의 감격스러운 월드시리즈 우승 순간 마운드·그라운드 중심에 섰다.",
             "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +6)"
           },

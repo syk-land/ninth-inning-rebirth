@@ -220,6 +220,18 @@ function renderCareerShopTab() {
   const p = state.player;
   if (!p) return panel;
   const loc = getLocale();
+  if (careerCategory === "gear") {
+    const bar = document.createElement("label");
+    bar.style.cssText = "display:flex; align-items:center; gap:6px; margin:0 0 8px; padding:6px 8px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; font-size:12px; cursor:pointer;";
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.checked = Boolean(getSetting("autoRebuyGear"));
+    chk.addEventListener("change", () => setSetting("autoRebuyGear", chk.checked));
+    const sp = document.createElement("span");
+    sp.textContent = loc === "ko" ? "장비 내구도 소진 시 자동 재구매 (OFF 시 일시정지 후 알림)" : "Auto-repurchase worn-out gear (pauses & prompts when OFF)";
+    bar.append(chk, sp);
+    panel.appendChild(bar);
+  }
   const items = getCareerShopCatalog(p.stage, careerCategory);
   const grid = document.createElement("div");
   grid.className = "shop-items-grid";
@@ -232,7 +244,15 @@ function renderCareerShopTab() {
       : (loc === "ko" ? `${price.toLocaleString()}만원` : `${(price * 10).toLocaleString()}K KRW`);
     grid.appendChild(makeShopCard({
       title: localizedField(item, "name", loc),
-      desc: loc === "ko" ? (item.descKo || "") : `${item.subType?.toUpperCase() || item.category} (${costLabel})`,
+      desc: (() => {
+        const baseDesc = loc === "ko" ? (item.descKo || "") : `${item.subType?.toUpperCase() || item.category} (${costLabel})`;
+        const dur = getGearDurabilityStatus(p, item.id);
+        if (!dur) return baseDesc;
+        const durText = owned
+          ? (loc === "ko" ? ` [내구도 ${dur.current}/${dur.max}]` : ` [Dur ${dur.current}/${dur.max}]`) 
+          : (loc === "ko" ? ` [내구도 ${dur.max}]` : ` [Dur ${dur.max}]`);
+        return baseDesc + durText;
+      })(),
       cost: costLabel,
       rawCostLabel: true,
       iconKey: pickCareerShopIconKey(item),

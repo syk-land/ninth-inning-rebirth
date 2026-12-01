@@ -31,6 +31,30 @@ export function isPastLifeClutchScenario(s) {
     || /전생/.test(String(s.situationKo || ""));
 }
 
+const DERBY_BY_CLUB_ID = {
+  kbo_seoul_jamsil_red: "잠실 더비",
+  kbo_seoul_jamsil_navy: "잠실 더비",
+  kbo_busan: "낙동강 더비",
+  kbo_changwon: "낙동강 더비",
+  kbo_gwangju: "달빛 더비",
+  kbo_daegu: "달빛 더비",
+  kbo_incheon: "수도권 더비",
+  kbo_suwon: "수도권 더비",
+};
+
+const EXCLUDED_PRO2_SANGMU_PATTERNS = /ks_game7|ag_final|pro1_debut|rival_derby|drought_breaker|hs_national/i;
+
+function resolveDerbyLabel(clubId) {
+  if (!clubId) return "라이벌 더비";
+  return DERBY_BY_CLUB_ID[clubId] || "라이벌 더비";
+}
+
+function isHighOnlyScenario(s) {
+  if (!s) return false;
+  if (s.id === "cl_bat_06_hs_national_final_9th") return true;
+  return Array.isArray(s.stageScope) && s.stageScope.length === 1 && s.stageScope[0] === "high";
+}
+
 export function pickClutchScenario(context = {}, rng = Math.random) {
   const db = getMasterDb();
   const list = db?.events?.clutchScenarios ?? [];
@@ -42,25 +66,45 @@ export function pickClutchScenario(context = {}, rng = Math.random) {
 
   const stage = context.stage ?? null;
   const role = context.role ?? null;
+  const isHigh = stage === "high";
+  const isPro2OrSangmu = stage === "pro2" || stage === "sangmu";
 
   let candidates = baseList.filter((s) => {
-    if (stage && Array.isArray(s.stageScope) && !s.stageScope.includes(stage)) {
-      // Allow pro2/sangmu/minors to sample pro1 or high scenarios
-      const mapped = stage === "sangmu" || stage === "pro2" || stage === "univ" ? "high"
-        : stage.startsWith("mlb_") ? "mlb"
-        : stage;
-      if (!s.stageScope.includes(mapped)) return false;
-    }
     if (role && s.role && s.role !== role) return false;
+    // 고교 전용 시나리오는 오직 high 단계에서만 노출 (프로 2군/상무/1군 혼입 차단)
+    if (!isHigh && isHighOnlyScenario(s)) return false;
+
+    if (stage && Array.isArray(s.stageScope)) {
+      if (isPro2OrSangmu) {
+        if (s.stageScope.includes(stage)) return true;
+        if (EXCLUDED_PRO2_SANGMU_PATTERNS.test(String(s.id || ""))) return false;
+        return s.stageScope.includes("pro1");
+      }
+      if (!s.stageScope.includes(stage)) {
+        const mapped = stage === "univ" ? "high"
+          : stage.startsWith("mlb_") ? "mlb"
+          : stage;
+        if (stage === "univ" && isHighOnlyScenario(s)) return false;
+        if (!s.stageScope.includes(mapped)) return false;
+      }
+    }
     return true;
   });
 
   if (candidates.length === 0) {
-    candidates = role ? baseList.filter((s) => s.role === role) : baseList;
+    const safePool = isHigh ? baseList : baseList.filter((s) => !isHighOnlyScenario(s));
+    candidates = role ? safePool.filter((s) => s.role === role) : safePool;
+    if (candidates.length === 0) candidates = safePool.length > 0 ? safePool : baseList;
   }
-  if (candidates.length === 0) candidates = baseList;
 
-  return candidates[Math.floor(rng() * candidates.length)];
+  const raw = candidates[Math.floor(rng() * candidates.length)];
+  if (!raw) return null;
+  const picked = { ...raw };
+  if (picked.id === "cl_bat_08_rival_derby_walkoff" && typeof picked.situationKo === "string") {
+    const derbyLabel = resolveDerbyLabel(context.clubId);
+    picked.situationKo = picked.situationKo.replaceAll("잠실·낙동강 라이벌 더비", derbyLabel);
+  }
+  return picked;
 }
 
 function readStatValue(player, key) {

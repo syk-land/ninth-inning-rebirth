@@ -90,8 +90,8 @@
             ? "저장된 커리어를 바로 [이어하기] 하거나 [새 게임]으로 새로운 유망주를 만들 수 있습니다."
             : "Tap [Continue] to resume your saved career, or choose [New Game] to start fresh.")
           : (ko
-            ? "드림 구단과 등번호를 고르는 [커스텀 선수 생성] 또는 1클릭 [빠른 시작] 버튼을 눌러 첫 커리어를 시작하세요."
-            : "Choose [Custom Player] to pick your dream club and jersey number, or tap [Quick Start] to jump right in."),
+            ? "거주지와 등번호를 고르는 [커스텀 선수 생성] 또는 1클릭 [빠른 시작] 버튼을 눌러 첫 커리어를 시작하세요."
+            : "Choose [Custom Player] to pick your hometown and jersey number, or tap [Quick Start] to jump right in."),
         hint: ko ? "매니저: 전국 대회 제패를 향해 첫걸음을 내디뎌 봅시다!" : "Manager: Let's kick off our road to the championship!",
         cta: ko ? "다음" : "Next",
       },
@@ -104,10 +104,10 @@
         allowPageInteraction: true,
         delegateOnAuto: true,
         delegateSelector: "#create-start-btn",
-        title: ko ? "2/5. 드림 구단 & 포지션 선택" : "2/5. Dream Club & Player Card",
+        title: ko ? "2/5. 거주지 & 포지션 선택" : "2/5. Hometown & Player Card",
         body: ko
-          ? "지명받고 싶은 KBO 오마주 드림 구단과 아키타입·등번호를 고르면 우측 6등급 카드 프리뷰가 실시간으로 변합니다."
-          : "Pick a dream KBO homage club, archetype, and number—watch your 6-tier player card update live on the right.",
+          ? "출신 거주지와 아키타입·등번호를 고르면 해당 지역 고등학교로 배정되고 우측 6등급 카드 프리뷰가 실시간으로 변합니다."
+          : "Pick your hometown region, archetype, and number—you'll start at a local high school and see your live card preview on the right.",
         hint: ko ? "같은 등번호로 2회차 환생 시 영구결번 계승 보너스를 얻습니다." : "Reusing a legend's number unlocks club trust succession bonuses.",
         cta: ko ? "다음" : "Next",
       },

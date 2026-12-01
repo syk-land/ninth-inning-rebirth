@@ -408,7 +408,6 @@ function pickPitchSample(balls, strikes, ratings, forcedThrows = null) {
   ty = clamp(ty, 74, H - 38);
 
   const kmh = Math.round(spec.speedBase + (Math.random() * 6 - 3));
-  const eyeBonusMs = clamp((Number(ratings?.eye ?? 55) - 55) * 1.4, -20, 90);
   return {
     pitchType,
     pitcherThrows,
@@ -418,8 +417,17 @@ function pickPitchSample(balls, strikes, ratings, forcedThrows = null) {
     kmh,
     breakX: spec.breakX,
     breakY: spec.breakY,
-    duration: Math.round(spec.durMs + eyeBonusMs),
+    duration: calcMinigameDurationMs("bat", ratings?.eye ?? 40, spec.durMs),
   };
+}
+
+export function calcMinigameDurationMs(mode, statValue, baseDurMs = 1080) {
+  const raw = Number(statValue ?? 40);
+  const clamped = clamp(raw, 40, 200);
+  const progress = (clamped - 40) / 160; // 40 이하: 0.0 (2배 속도) -> 200 이상: 1.0 (기존 속도)
+  const base = mode === "pitch" ? 1080 : baseDurMs;
+  const factor = 0.5 + 0.5 * progress;
+  return Math.round(base * factor);
 }
 
 function pickPitcherTargetSpot(intent = "zone") {
@@ -1292,7 +1300,9 @@ function runSinglePitchInteractive({
 
     const tx = mode === "bat" ? batSample.tx : pitSpot.x;
     const ty = mode === "bat" ? batSample.ty : pitSpot.y;
-    const duration = mode === "bat" ? batSample.duration : 1080;
+    const duration = mode === "bat"
+      ? batSample.duration
+      : calcMinigameDurationMs("pitch", ratings?.control ?? 40, 1080);
     const kmh = mode === "bat"
       ? batSample.kmh
       : Math.round(pitSpec.speedBase + (ratings.stuff - 55) * 0.14);

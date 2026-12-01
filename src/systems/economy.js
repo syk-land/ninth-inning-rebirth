@@ -286,6 +286,10 @@ export function purchaseCareerShopItem(player, itemId) {
       appliedPitcher,
     });
   }
+  if (item.category === "gear" && item.durationType === "durability_season") {
+    player.gearDurability = player.gearDurability ?? {};
+    player.gearDurability[itemId] = Number(item.maxDurability ?? 40);
+  }
   if (eff.clubTrustDelta) {
     player.clubTrust = Math.max(0, Math.min(100, (player.clubTrust ?? 50) + eff.clubTrustDelta));
   }
@@ -339,4 +343,121 @@ export function getEquippedShopBonuses(player) {
     if (typeof e.holdoutRiskMult === "number") out.holdoutRiskMult *= e.holdoutRiskMult;
   }
   return out;
+}
+
+export const TRAINING_WEAR_GROUPS = {
+  batting: ["bat", "guard"],
+  eye_drill: ["goggles", "bat"],
+  running: ["spikes"],
+  fielding: ["glove", "spikes"],
+  pitching: ["glove", "spikes"],
+  breaking_drill: ["glove"],
+  weight: ["spikes", "guard"],
+  mental: [],
+};
+
+export const GAME_WEAR_GROUPS = {
+  batter: ["bat", "spikes", "goggles", "guard"],
+  pitcher: ["glove", "spikes"],
+};
+
+export function resolveWearGroups(context = {}) {
+  if (context.kind === "game") {
+    const role = context.role === "pitcher" ? "pitcher" : "batter";
+    return GAME_WEAR_GROUPS[role] ?? [];
+  }
+  const activity = context.activity || context.trainingType || "";
+  return TRAINING_WEAR_GROUPS[activity] ?? [];
+}
+
+function revertSingleGearLease(player, itemId) {
+  if (!player || !Array.isArray(player.shopItemLeases)) return;
+  const remaining = [];
+  let reverted = false;
+  for (const lease of player.shopItemLeases) {
+    if (!reverted && lease.itemId === itemId) {
+      reverted = true;
+      for (const [statKey, delta] of Object.entries(lease.appliedBatter ?? {})) {
+        if (player.batter?.[statKey] != null && delta) {
+          player.batter[statKey] = +Math.max(20, player.batter[statKey] - delta).toFixed(1);
+        }
+      }
+      for (const [statKey, delta] of Object.entries(lease.appliedPitcher ?? {})) {
+        if (player.pitcher?.[statKey] != null && delta) {
+          player.pitcher[statKey] = +Math.max(20, player.pitcher[statKey] - delta).toFixed(1);
+        }
+      }
+      continue;
+    }
+    remaining.push(lease);
+  }
+  player.shopItemLeases = remaining;
+}
+
+export function getGearDurabilityStatus(player, itemId) {
+  const { shopById } = getShopData();
+  const item = shopById.get(itemId);
+  if (!item || item.category !== "gear" || item.durationType !== "durability_season") return null;
+  const max = Number(item.maxDurability ?? 40);
+  const cur = player?.gearDurability?.[itemId] != null ? Number(player.gearDurability[itemId]) : max;
+  return { current: Math.max(0, Math.round(cur)), max };
+}
+
+export function applyGearDurabilityWear(player, context = {}, options = {}) {
+  const { autoRebuy = false } = options;
+  const depleted = [];
+  if (!player || !Array.isArray(player.ownedShopItems) || player.ownedShopItems.length === 0) return depleted;
+
+  const targetGroups = new Set(resolveWearGroups(context));
+  if (targetGroups.size === 0) return depleted;
+
+  const wearAmount = Math.max(1, Number(context.wearAmount ?? 1));
+  const { shopById } = getShopData();
+  player.gearDurability = player.gearDurability ?? {};
+
+  const snapshotIds = [...player.ownedShopItems];
+  for (const itemId of snapshotIds) {
+    const item = shopById.get(itemId);
+    if (!item || item.category !== "gear" || item.durationType !== "durability_season") continue;
+    if (!item.wearGroup || !targetGroups.has(item.wearGroup)) continue;
+
+    if (typeof player.gearDurability[itemId] !== "number") {
+      player.gearDurability[itemId] = Number(item.maxDurability ?? 40);
+    }
+
+    player.gearDurability[itemId] -= wearAmount;
+    if (player.gearDurability[itemId] > 0) continue;
+
+    // 내구도 0 도달 → 효과 회수 및 보유 해제
+    revertSingleGearLease(player, itemId);
+    player.ownedShopItems = player.ownedShopItems.filter((id) => id !== itemId);
+    delete player.gearDurability[itemId];
+
+    const { price, currency } = getItemPriceForStage(item, player.stage);
+    const balance = Number(player.money ?? 0);
+    let autoRebought = false;
+    let insufficientMoney = balance < price;
+
+    if (autoRebuy && !insufficientMoney) {
+      const res = purchaseCareerShopItem(player, itemId);
+      if (res.ok) {
+        autoRebought = true;
+        insufficientMoney = false;
+      } else {
+        insufficientMoney = true;
+      }
+    }
+
+    depleted.push({
+      itemId,
+      nameKo: item.nameKo || itemId,
+      nameEn: item.nameEn || item.nameKo || itemId,
+      price,
+      currency,
+      autoRebought,
+      insufficientMoney,
+    });
+  }
+
+  return depleted;
 }

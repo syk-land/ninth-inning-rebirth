@@ -1,7 +1,7 @@
 // 커리어 분기 (Phase 1: 고교 1→2→3 학년만 처리)
 // Phase 3에서 드래프트/콜업/해외진출 확장
 
-import { state, pushLog } from "../state.js";
+import { state, pushLog, pushToast } from "../state.js";
 import { createLeague, ageUpLeague } from "./league.js";
 import { createSeason } from "./week.js";
 import { getTeamPool, getClubById, findClubByTeamName } from "../data/teams.js";
@@ -13,10 +13,27 @@ import { effectAdd } from "./traitEffects.js";
 import { classifyFaGrade, offerPreFaMultiYearExtension, calcPostingFeeUsdMan } from "./faAndPosting.js";
 import { convertPlayerCurrencyOnStageChange } from "./economy.js";
 
+export const REGION_SCHOOL_MAP = {
+  seoul:            { labelKo: "서울",      labelEn: "Seoul",               schoolIds: ["hs_seoul_01", "hs_seoul_02", "hs_seoul_03", "hs_seoul_04"] },
+  gyeonggi_incheon: { labelKo: "인천·경기", labelEn: "Incheon / Gyeonggi",  schoolIds: ["hs_gyeonggi_01", "hs_gyeonggi_02", "hs_gyeonggi_03"] },
+  chungcheong:      { labelKo: "대전·충청", labelEn: "Daejeon / Chungcheong", schoolIds: ["hs_chungcheong_01", "hs_chungcheong_02"] },
+  honam:            { labelKo: "광주·호남", labelEn: "Gwangju / Honam",     schoolIds: ["hs_honam_01", "hs_honam_02"] },
+  daegu:            { labelKo: "대구·경북", labelEn: "Daegu / Gyeongbuk",   schoolIds: ["hs_yeongnam_03"] },
+  busan_gyeongnam:  { labelKo: "부산·경남", labelEn: "Busan / Gyeongnam",   schoolIds: ["hs_yeongnam_01", "hs_yeongnam_02", "hs_yeongnam_04"] },
+  gangwon:          { labelKo: "강원",      labelEn: "Gangwon",             schoolIds: ["hs_gangwon_01"] },
+};
+
 export function startHighSchoolCareer(playerName, talent, schoolName, rng = Math.random) {
-  // 학교가 명시 안되면 현재 locale의 고교 풀에서 무작위 배정
+  // 학교가 명시 안되면 거주지(region) 기반 고교 풀 우선, 없으면 전체 고교 풀에서 무작위 배정
   const pool = getTeamPool("high", getLocale());
   let picked = pool.find((tm) => tm.name === schoolName || tm.clubId === schoolName);
+  if (!picked && state.player?.region && REGION_SCHOOL_MAP[state.player.region]) {
+    const allowed = new Set(REGION_SCHOOL_MAP[state.player.region].schoolIds);
+    const regionPool = pool.filter((tm) => allowed.has(tm.clubId));
+    if (regionPool.length > 0) {
+      picked = regionPool[Math.floor(rng() * regionPool.length)];
+    }
+  }
   if (!picked && pool.length > 0) {
     picked = pool[Math.floor(rng() * pool.length)];
   }
@@ -256,8 +273,10 @@ export function resolveKboDraftOffer({
   const locale = getLocale();
   const score = playerScore ?? nationalTeamRating(player) + isRunBonus;
   const kboPool = getTeamPool("pro1", locale);
-  const favId = favoriteClubId || player?.favoriteClubId || "kbo_busan";
-  const favClub = kboPool.find((c) => c.clubId === favId) || getClubById(favId) || kboPool[0];
+  const favId = favoriteClubId || player?.favoriteClubId || null;
+  const favClub = favId
+    ? (kboPool.find((c) => c.clubId === favId) || getClubById(favId) || kboPool[0])
+    : kboPool[Math.floor(rng() * kboPool.length)];
   const favName = favClub ? (favClub.name || localizedField(favClub, "name", locale)) : "";
 
   let stage = null, round = null, signingBonus = 0;
@@ -291,7 +310,7 @@ export function resolveKboDraftOffer({
   if (stage) {
     const pickIdx = round === 1 ? 0 : Math.min(orderedWeakFirst.length - 1, round - 1);
     pickedClub = orderedWeakFirst[pickIdx];
-    const favIdx = orderedWeakFirst.findIndex((c) => c.clubId === favId);
+    const favIdx = favId ? orderedWeakFirst.findIndex((c) => c.clubId === favId) : -1;
     const favIsBottomHalf = favIdx !== -1 && favIdx < Math.ceil(orderedWeakFirst.length / 2);
     if (favIdx !== -1 && round <= 2 && (favIsBottomHalf || roundBoost > 0 || rng() < 0.75)) {
       pickedClub = orderedWeakFirst[favIdx];
@@ -302,7 +321,7 @@ export function resolveKboDraftOffer({
   const developmentalOffer = {
     status: "developmental",
     stage: "pro2",
-    clubId: favId,
+    clubId: favClub?.clubId ?? kboPool[0]?.clubId ?? "kbo_busan",
     teamName: favName,
     jerseyNumber: rawJersey >= 100 ? rawJersey : Math.max(100, rawJersey + 100),
     signingBonus: 0,
@@ -406,6 +425,15 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
   player.clubId = picked?.parentClubId ?? picked?.clubId ?? player.clubId;
   if (opts.isDevelopmental !== undefined) player.isDevelopmental = Boolean(opts.isDevelopmental);
   if (opts.jerseyNumber !== undefined) player.jerseyNumber = opts.jerseyNumber;
+  const signingBonus = Number(opts.signingBonus ?? 0);
+  if (signingBonus > 0 && Number.isFinite(signingBonus)) {
+    player.money = +(Number(player.money ?? 0) + signingBonus).toFixed(1);
+    const bonusMsg = getLocale() === "ko"
+      ? `프로 입단 계약금 ${signingBonus.toLocaleString()}만원 수령!`
+      : `Received pro signing bonus: ${signingBonus.toLocaleString()} (10K KRW)!`;
+    pushLog({ msg: bonusMsg, kind: "good" });
+    pushToast(bonusMsg, "good");
+  }
   player.gamesSinceLastPitch = 99;
   player.injury = null;
   // KBO 첫 진입은 고졸 8년·대졸 7년 FA 보류 기간, 이후 FA 재계약 및 MLB 진입은 4년 계약.

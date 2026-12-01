@@ -91,30 +91,60 @@ export function renderWeekly(root, route, opts = {}) {
     openTrainSwitchModal(route);
   }
 
-  // tick 자동 호출 시 schedule panel 자체를 보존(이벤트 리스너 유지) — 클릭 안정.
-  // 일시정지/배속은 상단 ⚙ 설정 모달로 분리됨 (전역).
-  let preservedSchedule = null;
-  let preservedKairo = null;
-  if (opts.fromTick) {
-    const kairo = root.querySelector("[data-keep='kairo-stage']");
-    if (kairo) {
-      preservedKairo = kairo;
-      kairo.remove();
-      updateKairoStage(preservedKairo, player, league, season);
-    }
-    const sched = root.querySelector("[data-keep='schedule']");
-    if (sched) {
-      preservedSchedule = sched;
-      sched.remove();
-      updateSchedulePanel(preservedSchedule);
-    }
-  }
-
-  root.innerHTML = "";
+  // tick 자동 호출 시 기존 대시보드 골격(모바일 탭바 + 5탭 도크 + 경기장 + 일정)을 그대로 유지하고
+  // 데이터 영역만 in-place 갱신한다 — 4배속(125ms)에서도 탭/훈련 버튼 클릭이 DOM 재생성으로 유실되지 않도록.
   const isKo = getLocale() === "ko";
   const club = getClubById(player.clubId);
   const meta = state.regression ?? loadRegressionMeta();
   const nemesisCount = countPendingNemeses(meta);
+
+  if (opts.fromTick) {
+    const existingGrid = root.querySelector("[data-keep='weekly-dashboard']");
+    if (existingGrid) {
+      const kairo = existingGrid.querySelector("[data-keep='kairo-stage']");
+      if (kairo) updateKairoStage(kairo, player, league, season);
+
+      const sched = existingGrid.querySelector("[data-keep='schedule']");
+      if (sched) updateSchedulePanel(sched);
+
+      const colLeft = existingGrid.querySelector("#dash-col-left");
+      if (colLeft) {
+        colLeft.innerHTML = "";
+        colLeft.appendChild(renderPlayerCardElement({
+          player,
+          club,
+          nemesisCount,
+          locale: getLocale(),
+        }));
+        colLeft.appendChild(renderHeaderInfo(player, league, season));
+        colLeft.appendChild(renderTraitsPanel(player, isKo));
+      }
+
+      const centerBottom = existingGrid.querySelector(".center-bottom-strip");
+      if (centerBottom) {
+        centerBottom.innerHTML = "";
+        centerBottom.appendChild(renderAbsHudPanel(state.lastPitchTelemetry, isKo));
+        centerBottom.appendChild(renderMediaTickerPanel(state.mediaFeed, isKo));
+      }
+
+      const carousel = existingGrid.querySelector("[data-keep='weekly-carousel']");
+      if (carousel && typeof carousel._refreshFromTick === "function") {
+        carousel._refreshFromTick(player, league, season);
+      }
+
+      showInjuryToastIfNeeded();
+      drainPendingToasts();
+      showFinalModalIfNeeded(route);
+      showSeasonEventModalIfNeeded(route);
+      showClutchModalIfNeeded(route);
+      showDilemmaModalIfNeeded(route);
+      showMentorModalIfNeeded(route);
+      showGearRebuyModalIfNeeded(route);
+      return;
+    }
+  }
+
+  root.innerHTML = "";
 
   const tabBar = document.createElement("div");
   tabBar.className = "mobile-tablist";
@@ -180,7 +210,7 @@ export function renderWeekly(root, route, opts = {}) {
   colLeft.appendChild(renderTraitsPanel(player, isKo));
 
   // Center Column: Wide 512x256 Kairo stadium + side-by-side ABS Zone HUD & Media Ticker
-  const stageEl = preservedKairo ?? createKairoStage(player, league, season);
+  const stageEl = createKairoStage(player, league, season);
   stageEl.dataset.tutorialTarget = "stadium-and-shop";
   colCenter.appendChild(stageEl);
   const centerBottom = document.createElement("div");
@@ -190,11 +220,12 @@ export function renderWeekly(root, route, opts = {}) {
   colCenter.appendChild(centerBottom);
 
   // Right Column: Schedule (+ Career Shop / Sangmu inline quick bar) + 1-Click Command Dock
-  colRight.appendChild(preservedSchedule ?? renderSchedulePanel(route));
+  colRight.appendChild(renderSchedulePanel(route));
   colRight.appendChild(renderWeeklyCarousel(route, player, league, season));
 
   const grid = document.createElement("div");
   grid.className = "dashboard-grid";
+  grid.dataset.keep = "weekly-dashboard";
   grid.appendChild(colLeft);
   grid.appendChild(colCenter);
   grid.appendChild(colRight);
@@ -217,6 +248,7 @@ export function renderWeekly(root, route, opts = {}) {
   // 시즌 중 딜레마 (60종) 및 2회차+ 전생 멘토 (20종) 모달
   showDilemmaModalIfNeeded(route);
   showMentorModalIfNeeded(route);
+  showGearRebuyModalIfNeeded(route);
 }
 
 let activeMobileTab = "center";
@@ -658,6 +690,91 @@ function showDilemmaModalIfNeeded(route) {
   });
   document.body.appendChild(dialog);
   if (typeof dialog.showModal === "function") dialog.showModal();
+}
+
+
+function showGearRebuyModalIfNeeded(route) {
+  if (!Array.isArray(state.pendingGearRebuy) || state.pendingGearRebuy.length === 0) return;
+  if (document.querySelector("dialog[data-modal='gear-rebuy']") || document.querySelector("dialog[open]")) return;
+  const player = state.player;
+  if (!player) return;
+
+  state.paused = true;
+  const entry = state.pendingGearRebuy[0];
+  const isKo = getLocale() === "ko";
+  const itemName = isKo ? (entry.nameKo || entry.itemId) : (entry.nameEn || entry.nameKo || entry.itemId);
+  const price = Number(entry.price ?? 0);
+  const balance = Number(player.money ?? 0);
+  const canAfford = balance >= price;
+  const unit = entry.currency === "USD_MAN"
+    ? (isKo ? "만$" : "0K$")
+    : (isKo ? "만원" : "0KW");
+
+  const dialog = document.createElement("dialog");
+  dialog.dataset.modal = "gear-rebuy";
+  dialog.className = "modal-dialog";
+  dialog.style.maxWidth = "360px";
+
+  const h = document.createElement("h2");
+  h.textContent = isKo ? "장비 내구도 소진" : "Gear Worn Out";
+  dialog.appendChild(h);
+
+  const p = document.createElement("p");
+  p.className = "small";
+  p.style.cssText = "margin:0 0 10px; line-height:1.5;";
+  p.textContent = isKo
+    ? `"${itemName}"의 내구도가 모두 소모되었습니다. ${price.toLocaleString()}${unit}에 재구매하시겠습니까? (현재 보유: ${Math.round(balance).toLocaleString()}${unit})`
+    : `"${itemName}" has worn out. Repurchase for ${price.toLocaleString()}${unit}? (Balance: ${Math.round(balance).toLocaleString()}${unit})`;
+  dialog.appendChild(p);
+
+  const autoLbl = document.createElement("label");
+  autoLbl.style.cssText = "display:flex; align-items:center; gap:6px; margin:0 0 12px; font-size:12px; cursor:pointer;";
+  const autoChk = document.createElement("input");
+  autoChk.type = "checkbox";
+  autoChk.checked = Boolean(getSetting("autoRebuyGear"));
+  autoChk.addEventListener("change", () => setSetting("autoRebuyGear", autoChk.checked));
+  const autoSpan = document.createElement("span");
+  autoSpan.textContent = isKo ? "다음부터 내구도 소진 시 자동 재구매" : "Auto-repurchase worn-out gear from now on";
+  autoLbl.append(autoChk, autoSpan);
+  dialog.appendChild(autoLbl);
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:grid; grid-template-columns:1fr 1fr; gap:8px;";
+
+  const closeAndNext = () => {
+    state.pendingGearRebuy.shift();
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    saveGame();
+    route("weekly");
+  };
+
+  const rebuyBtn = document.createElement("button");
+  rebuyBtn.type = "button";
+  rebuyBtn.className = "primary";
+  rebuyBtn.disabled = !canAfford;
+  rebuyBtn.textContent = canAfford
+    ? (isKo ? "재구매" : "Repurchase")
+    : (isKo ? "자금 부족" : "Insufficient Funds");
+  rebuyBtn.addEventListener("click", () => {
+    const res = purchaseCareerShopItem(player, entry.itemId);
+    if (res.ok) {
+      pushToast(isKo ? `${itemName} 재구매 완료!` : `Repurchased ${itemName}!`, "good");
+    }
+    closeAndNext();
+  });
+
+  const skipBtn = document.createElement("button");
+  skipBtn.type = "button";
+  skipBtn.textContent = isKo ? "구매 안 함" : "Skip";
+  skipBtn.addEventListener("click", closeAndNext);
+
+  actions.append(rebuyBtn, skipBtn);
+  dialog.appendChild(actions);
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); closeAndNext(); });
+  document.body.appendChild(dialog);
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
 }
 
 function showMentorModalIfNeeded(route) {
@@ -1641,7 +1758,11 @@ export function resetWeeklyCarousel() {
   seasonEndCarouselIdx = 0;
 }
 
-function renderWeeklyCarousel(route, player, league, season) {
+function renderWeeklyCarousel(route, initPlayer, initLeague, initSeason) {
+  let curPlayer = initPlayer;
+  let curLeague = initLeague;
+  let curSeason = initSeason;
+
   const slides = [
     {
       key: "train",
@@ -1655,34 +1776,35 @@ function renderWeeklyCarousel(route, player, league, season) {
       tabLabel: t("v2.dockStats"),
       icon: "trait_badge_blue",
       title: t("weekly.statsTitle"),
-      render: () => renderAttributesBody(player),
+      render: () => renderAttributesBody(curPlayer),
     },
     {
       key: "record",
       tabLabel: t("v2.dockRecord"),
       icon: "honor_retired_plaque",
       title: t("weekly.seasonStatsTitle"),
-      render: () => renderSeasonBody(player),
+      render: () => renderSeasonBody(curPlayer),
     },
     {
       key: "games",
       tabLabel: t("v2.dockGames"),
       icon: "drill_fielding",
       title: t("weekly.lastWeekTitle"),
-      render: () => renderLastWeekBody(season.weekResults ?? []),
+      render: () => renderLastWeekBody(curSeason.weekResults ?? []),
     },
     {
       key: "rank",
       tabLabel: t("v2.dockRank"),
       icon: "trait_badge_gold",
       title: t("weekly.standingsTitle"),
-      render: () => renderStandingsBody(league),
+      render: () => renderStandingsBody(curLeague),
     },
   ];
   if (weeklyCarouselIdx >= slides.length) weeklyCarouselIdx = 0;
 
   const panel = document.createElement("section");
   panel.className = "panel kairo-dock-panel";
+  panel.dataset.keep = "weekly-carousel";
   panel.dataset.tutorialTarget = "training-dock";
   panel.style.padding = "10px";
 
@@ -1696,6 +1818,13 @@ function renderWeeklyCarousel(route, player, league, season) {
 
   const content = document.createElement("div");
   content.className = "kairo-dock-content";
+
+  let lastTrainSig = "";
+  function getTrainStateSig() {
+    const inj = state.player?.injury ? `${state.player.injury.severity}:${state.player.injury.weeksLeft}` : "none";
+    const camp = (state.season && !state.season.finished && !state.season.adCampUsed && state.player && !state.player.injury) ? "1" : "0";
+    return `${inj}|${camp}`;
+  }
 
   const buttons = [];
   slides.forEach((s, idx) => {
@@ -1720,13 +1849,13 @@ function renderWeeklyCarousel(route, player, league, season) {
 
     btn.addEventListener("click", () => {
       weeklyCarouselIdx = idx;
-      update();
+      update(false);
     });
     tabBar.appendChild(btn);
     buttons.push(btn);
   });
 
-  function update() {
+  function update(fromTick = false) {
     const i = weeklyCarouselIdx;
     buttons.forEach((b, bi) => b.setAttribute("aria-selected", String(bi === i)));
     const curSlide = slides[i];
@@ -1735,14 +1864,36 @@ function renderWeeklyCarousel(route, player, league, season) {
     } else {
       hintLine.textContent = curSlide.title;
     }
+    // 4배속 tick 중 훈련 탭이 열려 있을 때 부상/캠프 상태 변화가 없으면
+    // 프리셋 버튼 DOM을 파괴하지 않고 is-active 클래스만 갱신해 클릭 유실 방지.
+    if (fromTick && curSlide.key === "train") {
+      const sig = getTrainStateSig();
+      const presetGrid = content.querySelector(".kairo-preset-grid");
+      if (presetGrid && sig === lastTrainSig) {
+        for (const card of presetGrid.querySelectorAll("[data-preset-key]")) {
+          card.classList.toggle("is-active", card.dataset.presetKey === state.autoMode);
+        }
+        return;
+      }
+    }
     content.innerHTML = "";
     content.appendChild(curSlide.render());
+    if (curSlide.key === "train") {
+      lastTrainSig = getTrainStateSig();
+    }
   }
+
+  panel._refreshFromTick = (nextPlayer, nextLeague, nextSeason) => {
+    curPlayer = nextPlayer;
+    curLeague = nextLeague;
+    curSeason = nextSeason;
+    update(true);
+  };
 
   panel.appendChild(tabBar);
   panel.appendChild(hintLine);
   panel.appendChild(content);
-  update();
+  update(false);
   return panel;
 }
 
@@ -4223,6 +4374,7 @@ function chooseCareerPath(key, eligible, route) {
         clubId: draft.clubId,
         isDevelopmental: draft.isDevelopmental,
         jerseyNumber: draft.jerseyNumber,
+        signingBonus: draft.signingBonus ?? 0,
       });
     });
     return;
@@ -4237,6 +4389,7 @@ function chooseCareerPath(key, eligible, route) {
             clubId: draft.clubId,
             isDevelopmental: draft.isDevelopmental,
             jerseyNumber: draft.jerseyNumber,
+            signingBonus: draft.signingBonus ?? 0,
           });
         });
       } else {

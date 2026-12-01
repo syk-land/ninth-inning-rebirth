@@ -5,7 +5,7 @@
 
 import { state, hasSave, loadGame, deleteSave, saveGame, resetState, getLocalSavedAt, pushToast } from "../state.js";
 import { createPlayer, TALENTS } from "../systems/player.js";
-import { startHighSchoolCareer } from "../systems/career.js";
+import { startHighSchoolCareer, REGION_SCHOOL_MAP } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
 import { saveToCloud, loadFromCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud } from "../cloud/auth.js";
@@ -30,7 +30,8 @@ const draft = {
   talents: ["all_round"],
   hand: "right",
   faceId: "f1",
-  favoriteClubId: "kbo_gwangju",
+  favoriteClubId: null,
+  region: "seoul",
   jerseyNumber: 7,
   archetype: "two_way",
   skinTone: "medium",
@@ -264,7 +265,8 @@ function renderStartButtons(route) {
         talents: draft.talents,
         hand: "right",
         faceId: "f1",
-        favoriteClubId: draft.favoriteClubId,
+        favoriteClubId: null,
+        region: draft.region || "seoul",
         startingStat: loadout.startingStat,
         traits: loadout.traits,
         relics: loadout.relics,
@@ -792,7 +794,7 @@ function renderCreatePanel(route) {
   topPair.appendChild(renderHandField());
   formCol.appendChild(topPair);
 
-  formCol.appendChild(renderDreamClubSelector());
+  formCol.appendChild(renderRegionSelector());
   formCol.appendChild(renderCustomRow());
   if (totalTalentSlots() > 1) {
     formCol.appendChild(renderTalentField({ extraOnly: true }));
@@ -820,7 +822,8 @@ function renderCreatePanel(route) {
       talents: draft.talents,
       hand: draft.hand,
       faceId: draft.faceId,
-      favoriteClubId: draft.favoriteClubId,
+      favoriteClubId: null,
+      region: draft.region || "seoul",
       jerseyNumber: draft.jerseyNumber,
       archetype: draft.archetype,
       skinTone: draft.skinTone,
@@ -858,49 +861,36 @@ function renderCreatePanel(route) {
   return panel;
 }
 
-function renderDreamClubSelector() {
+function renderRegionSelector() {
   const wrap = document.createElement("div");
   wrap.dataset.tutorialTarget = "dream-club-grid";
+  wrap.dataset.regionSelector = "true";
   const isKo = getLocale() === "ko";
-  wrap.appendChild(label(isKo ? "드림 구단 (1라운드 1차 희망팀)" : "Dream KBO Club (Draft Priority)"));
-  const clubs = getKboFanClubs();
+  wrap.appendChild(label(isKo ? "거주지 (출신 지역 · 지역 고교 배정)" : "Hometown Region (Local High School)"));
   const grid = document.createElement("div");
   grid.className = "club-grid";
+  grid.setAttribute("role", "radiogroup");
 
-  for (const club of clubs) {
-    const cid = club.clubId ?? club.id;
+  if (!draft.region || !REGION_SCHOOL_MAP[draft.region]) draft.region = "seoul";
+
+  for (const [regionKey, info] of Object.entries(REGION_SCHOOL_MAP)) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "club-chip";
-    btn.dataset.clubId = cid;
-    btn.setAttribute("aria-pressed", String(draft.favoriteClubId === cid));
-
-    if (hasClubEmblemAsset(cid)) {
-      const emblem = document.createElement("img");
-      emblem.className = "pixel-canvas";
-      emblem.width = 20;
-      emblem.height = 20;
-      emblem.alt = "";
-      emblem.src = getClubEmblemAsset(cid);
-      btn.appendChild(emblem);
-    } else {
-      const sw = document.createElement("span");
-      sw.className = "club-swatch";
-      sw.style.background = club.colors?.primary || "#38bdf8";
-      btn.appendChild(sw);
-    }
+    btn.dataset.region = regionKey;
+    btn.setAttribute("aria-pressed", String(draft.region === regionKey));
 
     const txt = document.createElement("span");
     txt.style.overflow = "hidden";
     txt.style.textOverflow = "ellipsis";
     txt.style.whiteSpace = "nowrap";
-    txt.textContent = isKo ? (club.nameKo || club.name) : (club.nameEn || club.name);
+    txt.textContent = isKo ? info.labelKo : info.labelEn;
 
     btn.appendChild(txt);
     btn.addEventListener("click", () => {
-      draft.favoriteClubId = cid;
+      draft.region = regionKey;
       for (const b of grid.children) {
-        b.setAttribute("aria-pressed", String(b.dataset.clubId === cid));
+        b.setAttribute("aria-pressed", String(b.dataset.region === regionKey));
       }
       sfx("click");
       refreshPreview();
@@ -910,7 +900,6 @@ function renderDreamClubSelector() {
   wrap.appendChild(grid);
   return wrap;
 }
-
 function renderCustomRow() {
   syncDraftTalents();
   const wrap = document.createElement("div");
@@ -978,21 +967,26 @@ function refreshPreview() {
 }
 
 function renderPreview() {
-  const club = getClubById(draft.favoriteClubId);
+  const regInfo = REGION_SCHOOL_MAP[draft.region || "seoul"] || REGION_SCHOOL_MAP.seoul;
+  const hsId = regInfo.schoolIds?.[0] ?? "hs_seoul_01";
+  const club = getClubById(hsId);
   const previewPlayer = createPlayer({
     name: draft.name || t("menu.defaultName"),
     talent: draft.talent,
     talents: draft.talents,
     hand: draft.hand,
     faceId: draft.faceId,
-    favoriteClubId: draft.favoriteClubId,
+    favoriteClubId: null,
+    region: draft.region || "seoul",
     jerseyNumber: draft.jerseyNumber,
     archetype: draft.archetype,
     skinTone: draft.skinTone,
     hair: draft.hair,
     accessory: draft.accessory,
   });
-  previewPlayer.stage = "pro1";
+  previewPlayer.stage = "high";
+  previewPlayer.clubId = hsId;
+  previewPlayer.teamName = getLocale() === "ko" ? (club?.nameKo || "") : (club?.nameEn || "");
   return renderPlayerCardElement({
     player: previewPlayer,
     club,

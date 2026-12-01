@@ -423,6 +423,22 @@ const MEDIA_EN_TEMPLATES = {
   ],
 };
 
+const DILEMMA_SEASON_REQUIREMENTS = {
+  ev_pro1_09_captain_armband_burden: { minAge: 25, minProSeasons: 4 },
+  ev_pro1_16_veteran_mentor_rookie_slump: { minAge: 24, minProSeasons: 3 },
+};
+
+const PRO_HISTORY_STAGES = new Set(["pro1", "pro2", "sangmu", "mlb", "mlb_aaa", "mlb_aa", "mlb_a"]);
+
+export function countProSeasons(player) {
+  if (!player) return 0;
+  const histCount = Array.isArray(player.careerHistory)
+    ? player.careerHistory.filter((h) => h && PRO_HISTORY_STAGES.has(h.stage)).length
+    : 0;
+  const kboQual = Number(player.kboQualifiedSeasons ?? 0);
+  return Math.max(histCount, kboQual);
+}
+
 export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
   const db = getMasterDb();
   const dilemmas = db?.events?.dilemmas ?? [];
@@ -430,20 +446,31 @@ export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
 
   const targetStage = stageScope || player?.stage || "high";
   const age = Number(player?.age ?? 18);
+  const proSeasons = countProSeasons(player);
 
   let pool = dilemmas.filter((ev) => {
     const scope = Array.isArray(ev.stageScope) ? ev.stageScope : [];
     const stageOk = scope.length === 0 || scope.includes(targetStage)
       || (targetStage === "sangmu" && scope.includes("pro2"))
       || (targetStage.startsWith("mlb_") && scope.includes("mlb"));
-    const ageOk = (ev.minAge == null || age >= ev.minAge) && (ev.maxAge == null || age <= ev.maxAge);
-    return stageOk && ageOk;
+    const override = DILEMMA_SEASON_REQUIREMENTS[ev.id] ?? {};
+    const minAge = override.minAge ?? ev.minAge;
+    const minProSeasons = override.minProSeasons ?? ev.minProSeasons ?? 0;
+    const ageOk = (minAge == null || age >= minAge) && (ev.maxAge == null || age <= ev.maxAge);
+    const proOk = proSeasons >= minProSeasons;
+    return stageOk && ageOk && proOk;
   });
 
   if (pool.length === 0) {
-    pool = dilemmas.filter((ev) => !Array.isArray(ev.stageScope) || ev.stageScope.includes(targetStage));
+    pool = dilemmas.filter((ev) => {
+      const scope = Array.isArray(ev.stageScope) ? ev.stageScope : [];
+      const stageOk = scope.length === 0 || scope.includes(targetStage);
+      const override = DILEMMA_SEASON_REQUIREMENTS[ev.id] ?? {};
+      const minProSeasons = override.minProSeasons ?? ev.minProSeasons ?? 0;
+      return stageOk && proSeasons >= minProSeasons;
+    });
   }
-  if (pool.length === 0) pool = dilemmas;
+  if (pool.length === 0) return null;
 
   return pool[Math.floor(rng() * pool.length)];
 }

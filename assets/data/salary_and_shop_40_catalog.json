@@ -19,7 +19,7 @@
         "defenseSpeedBaseline": 140,
         "defenseSpeedScale": 0.06,
         "positionalAdjustmentRuns": 12,
-        "runsPerWin": 10.0,
+        "runsPerWin": 10,
         "kboManWonPerWarNonFa": 8500,
         "kboManWonPerWarFa": 24000,
         "mlbUsdManPerWarArb": 280,
@@ -31,7 +31,7 @@
         "saveBonusWarPerSave": 0.045,
         "holdBonusWarPerHold": 0.025,
         "starterReplacementRuns": 6,
-        "runsPerWin": 10.0,
+        "runsPerWin": 10,
         "kboManWonPerWarNonFa": 8800,
         "kboManWonPerWarFa": 25000,
         "mlbUsdManPerWarArb": 295,
@@ -40,17 +40,17 @@
       "marketTierMultipliers": {
         "mega": 1.35,
         "large": 1.15,
-        "mid": 1.0,
+        "mid": 1,
         "small": 0.85
       },
       "negotiationOptions": [
         {
           "id": "humble_accept",
           "labelKo": "구단 제시액 흔쾌히 수용",
-          "salaryMult": 1.0,
+          "salaryMult": 1,
           "trustDelta": 8,
-          "holdoutRisk": 0.0,
-          "failPenaltyMult": 1.0
+          "holdoutRisk": 0,
+          "failPenaltyMult": 1
         },
         {
           "id": "data_counter",
@@ -81,14 +81,16 @@
       "nameEn": "Standard Ash Bat",
       "stageUnlock": "high",
       "currency": "KRW_MAN",
-      "priceKboManWon": 15,
-      "priceMlbUsdMan": 1,
+      "priceKboManWon": 60,
+      "priceMlbUsdMan": 3,
       "durationType": "durability_season",
       "effect": {
         "contactBonus": 2,
         "powerBonus": 1
       },
-      "descKo": "고교·육성선수 시절 부담 없이 휘두르는 기본 원목 배트. 컨택 +2, 파워 +1."
+      "descKo": "고교·육성선수 시절 부담 없이 휘두르는 기본 원목 배트. 컨택 +2, 파워 +1.",
+      "maxDurability": 36,
+      "wearGroup": "bat"
     },
     {
       "index": 2,
@@ -99,14 +101,16 @@
       "nameEn": "Hard Maple Pro Bat",
       "stageUnlock": "pro2",
       "currency": "KRW_MAN",
-      "priceKboManWon": 120,
-      "priceMlbUsdMan": 2,
+      "priceKboManWon": 480,
+      "priceMlbUsdMan": 10,
       "durationType": "durability_season",
       "effect": {
         "contactBonus": 3,
         "powerBonus": 5
       },
-      "descKo": "반발력이 뛰어난 프로 공인 단풍나무 배트. 컨택 +3, 파워 +5."
+      "descKo": "반발력이 뛰어난 프로 공인 단풍나무 배트. 컨택 +3, 파워 +5.",
+      "maxDurability": 44,
+      "wearGroup": "bat"
     },
     {
       "index": 3,
@@ -117,15 +121,17 @@
       "nameEn": "Artisan Custom Torpedo Bat",
       "stageUnlock": "pro1",
       "currency": "BOTH",
-      "priceKboManWon": 650,
-      "priceMlbUsdMan": 6,
+      "priceKboManWon": 2600,
+      "priceMlbUsdMan": 30,
       "durationType": "durability_season",
       "effect": {
         "contactBonus": 6,
         "powerBonus": 8,
         "trainEfficiencyPct": 0.03
       },
-      "descKo": "스윗스팟 질량을 배럴에 집중시킨 최신 공학 커스텀 배트. 컨택 +6, 파워 +8, 타격훈련 효율 +3%."
+      "descKo": "스윗스팟 질량을 배럴에 집중시킨 최신 공학 커스텀 배트. 컨택 +6, 파워 +8, 타격훈련 효율 +3%.",
+      "maxDurability": 52,
+      "wearGroup": "bat"
     },
     {
       "index": 4,
@@ -136,15 +142,17 @@
       "nameEn": "Big-League Signature Bat Set",
       "stageUnlock": "mlb_aa",
       "currency": "USD_MAN",
-      "priceKboManWon": 2200,
-      "priceMlbUsdMan": 18,
+      "priceKboManWon": 7700,
+      "priceMlbUsdMan": 80,
       "durationType": "durability_season",
       "effect": {
         "contactBonus": 9,
         "powerBonus": 11,
         "trainEfficiencyPct": 0.05
       },
-      "descKo": "메이저 올스타에게만 전담 공급되는 최고 등급 프라임 원목 세트. 컨택 +9, 파워 +11."
+      "descKo": "메이저 올스타에게만 전담 공급되는 최고 등급 프라임 원목 세트. 컨택 +9, 파워 +11.",
+      "maxDurability": 60,
+      "wearGroup": "bat"
     },
     {
       "index": 5,
@@ -155,14 +163,16 @@
       "nameEn": "Broken-in Calfskin Glove",
       "stageUnlock": "high",
       "currency": "KRW_MAN",
-      "priceKboManWon": 35,
-      "priceMlbUsdMan": 1,
+      "priceKboManWon": 140,
+      "priceMlbUsdMan": 4,
       "durationType": "durability_season",
       "effect": {
         "defenseBonus": 3,
         "controlBonus": 2
       },
-      "descKo": "손에 착 감기는 입문용 수제 가죽 글러브. 수비 +3, 제구 +2."
+      "descKo": "손에 착 감기는 입문용 수제 가죽 글러브. 수비 +3, 제구 +2.",
+      "maxDurability": 42,
+      "wearGroup": "glove"
     },
     {
       "index": 6,
@@ -173,15 +183,17 @@
       "nameEn": "Master Kip-Leather Glove",
       "stageUnlock": "pro1",
       "currency": "BOTH",
-      "priceKboManWon": 580,
-      "priceMlbUsdMan": 5,
+      "priceKboManWon": 2320,
+      "priceMlbUsdMan": 25,
       "durationType": "durability_season",
       "effect": {
         "defenseBonus": 8,
         "controlBonus": 5,
         "breakingBonus": 3
       },
-      "descKo": "40년 경력 글러브 장인이 손가락 길이까지 맞춘 최고급 글러브. 수비 +8, 제구 +5, 변화구 +3."
+      "descKo": "40년 경력 글러브 장인이 손가락 길이까지 맞춘 최고급 글러브. 수비 +8, 제구 +5, 변화구 +3.",
+      "maxDurability": 56,
+      "wearGroup": "glove"
     },
     {
       "index": 7,
@@ -192,15 +204,17 @@
       "nameEn": "Carbon-Plate Ultralight Cleats",
       "stageUnlock": "pro2",
       "currency": "BOTH",
-      "priceKboManWon": 240,
-      "priceMlbUsdMan": 3,
+      "priceKboManWon": 960,
+      "priceMlbUsdMan": 14,
       "durationType": "durability_season",
       "effect": {
         "speedBonus": 6,
         "defenseBonus": 3,
         "injuryRiskMult": 0.94
       },
-      "descKo": "스타트 지면 반력을 높이고 발목 피로를 줄이는 초경량 스파이크. 주력 +6, 수비 +3, 부상률 -6%."
+      "descKo": "스타트 지면 반력을 높이고 발목 피로를 줄이는 초경량 스파이크. 주력 +6, 수비 +3, 부상률 -6%.",
+      "maxDurability": 48,
+      "wearGroup": "spikes"
     },
     {
       "index": 8,
@@ -211,14 +225,16 @@
       "nameEn": "High-Contrast Polarized Goggles",
       "stageUnlock": "pro1",
       "currency": "BOTH",
-      "priceKboManWon": 310,
-      "priceMlbUsdMan": 3,
+      "priceKboManWon": 1240,
+      "priceMlbUsdMan": 16,
       "durationType": "durability_season",
       "effect": {
         "eyeBonus": 7,
         "defenseBonus": 2
       },
-      "descKo": "야간 조명 눈부심을 차단하고 공의 실밥 회전축을 선명하게 보여주는 고글. 선구안 +7, 수비 +2."
+      "descKo": "야간 조명 눈부심을 차단하고 공의 실밥 회전축을 선명하게 보여주는 고글. 선구안 +7, 수비 +2.",
+      "maxDurability": 48,
+      "wearGroup": "goggles"
     },
     {
       "index": 9,
@@ -229,8 +245,8 @@
       "nameEn": "Titanium Balance Necklace",
       "stageUnlock": "pro2",
       "currency": "BOTH",
-      "priceKboManWon": 190,
-      "priceMlbUsdMan": 2,
+      "priceKboManWon": 760,
+      "priceMlbUsdMan": 10,
       "durationType": "permanent_upgrade",
       "effect": {
         "mentalBonus": 5,
@@ -247,15 +263,17 @@
       "nameEn": "Custom Molded Armor Set",
       "stageUnlock": "pro2",
       "currency": "BOTH",
-      "priceKboManWon": 160,
-      "priceMlbUsdMan": 2,
+      "priceKboManWon": 640,
+      "priceMlbUsdMan": 9,
       "durationType": "durability_season",
       "effect": {
         "eyeBonus": 3,
         "mentalBonus": 4,
         "injuryRiskMult": 0.9
       },
-      "descKo": "몸쪽 위협구 공포를 지워 과감한 몸쪽 타격을 돕고 사구 부상을 10% 줄인다."
+      "descKo": "몸쪽 위협구 공포를 지워 과감한 몸쪽 타격을 돕고 사구 부상을 10% 줄인다.",
+      "maxDurability": 50,
+      "wearGroup": "guard"
     },
     {
       "index": 11,
@@ -266,8 +284,8 @@
       "nameEn": "Personal Pitch-Flight Tracker",
       "stageUnlock": "pro1",
       "currency": "BOTH",
-      "priceKboManWon": 1800,
-      "priceMlbUsdMan": 15,
+      "priceKboManWon": 6300,
+      "priceMlbUsdMan": 65,
       "durationType": "permanent_upgrade",
       "effect": {
         "breakingBonus": 7,
@@ -285,8 +303,8 @@
       "nameEn": "Cryo Compression Recovery Boots",
       "stageUnlock": "pro1",
       "currency": "BOTH",
-      "priceKboManWon": 950,
-      "priceMlbUsdMan": 8,
+      "priceKboManWon": 3800,
+      "priceMlbUsdMan": 40,
       "durationType": "permanent_upgrade",
       "effect": {
         "weeklyStaminaRecovery": 4,

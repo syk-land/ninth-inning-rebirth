@@ -23,7 +23,7 @@ import { generateMediaReaction, pickDilemmaEvent } from "./seasonEvents.js";
 import { evaluateSeasonTraitProgression } from "./traitEffects.js";
 import { updateFaRegistrationDays } from "./faAndPosting.js";
 import { loadRegressionMeta, saveRegressionMeta, addBalance } from "./regression.js";
-import { getEquippedShopBonuses } from "./economy.js";
+import { getEquippedShopBonuses, applyGearDurabilityWear } from "./economy.js";
 import { pickLegacyMentorEvent } from "./hallOfFame.js";
 
 export function createSeason(stage) {
@@ -55,6 +55,28 @@ function slimGameResult(r) {
 }
 
 // 평일 한 칸(하루) 행동 적용. reason은 i18n 키 (reason.<key>).
+
+function handleDepletedGear(depleted) {
+  if (!Array.isArray(depleted) || depleted.length === 0) return;
+  const isKo = state.locale === "ko";
+  if (!Array.isArray(state.pendingGearRebuy)) state.pendingGearRebuy = [];
+  for (const d of depleted) {
+    const nm = isKo ? d.nameKo : d.nameEn;
+    if (d.autoRebought) {
+      const msg = isKo
+        ? `${nm} 내구도 소진 → 자동 재구매 완료`
+        : `${nm} worn out -> auto-repurchased`;
+      pushToast(msg, "info");
+      pushLog({ msg, kind: "info" });
+    } else {
+      if (!state.pendingGearRebuy.some((x) => x.itemId === d.itemId)) {
+        state.pendingGearRebuy.push(d);
+      }
+      state.paused = true;
+    }
+  }
+}
+
 export function doDailyAction(action, detail, opts = {}) {
   const { player, season } = state;
   if (!season || season.finished) return { ok: false, reason: "noSeason" };
@@ -64,6 +86,9 @@ export function doDailyAction(action, detail, opts = {}) {
   if (action === "train") {
     // opts.stat: 자동훈련이 방향 기준으로 고른 "올릴 능력치 하나" (있으면 그 능력치만 상승).
     res = applyTraining(player, detail, opts.stat ?? null);
+    if (res?.ok) {
+      handleDepletedGear(applyGearDurabilityWear(player, { kind: "train", activity: detail, wearAmount: 1 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
+    }
   } else if (action === "work") {
     res = applyWork(player);
   } else if (action === "rest") {
@@ -156,6 +181,7 @@ export function endWeek() {
           if (metaDirty) saveRegressionMeta();
         }
 
+        handleDepletedGear(applyGearDurabilityWear(player, { kind: "game", role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter", wearAmount: 2 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
         if (!state.pendingClutch && !state.settings?.skipFinalsModal && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
           const oppRival = r.rivalEncounters?.[0] ?? null;
@@ -166,6 +192,7 @@ export function endWeek() {
           const scen = pickClutchScenario({
             stage: player.stage,
             role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter",
+            clubId: player.clubId ?? null,
             allowPastLifeNemesis,
           });
           if (scen) {

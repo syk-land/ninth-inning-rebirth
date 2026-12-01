@@ -16,6 +16,7 @@ const DEFAULTS = {
   sfxVolume: 0.6,      // 효과음 볼륨 0~1
   manualPlay: true,    // 직접 조작 여부
   tickSpeed: 500,      // 시뮬레이션 배속(ms) 영속화
+  autoRebuyGear: false, // 장비 내구도 소진 시 자동 재구매
 };
 
 export function loadSettings() {

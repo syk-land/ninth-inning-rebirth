@@ -123,6 +123,42 @@ export function openSettingsModal(route) {
   finalsSection.appendChild(finalsRow);
   dialog.appendChild(finalsSection);
 
+  // 2.2) 장비 내구도 소진 시 자동 재구매 토글
+  const rebuySection = document.createElement("section");
+  rebuySection.style.marginBottom = "16px";
+  const rebuyRow = document.createElement("div");
+  rebuyRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px;";
+  const rebuyLabel = document.createElement("div");
+  rebuyLabel.style.cssText = "flex:1; min-width:0;";
+  const rebuyTitle = document.createElement("div");
+  rebuyTitle.style.cssText = "font-weight:700; font-size:13px;";
+  rebuyTitle.textContent = getLocale() === "ko" ? "장비 자동 재구매" : "Auto-Repurchase Gear";
+  rebuyLabel.appendChild(rebuyTitle);
+  const rebuyDesc = document.createElement("div");
+  rebuyDesc.className = "muted small";
+  rebuyDesc.style.cssText = "font-size:11px; line-height:1.4;";
+  rebuyDesc.textContent = getLocale() === "ko"
+    ? "ON: 내구도 0 시 자금이 있으면 자동 재구매 / OFF: 일시정지 후 구매 알림"
+    : "ON: Auto-rebuy when worn out / OFF: Pause and ask to rebuy";
+  rebuyLabel.appendChild(rebuyDesc);
+  rebuyRow.appendChild(rebuyLabel);
+  const rebuyBtn = document.createElement("button");
+  rebuyBtn.type = "button";
+  const syncRebuyBtn = () => {
+    const on = !!getSetting("autoRebuyGear");
+    rebuyBtn.textContent = on ? t("settingsModal.toggleOn") : t("settingsModal.toggleOff");
+    rebuyBtn.className = on ? "primary" : "";
+  };
+  rebuyBtn.style.cssText = "padding:8px 14px; font-size:12px; font-weight:700; flex-shrink:0;";
+  syncRebuyBtn();
+  rebuyBtn.addEventListener("click", () => {
+    setSetting("autoRebuyGear", !getSetting("autoRebuyGear"));
+    syncRebuyBtn();
+  });
+  rebuyRow.appendChild(rebuyBtn);
+  rebuySection.appendChild(rebuyRow);
+  dialog.appendChild(rebuySection);
+
   // 2.5) 사운드 — 음소거 토글 + 효과음/BGM 볼륨
   const audioSection = document.createElement("section");
   audioSection.style.marginBottom = "16px";
