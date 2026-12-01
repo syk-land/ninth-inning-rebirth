@@ -166,7 +166,7 @@ export function simulatePostseasonGame(player, league, opponent, stage, forcedRo
     gamesPerWeek: 1,
   };
   const gameDef = { home: myTeam.id, away: opponent.id };
-  return simulateGame(tempLeague, gameDef, player, { forcedRoles });
+  return simulateGame(tempLeague, gameDef, player, { forcedRoles, isFinal: true });
 }
 
 // 포스트시즌 종료 시 player.tournamentHistory 에 한 줄 push.

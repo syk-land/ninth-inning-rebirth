@@ -421,6 +421,11 @@ function pickPitchSample(balls, strikes, ratings, forcedThrows = null) {
   };
 }
 
+export function calcPitchPowerMult(p) {
+  const dist = Math.min(1, Math.abs(1 - Number(p ?? 0)));
+  return +(1.2 - 0.4 * dist).toFixed(3); // p=1.0 -> 1.20x, p=0.0 -> 0.80x
+}
+
 export function calcMinigameDurationMs(mode, statValue, baseDurMs = 1080) {
   const raw = Number(statValue ?? 40);
   const clamped = clamp(raw, 40, 200);
@@ -1419,14 +1424,20 @@ function runSinglePitchInteractive({
         ? pickPitcherTargetSpot("chase")
         : { x: tx, y: ty, isChase: liveIntent === "chase" };
 
-      const p = elapsedMs / duration;
+      const p = (elapsedMs / duration) % TAIL_MAX_P;
+      const powerMult = calcPitchPowerMult(p);
+      const effectiveKmh = Math.round(kmh * (0.94 + (powerMult - 0.8) * 0.25));
+      const effectiveRatings = {
+        ...ratings,
+        stuff: Math.round(Number(ratings?.stuff ?? 55) * powerMult),
+      };
       const grade = evaluateShrinkingTiming(p, ratings.control);
       const outcome = resolvePitcherPitch({
         grade,
         intent: liveIntent,
         strikes,
         balls,
-        ratings,
+        ratings: effectiveRatings,
       });
 
       reticle.remove();
@@ -1434,7 +1445,7 @@ function runSinglePitchInteractive({
         balls: outcome.balls,
         strikes: outcome.strikes,
         outs,
-        pitchText: `${t("pitch." + livePit)} ${kmh}km`,
+        pitchText: `${t("pitch." + livePit)} ${effectiveKmh}km (${Math.round(powerMult * 100)}%)`,
       });
 
       sfx("pitch");
@@ -1559,7 +1570,8 @@ function runSinglePitchInteractive({
       const dt = document.hidden ? 0 : Math.min(Math.max(now - lastNow, 0), 50);
       lastNow = now;
       elapsedMs += dt;
-      const p = elapsedMs / duration;
+      const rawP = elapsedMs / duration;
+      const p = mode === "pit" ? (rawP % TAIL_MAX_P) : rawP;
 
       reticle.setProgress(p);
 
@@ -1571,12 +1583,8 @@ function runSinglePitchInteractive({
         pitchTrail.push(pt.x, pt.y, pt.r, pitSpec.trailColor);
       }
 
-      if (p >= TAIL_MAX_P) {
-        if (mode === "bat") {
-          triggerBatAction("take");
-        } else {
-          triggerPitRelease();
-        }
+      if (mode === "bat" && rawP >= TAIL_MAX_P) {
+        triggerBatAction("take");
         return;
       }
       rafId = requestAnimationFrame(frame);

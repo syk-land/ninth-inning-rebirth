@@ -31,7 +31,9 @@ import {
   getItemPriceForStage,
   purchaseCareerShopItem,
   isMlbCurrencyStage,
+  getGearDurabilityStatus,
 } from "../systems/economy.js";
+import { getSetting, setSetting } from "../systems/settings.js";
 import { getIconAsset } from "../assets/manifest.js";
 
 let shopMode = "rebirth"; // "rebirth" | "career"

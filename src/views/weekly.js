@@ -40,7 +40,7 @@ import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "..
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
 import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
-import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage } from "../systems/economy.js";
+import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem } from "../systems/economy.js";
 import { offerPreFaMultiYearExtension, acceptPreFaMultiYearExtension, checkBiennialSecondaryDraft } from "../systems/faAndPosting.js";
 import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem, hasScoredCareer } from "../systems/regression.js";
 import { generateChallengeProofCode, renderRetirementShareCard, exportOrShareCareerCard } from "../systems/shareAndChallenge.js";
@@ -4904,20 +4904,24 @@ function showPostseasonModalIfNeeded(route) {
       const r = ps.result;
       const myEntry  = r.home.team.isPlayerTeam ? r.home : r.away;
       const oppEntry = myEntry === r.home ? r.away : r.home;
-      const won = r.winner === myEntry.team.name;
+      const isDraw = r.winner == null || myEntry.score === oppEntry.score;
+      const won = !isDraw && r.winner === myEntry.team.name;
 
-      // 한 게임 결과 누적 (시리즈 단위). 한 번만 처리.
+      // 한 게임 결과 누적 (시리즈 단위). 무승부면 미집계(재경기), 한 번만 처리.
       if (!ps._gameProcessed) {
-        recordSeriesGame(ps, won, myEntry.score, oppEntry.score);
+        if (!isDraw) recordSeriesGame(ps, won, myEntry.score, oppEntry.score);
         ps._gameProcessed = true;
       }
 
       // 결과 카드 — 게임 점수 + 시리즈 누적 점수
+      const tone = isDraw ? "muted" : (won ? "good" : "bad");
       const resCard = document.createElement("div");
-      resCard.style.cssText = `background:var(--panel-2); border:1px solid var(--${won ? "good" : "bad"}); border-radius:8px; padding:14px; margin-bottom:12px; text-align:center;`;
+      resCard.style.cssText = `background:var(--panel-2); border:1px solid var(--${tone}); border-radius:8px; padding:14px; margin-bottom:12px; text-align:center;`;
       const title = document.createElement("div");
-      title.style.cssText = `font-size:22px; font-weight:800; color:var(--${won ? "good" : "bad"}); margin-bottom:6px;`;
-      title.textContent = won ? t("postseason.winLabel") : t("postseason.loseLabel");
+      title.style.cssText = `font-size:22px; font-weight:800; color:var(--${tone}); margin-bottom:6px;`;
+      title.textContent = isDraw
+        ? (getLocale() === "ko" ? "무승부 (재경기)" : "Draw (Replay)")
+        : (won ? t("postseason.winLabel") : t("postseason.loseLabel"));
       resCard.appendChild(title);
       const score = document.createElement("div");
       score.style.cssText = "font-size:18px; font-weight:700;";
