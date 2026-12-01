@@ -1,0 +1,8 @@
+{
+  "appId": "com.sykland.ninthinningrebirth",
+  "appName": "9th Inning Rebirth",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#142614"
+  }
+}

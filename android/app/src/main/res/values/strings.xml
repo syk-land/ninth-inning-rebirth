@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">9th Inning Rebirth</string>
+    <string name="title_activity_main">9th Inning Rebirth</string>
+    <string name="package_name">com.sykland.ninthinningrebirth</string>
+    <string name="custom_url_scheme">com.sykland.ninthinningrebirth</string>
+</resources>

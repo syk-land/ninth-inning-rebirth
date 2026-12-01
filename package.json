@@ -10,6 +10,15 @@
     "test:e2e": "node scripts/verify_e2e_playwright.mjs",
     "test:scenarios": "node scripts/test_m9_e2e_scenarios.mjs",
     "test:balance": "node scripts/balance_ci.mjs",
-    "test": "npm run test:unit && npm run test:integration && npm run test:e2e && npm run test:scenarios"
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e && npm run test:scenarios",
+    "build:web": "node scripts/build_web_bundle.mjs",
+    "cap:sync": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3"
   }
 }

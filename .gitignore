@@ -1,1 +1,10 @@
 .firebase/
+node_modules/
+www/
+*.jks
+*.keystore
+keystore.properties
+*-keystore-backup.zip
+android/app/build/
+android/.gradle/
+android/local.properties
