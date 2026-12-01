@@ -80,6 +80,7 @@ export function renderWeekly(root, route, opts = {}) {
     // 여기서 비워야 다음 시즌 첫 렌더로 밀리지 않는다.
     drainPendingToasts();
     showSeasonEventModalIfNeeded(route);
+    showGearRebuyModalIfNeeded(route);
     return;
   }
 
@@ -745,6 +746,9 @@ function showGearRebuyModalIfNeeded(route) {
     state.pendingGearRebuy.shift();
     if (dialog.open) dialog.close();
     dialog.remove();
+    if (!Array.isArray(state.pendingGearRebuy) || state.pendingGearRebuy.length === 0) {
+      if (!state.season?.finished) state.paused = false;
+    }
     saveGame();
     route("weekly");
   };
