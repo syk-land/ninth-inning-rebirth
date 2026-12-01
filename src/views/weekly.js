@@ -47,7 +47,7 @@ import { generateChallengeProofCode, renderRetirementShareCard, exportOrShareCar
 import { getCardTierSpec } from "../render/playerCard.js";
 import { saveToCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser } from "../cloud/auth.js";
-import { saveSettings } from "../systems/settings.js";
+import { saveSettings, getSetting, setSetting } from "../systems/settings.js";
 import { getClubById } from "../data/teams.js";
 import { getMasterDb, localizedField } from "../data/dataLoader.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
