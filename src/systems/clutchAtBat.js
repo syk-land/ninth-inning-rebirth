@@ -43,6 +43,8 @@ const DERBY_BY_CLUB_ID = {
 };
 
 const EXCLUDED_PRO2_SANGMU_PATTERNS = /ks_game7|ag_final|pro1_debut|rival_derby|drought_breaker|hs_national/i;
+const POSTSEASON_OR_INTL_CLUTCH_PATTERNS = /ks_game7|ws_game7|world_series_game7|ag_final|futures_final/i;
+const DEBUT_CLUTCH_PATTERNS = /pro1_debut|mlb_debut|mlb_callup/i;
 
 function resolveDerbyLabel(clubId) {
   if (!clubId) return "라이벌 더비";
@@ -69,10 +71,17 @@ export function pickClutchScenario(context = {}, rng = Math.random) {
   const isHigh = stage === "high";
   const isPro2OrSangmu = stage === "pro2" || stage === "sangmu";
 
+  const isPostseasonOrIntl = Boolean(context.isPostseason || context.isIntl);
+  const proSeasons = Number(context.proSeasons ?? 0);
+
   let candidates = baseList.filter((s) => {
     if (role && s.role && s.role !== role) return false;
     // 고교 전용 시나리오는 오직 high 단계에서만 노출 (프로 2군/상무/1군 혼입 차단)
     if (!isHigh && isHighOnlyScenario(s)) return false;
+    // 정규시즌 일반 경기에서는 한국시리즈/월드시리즈/아시안게임 결승 시나리오 제외
+    if (!isPostseasonOrIntl && POSTSEASON_OR_INTL_CLUTCH_PATTERNS.test(String(s.id || ""))) return false;
+    // 데뷔/콜업 클러치는 해당 단계 초반(프로 1년차 이하)에만 노출
+    if (proSeasons > 1 && DEBUT_CLUTCH_PATTERNS.test(String(s.id || ""))) return false;
 
     if (stage && Array.isArray(s.stageScope)) {
       if (isPro2OrSangmu) {

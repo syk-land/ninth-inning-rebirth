@@ -193,6 +193,7 @@ export function endWeek() {
             stage: player.stage,
             role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter",
             clubId: player.clubId ?? null,
+            proSeasons: Math.max(Number(player.kboQualifiedSeasons ?? 0), Array.isArray(player.careerHistory) ? player.careerHistory.filter((h) => h && !["high", "univ"].includes(h.stage)).length : 0),
             allowPastLifeNemesis,
           });
           if (scen) {

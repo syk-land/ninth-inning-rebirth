@@ -439,6 +439,27 @@ export function countProSeasons(player) {
   return Math.max(histCount, kboQual);
 }
 
+function matchMilitaryRequirement(player, req) {
+  if (!req) return true;
+  const done = Boolean(player?.militaryDone);
+  const exempt = Boolean(player?.militaryExempt) || player?.militaryState === "EXEMPT";
+  const discharged = player?.militaryState === "DISCHARGED" || (done && !exempt && player?.stage !== "sangmu");
+  if (req === "unserved") return !done && !exempt && player?.stage !== "sangmu";
+  if (req === "exempt") return exempt;
+  if (req === "discharged") return discharged;
+  return false;
+}
+
+function matchDilemmaRole(player, reqRole) {
+  if (!reqRole || !player) return true;
+  const isTwoWay = player.talent === "two_way" || player.archetype === "two_way"
+    || (player.batter && player.pitcher && player.position === "TWO_WAY");
+  if (isTwoWay) return true;
+  const isPitcher = player.position === "SP" || player.position === "RP" || player.position === "P"
+    || player.talent === "pitcher" || player.archetype === "fireballer" || player.archetype === "finesse_pit";
+  return reqRole === "pitcher" ? isPitcher : !isPitcher;
+}
+
 export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
   const db = getMasterDb();
   const dilemmas = db?.events?.dilemmas ?? [];
@@ -448,26 +469,33 @@ export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
   const age = Number(player?.age ?? 18);
   const proSeasons = countProSeasons(player);
 
+  const checkPlausibility = (ev, strictAge = true) => {
+    if (ev.regularSeasonExclude) return false;
+    if (ev.requiresDevelopmental && !player?.isDevelopmental) return false;
+    if (!matchMilitaryRequirement(player, ev.militaryRequired)) return false;
+    if (!matchDilemmaRole(player, ev.role)) return false;
+    const override = DILEMMA_SEASON_REQUIREMENTS[ev.id] ?? {};
+    const minProSeasons = override.minProSeasons ?? ev.minProSeasons ?? 0;
+    if (proSeasons < minProSeasons) return false;
+    if (strictAge) {
+      const minAge = override.minAge ?? ev.minAge;
+      if ((minAge != null && age < minAge) || (ev.maxAge != null && age > ev.maxAge)) return false;
+    }
+    return true;
+  };
+
   let pool = dilemmas.filter((ev) => {
     const scope = Array.isArray(ev.stageScope) ? ev.stageScope : [];
     const stageOk = scope.length === 0 || scope.includes(targetStage)
-      || (targetStage === "sangmu" && scope.includes("pro2"))
       || (targetStage.startsWith("mlb_") && scope.includes("mlb"));
-    const override = DILEMMA_SEASON_REQUIREMENTS[ev.id] ?? {};
-    const minAge = override.minAge ?? ev.minAge;
-    const minProSeasons = override.minProSeasons ?? ev.minProSeasons ?? 0;
-    const ageOk = (minAge == null || age >= minAge) && (ev.maxAge == null || age <= ev.maxAge);
-    const proOk = proSeasons >= minProSeasons;
-    return stageOk && ageOk && proOk;
+    return stageOk && checkPlausibility(ev, true);
   });
 
   if (pool.length === 0) {
     pool = dilemmas.filter((ev) => {
       const scope = Array.isArray(ev.stageScope) ? ev.stageScope : [];
       const stageOk = scope.length === 0 || scope.includes(targetStage);
-      const override = DILEMMA_SEASON_REQUIREMENTS[ev.id] ?? {};
-      const minProSeasons = override.minProSeasons ?? ev.minProSeasons ?? 0;
-      return stageOk && proSeasons >= minProSeasons;
+      return stageOk && checkPlausibility(ev, false);
     });
   }
   if (pool.length === 0) return null;

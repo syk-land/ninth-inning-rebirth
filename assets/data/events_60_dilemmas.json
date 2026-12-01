@@ -470,7 +470,8 @@
       }
     ],
     "titleEn": "Hitting the Wood-Bat Wall",
-    "storyEn": "Switching from metal to wood bats turns your usual bloopers into jammed grounders and snapped barrels."
+    "storyEn": "Switching from metal to wood bats turns your usual bloopers into jammed grounders and snapped barrels.",
+    "role": "batter"
   },
   {
     "index": 5,
@@ -1171,7 +1172,8 @@
       }
     ],
     "titleEn": "Battery Sign Disagreement with Your Catcher",
-    "storyEn": "Bases loaded in the ninth—your catcher calls an offspeed waste pitch, but you want heat."
+    "storyEn": "Bases loaded in the ninth—your catcher calls an offspeed waste pitch, but you want heat.",
+    "role": "pitcher"
   },
   {
     "index": 11,
@@ -1417,7 +1419,7 @@
       "pro2"
     ],
     "minAge": 18,
-    "maxAge": 28,
+    "maxAge": 25,
     "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_01_hundred_jersey_sorrow",
     "titleKo": "등번호 107번 육성선수의 설움",
@@ -1526,7 +1528,8 @@
       }
     ],
     "titleEn": "Struggles of a #107 Developmental Player",
-    "storyEn": "Wearing a triple-digit jersey at dawn camp, first-team coaches barely glance toward the back fields."
+    "storyEn": "Wearing a triple-digit jersey at dawn camp, first-team coaches barely glance toward the back fields.",
+    "requiresDevelopmental": true
   },
   {
     "index": 14,
@@ -2244,7 +2247,7 @@
     "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro2_08_emergency_double_callup",
     "titleKo": "1군 집단 감기 사태와 긴급 대체 콜업 전화",
-    "storyKo": "새벽 1시, 2군 매니저가 방문을 두드리며 내일 잠실 원정 1군 엔트리에 하루짜리 땜빵 콜업이 결정됐다고 소리친다.",
+    "storyKo": "새벽 1시, 2군 매니저가 방문을 두드리며 내일 1군 원정 엔트리에 하루짜리 땜빵 콜업이 결정됐다고 소리친다.",
     "choices": [
       {
         "labelKo": "짐을 싸자마자 상대 1군 선발투수 영상부터 밤새 돌려본다",
@@ -2583,14 +2586,14 @@
       }
     ],
     "titleEn": "Single-Game Futures Championship Decider",
-    "storyEn": "A packed weekend broadcast spotlights the developmental league's brightest young talent."
+    "storyEn": "A packed weekend broadcast spotlights the developmental league's brightest young talent.",
+    "regularSeasonExclude": true
   },
   {
     "index": 23,
     "id": "ev_mil_01_sangmu_physical_exam",
     "categoryGroup": "military_sangmu_active",
     "stageScope": [
-      "sangmu",
       "pro2",
       "pro1"
     ],
@@ -2703,16 +2706,15 @@
       }
     ],
     "titleEn": "Sangmu Phoenix Final Fitness & Skill Test",
-    "storyEn": "Final tryout day in Mungyeong—one hurdle stands between military baseball or regular enlistment."
+    "storyEn": "Final tryout day in Mungyeong—one hurdle stands between military baseball or regular enlistment.",
+    "militaryRequired": "unserved"
   },
   {
     "index": 24,
     "id": "ev_mil_02_sangmu_weight_room_legend",
     "categoryGroup": "military_sangmu_active",
     "stageScope": [
-      "sangmu",
-      "pro2",
-      "pro1"
+      "sangmu"
     ],
     "minAge": 19,
     "maxAge": 28,
@@ -2833,9 +2835,7 @@
     "id": "ev_mil_03_all_club_aces_in_barracks",
     "categoryGroup": "military_sangmu_active",
     "stageScope": [
-      "sangmu",
-      "pro2",
-      "pro1"
+      "sangmu"
     ],
     "minAge": 19,
     "maxAge": 28,
@@ -2953,9 +2953,7 @@
     "id": "ev_mil_04_futures_triple_crown_vs_rotation",
     "categoryGroup": "military_sangmu_active",
     "stageScope": [
-      "sangmu",
-      "pro2",
-      "pro1"
+      "sangmu"
     ],
     "minAge": 19,
     "maxAge": 28,
@@ -3184,7 +3182,8 @@
       }
     ],
     "titleEn": "20km Night Full-Pack March in Basic Training",
-    "storyEn": "Cold rain pelts your helmet at kilometer 15 while squadmates stumble beside you."
+    "storyEn": "Cold rain pelts your helmet at kilometer 15 while squadmates stumble beside you.",
+    "regularSeasonExclude": true
   },
   {
     "index": 28,
@@ -3308,16 +3307,15 @@
       }
     ],
     "titleEn": "Rusted Barbells at the Outpost Gym",
-    "storyEn": "After duty hours, an old weight shack and a spare pair of cleats are all you have."
+    "storyEn": "After duty hours, an old weight shack and a spare pair of cleats are all you have.",
+    "regularSeasonExclude": true
   },
   {
     "index": 29,
     "id": "ev_mil_07_discharge_100days_countdown",
     "categoryGroup": "military_sangmu_active",
     "stageScope": [
-      "sangmu",
-      "pro2",
-      "pro1"
+      "sangmu"
     ],
     "minAge": 19,
     "maxAge": 28,
@@ -3550,7 +3548,8 @@
       }
     ],
     "titleEn": "After-Hours Night Cage Grind During Alternative Service",
-    "storyEn": "For 21 months, every evening after 6 PM belongs to a dimly lit private academy."
+    "storyEn": "For 21 months, every evening after 6 PM belongs to a dimly lit private academy.",
+    "regularSeasonExclude": true
   },
   {
     "index": 31,
@@ -3670,7 +3669,8 @@
       }
     ],
     "titleEn": "Final Night Before Asian Games Roster Lock",
-    "storyEn": "Rumors swirl that only one spot remains on the national roster before tomorrow's announcement."
+    "storyEn": "Rumors swirl that only one spot remains on the national roster before tomorrow's announcement.",
+    "militaryRequired": "unserved"
   },
   {
     "index": 32,
@@ -3790,7 +3790,9 @@
       }
     ],
     "titleEn": "Gold Medal Game Rain Delay & Fateful At-Bat",
-    "storyEn": "Lightning halts the Asian Games final for 70 minutes with military exemption on the line."
+    "storyEn": "Lightning halts the Asian Games final for 70 minutes with military exemption on the line.",
+    "regularSeasonExclude": true,
+    "militaryRequired": "unserved"
   },
   {
     "index": 33,
@@ -3806,7 +3808,7 @@
     "triggerWeight": 1.1,
     "illustrationKey": "ill_ev_mil_11_basic_military_training_4weeks",
     "titleKo": "예술·체육요원 겨울 3주 기초군사훈련 입소",
-    "storyKo": "병역특례 확정 후 비시즌 12월 논산 훈련소에 3주 기초군사훈련을 받으러 입소했다. 반삭 머리가 어색하지만 마음만은 홀가분하다.",
+    "storyKo": "병역특례 확정 후 비시즌 12월 논산 훈련소에 기초군사훈련을 받으러 입소했다. 반삭 머리가 어색하지만 마음만은 홀가분하다.",
     "choices": [
       {
         "labelKo": "훈련병 분대장을 맡아 모범적으로 수료하고 팬 미담을 남긴다",
@@ -3905,14 +3907,14 @@
       }
     ],
     "titleEn": "Three-Week Winter Basic Training for Exemptees",
-    "storyEn": "As a gold-medal exemptee, you enter winter camp for short basic training and community hours."
+    "storyEn": "As a gold-medal exemptee, you enter winter camp for short basic training and community hours.",
+    "militaryRequired": "exempt"
   },
   {
     "index": 34,
     "id": "ev_mil_12_post_discharge_buzzcut_comeback",
     "categoryGroup": "military_sangmu_active",
     "stageScope": [
-      "sangmu",
       "pro2",
       "pro1"
     ],
@@ -4024,7 +4026,8 @@
       }
     ],
     "titleEn": "Salute on the Mound / Box in First Home Game Back",
-    "storyEn": "With a fresh military buzzcut and roaring home crowd, your comeback pitch/at-bat arrives."
+    "storyEn": "With a fresh military buzzcut and roaring home crowd, your comeback pitch/at-bat arrives.",
+    "militaryRequired": "discharged"
   },
   {
     "index": 35,
@@ -4266,7 +4269,7 @@
     "stageScope": [
       "pro1"
     ],
-    "minAge": 19,
+    "minAge": 23,
     "maxAge": 38,
     "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_03_gm_asian_quarter_advice",
@@ -4368,7 +4371,8 @@
       }
     ],
     "titleEn": "GM Asks Your Input on Asia-Quota & Foreign Signings",
-    "storyEn": "Heading into winter meetings, the front office asks which weakness hurts most in the clubhouse."
+    "storyEn": "Heading into winter meetings, the front office asks which weakness hurts most in the clubhouse.",
+    "minProSeasons": 2
   },
   {
     "index": 38,
@@ -4377,7 +4381,7 @@
     "stageScope": [
       "pro1"
     ],
-    "minAge": 19,
+    "minAge": 25,
     "maxAge": 38,
     "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_04_pre_fa_non_fa_multiyear_offer",
@@ -4484,7 +4488,8 @@
       }
     ],
     "titleEn": "Surprise 5-Year Pre-FA Extension Offer",
-    "storyEn": "One season before free agency, the club places a massive long-term deal on your locker table."
+    "storyEn": "One season before free agency, the club places a massive long-term deal on your locker table.",
+    "minProSeasons": 5
   },
   {
     "index": 39,
@@ -4725,7 +4730,7 @@
     "stageScope": [
       "pro1"
     ],
-    "minAge": 19,
+    "minAge": 26,
     "maxAge": 38,
     "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_07_fa_contract_year_painkiller",
@@ -4830,7 +4835,8 @@
       }
     ],
     "titleEn": "12 Roster Days Short of FA with Oblique Tightness",
-    "storyEn": "A nagging side tweak hits just 12 service days before qualifying for free agency."
+    "storyEn": "A nagging side tweak hits just 12 service days before qualifying for free agency.",
+    "minProSeasons": 6
   },
   {
     "index": 42,
@@ -5299,7 +5305,8 @@
       }
     ],
     "titleEn": "25-Second Pitch Clock Tension with Bases Loaded",
-    "storyEn": "With runners everywhere and the clock winding down, a violation looms."
+    "storyEn": "With runners everywhere and the clock winding down, a violation looms.",
+    "role": "pitcher"
   },
   {
     "index": 46,
@@ -5415,7 +5422,8 @@
       }
     ],
     "titleEn": "Korean Series Game 7 Eve — Text from Your Old Coach",
-    "storyEn": "One win from glory, your phone buzzes at 11 PM in the team hotel."
+    "storyEn": "One win from glory, your phone buzzes at 11 PM in the team hotel.",
+    "regularSeasonExclude": true
   },
   {
     "index": 47,
@@ -5424,7 +5432,7 @@
     "stageScope": [
       "pro1"
     ],
-    "minAge": 19,
+    "minAge": 24,
     "maxAge": 38,
     "triggerWeight": 1,
     "illustrationKey": "ill_ev_pro1_13_mlb_scout_radar_gun_pressure",
@@ -5534,7 +5542,8 @@
       }
     ],
     "titleEn": "12 MLB Clubs Crowding Behind Home Plate",
-    "storyEn": "Cross-checkers and scouting directors raise radar guns on your big rivalry start."
+    "storyEn": "Cross-checkers and scouting directors raise radar guns on your big rivalry start.",
+    "minProSeasons": 5
   },
   {
     "index": 48,
@@ -5892,9 +5901,7 @@
     "categoryGroup": "milb_mlb",
     "stageScope": [
       "mlb_a",
-      "mlb_aa",
-      "mlb_aaa",
-      "mlb"
+      "mlb_aa"
     ],
     "minAge": 18,
     "maxAge": 38,
@@ -6134,10 +6141,7 @@
     "id": "ev_mlb_03_managers_office_40man_callup",
     "categoryGroup": "milb_mlb",
     "stageScope": [
-      "mlb_a",
-      "mlb_aa",
-      "mlb_aaa",
-      "mlb"
+      "mlb_aaa"
     ],
     "minAge": 18,
     "maxAge": 38,
@@ -6613,8 +6617,6 @@
     "id": "ev_mlb_07_minor_option_crisis_or_breakout",
     "categoryGroup": "milb_mlb",
     "stageScope": [
-      "mlb_a",
-      "mlb_aa",
       "mlb_aaa",
       "mlb"
     ],
@@ -7085,6 +7087,7 @@
       }
     ],
     "titleEn": "World Series Game 7: Hand/Ankle Pain & Legend's Choice",
-    "storyEn": "Everything aches in late October with one final game for the championship ring."
+    "storyEn": "Everything aches in late October with one final game for the championship ring.",
+    "regularSeasonExclude": true
   }
 ]
