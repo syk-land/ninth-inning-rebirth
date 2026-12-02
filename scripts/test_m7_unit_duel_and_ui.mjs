@@ -11,6 +11,7 @@ const { state, resetState } = await import("../src/state.js");
 const { createPlayer } = await import("../src/systems/player.js");
 const { renderPlayerCardElement } = await import("../src/render/playerCard.js");
 const {
+  calcMinigameDurationMs,
   evaluateShrinkingTiming,
   getPlayerRatings,
   resolveBatPitch,
@@ -90,6 +91,12 @@ assert.equal(evaluateShrinkingTiming(0.40, 55), "MISS");
 // Higher contact/control (180 vs 50) widens timing window
 assert.equal(evaluateShrinkingTiming(0.90, 50), "GOOD");
 assert.equal(evaluateShrinkingTiming(0.90, 180), "PERFECT");
+
+// Bat minigame duration scaling (low Eye >= 650ms, high Eye = 990ms)
+assert.ok(calcMinigameDurationMs("bat", 40, 990) >= 650, "Low Eye batter pitch duration should be >= 650ms");
+assert.equal(calcMinigameDurationMs("bat", 200, 990), 990);
+assert.equal(calcMinigameDurationMs("pitch", 40, 1080), 540);
+assert.equal(calcMinigameDurationMs("pitch", 200, 1080), 1080);
 
 // 3. Player Ratings Lookup (Bug 2 fix: pitcher stuff & nested stats)
 const rookiePit = createPlayer({ name: "Ace", talent: "fireball" });

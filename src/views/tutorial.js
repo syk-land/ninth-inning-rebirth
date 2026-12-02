@@ -98,18 +98,16 @@
       {
         id: "create_club",
         view: "menu",
-        target: "[data-tutorial-target='dream-club-grid'], #create-start-btn",
+        target: "[data-tutorial-target='dream-club-grid']",
         preferPlacement: "bottom",
         avoidSelector: ".nir-player-card, .create-preview-col",
         allowPageInteraction: true,
-        delegateOnAuto: true,
-        delegateSelector: "#create-start-btn",
         title: ko ? "2/5. 거주지 & 포지션 선택" : "2/5. Hometown & Player Card",
         body: ko
-          ? "출신 거주지와 아키타입·등번호를 고르면 해당 지역 고등학교로 배정되고 우측 6등급 카드 프리뷰가 실시간으로 변합니다."
-          : "Pick your hometown region, archetype, and number—you'll start at a local high school and see your live card preview on the right.",
+          ? "이름·거주지와 아키타입·등번호를 자유롭게 고른 뒤 [게임 시작]을 누르세요. 우측 6등급 카드 프리뷰가 실시간으로 변합니다."
+          : "Pick your name, hometown, archetype, and jersey #, then press Start Game—watch your live card preview update on the right.",
         hint: ko ? "같은 등번호로 2회차 환생 시 영구결번 계승 보너스를 얻습니다." : "Reusing a legend's number unlocks club trust succession bonuses.",
-        cta: ko ? "다음" : "Next",
+        cta: ko ? "직접 설정하기" : "Customize",
       },
       {
         id: "weekly_dock",
@@ -429,6 +427,18 @@
     }
 
     nextBtn.addEventListener("click", () => {
+      if (step.id === "create_club") {
+        if (activeMode === "auto") {
+          currentIdx = 2;
+          saveTutState({ completed: false, stepIdx: 2 });
+        }
+        closeTutorial(false);
+        const nameInput = document.querySelector(".create-form-col input[type='text']");
+        if (nameInput && typeof nameInput.focus === "function") {
+          try { nameInput.focus({ preventScroll: true }); } catch (_) {}
+        }
+        return;
+      }
       if (activeMode === "auto" && step.delegateOnAuto && targetEl) {
         const clickable = step.delegateSelector
           ? document.querySelector(step.delegateSelector)

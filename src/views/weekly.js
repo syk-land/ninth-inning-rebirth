@@ -554,9 +554,23 @@ function showClutchModalIfNeeded(route) {
     const headline = isKo
       ? (success ? (scen.heroHeadlineKo || scen.titleKo) : (scen.failHeadlineKo || scen.titleKo))
       : `${scen.titleEn || "Clutch Showdown"}: ${success ? "CLUTCH HERO" : "HEARTBREAK"} (${outType})`;
+    const formatPitchLogSummary = (log) => {
+      if (!Array.isArray(log) || log.length === 0) return "";
+      const labels = log.map((p) => {
+        const ct = p.callType;
+        const swung = p.pitchAction === "swing" || p.grade !== "TAKE";
+        if (ct === "BALL" || ct === "BB") return isKo ? "볼" : "Ball";
+        if (ct === "STRIKE") return swung ? (isKo ? "헛스윙S" : "Swinging S") : (isKo ? "루킹S" : "Looking S");
+        if (ct === "FOUL") return isKo ? "파울" : "Foul";
+        if (ct === "K") return swung ? (isKo ? "헛스윙삼진" : "Swinging K") : (isKo ? "루킹삼진" : "Looking K");
+        return isKo ? "인플레이" : "In Play";
+      });
+      return `: ${labels.join(" → ")}`;
+    };
+    const seqStr = formatPitchLogSummary(paRes.pitchLog);
     const playByPlay = isKo
-      ? `직접 승부 결과 [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown}구)`
-      : `Live Duel Result [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown} pitches)`;
+      ? `직접 승부 결과 [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown}구${seqStr})`
+      : `Live Duel Result [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown} pitches${seqStr})`;
     const audioCue = success
       ? (outType === "HR" ? "hrFanfare" : isPitcher ? "strikeoutSiren" : "batCrack")
       : (outType === "K" ? "strikeoutSiren" : "brokenBat");

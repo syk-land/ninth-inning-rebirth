@@ -429,9 +429,9 @@ export function calcPitchPowerMult(p) {
 export function calcMinigameDurationMs(mode, statValue, baseDurMs = 1080) {
   const raw = Number(statValue ?? 40);
   const clamped = clamp(raw, 40, 200);
-  const progress = (clamped - 40) / 160; // 40 이하: 0.0 (2배 속도) -> 200 이상: 1.0 (기존 속도)
+  const progress = (clamped - 40) / 160; // 40 이하: 0.0 -> 200 이상: 1.0
   const base = mode === "pitch" ? 1080 : baseDurMs;
-  const factor = 0.5 + 0.5 * progress;
+  const factor = mode === "bat" ? (0.68 + 0.32 * progress) : (0.5 + 0.5 * progress);
   return Math.round(base * factor);
 }
 
@@ -881,6 +881,7 @@ export function createPOVScene(mode = "bat", options = {}) {
         balls: pitchOpts.balls ?? 0,
         strikes: pitchOpts.strikes ?? 0,
         outs: pitchOpts.outs ?? 0,
+        pitchIndex: pitchOpts.pitchIndex ?? 0,
         showInlineControls: pitchOpts.showInlineControls ?? (options.showInlineControls === true),
         getPitchChoice: () => pitchOpts.pitchChoice || currentPitchChoice,
         setPitchChoice: (p) => { currentPitchChoice = p; },
@@ -1154,7 +1155,7 @@ function animatePitchFlightWithTrail(ball, pitchTrail, pitchType, start, target,
   });
 }
 
-let isInteractiveActive = false;
+let interactiveActiveCount = 0;
 
 function updateEventResult(event, finalResult) {
   if (!event) return;
@@ -1280,6 +1281,7 @@ function runSinglePitchInteractive({
   balls,
   strikes,
   outs,
+  pitchIndex = 0,
   showInlineControls,
   getPitchChoice,
   setPitchChoice,
@@ -1297,6 +1299,7 @@ function runSinglePitchInteractive({
     let rafId = null;
     let pitchTriggered = false;
     let skipped = false;
+    interactiveActiveCount++;
 
     const batSample = mode === "bat" ? pickPitchSample(balls, strikes, ratings, aiPitcherThrows) : null;
     const pitSpot = mode === "pit" ? pickPitcherTargetSpot(getIntentChoice()) : null;
@@ -1327,17 +1330,16 @@ function runSinglePitchInteractive({
     const reticle = buildTimingReticle(targetHost, tx, ty);
     reticle.setProgress(0);
 
-    if (mode === "bat") {
-      ball.style.opacity = "1";
-      ball.setAttribute("cx", start.x.toFixed(1));
-      ball.setAttribute("cy", start.y.toFixed(1));
-      ball.setAttribute("r", start.r.toFixed(1));
-      sfx("pitch");
-    } else {
-      ball.style.opacity = "0";
-      ball.setAttribute("cx", start.x.toFixed(1));
-      ball.setAttribute("cy", start.y.toFixed(1));
-      ball.setAttribute("r", start.r.toFixed(1));
+    const windupMs = mode === "bat" ? (pitchIndex === 0 ? 720 : 420) : 0;
+    let windupElapsed = 0;
+    let pitchReleased = mode !== "bat";
+
+    ball.style.opacity = "0";
+    ball.setAttribute("cx", start.x.toFixed(1));
+    ball.setAttribute("cy", start.y.toFixed(1));
+    ball.setAttribute("r", start.r.toFixed(1));
+    if (mode === "bat" && pitchIndex === 0) {
+      showLabel(labelHost, getLocale() === "ko" ? "투구 준비..." : "READY...", "#38bdf8");
     }
 
     let elapsedMs = 0;
@@ -1351,6 +1353,7 @@ function runSinglePitchInteractive({
     };
 
     const cleanup = () => {
+      interactiveActiveCount = Math.max(0, interactiveActiveCount - 1);
       pitchTrail.clear();
       if (rafId != null) cancelAnimationFrame(rafId);
       rafId = null;
@@ -1362,7 +1365,7 @@ function runSinglePitchInteractive({
     };
 
     const triggerBatAction = (action) => {
-      if (pitchTriggered || resolved) return;
+      if (!pitchReleased || pitchTriggered || resolved) return;
       pitchTriggered = true;
       const p = elapsedMs / duration;
       const grade = action === "take" ? "TAKE" : evaluateShrinkingTiming(p, ratings.contact);
@@ -1394,12 +1397,16 @@ function runSinglePitchInteractive({
         }).then(() => {
           ball.style.opacity = "0";
           hideLabel(labelHost);
-          finishResolve({ ...outcome, pitchType: pitKey, kmh, isStrikePitch: batSample.isStrike, skipped: false });
+          finishResolve({ ...outcome, pitchAction: action, pitchType: pitKey, kmh, isStrikePitch: batSample.isStrike, skipped: false });
         });
         return;
       }
 
-      showLabel(labelHost, t(outcome.labelKey), outcome.color);
+      const showCount = action === "take" && (outcome.callType === "STRIKE" || outcome.callType === "BALL");
+      const bannerText = showCount
+        ? `${t(outcome.labelKey)} (${outcome.balls}B-${outcome.strikes}S)`
+        : t(outcome.labelKey);
+      showLabel(labelHost, bannerText, outcome.color);
       playNonHitOutcomeSfx(outcome.callType, action === "swing", kmh);
 
       const spec = PLAYBOOK[outcome.callType] ?? PLAYBOOK.OUT;
@@ -1407,11 +1414,11 @@ function runSinglePitchInteractive({
       const flyDur = (outcome.callType === "BALL" || outcome.callType === "BB" || outcome.callType === "STRIKE" || outcome.callType === "K") ? 200 : 480;
 
       animateBall(ball, { x: curX, y: curY, r: curR }, final, flyDur)
-        .then(() => new Promise((r) => setTimeout(r, 320)))
+        .then(() => new Promise((r) => setTimeout(r, 460)))
         .then(() => {
           ball.style.opacity = "0";
           hideLabel(labelHost);
-          finishResolve({ ...outcome, pitchType: pitKey, kmh, isStrikePitch: batSample.isStrike, skipped: false });
+          finishResolve({ ...outcome, pitchAction: action, pitchType: pitKey, kmh, isStrikePitch: batSample.isStrike, skipped: false });
         });
     };
 
@@ -1569,6 +1576,18 @@ function runSinglePitchInteractive({
       }
       const dt = document.hidden ? 0 : Math.min(Math.max(now - lastNow, 0), 50);
       lastNow = now;
+      if (!pitchReleased) {
+        windupElapsed += dt;
+        if (windupElapsed >= windupMs) {
+          pitchReleased = true;
+          hideLabel(labelHost);
+          ball.style.opacity = "1";
+          sfx("pitch");
+        } else {
+          rafId = requestAnimationFrame(frame);
+          return;
+        }
+      }
       elapsedMs += dt;
       const rawP = elapsedMs / duration;
       const p = mode === "pit" ? (rawP % TAIL_MAX_P) : rawP;
@@ -1620,44 +1639,50 @@ export async function runInteractiveAtBat({
   const pitchLog = [];
 
   localScene.setCount({ balls, strikes, outs });
+  interactiveActiveCount++;
 
-  while (true) {
-    if (!localScene.el.isConnected) {
-      return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade, cancelled: true, skipped: false };
-    }
-    const pitchRes = await localScene.playSinglePitchInteractive({
-      player,
-      balls,
-      strikes,
-      outs,
-      showInlineControls,
-      allowQuickSkip,
-    });
-    if (pitchRes.cancelled) {
-      return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade, cancelled: true, skipped: false };
-    }
-    if (pitchRes.skipped) {
-      return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade: "SKIP", cancelled: false, skipped: true };
-    }
-    pitchesThrown++;
-    balls = pitchRes.balls;
-    strikes = pitchRes.strikes;
-    lastGrade = pitchRes.grade || lastGrade;
-    pitchLog.push(pitchRes);
-    onPitchComplete?.(pitchRes);
-
-    if (pitchRes.paOutcome) {
-      return {
-        outcomeType: pitchRes.paOutcome,
+  try {
+    while (true) {
+      if (!localScene.el.isConnected) {
+        return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade, cancelled: true, skipped: false };
+      }
+      const pitchRes = await localScene.playSinglePitchInteractive({
+        player,
         balls,
         strikes,
-        pitchesThrown,
-        pitchLog,
-        lastGrade,
-        cancelled: false,
-        skipped: false,
-      };
+        outs,
+        pitchIndex: pitchesThrown,
+        showInlineControls,
+        allowQuickSkip,
+      });
+      if (pitchRes.cancelled) {
+        return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade, cancelled: true, skipped: false };
+      }
+      if (pitchRes.skipped) {
+        return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade: "SKIP", cancelled: false, skipped: true };
+      }
+      pitchesThrown++;
+      balls = pitchRes.balls;
+      strikes = pitchRes.strikes;
+      lastGrade = pitchRes.grade || lastGrade;
+      pitchLog.push(pitchRes);
+      onPitchComplete?.(pitchRes);
+
+      if (pitchRes.paOutcome) {
+        return {
+          outcomeType: pitchRes.paOutcome,
+          balls,
+          strikes,
+          pitchesThrown,
+          pitchLog,
+          lastGrade,
+          cancelled: false,
+          skipped: false,
+        };
+      }
     }
+  } finally {
+    interactiveActiveCount = Math.max(0, interactiveActiveCount - 1);
   }
 }
 
@@ -1754,7 +1779,7 @@ function showPreparationOverlay(container, mode) {
 }
 
 async function playPitchSequenceManual({ container, svg, fxHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, event, mode, aiPitcherThrows, userPitcherThrows, sceneApi }) {
-  isInteractiveActive = true;
+  interactiveActiveCount++;
   try {
     const choice = await showPreparationOverlay(container, mode);
     if (!container.isConnected) return;
@@ -1778,7 +1803,7 @@ async function playPitchSequenceManual({ container, svg, fxHost, ball, pitchTrai
       updateEventResult(event, paRes.outcomeType);
     }
   } finally {
-    isInteractiveActive = false;
+    interactiveActiveCount = Math.max(0, interactiveActiveCount - 1);
   }
 }
 
@@ -1962,7 +1987,7 @@ function hideLabel(host) {
 }
 
 function speedMult() {
-  if (isInteractiveActive) return 1.0;
+  if (interactiveActiveCount > 0) return 1.0;
   return (state.tickSpeed ?? 500) / 500;
 }
 
