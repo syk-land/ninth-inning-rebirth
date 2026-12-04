@@ -545,6 +545,12 @@ export function updateKairoStage(box, player, league, season) {
     if (latestAction.action === "train" && latestAction.result?.gained) {
       const entries = Object.entries(latestAction.result.gained).filter(([, v]) => v > 0);
       const isCrit = !!latestAction.result.critical;
+      const isCombo = !!latestAction.result.coachCombo;
+      if (isCombo) {
+        st.spawnBubble?.(160, 62, "! COMBO!!", "#fde047", "#7a2e00");
+        st.spawnSparks?.(160, 88, 16, ["#fde047", "#38bdf8", "#ffffff"]);
+        st.spawnRing?.(160, 88, "#fde047", 28);
+      }
       entries.slice(0, 2).forEach(([statKey, val], idx) => {
         const abbr = STAT_ABBR[statKey] || statKey.slice(0, 3).toUpperCase();
         const txt = isCrit ? `CRIT +${abbr}!` : `+${abbr} +${val.toFixed(1)}`;

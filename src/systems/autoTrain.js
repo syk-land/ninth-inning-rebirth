@@ -11,6 +11,7 @@
 import { state } from "../state.js";
 import { doDailyAction } from "./week.js";
 import { getPlayerStatCap, BATTER_STATS, PITCHER_STATS } from "./player.js";
+import { getMasterDb } from "../data/dataLoader.js";
 
 // equalize 프리셋(밸런스)의 공통 목표값 = 대상 스탯 중 최저 cap.
 // 주력/수비 cap 150, 나머지 200 이면 → 150. 대상 능력치를 같은 값으로 수렴시킨다.
@@ -233,4 +234,153 @@ export function autoFillWeek(presetKey) {
     }
   }
   return { days, crits, newInjury };
+}
+
+const HINTABLE_PRESETS = [
+  "slugger",
+  "contact",
+  "speedster",
+  "defender",
+  "batter_balance",
+  "fireballer",
+  "finesse",
+  "pitcher_balance",
+  "two_way",
+];
+
+function presetForLegendOrRole(card, rng = Math.random) {
+  if (!card) return HINTABLE_PRESETS[Math.floor(rng() * HINTABLE_PRESETS.length)];
+  if (card.isTwoWay || card.archetype === "two_way") return "two_way";
+  const isPitcher = card.role === "pitcher" || ["SP", "RP", "CP"].includes(card.pitcherRole) || ["fireballer", "finesse_pit"].includes(card.archetype);
+  if (isPitcher) {
+    return card.archetype === "fireballer" ? "fireballer" : card.archetype === "finesse_pit" ? "finesse" : "pitcher_balance";
+  }
+  if (card.archetype === "slugger") return "slugger";
+  if (card.archetype === "speedster") return "speedster";
+  if (card.archetype === "technician") return "contact";
+  return ["slugger", "contact", "speedster", "defender", "batter_balance"][Math.floor(rng() * 5)];
+}
+
+function presetForStaffItem(item, rng = Math.random) {
+  const id = String(item?.id || "");
+  if (/batting|hitting|bat/i.test(id)) return rng() < 0.5 ? "slugger" : "contact";
+  if (/pitch|bullpen|mech/i.test(id)) return rng() < 0.5 ? "fireballer" : "finesse";
+  if (/speed|sprint|agility/i.test(id)) return "speedster";
+  if (/trainer|physio|sleep|diet/i.test(id)) return "two_way";
+  return HINTABLE_PRESETS[Math.floor(rng() * HINTABLE_PRESETS.length)];
+}
+
+// 주간 '!' 깜짝 코치/전생 멘토 훈련 합류 생성 (매주 1~2개 훈련 방향에 등장)
+export function rollWeeklyCoachHints(player, meta = null, rng = Math.random) {
+  if (!player) return [];
+  const db = state.masterDb || getMasterDb();
+  const shopById = db?.economy?.shopById;
+  const candidates = [];
+
+  // 1) 보유 스태프 (상점 staff 카테고리)
+  for (const itemId of player.ownedShopItems ?? []) {
+    const item = shopById?.get ? shopById.get(itemId) : null;
+    if (item && item.category === "staff") {
+      candidates.push({
+        sourceType: "staff",
+        sourceId: item.id,
+        nameKo: item.nameKo || "전담 스태프",
+        nameEn: item.nameEn || "Personal Staff",
+        presetKey: presetForStaffItem(item, rng),
+        mult: 1.35,
+        staminaSave: 3,
+      });
+    }
+  }
+
+  // 2) 은퇴 레전드 카드 / 구단 영구결번 동판 멘토
+  const legendCards = Array.isArray(meta?.legendCards) ? meta.legendCards : [];
+  for (const card of legendCards) {
+    if (!card || card.cardId === player.careerId) continue;
+    candidates.push({
+      sourceType: "legend",
+      sourceId: card.cardId,
+      nameKo: `${card.name} (전생 멘토)`,
+      nameEn: `${card.name} (Legend Mentor)`,
+      presetKey: presetForLegendOrRole(card, rng),
+      signatureTraitId: Array.isArray(card.catalogTraits) ? card.catalogTraits.find((x) => String(x).includes("gold") || String(x).includes("blue")) ?? null : null,
+      mult: 1.40,
+      staminaSave: 4,
+    });
+  }
+  const clubPlaques = meta?.hallOfRecords?.[player.clubId || player.favoriteClubId]?.retiredNumbers ?? [];
+  for (const pl of clubPlaques) {
+    if (!pl?.playerName) continue;
+    candidates.push({
+      sourceType: "legend",
+      sourceId: `plaque_${pl.jerseyNumber}_${pl.playerName}`,
+      nameKo: `${pl.playerName} (#${pl.jerseyNumber})`,
+      nameEn: `${pl.playerName} (#${pl.jerseyNumber})`,
+      presetKey: presetForLegendOrRole(pl, rng),
+      signatureTraitId: pl.signatureTraitId || pl.baseBlueTraitId || null,
+      mult: 1.40,
+      staminaSave: 4,
+    });
+  }
+
+  // 3) 기본 구단 코치 폴백
+  if (candidates.length === 0) {
+    const roleHint = player.archetype === "fireballer" ? "fireballer"
+      : player.archetype === "finesse_pit" ? "finesse"
+      : player.archetype === "slugger" ? "slugger"
+      : player.archetype === "speedster" ? "speedster"
+      : player.archetype === "technician" ? "contact"
+      : "two_way";
+    candidates.push(
+      {
+        sourceType: "coach",
+        sourceId: "club_skill_coach",
+        nameKo: "구단 전담 코치",
+        nameEn: "Club Skill Coach",
+        presetKey: roleHint,
+        mult: 1.30,
+        staminaSave: 3,
+      },
+      {
+        sourceType: "coach",
+        sourceId: "club_cond_coach",
+        nameKo: "수석 컨디셔닝 코치",
+        nameEn: "Head Conditioning Coach",
+        presetKey: HINTABLE_PRESETS[Math.floor(rng() * HINTABLE_PRESETS.length)],
+        mult: 1.25,
+        staminaSave: 3,
+      }
+    );
+  }
+
+  const hasPremiumSource = candidates.some((c) => c.sourceType === "staff" || c.sourceType === "legend");
+  const wantCount = hasPremiumSource ? (rng() < 0.45 ? 2 : 1) : (rng() < 0.60 ? 1 : 0);
+  if (wantCount <= 0) return [];
+
+  const pool = [...candidates];
+  const picked = [];
+  const usedPresets = new Set();
+  while (picked.length < wantCount && pool.length > 0) {
+    const idx = Math.floor(rng() * pool.length);
+    const item = pool.splice(idx, 1)[0];
+    let pk = item.presetKey;
+    if (usedPresets.has(pk)) {
+      const alt = HINTABLE_PRESETS.find((k) => !usedPresets.has(k));
+      if (!alt) continue;
+      pk = alt;
+    }
+    usedPresets.add(pk);
+    picked.push({
+      ...item,
+      presetKey: pk,
+      bonusStat: topWeightStat(pk) || "contact",
+      claimedThisWeek: false,
+    });
+  }
+  return picked;
+}
+
+export function getActiveCoachHintForPreset(season, presetKey) {
+  if (!season || !presetKey || !Array.isArray(season.weeklyHints)) return null;
+  return season.weeklyHints.find((h) => h && h.presetKey === presetKey) ?? null;
 }

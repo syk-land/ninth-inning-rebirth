@@ -1215,6 +1215,7 @@ canvas, img, svg {
   gap: 5px;
 }
 .kairo-preset-card {
+  position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -1231,6 +1232,32 @@ canvas, img, svg {
   background: #ffe259 !important;
   border-color: #d97706 !important;
   box-shadow: 0 2px 0 #4a3321, inset 0 0 0 1px #ffffff;
+}
+.kairo-preset-card.has-coach-hint {
+  border-color: #d97706 !important;
+  background: #fff8dc !important;
+}
+.kairo-preset-card.has-coach-hint .kairo-preset-head {
+  padding-right: 40px;
+}
+.kairo-coach-hint-badge {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  background: #ef4444;
+  color: #ffffff;
+  border: 1.5px solid #4a3321;
+  border-radius: 999px;
+  padding: 0 5px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.35;
+  box-shadow: 0 1px 0 #4a3321;
+  pointer-events: none;
+  z-index: 2;
+}
+.kairo-coach-hint-badge.is-claimed {
+  background: #16a34a;
 }
 .kairo-preset-icon {
   width: 24px;
@@ -1287,8 +1314,8 @@ canvas, img, svg {
 }
 .start-sub-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
   margin-top: 6px;
 }
 .create-bottom-pair {
@@ -2602,4 +2629,67 @@ dialog.nir-modal::backdrop {
 
 .pov-hit-banner.is-hr rect {
   filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.65));
+}
+
+/* ── 레전드 드림팀 로스터 & CPU 도장깨기 ── */
+.dreamteam-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .dreamteam-slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dreamteam-slot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 7px 8px !important;
+  border: 2px solid #4a3321 !important;
+  border-radius: 7px !important;
+  background: var(--panel-2) !important;
+  text-align: left !important;
+  min-width: 0;
+}
+.dreamteam-slot-card.is-filled {
+  background: #fff9e6 !important;
+  border-color: #d97706 !important;
+  color: #2f1f14 !important;
+}
+.dreamteam-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .dreamteam-vault-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.dreamteam-vault-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel-2);
+  min-width: 0;
+}
+.dreamteam-boxscore {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  text-align: center;
+}
+.dreamteam-boxscore th,
+.dreamteam-boxscore td {
+  border: 1px solid var(--border);
+  padding: 4px 5px;
+}
+.dreamteam-boxscore th {
+  background: var(--panel-2);
+  font-weight: 800;
 }

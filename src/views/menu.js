@@ -5,7 +5,7 @@
 
 import { state, hasSave, loadGame, deleteSave, saveGame, resetState, getLocalSavedAt, pushToast } from "../state.js";
 import { createPlayer, TALENTS } from "../systems/player.js";
-import { startHighSchoolCareer, REGION_SCHOOL_MAP } from "../systems/career.js";
+import { startHighSchoolCareer, captureSeasonStartSnapshot, REGION_SCHOOL_MAP } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
 import { saveToCloud, loadFromCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud } from "../cloud/auth.js";
@@ -272,9 +272,9 @@ function renderStartButtons(route) {
         relics: loadout.relics,
         relicLevels: loadout.relicLevels,
       });
+      state.gameDate = createGameDate();
       startHighSchoolCareer(name, "all_round", null);
       ensureRunRivals(state);
-      state.gameDate = createGameDate();
       state.autoMode = "two_way";
       state.paused = false;
       resetWeeklyCarousel();
@@ -301,8 +301,16 @@ function renderStartButtons(route) {
     route("homerunderby");
   });
   derbyBtn.id = "open-minigame-btn";
-  derbyBtn.style.cssText = "width:100%; padding:9px 6px; font-size:12px; font-weight:700;";
+  derbyBtn.style.cssText = "width:100%; padding:9px 6px; font-size:11.5px; font-weight:700; line-height:1.2;";
   subGrid.appendChild(derbyBtn);
+
+  const dreamBtn = button(getLocale() === "ko" ? "🏟️ 드림팀 도전" : "🏟️ Dream Team", "", () => {
+    sfx("good");
+    route("dreamteam");
+  });
+  dreamBtn.id = "open-dreamteam-btn";
+  dreamBtn.style.cssText = "width:100%; padding:9px 6px; font-size:11.5px; font-weight:700; line-height:1.2;";
+  subGrid.appendChild(dreamBtn);
 
   const wkCfg = getWeeklyChallengeConfig();
   const challengeClub = getClubById(wkCfg.clubId);
@@ -331,9 +339,9 @@ function renderStartButtons(route) {
     state.player.challengeBonusMult = wkCfg.bonusMult ?? 1.25;
     state.player.challengeStartStatus = wkCfg.startStatus ?? null;
     state.player.isDevelopmental = wkCfg.startStatus === "developmental";
+    state.gameDate = createGameDate();
     startHighSchoolCareer(name, state.player.talent, null, rng);
     ensureRunRivals(state, rng);
-    state.gameDate = createGameDate();
     state.autoMode = wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way";
     state.paused = true;
     resetWeeklyCarousel();
@@ -834,14 +842,15 @@ function renderCreatePanel(route) {
       relics: loadout.relics,
       relicLevels: loadout.relicLevels,
     });
+    state.gameDate = createGameDate();
     startHighSchoolCareer(name, draft.talent, null);
     ensureRunRivals(state);
     const heirPlaque = checkSameNumberSuccession(state.player, state.regression);
     if (heirPlaque) {
       applySameNumberSuccession(state.player, heirPlaque);
+      captureSeasonStartSnapshot();
       pushToast(t("v2.successHeir", { num: state.player.jerseyNumber }), "good");
     }
-    state.gameDate = createGameDate();
     state.autoMode = "two_way";
     state.paused = true;
     resetWeeklyCarousel();

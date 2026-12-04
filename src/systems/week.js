@@ -5,18 +5,19 @@
 import { state, pushLog, pushToast } from "../state.js";
 import {
   applyTraining, applyWork, applyRest, tickConditionWeekly, ageUp, overallScore, applyGameExperience, applyInjury,
+  BATTER_STATS, PITCHER_STATS, getPlayerStatCap,
 } from "./player.js";
 import { simulateGame } from "./simulator.js";
 import { getPlayerTeam, standings } from "./league.js";
-import { t } from "../i18n/index.js";
+import { t, getLocale } from "../i18n/index.js";
 import { checkFinalAdvance } from "./finals.js";
 import { evaluateAndApplySeasonAwards } from "./awards.js";
 import { checkScheduledEvents, checkOffseasonEvents } from "./seasonEvents.js";
 import { detectMilestones } from "./milestones.js";
 import { checkPostseasonAdvance } from "./postseason.js";
-import { directionTargets, clampStatsToDirection } from "./autoTrain.js";
+import { directionTargets, clampStatsToDirection, rollWeeklyCoachHints, getActiveCoachHintForPreset } from "./autoTrain.js";
 import { maybeShowSeasonAd } from "./ads.js";
-import { updateClubStrengthByContribution } from "./career.js";
+import { updateClubStrengthByContribution, captureSeasonStartSnapshot } from "./career.js";
 import { ensureRunRivals, recordNemesisEncounter, resolveNemesisAvenged, isCrossRunNemesisEntry, countPendingNemeses } from "./rivals.js";
 import { pickClutchScenario, isPastLifeClutchScenario } from "./clutchAtBat.js";
 import { generateMediaReaction, pickDilemmaEvent } from "./seasonEvents.js";
@@ -34,6 +35,7 @@ export function createSeason(stage) {
     weekActions: [],    // [{day, action, detail}]
     weekResults: [],    // 주말 경기 결과 (슬림 — UI 표시용 필드만)
     // seasonResults 제거됨 — read 하는 곳이 없는 데드 코드였고 매주 push 로 NPC roster 가 누적되어 3+ MB 폭증 원인.
+    weeklyHints: rollWeeklyCoachHints(state.player, state.regression),
     finished: false,
   };
 }
@@ -82,11 +84,46 @@ export function doDailyAction(action, detail, opts = {}) {
   if (!season || season.finished) return { ok: false, reason: "noSeason" };
   if (season.dayIndex >= 5) return { ok: false, reason: "weekendPending" };
 
+  // 첫 주 첫 날 스냅샷 보정 (new game 직후 gameDate 가 세팅되는 경로 포함)
+  if (season.weekIndex === 0 && season.dayIndex === 0 && state.gameDate && player) {
+    const curKey = `${player.careerId}:${player.age}:${player.stage}:${player.grade}`;
+    if (state.seasonStartSnapshot?.seasonKey !== curKey || !state.seasonStartSnapshot?.gameDate) {
+      captureSeasonStartSnapshot();
+    }
+  }
+
   let res;
   if (action === "train") {
+    const activeHint = getActiveCoachHintForPreset(season, state.autoMode);
     // opts.stat: 자동훈련이 방향 기준으로 고른 "올릴 능력치 하나" (있으면 그 능력치만 상승).
-    res = applyTraining(player, detail, opts.stat ?? null);
+    res = applyTraining(player, detail, opts.stat ?? null, activeHint);
     if (res?.ok) {
+      if (activeHint && !activeHint.claimedThisWeek) {
+        activeHint.claimedThisWeek = true;
+        const bStat = activeHint.bonusStat || opts.stat || "contact";
+        const grp = BATTER_STATS.includes(bStat) ? "batter" : PITCHER_STATS.includes(bStat) ? "pitcher" : null;
+        if (grp && typeof player[grp]?.[bStat] === "number") {
+          const cap = getPlayerStatCap(player, bStat);
+          player[grp][bStat] = +Math.min(cap, player[grp][bStat] + 0.8).toFixed(1);
+          res.gained[bStat] = +((res.gained[bStat] ?? 0) + 0.8).toFixed(2);
+        }
+        let traitInspired = false;
+        if (activeHint.sourceType === "legend" && activeHint.signatureTraitId) {
+          if (!Array.isArray(player.catalogTraits)) player.catalogTraits = [];
+          if (!player.catalogTraits.includes(activeHint.signatureTraitId) && Math.random() < 0.15) {
+            player.catalogTraits.push(activeHint.signatureTraitId);
+            traitInspired = true;
+          }
+        }
+        res.coachCombo = true;
+        res.coachName = getLocale() === "ko" ? activeHint.nameKo : activeHint.nameEn;
+        season._lastCoachComboTs = Date.now();
+        const comboMsg = getLocale() === "ko"
+          ? `⚡ [! 합류] ${activeHint.nameKo}와 특훈 콤보! (${t("stat." + bStat)} +0.8${traitInspired ? " · 비기 전수!" : ""})`
+          : `⚡ [! Combo] Trained with ${activeHint.nameEn}! (${t("stat." + bStat)} +0.8${traitInspired ? " · Trait Inspired!" : ""})`;
+        pushToast(comboMsg, "good");
+        pushLog({ msg: comboMsg, kind: "good" });
+      }
       handleDepletedGear(applyGearDurabilityWear(player, { kind: "train", activity: detail, wearAmount: 1 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
     }
   } else if (action === "work") {
@@ -258,6 +295,7 @@ export function endWeek() {
   season.weekIndex++;
   season.dayIndex = 0;
   season.weekActions = [];
+  season.weeklyHints = rollWeeklyCoachHints(player, state.regression);
 
   // 토너먼트 결승 진출 체크 — 이미 pendingFinal 이 있으면 그대로
   if (!state.pendingFinal) {

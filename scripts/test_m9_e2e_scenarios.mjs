@@ -90,7 +90,7 @@ with sync_playwright() as p:
     pg1.keyboard.press("Escape")
   pg1.click("#custom-create-btn")
   pg1.wait_for_selector("#create-start-btn")
-  pg1.click("[data-club-id='kbo_busan']")
+  pg1.click("[data-region='busan_gyeongnam']")
   pg1.locator("button:has-text('좌투우타')").click()
   assert pg1.locator("[data-card-hand='lefty_rb']").inner_text() == "좌투우타"
   pg1.locator(".create-mid-row input[type='number']").fill("99")
@@ -321,6 +321,8 @@ with sync_playwright() as p:
   pg5.wait_for_selector(".dashboard-grid")
   apply_state_and_return_weekly(pg5, """() => {
     const s = window.__gameState;
+    s.player.careerStats.h = 150;
+    s.player.careerStats.hr = 25;
     s.pendingFinal = null;
     s.pendingPostseason = null;
     s.season.finished = true;
@@ -330,6 +332,9 @@ with sync_playwright() as p:
   pg5.wait_for_selector("#retirement-share-canvas")
   dims = pg5.evaluate("(() => { const c = document.getElementById('retirement-share-canvas'); return [c.width, c.height]; })()")
   assert dims == [1200, 630], f"Unexpected share canvas dims: {dims}"
+  assert pg5.locator("#ad-double-rp-btn").count() == 1, "Missing 2x RP ad button on retirement"
+  assert pg5.locator("#open-dreamteam-ended-btn").count() == 1, "Missing Dream Team button on retirement"
+  assert pg5.evaluate("window.__gameState.regression.legendCards.length") >= 1, "Retired legend card not archived"
   pg5.locator(".season-end-grid button:has-text('상점 보기')").click()
   pg5.wait_for_selector(".shop-items-grid")
   pg5.locator("button:has-text('메뉴로')").first.click()
@@ -354,14 +359,14 @@ with sync_playwright() as p:
   pg6.wait_for_selector("#minigame-arena")
 
   # Force pitches until 3 outs -> GameOver
-  for _ in range(45):
+  for _ in range(200):
     if pg6.locator("#minigame-gameover").count() > 0:
       break
     if pg6.locator("[data-timing-ring='1']").count() > 0:
       pg6.click("#minigame-action-btn")
-      pg6.wait_for_timeout(120)
+      pg6.wait_for_timeout(150)
     else:
-      pg6.wait_for_timeout(200)
+      pg6.wait_for_timeout(150)
   pg6.wait_for_selector("#minigame-gameover", timeout=15000)
 
   # Rewarded Ad Revive back into arena

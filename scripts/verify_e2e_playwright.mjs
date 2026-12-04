@@ -87,7 +87,7 @@ with sync_playwright() as p:
     def on_resp(res):
       if res.status >= 400:
         bad_responses.append((res.status, res.url))
-      if "/src/" in res.url and res.url.endswith(".js") and "v=20261130c" not in res.url:
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261204c" not in res.url:
         unversioned_src.append(res.url)
     page.on("response", on_resp)
 
@@ -163,7 +163,7 @@ with sync_playwright() as p:
       assert vr_create[0] <= vr_create[1] + 2, f"Create vertical scroll at {w}x{h} ({loc}): {vr_create}"
       assert vr_create[2] <= vr_create[3] + 2, f"Start button clipped below fold at {w}x{h} ({loc}): {vr_create}"
 
-    page.click("[data-club-id='kbo_busan']")
+    page.click("[data-region='busan_gyeongnam']")
     if w == 1280 and h == 720 and loc == "ko":
       page.wait_for_timeout(120)
       page.screenshot(path="/tmp/e2e_create_busan.png")
@@ -258,11 +258,30 @@ with sync_playwright() as p:
   pg.on("pageerror", lambda e: feat_errors.append(str(e)))
   pg.on("console", lambda m: feat_console.append(m.text) if m.type == "error" else None)
 
-  # 1) Season-End Summary check
+  # 1) Season-End Summary + Coach Hint + Injury Undo Ad + Season Retry Ad check
   pg.goto(base_url, wait_until="networkidle")
   pg.click("[data-tutorial-target='start-quick']")
   pg.wait_for_selector(".dashboard-grid")
   pg.evaluate("""() => {
+    window.__gameState.season.weeklyHints = [{ presetKey: 'slugger', nameKo: '전설 코치', nameEn: 'Legend Coach', mult: 1.35, claimedThisWeek: false }];
+  }""")
+  pg.click("#lang-quick-toggle")
+  pg.click("#lang-quick-toggle")
+  pg.wait_for_selector(".kairo-coach-hint-badge")
+  assert pg.locator(".kairo-coach-hint-badge").count() >= 1, "Missing coach hint badge"
+  dock_m = pg.evaluate("(() => { const el = document.querySelector('.kairo-dock-content'); return [el.scrollHeight, el.clientHeight]; })()")
+  assert dock_m[0] <= dock_m[1] + 2, f".kairo-dock-content vertical scroll overflow with coach hint: {dock_m}"
+
+  pg.evaluate("""() => {
+    window.__gameState.player.injury = { severity: 'major', weeksLeft: 4 };
+  }""")
+  pg.click("#lang-quick-toggle")
+  pg.click("#lang-quick-toggle")
+  pg.wait_for_selector("#ad-undo-injury-inline-btn")
+  assert pg.locator("#ad-undo-injury-inline-btn").count() == 1, "Missing inline injury undo ad button"
+
+  pg.evaluate("""() => {
+    window.__gameState.player.injury = null;
     window.__gameState.pendingFinal = null;
     window.__gameState.pendingPostseason = null;
     window.__gameState.season.finished = true;
@@ -272,6 +291,7 @@ with sync_playwright() as p:
   pg.wait_for_selector(".season-end-grid")
   end_text = pg.locator(".season-end-grid").inner_text()
   assert "커리어 하이" in end_text, f"Missing Career High panel on season-end: {end_text[:120]}"
+  assert pg.locator("#ad-season-retry-btn").count() == 1, "Missing season replay ad button"
   assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "Season-end horizontal overflow"
   pg.screenshot(path="/tmp/e2e_season_end.png")
 
@@ -291,7 +311,7 @@ with sync_playwright() as p:
   pg.wait_for_selector("[data-timing-ring='1']")
   assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "Minigame bat horizontal overflow"
   r1 = float(pg.locator("[data-timing-ring='1']").get_attribute("r"))
-  pg.wait_for_timeout(260)
+  pg.wait_for_function("r0 => { const el = document.querySelector('[data-timing-ring]'); return el && parseFloat(el.getAttribute('r')) < r0; }", arg=r1, timeout=3000)
   r2 = float(pg.locator("[data-timing-ring='1']").get_attribute("r"))
   assert r2 < r1, f"Shrinking ring did not shrink in batter mode: r1={r1}, r2={r2}"
   pg.screenshot(path="/tmp/e2e_minigame_bat.png")
@@ -316,6 +336,28 @@ with sync_playwright() as p:
   pg.screenshot(path="/tmp/e2e_minigame_pit.png")
   pg.click("#minigame-action-btn")
   pg.wait_for_timeout(500)
+
+  # 3) Legend Dream Team & CPU 18-Stage Quest
+  pg.goto(base_url, wait_until="networkidle")
+  pg.click("#open-dreamteam-btn")
+  pg.wait_for_selector("#dreamteam-root")
+  assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "Dream Team horizontal overflow"
+  pg.click("#dreamteam-tab-quest")
+  pg.wait_for_selector("[data-stage-id='bronze_1']")
+  pg.click("[data-stage-id='bronze_1']")
+  pg.wait_for_selector("#dreamteam-match-arena")
+  pg.click("#dreamteam-to-clutch-btn")
+  if pg.locator("#dreamteam-clutch-box").count() > 0:
+    pg.click("#dreamteam-clutch-tactic-btn")
+    tactic_btns = pg.locator("#dreamteam-clutch-box > div > div > button")
+    if tactic_btns.count() > 0:
+      tactic_btns.first.click()
+    elif pg.locator("#dreamteam-clutch-auto-btn").count() > 0:
+      pg.click("#dreamteam-clutch-auto-btn")
+  if pg.locator("#dreamteam-sim-end-btn").count() > 0:
+    pg.click("#dreamteam-sim-end-btn")
+  pg.click("#dreamteam-back-btn")
+  pg.wait_for_selector(".start-screen")
 
   assert not feat_errors and not feat_console, (feat_errors, feat_console)
   ctx_feat.close()

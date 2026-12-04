@@ -42,6 +42,7 @@ export function startHighSchoolCareer(playerName, talent, schoolName, rng = Math
   state.player.stage = "high";
   state.league = createLeague("high", state.player.teamName, { player: state.player });
   state.season = createSeason("high");
+  captureSeasonStartSnapshot();
   pushLog({ msg: t("log.careerStart", { school: state.player.teamName }), kind: "good" });
 }
 
@@ -72,6 +73,7 @@ export function transitionAfterSeason() {
     resetGameDateForNewSeason(state.gameDate);
     state.league = createLeague("sangmu", player.teamName, { player });
     state.season = createSeason("sangmu");
+    captureSeasonStartSnapshot();
     pushLog({
       msg: t("log.seasonStartPro", { team: player.teamName, age: player.age }),
       kind: "info",
@@ -95,6 +97,7 @@ export function transitionAfterSeason() {
     resetGameDateForNewSeason(state.gameDate);
     state.league = createLeague(returnStage, player.teamName, { player });
     state.season = createSeason(returnStage);
+    captureSeasonStartSnapshot();
     pushLog({
       msg: t("log.stageTransition", { stage: t("stage." + returnStage), team: player.teamName }),
       kind: "good",
@@ -118,6 +121,7 @@ export function transitionAfterSeason() {
     resetGameDateForNewSeason(state.gameDate);
     state.league = createLeague(promotion, player.teamName, { player });
     state.season = createSeason(promotion);
+    captureSeasonStartSnapshot();
     pushLog({
       msg: t("log.promoted", { stage: t("stage." + promotion), team: player.teamName }),
       kind: "good",
@@ -140,6 +144,7 @@ export function transitionAfterSeason() {
     resetGameDateForNewSeason(state.gameDate);
     state.league = createLeague(demotion, player.teamName, { player });
     state.season = createSeason(demotion);
+    captureSeasonStartSnapshot();
     pushLog({
       msg: t("log.demoted", { stage: t("stage." + demotion), team: player.teamName }),
       kind: "bad",
@@ -163,6 +168,7 @@ export function transitionAfterSeason() {
     state.league = createLeague(player.stage, player.teamName);
   }
   state.season = createSeason(player.stage);
+  captureSeasonStartSnapshot();
   // 고교/대학은 "{grade}학년", 프로·MLB 는 학년 개념이 없으므로 "만N세 시즌" (17학년 오표기 방지).
   const startMsg = (player.stage === "high" || player.stage === "univ")
     ? t("log.seasonStart", { team: player.teamName, grade: player.grade })
@@ -451,6 +457,7 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
   state.league = createLeague(targetStage, player.teamName, { player });
   state.season = createSeason(targetStage);
   state.career = null;
+  captureSeasonStartSnapshot();
 
   pushLog({
     msg: t("log.stageTransition", { stage: t("stage." + targetStage), team: player.teamName }),
@@ -645,4 +652,70 @@ export function checkPromotion(player) {
   const rule = PROMOTION_LADDER[player.stage];
   if (!rule) return null;
   return nationalTeamRating(player) >= rule.minScore ? rule.next : null;
+}
+
+// ── 시즌 개막 스냅샷 & 광고 보상 시즌 재도전 (커리어당 1회) ───────────────
+export function captureSeasonStartSnapshot() {
+  if (!state.player) return null;
+  const pClone = JSON.parse(JSON.stringify(state.player));
+  if (Array.isArray(pClone.tournamentHistory) && pClone.tournamentHistory.length > 30) {
+    pClone.tournamentHistory = pClone.tournamentHistory.slice(-30);
+  }
+  const dClone = state.gameDate ? JSON.parse(JSON.stringify(state.gameDate)) : null;
+  const seasonKey = `${state.player.careerId}:${state.player.age}:${state.player.stage}:${state.player.grade}`;
+  state.seasonStartSnapshot = {
+    seasonKey,
+    stage: state.player.stage,
+    gameDate: dClone,
+    player: pClone,
+  };
+  return state.seasonStartSnapshot;
+}
+
+export function canReplaySeasonWithAd() {
+  return Boolean(
+    state.player
+    && !state.player.adSeasonRetryUsed
+    && !state.player.regressionScored
+    && state.seasonStartSnapshot
+    && state.seasonStartSnapshot.player?.careerId === state.player.careerId
+  );
+}
+
+export function replaySeasonFromSnapshot() {
+  if (!canReplaySeasonWithAd()) return { ok: false, reason: "not_available" };
+  const snap = state.seasonStartSnapshot;
+  const restoredPlayer = JSON.parse(JSON.stringify(snap.player));
+  restoredPlayer.adSeasonRetryUsed = true;
+  state.player = restoredPlayer;
+  if (snap.gameDate) {
+    state.gameDate = JSON.parse(JSON.stringify(snap.gameDate));
+  } else if (state.gameDate) {
+    state.gameDate = {
+      year: state.gameDate.year,
+      day: 1,
+      month: 3,
+      dayOfMonth: 1,
+      dayOfWeek: 0,
+    };
+  }
+  state.career = null;
+  state.offseason = null;
+  state.pendingFinal = null;
+  state.pendingPostseason = null;
+  state.pendingEvents = [];
+  state.pendingClutch = null;
+  state.pendingDilemma = null;
+  state.pendingMentor = null;
+  state.pendingGearRebuy = [];
+  state.paused = true;
+
+  state.league = createLeague(restoredPlayer.stage, restoredPlayer.teamName, { player: restoredPlayer });
+  state.season = createSeason(restoredPlayer.stage);
+  captureSeasonStartSnapshot();
+  pushLog({
+    msg: getLocale() === "ko" ? "📺 시즌을 개막 상태로 되돌려 다시 도전합니다!" : "📺 Replaying the season from Opening Day!",
+    kind: "good",
+  });
+  return { ok: true };
 }

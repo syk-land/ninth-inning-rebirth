@@ -306,6 +306,18 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
     nemesisLedger,
     hallOfRecords,
     scoredCareerIds: Array.isArray(src.scoredCareerIds) ? [...src.scoredCareerIds].slice(-50) : [],
+    dailyAdDouble: src.dailyAdDouble && typeof src.dailyAdDouble === "object"
+      ? { dateKey: String(src.dailyAdDouble.dateKey || ""), count: Math.max(0, Number(src.dailyAdDouble.count || 0)) }
+      : { dateKey: "", count: 0 },
+    adDoubledCareerIds: Array.isArray(src.adDoubledCareerIds) ? [...src.adDoubledCareerIds].slice(-50) : [],
+    legendCards: Array.isArray(src.legendCards) ? structuredClone(src.legendCards).slice(0, 40) : [],
+    dreamTeam: src.dreamTeam && typeof src.dreamTeam === "object"
+      ? {
+          lineup: src.dreamTeam.lineup && typeof src.dreamTeam.lineup === "object" ? { ...src.dreamTeam.lineup } : {},
+          clearedStages: Array.isArray(src.dreamTeam.clearedStages) ? [...new Set(src.dreamTeam.clearedStages)] : [],
+          matchCount: Math.max(0, Number(src.dreamTeam.matchCount || 0)),
+        }
+      : { lineup: {}, clearedStages: [], matchCount: 0 },
   };
 }
 

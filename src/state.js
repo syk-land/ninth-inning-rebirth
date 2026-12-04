@@ -24,6 +24,7 @@ export const state = {
   pendingDilemma: null,  // 60종 딜레마 이벤트 모달
   pendingMentor: null,   // 20종 전생 멘토 이벤트 모달
   pendingGearRebuy: [],  // 내구도 소진 장비 재구매 확인 큐
+  seasonStartSnapshot: null, // 시즌 개막 시점 경량 스냅샷 (커리어 1회 시즌 재도전용)
   rivals: null,          // 회차별 150인 네임드 라이벌 풀
   mediaFeed: [],         // 뉴스/커뮤니티 반응 피드
   masterDb: null,        // 15종 마스터 JSON 캐시 참조
@@ -74,6 +75,7 @@ export function saveGame() {
       pendingDilemma: state.pendingDilemma ?? null,
       pendingMentor: state.pendingMentor ?? null,
       lastPitchTelemetry: state.lastPitchTelemetry ?? null,
+      seasonStartSnapshot: state.seasonStartSnapshot ?? null,
     };
     const serialized = JSON.stringify(payload);
     // 진단 로그 — 1 MB 넘으면 필드별 사이즈 breakdown 출력. 사용자가 큰 필드 식별 가능.
@@ -248,6 +250,7 @@ export function resetState() {
   state.pendingDilemma = null;
   state.pendingMentor = null;
   state.pendingGearRebuy = [];
+  state.seasonStartSnapshot = null;
   state.lastPitchTelemetry = null;
   state.rivals = null;
   state.mediaFeed = [];

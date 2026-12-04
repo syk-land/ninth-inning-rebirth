@@ -6,12 +6,13 @@
 import { state, saveGame, deleteSave, hasSave, pushToast } from "../state.js";
 import {
   BATTER_STATS, PITCHER_STATS, TALENTS, overallScore, nationalTeamRating, getStatLabels, getPlayerStatCap, getPlayerMaxStatCap, applyGameExperience, addFame,
+  canUndoInjuryWithAd, undoInjuryWithAftereffect, MAX_AD_INJURY_UNDO_PER_CAREER,
 } from "../systems/player.js";
 import { advanceToNextSeason, mergeSeasonStats } from "../systems/week.js";
-import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME } from "../systems/career.js";
+import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME, canReplaySeasonWithAd, replaySeasonFromSnapshot } from "../systems/career.js";
 import { getPlayerTeam, standings } from "../systems/league.js";
 import { createFaceSVG } from "../render/avatars.js";
-import { AUTO_PRESETS, autoFillWeek, topWeightStat, isTrainDirectionMaxed } from "../systems/autoTrain.js";
+import { AUTO_PRESETS, autoFillWeek, topWeightStat, isTrainDirectionMaxed, getActiveCoachHintForPreset } from "../systems/autoTrain.js";
 import { teamAvgOvr } from "../systems/npc.js";
 import { showInterstitialAd, showRewardedAd } from "../systems/ads.js";
 import { CATEGORY_KEYS, applyCategoryAndPickEvent, applyEventChoice, getAvailableCategories, isTournamentEvent } from "../systems/offseason.js";
@@ -42,7 +43,8 @@ import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarR
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
 import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem } from "../systems/economy.js";
 import { offerPreFaMultiYearExtension, acceptPreFaMultiYearExtension, checkBiennialSecondaryDraft } from "../systems/faAndPosting.js";
-import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem, hasScoredCareer } from "../systems/regression.js";
+import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem, hasScoredCareer, getRemainingDailyAdDoubles, hasDoubledCareerRp, claimCareerAdDoubleBonus, MAX_DAILY_AD_RP_DOUBLE } from "../systems/regression.js";
+import { archiveRetiredLegendCard } from "../systems/dreamTeam.js";
 import { generateChallengeProofCode, renderRetirementShareCard, exportOrShareCareerCard } from "../systems/shareAndChallenge.js";
 import { getCardTierSpec } from "../render/playerCard.js";
 import { saveToCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
@@ -133,7 +135,7 @@ export function renderWeekly(root, route, opts = {}) {
         carousel._refreshFromTick(player, league, season);
       }
 
-      showInjuryToastIfNeeded();
+      showInjuryToastIfNeeded(route);
       drainPendingToasts();
       showFinalModalIfNeeded(route);
       showSeasonEventModalIfNeeded(route);
@@ -235,7 +237,7 @@ export function renderWeekly(root, route, opts = {}) {
   root.appendChild(grid);
 
   // 새 부상 발생 시 토스트 (한 번만)
-  showInjuryToastIfNeeded();
+  showInjuryToastIfNeeded(route);
 
   // pendingToasts 큐 처리 (탈락 알림 등)
   drainPendingToasts();
@@ -1841,7 +1843,10 @@ function renderWeeklyCarousel(route, initPlayer, initLeague, initSeason) {
   function getTrainStateSig() {
     const inj = state.player?.injury ? `${state.player.injury.severity}:${state.player.injury.weeksLeft}` : "none";
     const camp = (state.season && !state.season.finished && !state.season.adCampUsed && state.player && !state.player.injury) ? "1" : "0";
-    return `${inj}|${camp}`;
+    const hints = Array.isArray(state.season?.weeklyHints)
+      ? state.season.weeklyHints.map((h) => `${h.presetKey}:${h.claimedThisWeek ? 1 : 0}`).join(",")
+      : "";
+    return `${inj}|${camp}|${hints}`;
   }
 
   const buttons = [];
@@ -2290,28 +2295,43 @@ function renderTrainingDirectionBody(route) {
     });
     wrap.appendChild(n);
 
-    const healBtn = document.createElement("button");
-    healBtn.type = "button";
-    healBtn.className = "gold";
-    healBtn.style.cssText = "width:100%; margin-top:8px; padding:10px; font-size:13px; font-weight:700;";
-    healBtn.textContent = t("weekly.adInstantHealBtn");
-    healBtn.addEventListener("click", async () => {
-      healBtn.disabled = true;
-      healBtn.textContent = t("weekly.adLoading");
-      const ok = await showRewardedAd();
-      if (ok && state.player) {
-        state.player.injury = null;
-        state.player.stamina = Math.max(state.player.stamina ?? 0, 85);
-        sfx("milestone");
-        pushToast(t("weekly.adInstantHealDone"), "good");
-        saveGame();
-        route("weekly");
-      } else {
+    if (canUndoInjuryWithAd(state.player)) {
+      const remUndo = MAX_AD_INJURY_UNDO_PER_CAREER - (state.player.adInjuryUndoCount ?? 0);
+      const isKoLoc = getLocale() === "ko";
+      const healBtn = document.createElement("button");
+      healBtn.type = "button";
+      healBtn.id = "ad-undo-injury-inline-btn";
+      healBtn.className = "gold";
+      healBtn.style.cssText = "width:100%; margin-top:8px; padding:10px; font-size:12.5px; font-weight:700;";
+      healBtn.textContent = isKoLoc
+        ? `📺 광고 보고 부상·후유증 무르기 (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
+        : `📺 Ad: Undo Injury & Stat Loss (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`;
+      healBtn.addEventListener("click", async () => {
+        healBtn.disabled = true;
+        healBtn.textContent = t("weekly.adLoading");
+        const ok = await showRewardedAd();
+        if (ok && state.player) {
+          const undoRes = undoInjuryWithAftereffect(state.player);
+          if (undoRes.ok) {
+            sfx("milestone");
+            pushToast(
+              isKoLoc
+                ? `부상·후유증 복구 완료! (남은 횟수 ${undoRes.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
+                : `Injury & aftereffects undone! (${undoRes.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`,
+              "good"
+            );
+            saveGame();
+            route("weekly");
+            return;
+          }
+        }
         healBtn.disabled = false;
-        healBtn.textContent = t("weekly.adInstantHealBtn");
-      }
-    });
-    wrap.appendChild(healBtn);
+        healBtn.textContent = isKoLoc
+          ? `📺 광고 보고 부상·후유증 무르기 (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
+          : `📺 Ad: Undo Injury & Stat Loss (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`;
+      });
+      wrap.appendChild(healBtn);
+    }
   }
   if (state.season && !state.season.finished && !state.season.adCampUsed && state.player && !state.player.injury) {
     const campBtn = document.createElement("button");
@@ -2703,11 +2723,13 @@ function renderAutoPanel(route) {
   const grid = document.createElement("div");
   grid.className = "kairo-preset-grid";
 
+  const isKo = getLocale() === "ko";
   for (const key of Object.keys(AUTO_PRESETS)) {
     const active = state.autoMode === key;
+    const hint = getActiveCoachHintForPreset(state.season, key);
     const card = document.createElement("button");
     card.type = "button";
-    card.className = active ? "kairo-preset-card is-active" : "kairo-preset-card";
+    card.className = `kairo-preset-card${active ? " is-active" : ""}${hint ? " has-coach-hint" : ""}`;
     card.dataset.presetKey = key;
 
     const head = document.createElement("div");
@@ -2724,7 +2746,19 @@ function renderAutoPanel(route) {
     lbl.textContent = t("preset." + key + ".label");
     head.appendChild(lbl);
 
-    card.title = t("preset." + key + ".desc");
+    if (hint) {
+      const badge = document.createElement("span");
+      badge.className = `kairo-coach-hint-badge${hint.claimedThisWeek ? " is-claimed" : ""}`;
+      badge.textContent = hint.claimedThisWeek
+        ? (isKo ? "! 완료" : "! DONE")
+        : `! ×${Number(hint.mult || 1.3).toFixed(2)}`;
+      badge.title = isKo ? `${hint.nameKo} 합류` : `${hint.nameEn} Joined`;
+      card.appendChild(badge);
+    }
+
+    card.title = hint
+      ? `${t("preset." + key + ".desc")} · ⚡ ${isKo ? hint.nameKo : hint.nameEn}`
+      : t("preset." + key + ".desc");
     const desc = document.createElement("div");
     desc.className = "kairo-preset-desc";
     desc.textContent = t("preset." + key + ".desc");
@@ -2792,12 +2826,21 @@ function showToast(msg, kind = "good") {
 
 // 부상 토스트 — applyInjury 에서 set 한 _isNew 플래그를 감지해 한 번만 띄움.
 // 부위/수술/후유증 정보가 있으면 우선 노출.
-function showInjuryToastIfNeeded() {
+function showInjuryToastIfNeeded(route = null) {
   const inj = state.player?.injury;
   if (!inj?._isNew) return;
 
-  if (inj.surgery) {
-    showInjuryModal(t("injury.surgery", { weeks: inj.weeksLeft }));   // 큰 부상(수술)은 컷 모달
+  const hasAftereffect = Boolean(inj.aftereffect && inj.aftereffect.affected?.length > 0);
+  if (inj.surgery || hasAftereffect) {
+    state.paused = true;
+    const modalMsg = inj.surgery
+      ? t("injury.surgery", { part: t("bodyPart." + (inj.bodyPart || "shoulder")), weeks: inj.weeksLeft })
+      : `${t("injury.detectedWithPart", {
+          part: t("bodyPart." + (inj.bodyPart || "shoulder")),
+          type: t("injury." + inj.severity),
+          weeks: inj.weeksLeft,
+        })}\n${t("injury.aftereffect")}`;
+    showInjuryModal(modalMsg, route);   // 수술/영구후유증 부상은 컷 모달 + 광고 무르기 제공
   } else if (inj.bodyPart) {
     showToast(t("injury.detectedWithPart", {
       part: t("bodyPart." + inj.bodyPart),
@@ -2810,16 +2853,13 @@ function showInjuryToastIfNeeded() {
       weeks: inj.weeksLeft,
     }), "bad");
   }
-
-  if (inj.aftereffect && inj.aftereffect.affected?.length > 0) {
-    setTimeout(() => showToast(t("injury.aftereffect"), "bad"), 600);
-  }
   inj._isNew = false;
 }
 
-// 큰 부상(수술) 컷 모달 — eventInjury 일러스트 + 메시지.
-function showInjuryModal(msg) {
+// 큰 부상(수술/후유증) 컷 모달 — eventInjury 일러스트 + 메시지 + 광고 무르기.
+function showInjuryModal(msg, route = null) {
   sfx("bad");
+  const isKo = getLocale() === "ko";
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
   const dialog = document.createElement("div");
@@ -2832,9 +2872,48 @@ function showInjuryModal(msg) {
   dialog.appendChild(eventCut("eventInjury"));
   const p = document.createElement("p");
   p.className = "muted small";
-  p.style.cssText = "margin:0 0 14px; line-height:1.5;";
+  p.style.cssText = "margin:0 0 12px; line-height:1.5; white-space:pre-line;";
   p.textContent = msg;
   dialog.appendChild(p);
+
+  if (canUndoInjuryWithAd(state.player)) {
+    const rem = MAX_AD_INJURY_UNDO_PER_CAREER - (state.player.adInjuryUndoCount ?? 0);
+    const adBtn = document.createElement("button");
+    adBtn.type = "button";
+    adBtn.id = "ad-undo-injury-modal-btn";
+    adBtn.className = "gold";
+    adBtn.style.cssText = "width:100%; padding:10px; font-weight:800; margin-bottom:8px; font-size:12.5px;";
+    adBtn.textContent = isKo
+      ? `📺 광고 보고 부상·후유증 무르기 (커리어 ${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER}회)`
+      : `📺 Ad: Undo Injury & Stat Loss (${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`;
+    adBtn.addEventListener("click", async () => {
+      adBtn.disabled = true;
+      adBtn.textContent = t("weekly.adLoading");
+      const ok = await showRewardedAd();
+      if (ok && state.player) {
+        const res = undoInjuryWithAftereffect(state.player);
+        if (res.ok) {
+          sfx("milestone");
+          pushToast(
+            isKo
+              ? `부상·후유증 무르기 완료! (남은 횟수 ${res.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
+              : `Injury & aftereffects undone! (${res.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`,
+            "good"
+          );
+          saveGame();
+          backdrop.remove();
+          route?.("weekly");
+          return;
+        }
+      }
+      adBtn.disabled = false;
+      adBtn.textContent = isKo
+        ? `📺 광고 보고 부상·후유증 무르기 (커리어 ${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER}회)`
+        : `📺 Ad: Undo Injury & Stat Loss (${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`;
+    });
+    dialog.appendChild(adBtn);
+  }
+
   const btn = document.createElement("button");
   btn.className = "primary";
   btn.style.cssText = "width:100%; padding:11px; font-weight:700;";
@@ -3262,6 +3341,44 @@ function renderSeasonEnd(root, route) {
   // 3) 진행 버튼 분기
   const isGraduation = (player.stage === "high" && player.grade >= 3)
                      || (player.stage === "univ" && player.grade >= 4);
+  if (!state.career?.ended && canReplaySeasonWithAd()) {
+    const isKoEnd = getLocale() === "ko";
+    const retryPanel = document.createElement("section");
+    retryPanel.className = "panel";
+    retryPanel.style.padding = "8px 10px";
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.id = "ad-season-retry-btn";
+    retryBtn.className = "gold";
+    retryBtn.style.cssText = "width:100%; padding:10px; font-size:13px; font-weight:800;";
+    retryBtn.textContent = isKoEnd
+      ? "📺 광고 보고 이번 시즌 다시 치르기 (커리어 1회)"
+      : "📺 Ad: Replay This Season from Opening Day (1/Career)";
+    retryBtn.addEventListener("click", async () => {
+      retryBtn.disabled = true;
+      retryBtn.textContent = t("weekly.adLoading");
+      const ok = await showRewardedAd();
+      if (ok) {
+        const res = replaySeasonFromSnapshot();
+        if (res.ok) {
+          sfx("milestone");
+          pushToast(
+            isKoEnd ? "개막일로 돌아가 시즌을 다시 시작합니다!" : "Season reset to Opening Day!",
+            "good"
+          );
+          saveGame();
+          route("weekly");
+          return;
+        }
+      }
+      retryBtn.disabled = false;
+      retryBtn.textContent = isKoEnd
+        ? "📺 광고 보고 이번 시즌 다시 치르기 (커리어 1회)"
+        : "📺 Ad: Replay This Season from Opening Day (1/Career)";
+    });
+    retryPanel.appendChild(retryBtn);
+    endRight.appendChild(retryPanel);
+  }
   if (state.career?.ended) {
     endLeft.appendChild(renderCareerEndedPanel(route));
   } else if (isGraduation) {
@@ -4125,6 +4242,7 @@ function renderCareerEndedPanel(route) {
       }
     }
   }
+  archiveRetiredLegendCard(state.player, effectiveHofTotal, state.regression);
   deleteSave();
 
   const title = document.createElement("h3");
@@ -4169,6 +4287,58 @@ function renderCareerEndedPanel(route) {
   balLine.style.cssText = "font-size:11px;";
   balLine.textContent = t("regression.runBalance", { balance: state.regression?.balance ?? 0 });
   regressionBox.appendChild(balLine);
+
+  const isKoEnded = getLocale() === "ko";
+  if (effectiveHofTotal > 0) {
+    const remDoubles = getRemainingDailyAdDoubles();
+    const alreadyDoubled = hasDoubledCareerRp(state.player.careerId);
+    const dblBtn = document.createElement("button");
+    dblBtn.type = "button";
+    dblBtn.id = "ad-double-rp-btn";
+    dblBtn.className = "gold";
+    dblBtn.style.cssText = "width:100%; margin-top:8px; padding:9px; font-size:12.5px; font-weight:800;";
+    if (alreadyDoubled) {
+      dblBtn.disabled = true;
+      dblBtn.textContent = isKoEnded ? `✅ 회귀 포인트 2배 지급 완료 (+${effectiveHofTotal} RP)` : `✅ 2x Rebirth Points Claimed (+${effectiveHofTotal} RP)`;
+    } else if (remDoubles <= 0) {
+      dblBtn.disabled = true;
+      dblBtn.textContent = isKoEnded ? `오늘 2배 보상 소진 (0/${MAX_DAILY_AD_RP_DOUBLE})` : `Daily 2x Limit Reached (0/${MAX_DAILY_AD_RP_DOUBLE})`;
+    } else {
+      dblBtn.textContent = isKoEnded
+        ? `📺 광고 보고 회귀 포인트 ×2 (+${effectiveHofTotal} RP · 오늘 ${remDoubles}/${MAX_DAILY_AD_RP_DOUBLE})`
+        : `📺 Ad: 2x Rebirth Points (+${effectiveHofTotal} RP · ${remDoubles}/${MAX_DAILY_AD_RP_DOUBLE} today)`;
+      dblBtn.addEventListener("click", async () => {
+        dblBtn.disabled = true;
+        dblBtn.textContent = t("weekly.adLoading");
+        const ok = await showRewardedAd();
+        if (ok) {
+          const claim = claimCareerAdDoubleBonus(state.player.careerId, effectiveHofTotal);
+          if (claim.ok) {
+            earnLine.textContent = t("regression.scoreEarned", { score: effectiveHofTotal * 2 });
+            balLine.textContent = t("regression.runBalance", { balance: claim.balance });
+            shareSummary.earnedRebirthPts = effectiveHofTotal * 2 + (retiredRes?.bonusPts ?? 0);
+            renderRetirementShareCard(shareCanvas, shareSummary, pal || {}, getLocale());
+            sfx("milestone");
+            pushToast(
+              isKoEnded
+                ? `회귀 포인트 2배 보너스 +${claim.bonusAdded} RP 지급! (오늘 남음 ${claim.remainingToday}/${MAX_DAILY_AD_RP_DOUBLE})`
+                : `2x Rebirth Bonus +${claim.bonusAdded} RP! (${claim.remainingToday}/${MAX_DAILY_AD_RP_DOUBLE} left today)`,
+              "good"
+            );
+            dblBtn.textContent = isKoEnded
+              ? `✅ 회귀 포인트 2배 지급 완료 (+${claim.bonusAdded} RP)`
+              : `✅ 2x Rebirth Points Claimed (+${claim.bonusAdded} RP)`;
+            return;
+          }
+        }
+        dblBtn.disabled = false;
+        dblBtn.textContent = isKoEnded
+          ? `📺 광고 보고 회귀 포인트 ×2 (+${effectiveHofTotal} RP · 오늘 ${remDoubles}/${MAX_DAILY_AD_RP_DOUBLE})`
+          : `📺 Ad: 2x Rebirth Points (+${effectiveHofTotal} RP · ${remDoubles}/${MAX_DAILY_AD_RP_DOUBLE} today)`;
+      });
+    }
+    regressionBox.appendChild(dblBtn);
+  }
   panel.appendChild(regressionBox);
 
   // V2: Club Retired Number Plaque + 1200x630 Share Card preview & PNG export
@@ -4279,6 +4449,19 @@ function renderCareerEndedPanel(route) {
   btnRow.appendChild(menuBtn);
 
   panel.appendChild(btnRow);
+
+  const dreamBtn = document.createElement("button");
+  dreamBtn.type = "button";
+  dreamBtn.id = "open-dreamteam-ended-btn";
+  dreamBtn.className = "gold";
+  dreamBtn.style.cssText = "width:100%; padding:10px; margin-top:8px; font-weight:800;";
+  dreamBtn.textContent = getLocale() === "ko" ? "🏟️ 레전드 드림팀 편성 · CPU 도장깨기" : "🏟️ Legend Dream Team & CPU Quest";
+  dreamBtn.addEventListener("click", () => {
+    sfx("good");
+    route("dreamteam");
+  });
+  panel.appendChild(dreamBtn);
+
   return panel;
 }
 

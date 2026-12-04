@@ -45,13 +45,30 @@ export function defaultRegressionMeta() {
     nemesisLedger: {},                              // 전생 숙적 및 설욕 기록장 (rivalId -> record map)
     hallOfRecords: {},                              // 구단별 영구결번·레전드 헌액 기록
     scoredCareerIds: [],                            // 중복 환생 정산 방지용 완료 커리어 ID 목록
+    dailyAdDouble: { dateKey: "", count: 0 },       // 일일 은퇴 RP 2배 보상 카운터
+    adDoubledCareerIds: [],                         // 2배 보상 중복 방지용 커리어 ID 목록
+    legendCards: [],                                // 은퇴 레전드 드림팀 카드 보관함 (최대 40장)
+    dreamTeam: { lineup: {}, clearedStages: [], matchCount: 0 }, // 드림팀 15인 로스터 + CPU 도장깨기 진행
   };
 }
 
 // 옛 v1 메타를 v2 스키마로 손실 없이 승격한다.
 function migrateMeta(data) {
   if (!data || typeof data !== "object") return defaultRegressionMeta();
-  return migrateRegressionSaveV1ToV2(data, getMasterDb());
+  const migrated = migrateRegressionSaveV1ToV2(data, getMasterDb());
+  if (!migrated.dailyAdDouble || typeof migrated.dailyAdDouble !== "object") {
+    migrated.dailyAdDouble = { dateKey: "", count: 0 };
+  }
+  if (!Array.isArray(migrated.adDoubledCareerIds)) migrated.adDoubledCareerIds = [];
+  if (!Array.isArray(migrated.legendCards)) migrated.legendCards = [];
+  if (!migrated.dreamTeam || typeof migrated.dreamTeam !== "object") {
+    migrated.dreamTeam = { lineup: {}, clearedStages: [], matchCount: 0 };
+  } else {
+    if (!migrated.dreamTeam.lineup || typeof migrated.dreamTeam.lineup !== "object") migrated.dreamTeam.lineup = {};
+    if (!Array.isArray(migrated.dreamTeam.clearedStages)) migrated.dreamTeam.clearedStages = [];
+    migrated.dreamTeam.matchCount = Math.max(0, Number(migrated.dreamTeam.matchCount || 0));
+  }
+  return migrated;
 }
 
 export function loadRegressionMeta() {
@@ -274,6 +291,55 @@ export function consumeLoadoutForCharacter() {
   };
   resetLoadout();
   return snapshot;
+}
+
+export const MAX_DAILY_AD_RP_DOUBLE = 3;
+
+export function getTodayDateKey(now = new Date()) {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function getRemainingDailyAdDoubles(now = new Date()) {
+  const m = ensureMeta();
+  const today = getTodayDateKey(now);
+  if (!m.dailyAdDouble || m.dailyAdDouble.dateKey !== today) return MAX_DAILY_AD_RP_DOUBLE;
+  return Math.max(0, MAX_DAILY_AD_RP_DOUBLE - Number(m.dailyAdDouble.count || 0));
+}
+
+export function hasDoubledCareerRp(careerId) {
+  if (!careerId) return false;
+  const m = state.regression;
+  return Array.isArray(m?.adDoubledCareerIds) && m.adDoubledCareerIds.includes(careerId);
+}
+
+export function claimCareerAdDoubleBonus(careerId, bonusPts, now = new Date()) {
+  const m = ensureMeta();
+  const add = Math.round(Number(bonusPts) || 0);
+  if (!careerId || add <= 0) return { ok: false, reason: "invalid" };
+  if (hasDoubledCareerRp(careerId)) return { ok: false, reason: "already_claimed" };
+  if (getRemainingDailyAdDoubles(now) <= 0) return { ok: false, reason: "daily_limit" };
+
+  const today = getTodayDateKey(now);
+  if (!m.dailyAdDouble || m.dailyAdDouble.dateKey !== today) {
+    m.dailyAdDouble = { dateKey: today, count: 0 };
+  }
+  m.dailyAdDouble.count = Number(m.dailyAdDouble.count || 0) + 1;
+  if (!Array.isArray(m.adDoubledCareerIds)) m.adDoubledCareerIds = [];
+  m.adDoubledCareerIds.push(careerId);
+  if (m.adDoubledCareerIds.length > 50) m.adDoubledCareerIds = m.adDoubledCareerIds.slice(-50);
+
+  m.balance += add;
+  m.totalEarned += add;
+  saveRegressionMeta();
+  return {
+    ok: true,
+    bonusAdded: add,
+    remainingToday: getRemainingDailyAdDoubles(now),
+    balance: m.balance,
+  };
 }
 
 // 디버그/probe 용 — 전체 메타 초기화.

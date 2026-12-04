@@ -325,7 +325,8 @@ function isFirstSeason(player) {
 // 단일 훈련 적용 (하루치)
 // forcedStat: 자동훈련이 방향 기준으로 고른 능력치. 주어지면 tr.stats 대신 그 능력치 하나만 올린다.
 //   (훈련 종목은 표시·체력소모·부상위험용으로만 쓰이고, 실제 상승 능력치는 방향이 결정.)
-export function applyTraining(player, trainingKey, forcedStat = null) {
+// coachHint: 주간 '!' 코치/전생 멘토 합류 보너스 ({ mult, staminaSave })
+export function applyTraining(player, trainingKey, forcedStat = null, coachHint = null) {
   if (player.injury) return { ok: false, reason: "injured" };
   if (player.stamina < 15) return { ok: false, reason: "lowStamina" };
   const tr = TRAININGS[trainingKey];
@@ -341,12 +342,13 @@ export function applyTraining(player, trainingKey, forcedStat = null) {
   // 훈련 효율 배수 — mentor_letter (멘토의 편지). 모든 훈련 획득량에 곱연산.
   const shopBonuses = getEquippedShopBonuses(player);
   const trainEff = effectMultiplier(player, "trainEfficiency") * (1 + (shopBonuses.trainEfficiencyPct ?? 0) / 100);
+  const coachMult = Number(coachHint?.mult ?? 1);
   const gained = {};
   const trainStats = forcedStat ? [forcedStat] : tr.stats;
   for (const stat of trainStats) {
     const capBonus = capBonusForStat(stat, state?.regression?.permanentPurchases?.statCaps);
     const rebirthTrainMult = 1 + Math.min(0.50, capBonus * 0.006);
-    const base = (0.5 + Math.random() * 0.9) * TRAIN_GAIN_COEFF * firstSeasonBoost * trainEff * rebirthTrainMult;
+    const base = (0.5 + Math.random() * 0.9) * TRAIN_GAIN_COEFF * firstSeasonBoost * trainEff * rebirthTrainMult * coachMult;
     const boost = talentBoost[stat] ?? 1.0;
     const cap = getPlayerStatCap(player, stat);
     const target = player.batter[stat] !== undefined ? player.batter : player.pitcher;
@@ -357,7 +359,9 @@ export function applyTraining(player, trainingKey, forcedStat = null) {
     target[stat] = Math.min(cap, +(curr + delta).toFixed(1));
     gained[stat] = delta;
   }
-  player.stamina = Math.max(0, player.stamina + tr.stamina);
+  const staminaSave = Math.max(0, Number(coachHint?.staminaSave ?? 0));
+  const effStaminaDelta = Math.min(-4, tr.stamina + staminaSave);
+  player.stamina = Math.max(0, player.stamina + effStaminaDelta);
   // 부상 체크 — 주인공은 MAIN_INJURY_LUCK(0.4x) + injuryChance 효과(steel_mental ×0.5) + 상점 보정 + 컨디션 보정.
   const lowStamina = player.stamina < 25 ? 0.02 : 0;
   const injuryMult = effectMultiplier(player, "injuryChance") * (shopBonuses.injuryRiskMult ?? 1.0);
@@ -503,6 +507,45 @@ function applyAftereffect(player, bodyPart, severity, surgery) {
     if (after !== before) affected.push({ group, stat, delta: +(after - before).toFixed(1) });
   }
   return { affected, surgery, severity };
+}
+
+export const MAX_AD_INJURY_UNDO_PER_CAREER = 2;
+
+export function canUndoInjuryWithAd(player) {
+  return Boolean(player?.injury && (player.adInjuryUndoCount ?? 0) < MAX_AD_INJURY_UNDO_PER_CAREER);
+}
+
+// 광고 보상: 현재 부상 및 영구 후유증(aftereffect) 능력치 감소를 즉시 원상 복구 (커리어 2회).
+export function undoInjuryWithAftereffect(player) {
+  if (!canUndoInjuryWithAd(player)) return { ok: false, reason: "not_available" };
+  const restoredStats = [];
+  const affected = player.injury?.aftereffect?.affected;
+  if (Array.isArray(affected)) {
+    for (const item of affected) {
+      const target = player[item?.group];
+      if (!target || target[item?.stat] === undefined) continue;
+      const cap = getPlayerStatCap(player, item.stat);
+      const before = Number(target[item.stat]);
+      const delta = Number(item.delta ?? 0);
+      const restored = Math.min(cap, +(before - delta).toFixed(1));
+      target[statOrKey(item.stat)] = restored;
+      if (restored !== before) {
+        restoredStats.push({ group: item.group, stat: item.stat, delta: +(restored - before).toFixed(1) });
+      }
+    }
+  }
+  player.injury = null;
+  player.stamina = Math.max(player.stamina ?? 0, 85);
+  player.adInjuryUndoCount = (player.adInjuryUndoCount ?? 0) + 1;
+  return {
+    ok: true,
+    restoredStats,
+    remaining: MAX_AD_INJURY_UNDO_PER_CAREER - player.adInjuryUndoCount,
+  };
+}
+
+function statOrKey(stat) {
+  return stat;
 }
 
 // 주간 컨디션 변화 — 70 기준 발산. 호조/슬럼프 사이클.
