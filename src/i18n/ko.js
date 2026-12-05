@@ -75,6 +75,8 @@ export const ko = {
     univ:    "대학야구",
     pro2:    "KBO 2군",
     pro1:    "KBO 1군",
+    npb2:    "NPB 2군",
+    npb:     "NPB 1군",
     mlb:     "MLB",
     mlb_aaa: "MLB AAA",
     mlb_aa:  "MLB AA",
@@ -86,6 +88,8 @@ export const ko = {
   stageShort: {
     pro2:    "2군",
     pro1:    "1군",
+    npb2:    "NPB2",
+    npb:     "NPB",
     mlb:     "메이저",
     mlb_aaa: "AAA",
     mlb_aa:  "AA",
@@ -399,6 +403,7 @@ export const ko = {
     mvp:          "최우수선수상 (MVP)",
     twoWayMvp:    "양방향 MVP",
     goldenGlove:  "골든글러브",
+    aceTrophy:    "에이스 대상",
   },
 
   // 단경기·통산 마일스톤 (milestones.js)
@@ -431,6 +436,9 @@ export const ko = {
       spo: "준플레이오프",
       po:  "플레이오프",
       ks:  "한국시리즈",
+      cs1: "클라이맥스 퍼스트",
+      cs2: "클라이맥스 파이널",
+      js:  "재팬 시리즈",
       ds:  "디비전 시리즈",
       cs:  "리그 챔피언십 시리즈",
       ws:  "월드시리즈",
@@ -690,6 +698,8 @@ export const ko = {
   // 시즌 중 이벤트 (seasonEvents.js)
   seasonEvent: {
     all_star:    "올스타전 출전! 모든 능력치·명성 상승",
+    npbSplitterClinicToast: "🇯🇵 NPB 투구·선구 랩 스플리터 특훈! (변화·선구 상승)",
+    npbFungoCampToast: "🇯🇵 NPB 지옥 1,000펑고 수비·멘탈 특훈 완료!",
     wbc:         "월드 베이스볼 클래식 대표 차출!",
     olympics:    "올림픽 야구 대표 차출!",
     asian_games: "아시안게임 대표 차출!",
@@ -1010,6 +1020,8 @@ export const ko = {
       univ:     "대학",
       kbo1:     "KBO 1군",
       kbo2:     "KBO 2군",
+      npb1:     "NPB 1군",
+      npb2:     "NPB 2군",
       mlbMajor: "MLB",
       mlbMinor: "MLB 마이너",
     },

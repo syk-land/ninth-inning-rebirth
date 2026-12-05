@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>9회말 환생 완벽 공략 가이드 — 고교·NPB·MLB D-30 포스팅 · 드림팀 데이터북</title>
+  <meta name="description" content="야구 인생 시뮬레이션 9회말 환생(9th Inning Rebirth) 초보자 공략집: 고교 드래프트, 코치 ! 합류 콤보, KBO·NPB 12구단 우회·MLB D-30 포스팅, 영구결번·레전드 드림팀 가이드." />
+  <link rel="canonical" href="https://ninth-inning-rebirth.web.app/guide.html" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="9회말 환생 완벽 공략 & 데이터 가이드" />
+  <meta property="og:description" content="고교 유망주부터 KBO·일본 NPB·미국 MLB 명예의 전당까지! 9회말 환생의 모든 성장 공식과 포스팅 전략." />
+  <meta property="og:image" content="https://ninth-inning-rebirth.web.app/assets/img/title-hero-landscape.webp" />
+  <meta property="og:url" content="https://ninth-inning-rebirth.web.app/guide.html" />
+  <style>
+    :root {
+      --bg: #f6eed9;
+      --surface: #fff9ea;
+      --surface-2: #efe4c8;
+      --ink: #2f1f14;
+      --muted: #6e5a44;
+      --accent: #1d522b;
+      --accent-2: #b45309;
+      --border: #4a3321;
+      --color-hover: rgba(29, 82, 43, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Pretendard", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .guide-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #1d522b;
+      color: #eefce8;
+      border-bottom: 3px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .guide-brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    .guide-play-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffe259;
+      color: #2f1f14;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 0 var(--border);
+      white-space: nowrap;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-card, .guide-section {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--border);
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: var(--accent);
+      line-height: 1.3;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--accent);
+      border-bottom: 2px dashed #d6c39c;
+      padding-bottom: 6px;
+    }
+    p { margin: 0 0 10px; font-size: 14px; }
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .toc-nav a {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .roadmap-step {
+      background: var(--surface-2);
+      border: 1px solid #b59e78;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+    }
+    .roadmap-step strong {
+      display: block;
+      color: var(--accent-2);
+      margin-bottom: 4px;
+    }
+
+    /* Responsive table pattern (modern-web-guidance 'responsive-table') */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(500px, 80vh);
+      container-type: inline-size;
+      border: 1px solid #b59e78;
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .table-wrapper table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+    .table-wrapper caption {
+      text-align: left;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid #d6c39c;
+    }
+    .table-wrapper thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: #1d522b;
+      color: #eefce8;
+    }
+    .table-wrapper th, .table-wrapper td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5d8b8;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .table-wrapper tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #fff9ea;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stage-data-table {
+      --label-1: "단계";
+      --label-2: "주/경기";
+      --label-3: "주인공 능력치 상한";
+      --label-4: "핵심 목표";
+    }
+    .posting-data-table {
+      --label-1: "구간/이벤트";
+      --label-2: "진입 조건";
+      --label-3: "주요 효과 & 리스크";
+    }
+    @container (width < 600px) {
+      .table-wrapper table,
+      .table-wrapper thead,
+      .table-wrapper tbody,
+      .table-wrapper tr,
+      .table-wrapper th,
+      .table-wrapper td {
+        display: block;
+      }
+      .table-wrapper thead {
+        display: none;
+      }
+      .table-wrapper tr {
+        margin-block-end: 10px;
+        border: 1px solid #b59e78;
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .table-wrapper tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-2);
+        border-bottom: 1px solid #b59e78;
+      }
+      .table-wrapper td {
+        white-space: normal;
+      }
+      .stage-data-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 800; color: var(--muted); }
+      .stage-data-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 800; color: var(--muted); }
+      .stage-data-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 800; color: var(--muted); }
+      .posting-data-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 800; color: var(--muted); }
+      .posting-data-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 800; color: var(--muted); }
+    }
+
+    /* Accordion pattern (modern-web-guidance 'accordion' & 'search-hidden-content') */
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      border-bottom: 2px dashed #d6c39c;
+      padding-bottom: 6px;
+    }
+    .accordion-header h2 {
+      margin: 0;
+      border: 0;
+      padding: 0;
+    }
+    [command="--toggle-all"] {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    [command="--toggle-all"][aria-expanded="true"] .expand,
+    [command="--toggle-all"][aria-expanded="false"] .collapse {
+      display: none;
+    }
+    .accordion details {
+      border: 1px solid #b59e78;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .accordion summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5ch;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::before {
+      content: "▼";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 1em;
+      block-size: 1em;
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--accent);
+      rotate: -90deg;
+    }
+    .accordion details[open] > summary::before {
+      rotate: 0deg;
+    }
+    .accordion summary:where(:not([aria-disabled="true"])):hover {
+      background: var(--color-hover);
+    }
+    .faq-answer {
+      padding: 0 12px 12px 26px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .accordion details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    .accordion details:not([open])::details-content {
+      block-size: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion summary::before {
+        transition: rotate 0.2s;
+      }
+      .accordion details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.25s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "name": "9회말 환생 (9th Inning Rebirth)",
+        "url": "https://ninth-inning-rebirth.web.app/",
+        "genre": ["Sports", "Simulation", "Roguelite"],
+        "operatingSystem": "Web, Android",
+        "inLanguage": ["ko", "en"],
+        "description": "고교 유망주부터 KBO, 일본 NPB, 미국 MLB 명예의 전당과 레전드 드림팀까지 성장하는 야구 인생 시뮬레이션 게임."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "고교 졸업 후 KBO 지명을 받지 못하면 커리어가 끝나나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "미지명 시에도 대학 진학 후 재도전하거나, 응원 구단의 육성선수(등번호 100번대) 오퍼를 수락해 2군에서 실력을 끌어올려 정식 1군 승격에 도전할 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "일본 NPB 우회 진출은 어떻게 열리고 MLB 포스팅 보장 조항은 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "KBO 7시즌 이상(포스팅/해외 FA) 자격 달성 시 개장되는 D-30 실시간 입찰 전광판에서 NPB 12구단 오퍼를 받을 수 있습니다. 3년 이상 NPB 계약 시 연봉 -18% 조건으로 '2시즌 뒤 MLB 포스팅 보장 조항'을 걸면 2년 활약 후 빅리그 포스팅에 도전할 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "상점 코칭스태프 10% 일괄 계약과 장바구니는 언제 쓰면 좋나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "프로 1군·NPB·MLB 시즌 개막 직후 연봉이 들어왔을 때 연봉 상점의 스태프 탭에서 미계약 스태프 일괄 계약을 누르면 2명 이상 계약 시 10% 할인이 즉시 적용됩니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="guide-topbar">
+    <span class="guide-brand">⚾ 9회말 환생 · 공략 데이터북 (Career Guide)</span>
+    <a class="guide-play-cta" href="./">▶ 게임 바로 실행 (Play Now)</a>
+  </header>
+
+  <main>
+    <article class="hero-card">
+      <h1>9회말 환생 완벽 공략: 고교 유망주 → KBO · NPB · MLB D-30 포스팅까지</h1>
+      <p>
+        <strong>《9회말 환생 (9th Inning Rebirth)》</strong>은 고교 1학년부터 은퇴 후 회귀·레전드 드림팀 결성까지 한 선수의 야구 인생을 턴제·실시간으로 설계하는 로그라이트 야구 육성 시뮬레이션입니다.
+        (English summary: Build a prospect from High School through KBO, NPB's 12 clubs, MLB's D-30 live bidding window, KBO Homecoming Free Agency, and Rebirth Legend Dream Team.)
+      </p>
+      <nav class="toc-nav" aria-label="공략 목차">
+        <a href="#sec-roadmap">1. 커리어 로드맵</a>
+        <a href="#sec-stages">2. 단계별 상한 표</a>
+        <a href="#sec-coach-shop">3. 코치 ! 콤보 · 상점</a>
+        <a href="#sec-overseas">4. D-30 포스팅 & NPB</a>
+        <a href="#sec-hof-dream">5. 노화 · 영구결번 · 드림팀</a>
+        <a href="#sec-faq">6. FAQ 8선</a>
+      </nav>
+    </article>
+
+    <section id="sec-roadmap" class="guide-section">
+      <h2>1. 커리어 전체 성장 로드맵 (Career Progression)</h2>
+      <div class="roadmap-grid">
+        <div class="roadmap-step">
+          <strong>STEP 1 · 고교 3년 &amp; 대학</strong>
+          전국대회 우승과 U-18 청소년 대표팀으로 초기 명성과 기본기 확보. 고교 3년 후 드래프트·육성선수·대학 중 선택.
+        </div>
+        <div class="roadmap-step">
+          <strong>STEP 2 · KBO 2군·상무·1군</strong>
+          국대(아시안게임 금 / 올림픽 메달) 병역 특례를 노리거나 만 27세 상무 피닉스 입대. 1군 7시즌 채우면 해외 포스팅 자격 획득.
+        </div>
+        <div class="roadmap-step">
+          <strong>STEP 3 · NPB 12구단 우회 루트</strong>
+          KBO 7년차 레이팅 145+에서 NPB 진출 가능. 6선발 로테이션 체력 이점과 <em>연봉 -18% 2년 후 MLB 포스팅 조항</em>으로 빅리그 직행 발판 마련.
+        </div>
+        <div class="roadmap-step">
+          <strong>STEP 4 · MLB &amp; 친정 KBO 복귀</strong>
+          싱글A~빅리그 왕관 도전 후 만 31세+ / 계약 만료 시 친정 KBO 구단으로 낭만 복귀 FA(영구결번 가산점 +25) 선택 가능.
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-stages" class="guide-section">
+      <h2>2. 리그 단계별 능력치 상한(Cap) · 경기 수 데이터북</h2>
+      <div tabindex="0" role="region" aria-labelledby="stage-cap-caption" class="table-wrapper">
+        <table class="stage-data-table">
+          <caption id="stage-cap-caption">단계별 시즌 주수, 경기 수 및 주인공 능력치 상한 (영구 회귀 상한 +5 보너스 별도)</caption>
+          <thead>
+            <tr>
+              <th scope="col">단계</th>
+              <th scope="col">주 / 경기</th>
+              <th scope="col">주인공 능력치 상한</th>
+              <th scope="col">핵심 전략 &amp; 승격 기준</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">고교야구 (high)</th>
+              <td>26주 × 주 2경기</td>
+              <td>150</td>
+              <td>주간 ! 코치 합류 + 특훈으로 드래프트 1~2R(레이팅 122+) 노리기</td>
+            </tr>
+            <tr>
+              <th scope="row">대학야구 (univ)</th>
+              <td>22주 × 주 2경기</td>
+              <td>171</td>
+              <td>KBO FA 보류 연수 7년 단축 + 고학년 완성형 진입</td>
+            </tr>
+            <tr>
+              <th scope="row">KBO 2군 / 상무</th>
+              <td>20주 × 주 5경기</td>
+              <td>219 / 225</td>
+              <td>국대 레이팅 128(상무 132) 돌파 시 1군 콜업</td>
+            </tr>
+            <tr>
+              <th scope="row">KBO 1군 (pro1)</th>
+              <td>24주 × 주 6경기</td>
+              <td>306</td>
+              <td>7시즌(포스팅) · 8시즌(해외FA) + 레이팅 145+ 시 D-30 창구 개장</td>
+            </tr>
+            <tr>
+              <th scope="row">NPB 2군 / 1군</th>
+              <td>21주 / 25주 × 주 6경기</td>
+              <td>255 / 350</td>
+              <td>2군→1군 승격(158), 6선발 체력 이점, 에이스 대상, 재팬 시리즈</td>
+            </tr>
+            <tr>
+              <th scope="row">MLB 마이너 (A~AAA)</th>
+              <td>22~25주 × 주 6경기</td>
+              <td>219 ~ 374</td>
+              <td>각 단계 승격 기준(AA 155 / AAA 185 / MLB 225) 달성</td>
+            </tr>
+            <tr>
+              <th scope="row">MLB 빅리그</th>
+              <td>27주 × 주 6경기</td>
+              <td>450</td>
+              <td>최고 상한 무대 · 월드시리즈 우승 · 350pt 구단 영구결번 헌액</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-coach-shop" class="guide-section">
+      <h2>3. 주간 코치 ! 합류 콤보 &amp; 연봉 상점 장바구니 활용</h2>
+      <p>
+        매주 훈련 버튼 위에는 최대 2곳까지 <strong>! 코치/레전드 멘토 마크</strong>가 등장합니다.
+        해당 훈련을 실행하면 추가 스탯과 명성, 5일 내 재등장 시 <strong>콤보(1.2x ~ 1.5x)</strong>가 발동합니다.
+      </p>
+      <p>
+        프로 진입 후에는 연봉 상점의 <strong>스태프 일괄 계약(2명 이상 10% 번들 할인)</strong>과
+        <strong>장바구니 일괄 결제</strong>를 활용해 시즌 초반부터 비디오 분석원·물리치료사·슈퍼 에이전트 시너지를 한 번에 켜두세요.
+      </p>
+    </section>
+
+    <section id="sec-overseas" class="guide-section">
+      <h2>4. D-30 실시간 포스팅 · 해외 FA 및 NPB 우회 조항 전략</h2>
+      <div tabindex="0" role="region" aria-labelledby="posting-table-caption" class="table-wrapper">
+        <table class="posting-data-table">
+          <caption id="posting-table-caption">D-30 윈터미팅 전광판 주요 분기 및 구단 오퍼 전략</caption>
+          <thead>
+            <tr>
+              <th scope="col">구간 / 이벤트</th>
+              <th scope="col">진입 조건 &amp; 비용</th>
+              <th scope="col">핵심 효과 &amp; 리스크 관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">D-20 언론 플레이</th>
+              <td>D-30 진행 10일차 자동 정지</td>
+              <td>공격적 PR: 45% 확률 전체 +10% &amp; MLB 추가 참전(20% 확률 철회율↑) / 물밑 협상: 철회율 절반 감소</td>
+            </tr>
+            <tr>
+              <th scope="row">D-11 쇼케이스</th>
+              <td>체력 -15 소모 (선택)</td>
+              <td>55% 확률 전체 오퍼 +15% &amp; 다크호스 신규 입찰 / 체력 부족 시 메디컬 통과 선택 가능</td>
+            </tr>
+            <tr>
+              <th scope="row">오퍼 대기 (Bidding War)</th>
+              <td>2개 이상 오퍼 보유 중</td>
+              <td>대기 중 +10% 상향 기회 발생 — 단, 5일+ 방치 시 하루 3% 확률로 오퍼 철회 위험</td>
+            </tr>
+            <tr>
+              <th scope="row">NPB MLB 포스팅 조항</th>
+              <td>3년+ NPB 오퍼 체크박스</td>
+              <td>연봉 -18% 대신 2시즌 활약 후 자동으로 MLB D-30 포스팅 창구 개방</td>
+            </tr>
+            <tr>
+              <th scope="row">KBO 국내 복귀 FA</th>
+              <td>NPB·MLB 계약만료 또는 31세+</td>
+              <td>친정 구단 낭만 복귀 시 KBO 영구결번 공헌 점수 +25 &amp; 명성 +15</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-hof-dream" class="guide-section">
+      <h2>5. 에이징 커브 방어 · 영구결번 헌액 · 레전드 드림팀</h2>
+      <p>
+        만 30세 이후에는 에이징 커브가 시작되므로 <strong>스파이크·리커버리 부츠·물리치료사</strong>로 부상을 막고
+        휴식기에 부족한 스탯을 보강하세요. 한 구단에서 KBO 8년+/공헌도 260+(또는 NPB 7년+/285+, MLB 7년+/310+) 및 우승·MVP 조건을 채우면
+        은퇴 시 <strong>구단 영구결번 명판</strong>과 다음 생 <strong>같은 등번호 승계·레전드 드림팀 카드</strong>가 해금됩니다.
+      </p>
+    </section>
+
+    <section class="guide-section accordion" id="faq-accordion" aria-labelledby="faq-heading">
+      <div class="accordion-header">
+        <h2 id="faq-heading">6. 자주 묻는 질문 8선 (FAQ)</h2>
+        <button type="button" commandfor="faq-accordion" command="--toggle-all" aria-expanded="false">
+          <span class="expand">모두 펼치기</span>
+          <span class="collapse">모두 접기</span>
+        </button>
+      </div>
+
+      <details>
+        <summary>Q1. 고교 졸업 후 드래프트 미지명이 되면 어떻게 되나요?</summary>
+        <div class="faq-answer">대학 진학을 통해 능력치와 FA 자격 연수 단축을 노리거나, 응원 구단의 육성선수(등번호 100번대) 오퍼를 수락해 KBO 2군부터 승격할 수 있습니다.</div>
+      </details>
+
+      <details>
+        <summary>Q2. KBO에서 일본 NPB로는 언제 갈 수 있나요?</summary>
+        <div class="faq-answer">KBO 1군 7시즌 이상(포스팅/해외 FA) + 국가대표 레이팅 145 이상이면 시즌 종료 후 D-30 실시간 입찰 전광판에서 NPB 12구단의 오퍼를 받을 수 있습니다.</div>
+      </details>
+
+      <details>
+        <summary>Q3. NPB 연봉 -18% '2년 뒤 MLB 포스팅 보장 조항'은 이득인가요?</summary>
+        <div class="faq-answer">초고교급 직행이 어려웠던 선수나 7년차 레이팅 150~180 구간에서 NPB 상위 능력치 상한(350)으로 빠르게 스탯을 끌어올린 뒤 2년 만에 안전하게 MLB D-30 시장에 재입찰할 수 있는 핵심 전략입니다.</div>
+      </details>
+
+      <details>
+        <summary>Q4. D-30 전광판에서 오퍼가 철회될 수도 있나요?</summary>
+        <div class="faq-answer">네. 도착한 오퍼가 5일 이상 사인 없이 대기하면 구단 사정에 따라 매일 일정 확률(기본 3%)로 철회될 수 있습니다. 복수 오퍼가 있을 때만 +10% 경쟁 상향을 노리는 것이 안전합니다.</div>
+      </details>
+
+      <details>
+        <summary>Q5. 해외(NPB/MLB)에서 KBO로 다시 돌아올 수 있나요?</summary>
+        <div class="faq-answer">NPB나 MLB에서 계약 마지막 해(1년 이하)이거나 만 31세 이상이 되면 시즌 종료 시 'KBO 국내 복귀 FA 시장'이 열립니다. 친정 구단에 복귀하면 +25 영구결번 공헌 점수가 가산됩니다.</div>
+      </details>
+
+      <details>
+        <summary>Q6. 엔화(억 엔)·달러(만$)·원화 환산 기준은 어떻게 되나요?</summary>
+        <div class="faq-answer">1만 달러 = 140만원, 1만 엔 = 0.9만원 비율로 자동 환산 표기되며 NPB·KBO 간 자금은 원화 단위로 이월 손실 없이 연계됩니다.</div>
+      </details>
+
+      <details>
+        <summary>Q7. 연봉 상점 장바구니와 스태프 일괄 계약의 차이는 무엇인가요?</summary>
+        <div class="faq-answer">스태프 일괄 계약은 '스태프' 탭의 미계약 스태프를 한 번에 계약하면서 2명 이상 시 자동 10% 할인이 적용되는 기능이고, 장바구니는 장비·주거·기부 등 모든 탭에서 원하는 품목만 골라 한 번에 결제할 수 있습니다.</div>
+      </details>
+
+      <details>
+        <summary>Q8. 자동 모드(skipFinalsModal / autoTrain)를 쓰면 D-30 입찰은 어떻게 되나요?</summary>
+        <div class="faq-answer">일반 플레이에서는 무조건 D-30 실시간 전광판 모달이 열려 직접 D-20 언론 플레이와 D-11 쇼케이스를 조종합니다. 고속 자동 시뮬레이션 옵션을 켠 상태에서만 자동 판정됩니다.</div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("command", function (event) {
+      if (event.command !== "--toggle-all") return;
+      var expand = event.source.getAttribute("aria-expanded") !== "true";
+      event.target.querySelectorAll(":scope > details").forEach(function (d) {
+        d.open = expand;
+      });
+    }, { capture: true });
+
+    if (!Object.hasOwn(HTMLButtonElement.prototype, "commandForElement")) {
+      document.querySelectorAll('[command="--toggle-all"]').forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = document.getElementById(btn.getAttribute("commandfor"));
+          if (!target) return;
+          var expand = btn.getAttribute("aria-expanded") !== "true";
+          target.querySelectorAll(":scope > details").forEach(function (d) {
+            d.open = expand;
+          });
+          btn.setAttribute("aria-expanded", String(expand));
+        });
+      });
+    }
+
+    document.addEventListener("toggle", function (event) {
+      if (!event.target.matches(".accordion > details")) return;
+      var acc = event.target.parentElement;
+      var btn = acc && acc.querySelector(':scope > [command="--toggle-all"]');
+      if (!btn) return;
+      var items = acc.querySelectorAll(":scope > details");
+      btn.setAttribute("aria-expanded", String(Array.prototype.every.call(items, function (d) { return d.open; })));
+    }, { capture: true });
+  </script>
+</body>
+</html>

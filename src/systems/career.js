@@ -364,7 +364,7 @@ export function updateClubStrengthByContribution(clubId, playerSeasonWar, player
   } else if (playerSeasonWar <= 0.2) {
     delta = -0.5;
   }
-  const maxTotal = club?.league === "mlb" ? 93 : 86;
+  const maxTotal = club?.league === "mlb" ? 93 : club?.league === "npb" ? 89 : 86;
   const maxBoost = Math.max(0, maxTotal - base);
   const nextBoost = Math.max(-4, Math.min(maxBoost, +(curBoost + delta).toFixed(2)));
   player.clubStrengthBoosts[clubId] = nextBoost;
@@ -429,8 +429,14 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
   if (targetStage === "univ") player.enteredViaUniv = true;
   player.teamName = picked?.name ?? teamNameOverride;
   player.clubId = picked?.parentClubId ?? picked?.clubId ?? player.clubId;
+  if ((targetStage === "pro1" || targetStage === "pro2") && !player.kboOriginClubId && player.clubId) {
+    player.kboOriginClubId = player.clubId;
+  }
   if (opts.isDevelopmental !== undefined) player.isDevelopmental = Boolean(opts.isDevelopmental);
   if (opts.jerseyNumber !== undefined) player.jerseyNumber = opts.jerseyNumber;
+  if (typeof opts.agreedSalary === "number" && opts.agreedSalary > 0) {
+    player.salary = Math.round(opts.agreedSalary);
+  }
   const signingBonus = Number(opts.signingBonus ?? 0);
   if (signingBonus > 0 && Number.isFinite(signingBonus)) {
     player.money = +(Number(player.money ?? 0) + signingBonus).toFixed(1);
@@ -442,9 +448,12 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
   }
   player.gamesSinceLastPitch = 99;
   player.injury = null;
-  // KBO 첫 진입은 고졸 8년·대졸 7년 FA 보류 기간, 이후 FA 재계약 및 MLB 진입은 4년 계약.
+  // KBO 첫 진입은 고졸 8년·대졸 7년 FA 보류 기간, 이후 FA 재계약 및 NPB·MLB 진입은 지정 연수 또는 4년 계약.
   if (targetStage !== "univ" && targetStage !== "sangmu" && targetStage !== "retire") {
-    if (targetStage === "pro1" || targetStage === "pro2") {
+    const customYears = Number(opts.contractYears ?? 0);
+    if (customYears > 0) {
+      player.contract = { yearsLeft: customYears };
+    } else if (targetStage === "pro1" || targetStage === "pro2") {
       const reqYears = player.enteredViaUniv ? 7 : 8;
       const remYears = Math.max(1, reqYears - (player.kboQualifiedSeasons ?? 0));
       player.contract = player.isFaSigned ? { yearsLeft: 4 } : { yearsLeft: remYears, isRookieReserve: true };
@@ -487,7 +496,7 @@ function pickTeamForStage(pool, player) {
 // 휴식기 직전 weekly.js 가 호출해 state.pendingFA 세팅.
 export function checkFreeAgency(player) {
   if (!player.contract) return null;
-  if (player.stage === "pro2" && !player.isFaSigned) return null;
+  if ((player.stage === "pro2" || player.stage === "npb2") && !player.isFaSigned) return null;
   // 휴식기 진입(이 체크) 후 advanceToNextSeason 에서 yearsLeft 가 1 줄어든다. 즉 방금 끝난 시즌이
   // 계약 마지막 해(yearsLeft===1)면 이번 휴식기에 FA. (예전 ===0 은 +1시즌 늦게 발동하던 버그.)
   if (player.contract.yearsLeft > 1) return null;
@@ -615,6 +624,7 @@ export function applyTradeAccept(player, newTeamName) {
 const PROMOTION_LADDER = {
   pro2:    { next: "pro1",    minScore: 128 },
   sangmu:  { next: "pro1",    minScore: 132 },
+  npb2:    { next: "npb",     minScore: 158 },
   mlb_a:   { next: "mlb_aa",  minScore: 155 },
   mlb_aa:  { next: "mlb_aaa", minScore: 185 },
   mlb_aaa: { next: "mlb",     minScore: 225 },
@@ -622,6 +632,7 @@ const PROMOTION_LADDER = {
 
 const DEMOTION_LADDER = {
   pro1:    { down: "pro2",    minKeep: 102 },
+  npb:     { down: "npb2",    minKeep: 138 },
   mlb:     { down: "mlb_aaa", minKeep: 195 },
   mlb_aaa: { down: "mlb_aa",  minKeep: 160 },
   mlb_aa:  { down: "mlb_a",   minKeep: 135 },
@@ -637,7 +648,7 @@ export function checkDemotion(player) {
 //   ★ 어린 유망주(2군에서 성장 중)는 제외 — 만 34세 이상 + 해당 단계 floor 미만일 때만.
 //     (예전엔 age 게이트가 없어 만 21세 신예도 평균 이하라며 방출되던 버그.)
 //   + 연령 한계: 만 41세 이상은 기량과 무관히 현역 마감(NPC 도 40 전후 은퇴).
-const FORCED_RETIRE_FLOOR = { pro2: 90, mlb_a: 100 };
+const FORCED_RETIRE_FLOOR = { pro2: 90, npb2: 96, mlb_a: 100 };
 const FORCED_RETIRE_MIN_AGE = 34;
 export function checkForcedRetirement(player) {
   if (!player) return false;

@@ -2,7 +2,7 @@
 
 import { getMasterDb, localizedField } from "./dataLoader.js";
 import {
-  HIGH_SCHOOL_TEAMS_EN, PRO_TEAMS_EN, UNIV_TEAMS_EN, MLB_TEAMS_EN,
+  HIGH_SCHOOL_TEAMS_EN, PRO_TEAMS_EN, UNIV_TEAMS_EN, MLB_TEAMS_EN, NPB_TEAMS_EN,
 } from "./teams.en.js";
 
 export const HIGH_SCHOOL_TEAMS = [
@@ -41,12 +41,29 @@ export const MLB_TEAMS = [
   { name: "휴스턴 코멧츠", region: "휴스턴", strength: 84 },
 ];
 
+export const NPB_TEAMS = [
+  { name: "도쿄 임페리얼즈", region: "도쿄", strength: 83 },
+  { name: "효고 스트라이프스", region: "효고", strength: 81 },
+  { name: "요코하마 베이웨이브스", region: "요코하마", strength: 78 },
+  { name: "히로시마 크림슨즈", region: "히로시마", strength: 77 },
+  { name: "신주쿠 스위프츠", region: "도쿄", strength: 75 },
+  { name: "나고야 와이번스", region: "나고야", strength: 74 },
+  { name: "후쿠오카 팔콘즈", region: "후쿠오카", strength: 84 },
+  { name: "오사카 바이슨즈", region: "오사카", strength: 80 },
+  { name: "홋카이도 노스스타즈", region: "홋카이도", strength: 79 },
+  { name: "지바 시걸스", region: "지바", strength: 76 },
+  { name: "센다이 골든윙스", region: "센다이", strength: 75 },
+  { name: "사이타마 크레스트즈", region: "사이타마", strength: 74 },
+];
+
 const STAGE_META = {
   high:    { weeksPerSeason: 26, gamesPerWeek: 2 },
   univ:    { weeksPerSeason: 22, gamesPerWeek: 2 },
   pro2:    { weeksPerSeason: 20, gamesPerWeek: 5 },
   sangmu:  { weeksPerSeason: 20, gamesPerWeek: 5 },
   pro1:    { weeksPerSeason: 24, gamesPerWeek: 6 },
+  npb2:    { weeksPerSeason: 21, gamesPerWeek: 5 },
+  npb:     { weeksPerSeason: 25, gamesPerWeek: 6 },
   mlb:     { weeksPerSeason: 27, gamesPerWeek: 6 },
   mlb_aaa: { weeksPerSeason: 25, gamesPerWeek: 6 },
   mlb_aa:  { weeksPerSeason: 23, gamesPerWeek: 6 },
@@ -62,6 +79,13 @@ function mapClubToTeamEntry(club, stage, locale = "en") {
       displayName = aff;
     } else if (aff) {
       displayName = `${localizedField(club, "shortName", locale)} (${levelKey.toUpperCase()})`;
+    }
+  } else if (stage === "npb2") {
+    const aff = club.minorAffiliates?.npb2;
+    if (aff && locale === "ko") {
+      displayName = aff;
+    } else if (aff) {
+      displayName = `${localizedField(club, "shortName", locale)} (NPB-2)`;
     }
   }
   return {
@@ -104,6 +128,9 @@ export function findClubByTeamName(teamName) {
           return club;
         }
       }
+      if (`${club.shortNameEn} (NPB-2)` === teamName || `${club.shortNameKo} (NPB-2)` === teamName) {
+        return club;
+      }
     }
   }
   return null;
@@ -113,6 +140,7 @@ const LEGACY_PAIR_POOLS = [
   [HIGH_SCHOOL_TEAMS, HIGH_SCHOOL_TEAMS_EN],
   [UNIV_TEAMS, UNIV_TEAMS_EN],
   [PRO_TEAMS, PRO_TEAMS_EN],
+  [NPB_TEAMS, NPB_TEAMS_EN],
   [MLB_TEAMS, MLB_TEAMS_EN],
 ];
 
@@ -180,6 +208,7 @@ export function getKboFanClubs(locale = "en") {
 export function getTeamPool(stage, locale = "ko") {
   const db = getMasterDb();
   const isMlbBranch = stage === "mlb" || stage === "mlb_aaa" || stage === "mlb_aa" || stage === "mlb_a";
+  const isNpbBranch = stage === "npb" || stage === "npb2";
 
   if (db) {
     if (stage === "high") {
@@ -204,6 +233,9 @@ export function getTeamPool(stage, locale = "ko") {
         .slice(0, 9);
       return [sangmu, ...kboTop9].filter(Boolean).map((c) => mapClubToTeamEntry(c, stage, locale));
     }
+    if (isNpbBranch) {
+      return (db.clubs.npb ?? []).map((c) => mapClubToTeamEntry(c, stage, locale));
+    }
     if (isMlbBranch) {
       return db.clubs.mlb.map((c) => mapClubToTeamEntry(c, stage, locale));
     }
@@ -219,12 +251,14 @@ export function getTeamPool(stage, locale = "ko") {
     if (stage === "high") return HIGH_SCHOOL_TEAMS_EN;
     if (stage === "univ") return UNIV_TEAMS_EN;
     if (stage === "pro1" || stage === "pro2" || stage === "sangmu") return PRO_TEAMS_EN;
+    if (isNpbBranch) return NPB_TEAMS_EN;
     if (isMlbBranch) return MLB_TEAMS_EN;
     return [];
   }
   if (stage === "high") return HIGH_SCHOOL_TEAMS;
   if (stage === "univ") return UNIV_TEAMS;
   if (stage === "pro1" || stage === "pro2" || stage === "sangmu") return PRO_TEAMS;
+  if (isNpbBranch) return NPB_TEAMS;
   if (isMlbBranch) return MLB_TEAMS;
   return [];
 }

@@ -42,6 +42,15 @@ import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPosts
 import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
 import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem } from "../systems/economy.js";
+import {
+  formatDualOfferValue,
+  checkOverseasWindowEligibility,
+  checkKboReturnFaEligibility,
+  createOverseasWindowSession,
+  stepOverseasWindowDay,
+  acceptOverseasOffer,
+} from "../systems/overseasWindow.js";
+import { showOverseasAndReturnModal } from "./overseasModal.js";
 import { offerPreFaMultiYearExtension, acceptPreFaMultiYearExtension, checkBiennialSecondaryDraft } from "../systems/faAndPosting.js";
 import { recordRun, loadRegressionMeta, saveRegressionMeta, addBalance, unlockItem, hasScoredCareer, getRemainingDailyAdDoubles, hasDoubledCareerRp, claimCareerAdDoubleBonus, MAX_DAILY_AD_RP_DOUBLE } from "../systems/regression.js";
 import { archiveRetiredLegendCard } from "../systems/dreamTeam.js";
@@ -3010,10 +3019,12 @@ const CAREER_HIGH_LEAGUE_WEIGHT = {
   high:    1,
   univ:    2,
   pro2:    3,   // KBO 2군
+  npb2:    4,   // NPB 2군
   mlb_a:   4,   // 싱글A
   mlb_aa:  5,   // AA
   pro1:    6,   // KBO 1군
   mlb_aaa: 7,   // AAA
+  npb:     7.5, // NPB 1군
   mlb:     9,   // 메이저
 };
 function careerHighLeagueWeight(stage) {
@@ -3089,7 +3100,7 @@ function renderCareerHighGrid(player) {
 // 통산 기록 슬라이드 — 누적 stat (시즌 종료 시점에 시즌 결과 합산 후 표시되도록 시즌 시점 stats + 누적 추가)
 // ─── 리그 그룹 (통산 기록·우승/준우승 분리 단위 — B안) ────────────────
 // 실제 야구처럼 KBO·MLB 통산은 분리. 마이너(2군/AAA 이하)도 별도.
-const LEAGUE_GROUPS = ["high", "univ", "kbo1", "kbo2", "mlbMajor", "mlbMinor"];
+const LEAGUE_GROUPS = ["high", "univ", "kbo1", "kbo2", "npb1", "npb2", "mlbMajor", "mlbMinor"];
 
 function leagueGroupOfStage(stage) {
   switch (stage) {
@@ -3097,16 +3108,19 @@ function leagueGroupOfStage(stage) {
     case "univ": return "univ";
     case "pro1": return "kbo1";
     case "pro2": return "kbo2";
+    case "npb":  return "npb1";
+    case "npb2": return "npb2";
     case "mlb":  return "mlbMajor";
     case "mlb_a": case "mlb_aa": case "mlb_aaa": return "mlbMinor";
     default: return null;
   }
 }
 
-// 대회 키 → 리그 그룹. HS 토너먼트 / 대학(_univ) / KBO PO(kbo_) / MLB PO(mlb_).
+// 대회 키 → 리그 그룹. HS 토너먼트 / 대학(_univ) / KBO PO(kbo_) / NPB PO(npb_) / MLB PO(mlb_).
 function leagueGroupOfTournament(key) {
   if (!key) return null;
   if (key.startsWith("kbo_")) return "kbo1";
+  if (key.startsWith("npb_")) return "npb1";
   if (key.startsWith("mlb_")) return "mlbMajor";
   if (key.startsWith("univ_") || key.endsWith("_univ")) return "univ";
   return "high";
@@ -3483,9 +3497,32 @@ function renderSeasonEnd(root, route) {
         }
         runSalaryStep();
       };
-      const mlb = checkMLBChallenge(state.player);
-      if (mlb && mlb.offers.length > 0) {
-        showMLBChallengeModal(mlb, route, continueOffseason);
+      const overseasElig = checkOverseasWindowEligibility(state.player);
+      const kboReturnElig = checkKboReturnFaEligibility(state.player);
+      if (overseasElig?.eligible || kboReturnElig?.eligible) {
+        if (state.settings?.skipFinalsModal) {
+          if (overseasElig?.eligible && nationalTeamRating(state.player) >= 195) {
+            const simSess = createOverseasWindowSession(state.player, overseasElig);
+            let guard = 32;
+            while (!simSess.finished && guard-- > 0) stepOverseasWindowDay(simSess, state.player);
+            if (simSess.activeOffers.length > 0) {
+              const best = [...simSess.activeOffers].sort((a, b) => (b.league === "mlb" ? 1 : 0) - (a.league === "mlb" ? 1 : 0))[0];
+              acceptOverseasOffer(state.player, best);
+              state.paused = true;
+              saveGame();
+              route("weekly");
+              return;
+            }
+          }
+          continueOffseason();
+          return;
+        }
+        showOverseasAndReturnModal({
+          overseasElig,
+          kboReturnElig,
+          route,
+          onStay: continueOffseason,
+        });
         return;
       }
       continueOffseason();
@@ -3584,9 +3621,12 @@ function showSalaryNegotiationModal(sal, route, onDone) {
   const summary = document.createElement("div");
   summary.className = "small";
   summary.style.cssText = "margin:0 0 10px; padding:8px; border-radius:6px; background:var(--panel-2); border:1px solid var(--border); line-height:1.45;";
+  const offerDisp = sal.isNpbDual
+    ? formatDualOfferValue(sal.recommendedSalary, "npb", getLocale())
+    : `${sal.recommendedSalary.toLocaleString()}${unit}`;
   summary.textContent = isKo
-    ? `추정 시즌 WAR: ${sal.estimatedWar} · 구단 제시 기준액: ${sal.recommendedSalary.toLocaleString()}${unit}`
-    : `Est. WAR: ${sal.estimatedWar} · Club Base Offer: ${sal.recommendedSalary.toLocaleString()} ${unit}`;
+    ? `추정 시즌 WAR: ${sal.estimatedWar} · 구단 제시 기준액: ${offerDisp}`
+    : `Est. WAR: ${sal.estimatedWar} · Club Base Offer: ${offerDisp}`;
   dialog.appendChild(summary);
 
   const optsWrap = document.createElement("div");

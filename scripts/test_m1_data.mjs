@@ -19,8 +19,9 @@ const { loadGame, state } = await import("../src/state.js");
 const db = await ensureMasterDb({ fetchJsonFn: nodeFetchJson });
 assert.equal(getMasterDb(), db);
 assert.equal(db.clubs.all.length, 66);
+assert.equal(db.clubs.npb.length, 12);
 assert.equal(db.clubs.intl.length, 5);
-assert.equal(db.clubs.byId.size, 71);
+assert.equal(db.clubs.byId.size, 83);
 assert.equal(db.namedPlayers.all.length, 150);
 assert.equal(db.traits.all.length, 70);
 assert.equal(db.economy.shopItems.length, 40);
@@ -28,7 +29,7 @@ assert.equal(db.events.dilemmas.length, 60);
 assert.equal(db.events.clutchScenarios.length, 25);
 assert.equal(db.events.mediaTemplates.length, 50);
 assert.equal(db.legacy.legacyMentorEvents.length, 20);
-assert.equal(Object.keys(db.visuals.palettesByClubId).length, 71);
+assert.equal(Object.keys(db.visuals.palettesByClubId).length, 83);
 
 // 2. Bilingual localizedField helper
 assert.equal(localizedField(db.clubs.byId.get("kbo_busan"), "name", "en"), "Busan Titans");

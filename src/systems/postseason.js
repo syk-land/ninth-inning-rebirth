@@ -25,15 +25,18 @@ import { unlockItem } from "./regression.js";
 const STAT_MIN = 20;
 
 export const KBO_BRACKET = ["wc", "spo", "po", "ks"];
+export const NPB_BRACKET = ["cs1", "cs2", "js"];
 export const MLB_BRACKET = ["wc", "ds", "cs", "ws"];
 
-// 라운드별 시리즈 길이 (실제 KBO/MLB 규정 반영)
+// 라운드별 시리즈 길이 (실제 KBO/NPB/MLB 규정 반영)
 //   KBO: wc 1게임(단판), spo 3전2승, po 5전3승, ks 7전4승
+//   NPB: cs1 3전2승, cs2 5전3승, js 7전4승
 //   MLB: wc 3전2승, ds 5전3승, cs·ws 7전4승
 const SERIES_LENGTH_KBO = { wc: 1, spo: 3, po: 5, ks: 7 };
+const SERIES_LENGTH_NPB = { cs1: 3, cs2: 5, js: 7 };
 const SERIES_LENGTH_MLB = { wc: 3, ds: 5, cs: 7, ws: 7 };
 export function seriesLengthFor(stage, round) {
-  const table = stage === "pro1" ? SERIES_LENGTH_KBO : SERIES_LENGTH_MLB;
+  const table = stage === "pro1" ? SERIES_LENGTH_KBO : stage === "npb" ? SERIES_LENGTH_NPB : SERIES_LENGTH_MLB;
   return table[round] ?? 1;
 }
 export function winsToClinch(seriesLength) {
@@ -42,6 +45,7 @@ export function winsToClinch(seriesLength) {
 
 function bracketForStage(stage) {
   if (stage === "pro1") return KBO_BRACKET;
+  if (stage === "npb")  return NPB_BRACKET;
   if (stage === "mlb")  return MLB_BRACKET;
   return null;
 }
@@ -52,6 +56,11 @@ function startRoundForRank(stage, rank) {
     if (rank === 2)              return "po";
     if (rank === 3)              return "spo";
     if (rank === 4 || rank === 5) return "wc";
+    return null;
+  }
+  if (stage === "npb") {
+    if (rank === 1)              return "cs2";
+    if (rank === 2 || rank === 3) return "cs1";
     return null;
   }
   if (stage === "mlb") {
@@ -65,7 +74,7 @@ function startRoundForRank(stage, rank) {
 // 시즌 종료 시 호출 — 진출 자격 있으면 state.pendingPostseason 객체 반환
 export function checkPostseasonAdvance(player, league) {
   if (!player || !league) return null;
-  if (player.stage !== "pro1" && player.stage !== "mlb") return null;
+  if (player.stage !== "pro1" && player.stage !== "npb" && player.stage !== "mlb") return null;
 
   const myTeam = getPlayerTeam(league);
   if (!myTeam) return null;
@@ -130,16 +139,16 @@ export function seriesWinner(ps) {
 }
 
 function makeOpponentForRound(myStrength, round, stage) {
-  const bonus = { wc: 0, spo: 4, po: 8, ks: 12, ds: 6, cs: 12, ws: 18 }[round] ?? 0;
+  const bonus = { wc: 0, spo: 4, po: 8, ks: 12, cs1: 4, cs2: 9, js: 15, ds: 6, cs: 12, ws: 18 }[round] ?? 0;
   const strength = Math.max(60, myStrength + bonus);
   const locale = state?.locale ?? "ko";
-  const poolStage = stage === "pro1" ? "pro1" : "mlb";
+  const poolStage = stage === "pro1" ? "pro1" : stage === "npb" ? "npb" : "mlb";
   const rawPool = getTeamPool(poolStage, locale);
   const myTeamName = getPlayerTeam(state.league)?.name;
   const filtered = (rawPool ?? []).filter(p => p?.name !== myTeamName);
   const pool = filtered.length > 0 ? filtered : (rawPool ?? []);
   const pick = pool?.[Math.floor(Math.random() * (pool?.length || 1))];
-  const ageRange = stage === "pro1" ? [22, 36] : [22, 38];
+  const ageRange = (stage === "pro1" || stage === "npb") ? [22, 36] : [22, 38];
   return {
     id: -200,
     name: pick?.name ?? "Opponent",
@@ -157,7 +166,7 @@ function makeOpponentForRound(myStrength, round, stage) {
 export function simulatePostseasonGame(player, league, opponent, stage, forcedRoles = null) {
   const myTeam = getPlayerTeam(league);
   if (!myTeam) return null;
-  const seriesStage = (stage === "pro1") ? "pro1_final" : "mlb_final";
+  const seriesStage = stage === "pro1" ? "pro1_final" : stage === "npb" ? "npb_final" : "mlb_final";
   const tempLeague = {
     stage: seriesStage,
     teams: [myTeam, opponent],
@@ -170,12 +179,12 @@ export function simulatePostseasonGame(player, league, opponent, stage, forcedRo
 }
 
 // 포스트시즌 종료 시 player.tournamentHistory 에 한 줄 push.
-// finalRound: 도달한 마지막 라운드 (ks/ws 까지 갔으면 챔피언, 아니면 그 라운드에서 탈락)
-// wonChampionship: ks/ws 우승 여부
+// finalRound: 도달한 마지막 라운드 (ks/js/ws 까지 갔으면 챔피언, 아니면 그 라운드에서 탈락)
+// wonChampionship: ks/js/ws 우승 여부
 export function pushPostseasonRecord(player, stage, finalRound, wonChampionship) {
   player.tournamentHistory = player.tournamentHistory ?? [];
-  const prefix = stage === "pro1" ? "kbo_" : "mlb_";
-  const isFinalRound = (finalRound === "ks" || finalRound === "ws");
+  const prefix = stage === "pro1" ? "kbo_" : stage === "npb" ? "npb_" : "mlb_";
+  const isFinalRound = (finalRound === "ks" || finalRound === "js" || finalRound === "ws");
   const result = wonChampionship ? "champion"
               : (isFinalRound ? "runner" : "eliminated");
   player.tournamentHistory.push({
@@ -188,13 +197,13 @@ export function pushPostseasonRecord(player, stage, finalRound, wonChampionship)
   if (player.tournamentHistory.length > 100) player.tournamentHistory.shift();
 }
 
-// 라운드 승/패 보상 — 우승만 보상 부여. ks/ws 는 큰 보상.
+// 라운드 승/패 보상 — 우승만 보상 부여. ks/js/ws 는 큰 보상.
 export function applyRoundReward(player, round, won) {
   if (!won) return [];
   // big_game trait — finalsReward ×1.5 (PO 도 동일 kind 적용).
   const rewardMult = effectMultiplier(player, "finalsReward");
-  const baseFame = Math.round(({ wc: 5, spo: 8, po: 12, ks: 30, ds: 8, cs: 15, ws: 35 }[round] ?? 5) * rewardMult);
-  const baseStat = +(({ wc: 1, spo: 2, po: 2, ks: 4, ds: 2, cs: 3, ws: 5 }[round] ?? 1) * rewardMult).toFixed(1);
+  const baseFame = Math.round(({ wc: 5, spo: 8, po: 12, ks: 30, cs1: 6, cs2: 12, js: 32, ds: 8, cs: 15, ws: 35 }[round] ?? 5) * rewardMult);
+  const baseStat = +(({ wc: 1, spo: 2, po: 2, ks: 4, cs1: 1.5, cs2: 2.5, js: 4.5, ds: 2, cs: 3, ws: 5 }[round] ?? 1) * rewardMult).toFixed(1);
 
   const changes = [];
   function bump(group, stat, delta) {
@@ -211,8 +220,8 @@ export function applyRoundReward(player, round, won) {
   const fameDelta = addFame(player, baseFame);
   changes.push({ group: "meta", stat: "fame", delta: fameDelta });
 
-  // 챔피언십(ks/ws) 우승 — 우승 기록 누적 (player.championships) + 회귀 도전과제.
-  if (round === "ks" || round === "ws") {
+  // 챔피언십(ks/js/ws) 우승 — 우승 기록 누적 (player.championships) + 회귀 도전과제.
+  if (round === "ks" || round === "js" || round === "ws") {
     player.championships = player.championships ?? [];
     player.championships.push({
       round,

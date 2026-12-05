@@ -85,6 +85,10 @@ export const STAGE_RULES = {
   // KBO 퓨처스 (2군) 및 상무 피닉스 — 연장 없이 9회 후 즉시 무승부.
   pro2:        { regulation: 9, maxExtra: 0,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
   sangmu:      { regulation: 9, maxExtra: 0,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
+  // NPB — 정규 12회 무승부(승부치기 없음), 포스트시즌 15회 무승부, 2군 9회 무승부.
+  npb:         { regulation: 9, maxExtra: 3,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
+  npb_final:   { regulation: 9, maxExtra: 6,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
+  npb2:        { regulation: 9, maxExtra: 0,        tiebreaker: null,                                              tieAllowed: true,  mercyRule: null },
   // MLB — 10회부터 2루 ghost runner, 무승부 없음.
   mlb:         { regulation: 9, maxExtra: Infinity, tiebreaker: { fromInning: 10, runners: [false, true, false] }, tieAllowed: false, mercyRule: null },
   mlb_final:   { regulation: 9, maxExtra: Infinity, tiebreaker: null,                                              tieAllowed: false, mercyRule: null },

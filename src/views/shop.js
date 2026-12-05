@@ -13,7 +13,7 @@
 //
 // 효과 적용은 P3 (createPlayer 분기) 에서 다룬다 — 여기서는 메타만 갱신.
 
-import { state, saveGame } from "../state.js";
+import { state, saveGame, pushToast } from "../state.js";
 import { t, getLocale } from "../i18n/index.js";
 import { localizedField } from "../data/dataLoader.js";
 import {
@@ -30,6 +30,10 @@ import {
   getCareerShopCatalog,
   getItemPriceForStage,
   purchaseCareerShopItem,
+  getUncontractedStaffBundleQuote,
+  purchaseUncontractedStaffBundle,
+  getCareerShopCartQuote,
+  purchaseCareerShopCart,
   isMlbCurrencyStage,
   getGearDurabilityStatus,
 } from "../systems/economy.js";
@@ -40,6 +44,11 @@ let shopMode = "rebirth"; // "rebirth" | "career"
 let activeTab = "talent";
 let careerCategory = "gear";
 let routeRef = null;
+const careerCart = new Set();
+
+export function clearCareerShopCart() {
+  careerCart.clear();
+}
 
 export function setShopMode(mode) {
   shopMode = mode === "career" ? "career" : "rebirth";
@@ -215,6 +224,14 @@ function renderTabContent() {
   return renderTalentTab();
 }
 
+function formatShopMoney(amount, currency, loc) {
+  const n = Math.round(Number(amount ?? 0));
+  if (currency === "USD_MAN") {
+    return loc === "ko" ? `${n.toLocaleString()}만$` : `$${(n * 10).toLocaleString()}K`;
+  }
+  return loc === "ko" ? `${n.toLocaleString()}만원` : `${(n * 10).toLocaleString()}K KRW`;
+}
+
 function renderCareerShopTab() {
   const panel = document.createElement("section");
   panel.className = "panel";
@@ -222,6 +239,12 @@ function renderCareerShopTab() {
   const p = state.player;
   if (!p) return panel;
   const loc = getLocale();
+  const isKo = loc === "ko";
+  const ownedSet = new Set(p.ownedShopItems ?? []);
+  for (const id of [...careerCart]) {
+    if (ownedSet.has(id)) careerCart.delete(id);
+  }
+
   if (careerCategory === "gear") {
     const bar = document.createElement("label");
     bar.style.cssText = "display:flex; align-items:center; gap:6px; margin:0 0 8px; padding:6px 8px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; font-size:12px; cursor:pointer;";
@@ -230,38 +253,126 @@ function renderCareerShopTab() {
     chk.checked = Boolean(getSetting("autoRebuyGear"));
     chk.addEventListener("change", () => setSetting("autoRebuyGear", chk.checked));
     const sp = document.createElement("span");
-    sp.textContent = loc === "ko" ? "장비 내구도 소진 시 자동 재구매 (OFF 시 일시정지 후 알림)" : "Auto-repurchase worn-out gear (pauses & prompts when OFF)";
+    sp.textContent = isKo ? "장비 내구도 소진 시 자동 재구매 (OFF 시 일시정지 후 알림)" : "Auto-repurchase worn-out gear (pauses & prompts when OFF)";
     bar.append(chk, sp);
     panel.appendChild(bar);
   }
+
+  if (careerCategory === "staff") {
+    const bundleQuote = getUncontractedStaffBundleQuote(p);
+    const banner = document.createElement("div");
+    banner.id = "staff-bundle-banner";
+    banner.className = "staff-bundle-banner";
+    if (bundleQuote.count > 0) {
+      const priceText = formatShopMoney(bundleQuote.discountedTotal, bundleQuote.currency, loc);
+      const rawText = formatShopMoney(bundleQuote.rawTotal, bundleQuote.currency, loc);
+      const savedText = formatShopMoney(bundleQuote.savedAmount, bundleQuote.currency, loc);
+      banner.innerHTML = `
+        <div class="staff-bundle-info">
+          <div class="staff-bundle-title">📦 ${
+            isKo
+              ? `미계약 스태프 ${bundleQuote.count}명 일괄 계약${bundleQuote.discountPct > 0 ? ` (${bundleQuote.discountPct}% 번들 할인)` : ""}`
+              : `Hire All ${bundleQuote.count} Uncontracted Staff${bundleQuote.discountPct > 0 ? ` (${bundleQuote.discountPct}% Off)` : ""}`
+          }</div>
+          <div class="staff-bundle-sub">${
+            bundleQuote.discountPct > 0
+              ? (isKo ? `정가 <s>${rawText}</s> → <strong>${priceText}</strong> (${savedText} 절약)` : `<s>${rawText}</s> → <strong>${priceText}</strong> (Save ${savedText})`)
+              : (isKo ? `총 ${priceText}` : `Total ${priceText}`)
+          }</div>
+        </div>
+      `;
+      const hireAllBtn = document.createElement("button");
+      hireAllBtn.type = "button";
+      hireAllBtn.id = "buy-staff-bundle-btn";
+      hireAllBtn.className = bundleQuote.canAfford ? "primary" : "";
+      hireAllBtn.disabled = !bundleQuote.canAfford;
+      hireAllBtn.textContent = isKo ? `일괄 계약 (${priceText})` : `Hire All (${priceText})`;
+      hireAllBtn.addEventListener("click", () => {
+        const res = purchaseUncontractedStaffBundle(p);
+        if (res.ok) {
+          pushToast(
+            isKo
+              ? `스태프 ${res.count}명 일괄 계약 완료! (${formatShopMoney(res.savedAmount, res.currency, loc)} 절약)`
+              : `Hired ${res.count} staff (${res.discountPct}% bundle)!`,
+            "good"
+          );
+          saveGame();
+          renderShop(document.getElementById("view-root"), routeRef);
+        }
+      });
+      banner.appendChild(hireAllBtn);
+    } else {
+      banner.innerHTML = `<div class="staff-bundle-info"><div class="staff-bundle-title">✅ ${
+        isKo ? "모든 전담 스태프가 이번 시즌 계약 완료 상태입니다." : "All eligible staff are contracted this season."
+      }</div></div>`;
+    }
+    panel.appendChild(banner);
+  }
+
   const items = getCareerShopCatalog(p.stage, careerCategory);
+  const buyableUnownedInTab = items.filter((it) => it.durationType !== "consumable_event" && !ownedSet.has(it.id));
+
+  const cartToolbar = document.createElement("div");
+  cartToolbar.className = "shop-cart-toolbar";
+  const addTabBtn = document.createElement("button");
+  addTabBtn.type = "button";
+  addTabBtn.id = "shop-cart-add-tab-btn";
+  addTabBtn.disabled = buyableUnownedInTab.length === 0;
+  addTabBtn.textContent = isKo ? `🛒 현재 탭 미보유 ${buyableUnownedInTab.length}개 장바구니 담기` : `🛒 Add ${buyableUnownedInTab.length} Tab Items to Cart`;
+  addTabBtn.addEventListener("click", () => {
+    for (const it of buyableUnownedInTab) careerCart.add(it.id);
+    renderShop(document.getElementById("view-root"), routeRef);
+  });
+  const cartStat = document.createElement("span");
+  cartStat.className = "small muted";
+  cartStat.textContent = isKo ? `장바구니: ${careerCart.size}개` : `Cart: ${careerCart.size}`;
+  cartToolbar.append(addTabBtn, cartStat);
+  panel.appendChild(cartToolbar);
+
   const grid = document.createElement("div");
   grid.className = "shop-items-grid";
   for (const item of items) {
-    const owned = item.durationType !== "consumable_event" && (p.ownedShopItems ?? []).includes(item.id);
+    const owned = item.durationType !== "consumable_event" && ownedSet.has(item.id);
     const { price, currency } = getItemPriceForStage(item, p.stage);
     const canBuy = !owned && (p.money ?? 0) >= price;
-    const costLabel = currency === "USD_MAN"
-      ? (loc === "ko" ? `${price.toLocaleString()}만$` : `$${(price * 10).toLocaleString()}K`)
-      : (loc === "ko" ? `${price.toLocaleString()}만원` : `${(price * 10).toLocaleString()}K KRW`);
+    const inCart = !owned && careerCart.has(item.id);
+    const costLabel = formatShopMoney(price, currency, loc);
+
+    let cartBtn = null;
+    if (!owned) {
+      cartBtn = document.createElement("button");
+      cartBtn.type = "button";
+      cartBtn.className = `shop-cart-toggle ${inCart ? "is-in-cart" : ""}`;
+      cartBtn.dataset.cartItem = item.id;
+      cartBtn.textContent = inCart ? (isKo ? "✓ 담김" : "✓ In Cart") : (isKo ? "+ 담기" : "+ Cart");
+      cartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (careerCart.has(item.id)) careerCart.delete(item.id);
+        else careerCart.add(item.id);
+        renderShop(document.getElementById("view-root"), routeRef);
+      });
+    }
+
     grid.appendChild(makeShopCard({
       title: localizedField(item, "name", loc),
       desc: (() => {
-        const baseDesc = loc === "ko" ? (item.descKo || "") : `${item.subType?.toUpperCase() || item.category} (${costLabel})`;
+        const baseDesc = isKo ? (item.descKo || "") : `${item.subType?.toUpperCase() || item.category} (${costLabel})`;
         const dur = getGearDurabilityStatus(p, item.id);
         if (!dur) return baseDesc;
         const durText = owned
-          ? (loc === "ko" ? ` [내구도 ${dur.current}/${dur.max}]` : ` [Dur ${dur.current}/${dur.max}]`) 
-          : (loc === "ko" ? ` [내구도 ${dur.max}]` : ` [Dur ${dur.max}]`);
+          ? (isKo ? ` [내구도 ${dur.current}/${dur.max}]` : ` [Dur ${dur.current}/${dur.max}]`)
+          : (isKo ? ` [내구도 ${dur.max}]` : ` [Dur ${dur.max}]`);
         return baseDesc + durText;
       })(),
       cost: costLabel,
       rawCostLabel: true,
       iconKey: pickCareerShopIconKey(item),
       state: owned ? "owned" : (canBuy ? "buyable" : "insufficient"),
+      actionSlot: cartBtn,
       onClick: () => {
         const res = purchaseCareerShopItem(p, item.id);
         if (res.ok) {
+          careerCart.delete(item.id);
           saveGame();
           renderShop(document.getElementById("view-root"), routeRef);
         }
@@ -269,6 +380,53 @@ function renderCareerShopTab() {
     }));
   }
   panel.appendChild(grid);
+
+  if (careerCart.size > 0) {
+    const cartQuote = getCareerShopCartQuote(p, [...careerCart]);
+    const bar = document.createElement("div");
+    bar.id = "shop-cart-checkout-bar";
+    bar.className = "shop-cart-bar";
+    const totalLabel = formatShopMoney(cartQuote.totalPrice, cartQuote.currency, loc);
+    bar.innerHTML = `<div class="shop-cart-summary"><strong>🛒 ${
+      isKo ? `선택한 ${cartQuote.count}개 품목` : `${cartQuote.count} Selected`
+    }</strong> · <span style="color:${cartQuote.canAfford ? "var(--good)" : "var(--bad)"}; font-weight:800;">${totalLabel}</span></div>`;
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex; gap:6px; flex-shrink:0;";
+
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.id = "shop-cart-clear-btn";
+    clearBtn.textContent = isKo ? "비우기" : "Clear";
+    clearBtn.addEventListener("click", () => {
+      careerCart.clear();
+      renderShop(document.getElementById("view-root"), routeRef);
+    });
+
+    const buyBtn = document.createElement("button");
+    buyBtn.type = "button";
+    buyBtn.id = "shop-cart-buy-btn";
+    buyBtn.className = cartQuote.canAfford ? "primary" : "";
+    buyBtn.disabled = !cartQuote.canAfford;
+    buyBtn.textContent = isKo ? `${cartQuote.count}개 일괄 결제 (${totalLabel})` : `Buy ${cartQuote.count} (${totalLabel})`;
+    buyBtn.addEventListener("click", () => {
+      const res = purchaseCareerShopCart(p, [...careerCart]);
+      if (res.ok) {
+        careerCart.clear();
+        pushToast(
+          isKo ? `장바구니 ${res.count}개 품목 일괄 구매 완료!` : `Purchased ${res.count} cart items!`,
+          "good"
+        );
+        saveGame();
+        renderShop(document.getElementById("view-root"), routeRef);
+      }
+    });
+
+    actions.append(clearBtn, buyBtn);
+    bar.appendChild(actions);
+    panel.appendChild(bar);
+  }
+
   return panel;
 }
 
@@ -563,9 +721,10 @@ function defaultRebirthTabIconKey() {
   return "honor_retired_plaque";
 }
 
-function makeShopCard({ title, desc, cost, rawCostLabel = false, iconKey = null, state: cardState, onClick }) {
-  const card = document.createElement("button");
-  card.type = "button";
+function makeShopCard({ title, desc, cost, rawCostLabel = false, iconKey = null, state: cardState, actionSlot = null, onClick }) {
+  const card = document.createElement(actionSlot ? "div" : "button");
+  if (!actionSlot) card.type = "button";
+  else card.setAttribute("role", "group");
   card.className = "shop-item-card";
 
   const isDisabled = cardState === "locked" || cardState === "lockedAchievement" || cardState === "insufficient" || cardState === "full" || cardState === "owned";
@@ -577,9 +736,9 @@ function makeShopCard({ title, desc, cost, rawCostLabel = false, iconKey = null,
     display:block; width:100%; padding:10px; margin-bottom:6px;
     background:${bgCol} !important; border:2px solid ${borderCol} !important; border-radius:8px;
     text-align:left; color:#2f1f14 !important; font-family:inherit;
-    cursor:${isDisabled ? "not-allowed" : "pointer"}; opacity:1 !important;
+    cursor:${isDisabled && !actionSlot ? "not-allowed" : "pointer"}; opacity:1 !important;
   `;
-  card.disabled = isDisabled;
+  if (!actionSlot) card.disabled = isDisabled;
 
   const row = document.createElement("div");
   row.style.cssText = "display:flex; justify-content:space-between; align-items:flex-start; gap:8px;";
@@ -633,7 +792,15 @@ function makeShopCard({ title, desc, cost, rawCostLabel = false, iconKey = null,
   }[cardState] ?? "#6e5a44";
   right.style.color = statusColor;
   right.textContent = statusLabel;
-  row.appendChild(right);
+  if (actionSlot) {
+    const rightCol = document.createElement("div");
+    rightCol.style.cssText = "display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;";
+    rightCol.appendChild(right);
+    rightCol.appendChild(actionSlot);
+    row.appendChild(rightCol);
+  } else {
+    row.appendChild(right);
+  }
 
   card.appendChild(row);
 

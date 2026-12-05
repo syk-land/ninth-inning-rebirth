@@ -1187,5 +1187,163 @@
         "helmetColor": "#B91C1C"
       }
     }
+  },
+  "npbClubPalettes": {
+    "npb_tokyo_imperials": {
+      "nameKo": "도쿄 임페리얼즈",
+      "league": "npb",
+      "primary": "#EA580C",
+      "secondary": "#0F172A",
+      "accent": "#FACC15",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#EA580C",
+      "capVisor": "#0F172A",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "npb_hyogo_stripes": {
+      "nameKo": "효고 스트라이프스",
+      "league": "npb",
+      "primary": "#FACC15",
+      "secondary": "#09090B",
+      "accent": "#F8FAFC",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#09090B",
+      "capVisor": "#FACC15",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "npb_yokohama_baywaves": {
+      "nameKo": "요코하마 베이웨이브스",
+      "league": "npb",
+      "primary": "#2563EB",
+      "secondary": "#F8FAFC",
+      "accent": "#38BDF8",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#2563EB",
+      "capVisor": "#0F172A",
+      "numberFill": "#38BDF8",
+      "numberStroke": "#09090B"
+    },
+    "npb_hiroshima_crimsons": {
+      "nameKo": "히로시마 크림슨즈",
+      "league": "npb",
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#FCA5A5",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#DC2626",
+      "capVisor": "#0F172A",
+      "numberFill": "#FFFFFF",
+      "numberStroke": "#09090B"
+    },
+    "npb_shinjuku_swifts": {
+      "nameKo": "신주쿠 스위프츠",
+      "league": "npb",
+      "primary": "#0F172A",
+      "secondary": "#16A34A",
+      "accent": "#EF4444",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0F172A",
+      "capVisor": "#16A34A",
+      "numberFill": "#16A34A",
+      "numberStroke": "#09090B"
+    },
+    "npb_nagoya_wyverns": {
+      "nameKo": "나고야 와이번스",
+      "league": "npb",
+      "primary": "#1E3A8A",
+      "secondary": "#E2E8F0",
+      "accent": "#60A5FA",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E3A8A",
+      "capVisor": "#1E3A8A",
+      "numberFill": "#E2E8F0",
+      "numberStroke": "#09090B"
+    },
+    "npb_fukuoka_falcons": {
+      "nameKo": "후쿠오카 팔콘즈",
+      "league": "npb",
+      "primary": "#FACC15",
+      "secondary": "#18181B",
+      "accent": "#FAFAFA",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#18181B",
+      "capVisor": "#FACC15",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "npb_osaka_bisons": {
+      "nameKo": "오사카 바이슨즈",
+      "league": "npb",
+      "primary": "#1E293B",
+      "secondary": "#CA8A04",
+      "accent": "#F8FAFC",
+      "uniformPattern": "shoulder_trim",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E293B",
+      "capVisor": "#CA8A04",
+      "numberFill": "#CA8A04",
+      "numberStroke": "#09090B"
+    },
+    "npb_hokkaido_northstars": {
+      "nameKo": "홋카이도 노스스타즈",
+      "league": "npb",
+      "primary": "#0284C7",
+      "secondary": "#0F172A",
+      "accent": "#E0F2FE",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#0284C7",
+      "capVisor": "#0F172A",
+      "numberFill": "#E0F2FE",
+      "numberStroke": "#09090B"
+    },
+    "npb_chiba_seagulls": {
+      "nameKo": "지바 시걸스",
+      "league": "npb",
+      "primary": "#18181B",
+      "secondary": "#F8FAFC",
+      "accent": "#94A3B8",
+      "uniformPattern": "pinstripe",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#18181B",
+      "capVisor": "#18181B",
+      "numberFill": "#F8FAFC",
+      "numberStroke": "#09090B"
+    },
+    "npb_sendai_goldenwings": {
+      "nameKo": "센다이 골든윙스",
+      "league": "npb",
+      "primary": "#881337",
+      "secondary": "#FACC15",
+      "accent": "#F8FAFC",
+      "uniformPattern": "classic_two_tone",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#881337",
+      "capVisor": "#FACC15",
+      "numberFill": "#FACC15",
+      "numberStroke": "#09090B"
+    },
+    "npb_saitama_crests": {
+      "nameKo": "사이타마 크레스트즈",
+      "league": "npb",
+      "primary": "#1E3A8A",
+      "secondary": "#38BDF8",
+      "accent": "#F8FAFC",
+      "uniformPattern": "solid",
+      "awayJerseyBase": "#E2E8F0",
+      "capCrown": "#1E3A8A",
+      "capVisor": "#38BDF8",
+      "numberFill": "#F8FAFC",
+      "numberStroke": "#09090B"
+    }
   }
 }

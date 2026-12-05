@@ -60,18 +60,24 @@ export function checkClubRetiredNumberEligibility(player, clubHistory = null, me
   }
   const hist = Array.isArray(clubHistory) ? clubHistory : (player.careerHistory ?? []);
   const isMlb = String(clubId).startsWith("mlb_") || player.stage === "mlb";
-  const leagueType = isMlb ? "mlb" : "kbo";
+  const isNpb = String(clubId).startsWith("npb_") || player.stage === "npb" || player.stage === "npb2";
+  const leagueType = isMlb ? "mlb" : isNpb ? "npb" : "kbo";
 
   const matchingSeasons = hist.filter((h) => {
     if (h.clubId) return h.clubId === clubId;
     const clubName = player.teamName;
-    return h.stage === (isMlb ? "mlb" : "pro1") && (!clubName || h.teamName === clubName);
+    const expectedStage = isMlb ? "mlb" : isNpb ? "npb" : "pro1";
+    return h.stage === expectedStage && (!clubName || h.teamName === clubName);
   });
   const clubSeasons = matchingSeasons.length;
   const clubWarTotal = matchingSeasons.reduce((acc, s) => acc + Number(s.war ?? 3.5), 0);
-  const championships = (player.championships ?? []).filter((c) => !isMlb ? c.stage !== "mlb" : c.stage === "mlb");
+  const championships = (player.championships ?? []).filter((c) => {
+    if (isMlb) return c.stage === "mlb";
+    if (isNpb) return c.stage === "npb";
+    return c.stage !== "mlb" && c.stage !== "npb";
+  });
   const awards = player.awards ?? [];
-  const mvps = awards.filter((a) => /mvp|cy/i.test(String(a.key ?? a))).length;
+  const mvps = awards.filter((a) => /mvp|cy|acetrophy/i.test(String(a.key ?? a))).length;
   const ggs = awards.filter((a) => /golden|gold/i.test(String(a.key ?? a))).length;
   const philanthropy = Number(player.philanthropyRetiredBonus ?? 0)
     + Number(getEquippedShopBonuses(player).retiredNumberScoreBonus ?? 0);
@@ -89,7 +95,21 @@ export function checkClubRetiredNumberEligibility(player, clubHistory = null, me
     };
   }
 
-  const contributionScore = +(clubSeasons * 10 + clubWarTotal * 4.2 + championships.length * 45 + mvps * 40 + ggs * 18 + philanthropy).toFixed(1);
+  if (leagueType === "npb") {
+    const contributionScore = +(clubSeasons * 11 + clubWarTotal * 4.5 + championships.length * 50 + mvps * 45 + ggs * 18 + philanthropy).toFixed(1);
+    const hasMajor = championships.length >= 1 || (mvps + ggs) >= 3;
+    const eligible = clubSeasons >= 7 && contributionScore >= 285 && hasMajor;
+    return {
+      eligible,
+      leagueType,
+      clubId,
+      contributionScore,
+      bonusPts: eligible ? 240 : 0,
+    };
+  }
+
+  const returnBonus = Number(player.kboReturnHofBonus ?? 0);
+  const contributionScore = +(clubSeasons * 10 + clubWarTotal * 4.2 + championships.length * 45 + mvps * 40 + ggs * 18 + philanthropy + returnBonus).toFixed(1);
   const hasMajor = championships.length >= 1 || (mvps + ggs) >= 3;
   const eligible = clubSeasons >= 8 && contributionScore >= 260 && hasMajor;
   return {

@@ -1,0 +1,626 @@
+[
+  {
+    "id": "npb_tokyo_imperials",
+    "league": "npb",
+    "division": "NPB_CENTRAL",
+    "motifClub": "도쿄 분쿄구 돔 연고 오렌지·블랙 배색 전통 명문 제국 구단 오마주",
+    "nameKo": "도쿄 임페리얼즈",
+    "nameEn": "Tokyo Imperials",
+    "shortNameKo": "도쿄I",
+    "shortNameEn": "TKI",
+    "cityKo": "도쿄",
+    "cityEn": "Tokyo",
+    "mascotConceptKo": "주황 망토를 두른 수도권 황금 투구 기사단",
+    "colors": {
+      "primary": "#EA580C",
+      "secondary": "#0F172A",
+      "accent": "#FACC15",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "분쿄 빅에그 돔",
+      "nameEn": "Bunkyo Big-Egg Dome",
+      "nicknameKo": "빅에그",
+      "type": "dome",
+      "weatherRisk": 0,
+      "parkFactor": {
+        "hrMult": 1.12,
+        "hitMult": 1.02,
+        "doubleTripleMult": 0.96,
+        "eraMod": 0.14
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "다마 임페리얼즈 2군"
+    },
+    "baseStrength": 83,
+    "marketTier": "mega",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "imperial_media_spotlight",
+      "labelKo": "전국 생중계 전국구 압박",
+      "descKo": "일본 전국구 주목도로 활약 시 명성 보너스 +20%, 연봉 재계약·FA 제시력 상승"
+    },
+    "rivalClubIds": [
+      "npb_hyogo_stripes",
+      "npb_yokohama_baywaves"
+    ],
+    "fanNicknameKo": "도쿄 오렌지 군단",
+    "championshipHeadlinesKo": [
+      "[NPB] 도쿄 임페리얼즈, 재팬 시리즈 정상 등극 — 황금 왕조의 부활",
+      "{playerName}, 센트럴리그를 지배하며 도쿄의 심장을 뜨겁게 달구다"
+    ]
+  },
+  {
+    "id": "npb_hyogo_stripes",
+    "league": "npb",
+    "division": "NPB_CENTRAL",
+    "motifClub": "간사이 효고 연고 황금·흑색 세로줄 열광적 팬덤 명문 구단 오마주",
+    "nameKo": "효고 스트라이프스",
+    "nameEn": "Hyogo Stripes",
+    "shortNameKo": "효고",
+    "shortNameEn": "HYG",
+    "cityKo": "효고",
+    "cityEn": "Hyogo",
+    "mascotConceptKo": "검은 줄무늬 번개 맹수 전사",
+    "colors": {
+      "primary": "#FACC15",
+      "secondary": "#09090B",
+      "accent": "#F8FAFC",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "효고 아이비 파크",
+      "nameEn": "Hyogo Ivy Park",
+      "nicknameKo": "아이비",
+      "type": "open_classic",
+      "weatherRisk": 0.12,
+      "parkFactor": {
+        "hrMult": 0.9,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.04,
+        "eraMod": -0.18
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "나루오 스트라이프스 2군"
+    },
+    "baseStrength": 81,
+    "marketTier": "large",
+    "droughtYears": 2,
+    "clubTrait": {
+      "key": "sea_breeze_pitching_fortress",
+      "labelKo": "바닷바람 투수 요새",
+      "descKo": "홈 경기 피홈런 억제 및 천연잔디 내야 수비 집중도 보너스 +8%"
+    },
+    "rivalClubIds": [
+      "npb_tokyo_imperials",
+      "npb_osaka_bisons"
+    ],
+    "fanNicknameKo": "간사이 황금줄 군단",
+    "championshipHeadlinesKo": [
+      "[NPB] 효고 스트라이프스, 간사이 열광 속에 정상 탈환",
+      "{playerName}, 아이비 파크의 함성을 등에 업고 시리즈 MVP 석권"
+    ]
+  },
+  {
+    "id": "npb_yokohama_baywaves",
+    "league": "npb",
+    "division": "NPB_CENTRAL",
+    "motifClub": "요코하마 항구 블루 배색 화력 타선 인기 구단 오마주",
+    "nameKo": "요코하마 베이웨이브스",
+    "nameEn": "Yokohama Baywaves",
+    "shortNameKo": "요코하마",
+    "shortNameEn": "YKH",
+    "cityKo": "요코하마",
+    "cityEn": "Yokohama",
+    "mascotConceptKo": "푸른 파도를 가르는 항만 별빛 돌고래",
+    "colors": {
+      "primary": "#2563EB",
+      "secondary": "#F8FAFC",
+      "accent": "#38BDF8",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "요코하마 하버 스타디움",
+      "nameEn": "Yokohama Harbor Stadium",
+      "nicknameKo": "하버",
+      "type": "open_modern",
+      "weatherRisk": 0.14,
+      "parkFactor": {
+        "hrMult": 1.15,
+        "hitMult": 1.03,
+        "doubleTripleMult": 0.99,
+        "eraMod": 0.2
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "요코스카 베이웨이브스 2군"
+    },
+    "baseStrength": 78,
+    "marketTier": "large",
+    "droughtYears": 5,
+    "clubTrait": {
+      "key": "harbor_slugging_wind",
+      "labelKo": "하버 장타 라인업",
+      "descKo": "홈 경기 장타 생산 보정 및 하위타선 폭발 시 클러치 보너스"
+    },
+    "rivalClubIds": [
+      "npb_tokyo_imperials",
+      "npb_shinjuku_swifts"
+    ],
+    "fanNicknameKo": "하버 블루 웨이브",
+    "championshipHeadlinesKo": [
+      "[NPB] 요코하마 베이웨이브스, 대포 군단 화력으로 재팬 시리즈 제패",
+      "{playerName}, 푸른 파도 타선의 선봉장으로 우승 트로피 번쩍"
+    ]
+  },
+  {
+    "id": "npb_hiroshima_crimsons",
+    "league": "npb",
+    "division": "NPB_CENTRAL",
+    "motifClub": "히로시마 연고 시민구단 적색·백색 배색 기동력·연습량 중시 명문 오마주",
+    "nameKo": "히로시마 크림슨즈",
+    "nameEn": "Hiroshima Crimsons",
+    "shortNameKo": "히로시마",
+    "shortNameEn": "HRS",
+    "cityKo": "히로시마",
+    "cityEn": "Hiroshima",
+    "mascotConceptKo": "붉은 비늘을 반짝이는 역류 강의 수호 잉어 기사",
+    "colors": {
+      "primary": "#DC2626",
+      "secondary": "#FFFFFF",
+      "accent": "#FCA5A5",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "히로시마 레드브릭 파크",
+      "nameEn": "Hiroshima Redbrick Park",
+      "nicknameKo": "레드브릭",
+      "type": "open_modern",
+      "weatherRisk": 0.11,
+      "parkFactor": {
+        "hrMult": 0.97,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.04,
+        "eraMod": 0.02
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "유우 크림슨즈 2군"
+    },
+    "baseStrength": 77,
+    "marketTier": "mid",
+    "droughtYears": 7,
+    "clubTrait": {
+      "key": "iron_fungo_endurance",
+      "labelKo": "지옥 펑고와 근성 육성",
+      "descKo": "수비·주루 훈련 효율 +10% 및 젊고 단단한 팜 육성 시너지"
+    },
+    "rivalClubIds": [
+      "npb_hyogo_stripes",
+      "npb_nagoya_wyverns"
+    ],
+    "fanNicknameKo": "세토내해 붉은 열풍",
+    "championshipHeadlinesKo": [
+      "[NPB] 히로시마 크림슨즈, 피땀 어린 육성 야구로 대망의 일본 제패",
+      "{playerName}, 붉은 물결 속에서 투혼의 시즌을 우승으로 장식"
+    ]
+  },
+  {
+    "id": "npb_shinjuku_swifts",
+    "league": "npb",
+    "division": "NPB_CENTRAL",
+    "motifClub": "도쿄 도심 숏포치·네이비·에메랄드 배색 타격 지향 구단 오마주",
+    "nameKo": "신주쿠 스위프츠",
+    "nameEn": "Shinjuku Swifts",
+    "shortNameKo": "신주쿠",
+    "shortNameEn": "SJK",
+    "cityKo": "도쿄",
+    "cityEn": "Tokyo",
+    "mascotConceptKo": "네온 도심을 가르는 에메랄드 제비 검객",
+    "colors": {
+      "primary": "#0F172A",
+      "secondary": "#16A34A",
+      "accent": "#EF4444",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "신주쿠 가이엔 필드",
+      "nameEn": "Shinjuku Gaien Field",
+      "nicknameKo": "가이엔",
+      "type": "open_short_porch",
+      "weatherRisk": 0.13,
+      "parkFactor": {
+        "hrMult": 1.24,
+        "hitMult": 1.04,
+        "doubleTripleMult": 0.96,
+        "eraMod": 0.36
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "도다 스위프츠 2군"
+    },
+    "baseStrength": 75,
+    "marketTier": "mid",
+    "droughtYears": 4,
+    "clubTrait": {
+      "key": "city_short_porch_fireworks",
+      "labelKo": "도심 홈런 불꽃놀이",
+      "descKo": "타자 파워·선구안 시너지로 홈런 생산량 대폭 상승"
+    },
+    "rivalClubIds": [
+      "npb_tokyo_imperials",
+      "npb_yokohama_baywaves"
+    ],
+    "fanNicknameKo": "도심의 에메랄드 폭격대",
+    "championshipHeadlinesKo": [
+      "[NPB] 신주쿠 스위프츠, 도심 밤하늘을 수놓은 홈런 쇼로 정상 등극",
+      "{playerName}, 가이엔 필드의 새로운 영웅으로 일본 야구계 강타"
+    ]
+  },
+  {
+    "id": "npb_nagoya_wyverns",
+    "league": "npb",
+    "division": "NPB_CENTRAL",
+    "motifClub": "나고야 돔 연고 블루·실버 배색 극강 투수 친화 구단 오마주",
+    "nameKo": "나고야 와이번스",
+    "nameEn": "Nagoya Wyverns",
+    "shortNameKo": "나고야",
+    "shortNameEn": "NGY",
+    "cityKo": "나고야",
+    "cityEn": "Nagoya",
+    "mascotConceptKo": "청은빛 비늘의 철벽 수호 비룡",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#E2E8F0",
+      "accent": "#60A5FA",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "나고야 센트럴 돔",
+      "nameEn": "Nagoya Central Dome",
+      "nicknameKo": "센트럴돔",
+      "type": "dome",
+      "weatherRisk": 0,
+      "parkFactor": {
+        "hrMult": 0.86,
+        "hitMult": 0.96,
+        "doubleTripleMult": 0.99,
+        "eraMod": -0.24
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "나고야 웨스턴 와이번스 2군"
+    },
+    "baseStrength": 74,
+    "marketTier": "large",
+    "droughtYears": 14,
+    "clubTrait": {
+      "key": "emerald_pitcher_paradise",
+      "labelKo": "광활 외야 투수 천국",
+      "descKo": "피홈런 대폭 억제(0.86배) 및 제구·변화구 투구 훈련 효율 보너스"
+    },
+    "rivalClubIds": [
+      "npb_hiroshima_crimsons",
+      "npb_hyogo_stripes"
+    ],
+    "fanNicknameKo": "주부 푸른 비룡 군단",
+    "championshipHeadlinesKo": [
+      "[NPB] 나고야 와이번스, 완벽한 마운드 야구로 14년 만에 정상 복귀",
+      "{playerName}, 철옹성 마운드의 심장으로 재팬 시리즈를 지배하다"
+    ]
+  },
+  {
+    "id": "npb_fukuoka_falcons",
+    "league": "npb",
+    "division": "NPB_PACIFIC",
+    "motifClub": "후쿠오카 돔 연고 골드·블랙 배색 자금력·팜 3군 체제 최강 왕조 오마주",
+    "nameKo": "후쿠오카 팔콘즈",
+    "nameEn": "Fukuoka Falcons",
+    "shortNameKo": "후쿠오카",
+    "shortNameEn": "FKO",
+    "cityKo": "후쿠오카",
+    "cityEn": "Fukuoka",
+    "mascotConceptKo": "황금 깃털을 뽐내는 규슈의 패왕 매",
+    "colors": {
+      "primary": "#FACC15",
+      "secondary": "#18181B",
+      "accent": "#FAFAFA",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "후쿠오카 골든 돔",
+      "nameEn": "Fukuoka Golden Dome",
+      "nicknameKo": "골든돔",
+      "type": "dome",
+      "weatherRisk": 0,
+      "parkFactor": {
+        "hrMult": 1.05,
+        "hitMult": 1.02,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.04
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "지쿠고 팔콘즈 2군"
+    },
+    "baseStrength": 84,
+    "marketTier": "mega",
+    "droughtYears": 1,
+    "clubTrait": {
+      "key": "falcon_mega_analytics",
+      "labelKo": "최첨단 랩 & 빅마켓 왕조",
+      "descKo": "트래킹 데이터 훈련 효율 +12%, 빅마켓 최고 수준 연봉·FA 대우"
+    },
+    "rivalClubIds": [
+      "npb_osaka_bisons",
+      "npb_hokkaido_northstars"
+    ],
+    "fanNicknameKo": "규슈 황금 매 군단",
+    "championshipHeadlinesKo": [
+      "[NPB] 후쿠오카 팔콘즈, 압도적 뎁스로 퍼시픽과 재팬 시리즈 통합 제패",
+      "{playerName}, 황금 왕조의 절대 에이스로 아시아 최강 증명"
+    ]
+  },
+  {
+    "id": "npb_osaka_bisons",
+    "league": "npb",
+    "division": "NPB_PACIFIC",
+    "motifClub": "오사카 돔 연고 네이비·골드 배색 강속구 투수 육성 왕국 오마주",
+    "nameKo": "오사카 바이슨즈",
+    "nameEn": "Osaka Bisons",
+    "shortNameKo": "오사카",
+    "shortNameEn": "OSK",
+    "cityKo": "오사카",
+    "cityEn": "Osaka",
+    "mascotConceptKo": "황금 뿔을 세운 나니와의 강철 들소",
+    "colors": {
+      "primary": "#1E293B",
+      "secondary": "#CA8A04",
+      "accent": "#F8FAFC",
+      "uniformPattern": "shoulder_trim"
+    },
+    "stadium": {
+      "nameKo": "오사카 스틸 돔",
+      "nameEn": "Osaka Steel Dome",
+      "nicknameKo": "스틸돔",
+      "type": "dome",
+      "weatherRisk": 0,
+      "parkFactor": {
+        "hrMult": 0.96,
+        "hitMult": 0.99,
+        "doubleTripleMult": 1.01,
+        "eraMod": -0.06
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "마이시마 바이슨즈 2군"
+    },
+    "baseStrength": 80,
+    "marketTier": "large",
+    "droughtYears": 3,
+    "clubTrait": {
+      "key": "kansai_power_arm_lab",
+      "labelKo": "강속구 · 포크볼 투수 왕국",
+      "descKo": "구속·변화구 성장 보너스 및 빅게임 마운드 멘탈 안정화"
+    },
+    "rivalClubIds": [
+      "npb_fukuoka_falcons",
+      "npb_hyogo_stripes"
+    ],
+    "fanNicknameKo": "나니와 골든 바이슨",
+    "championshipHeadlinesKo": [
+      "[NPB] 오사카 바이슨즈, 158km 강속구 릴레이로 재팬 시리즈 정상 등극",
+      "{playerName}, 오사카 마운드의 새로운 전설로 역사에 이름 아로새겨"
+    ]
+  },
+  {
+    "id": "npb_hokkaido_northstars",
+    "league": "npb",
+    "division": "NPB_PACIFIC",
+    "motifClub": "홋카이도 연고 스카이블루·블랙 배색 이도류 육성 및 메이저 포스팅 개방 구단 오마주",
+    "nameKo": "홋카이도 노스스타즈",
+    "nameEn": "Hokkaido Northstars",
+    "shortNameKo": "홋카이도",
+    "shortNameEn": "HKD",
+    "cityKo": "홋카이도",
+    "cityEn": "Hokkaido",
+    "mascotConceptKo": "설원을 가르는 북극성 늑대와 푸른 망토",
+    "colors": {
+      "primary": "#0284C7",
+      "secondary": "#0F172A",
+      "accent": "#E0F2FE",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "홋카이도 스노우 빌리지 돔",
+      "nameEn": "North Village Ballpark",
+      "nicknameKo": "노스빌",
+      "type": "dome",
+      "weatherRisk": 0,
+      "parkFactor": {
+        "hrMult": 1.06,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0.06
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "가마가야 노스스타즈 2군"
+    },
+    "baseStrength": 79,
+    "marketTier": "mid",
+    "droughtYears": 8,
+    "clubTrait": {
+      "key": "two_way_posting_pioneer",
+      "labelKo": "이도류 육성 & 포스팅 개방성",
+      "descKo": "양방향 선수 훈련 효율 +10% 및 MLB 포스팅 협상 친화도 보너스"
+    },
+    "rivalClubIds": [
+      "npb_fukuoka_falcons",
+      "npb_sendai_goldenwings"
+    ],
+    "fanNicknameKo": "북해도의 푸른 별",
+    "championshipHeadlinesKo": [
+      "[NPB] 홋카이도 노스스타즈, 혁신적 이도류 야구로 일본 정상 탈환",
+      "{playerName}, 설원의 푸른 기적을 현실로 만들며 빅리그 스카우트 홀리다"
+    ]
+  },
+  {
+    "id": "npb_chiba_seagulls",
+    "league": "npb",
+    "division": "NPB_PACIFIC",
+    "motifClub": "지바 해안 핀스트라이프·블랙 배색 강풍 방어 구장 구단 오마주",
+    "nameKo": "지바 시걸스",
+    "nameEn": "Chiba Seagulls",
+    "shortNameKo": "지바",
+    "shortNameEn": "CHB",
+    "cityKo": "지바",
+    "cityEn": "Chiba",
+    "mascotConceptKo": "태평양 해풍을 가르며 비행하는 흑백 갈매기",
+    "colors": {
+      "primary": "#18181B",
+      "secondary": "#F8FAFC",
+      "accent": "#94A3B8",
+      "uniformPattern": "pinstripe"
+    },
+    "stadium": {
+      "nameKo": "지바 오션브리즈 필드",
+      "nameEn": "Chiba Oceanbreeze Field",
+      "nicknameKo": "오션",
+      "type": "open_coastal",
+      "weatherRisk": 0.16,
+      "parkFactor": {
+        "hrMult": 0.94,
+        "hitMult": 0.99,
+        "doubleTripleMult": 1.03,
+        "eraMod": -0.09
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "우라와 시걸스 2군"
+    },
+    "baseStrength": 76,
+    "marketTier": "mid",
+    "droughtYears": 15,
+    "clubTrait": {
+      "key": "coastal_gale_defense",
+      "labelKo": "해풍 억류 & 끈끈한 응집력",
+      "descKo": "불리한 원정·악천후 상황에서도 팀 수비와 클러치 집중도 보전"
+    },
+    "rivalClubIds": [
+      "npb_saitama_crests",
+      "npb_tokyo_imperials"
+    ],
+    "fanNicknameKo": "도쿄만 블랙 시걸스",
+    "championshipHeadlinesKo": [
+      "[NPB] 지바 시걸스, 태풍 같은 언더독 돌풍으로 재팬 시리즈 우승",
+      "{playerName}, 지바의 열정적 떼창 속에 생애 최고 시즌 완성"
+    ]
+  },
+  {
+    "id": "npb_sendai_goldenwings",
+    "league": "npb",
+    "division": "NPB_PACIFIC",
+    "motifClub": "센다이 도호쿠 연고 버건디·골드 배색 동북부 지역 밀착 구단 오마주",
+    "nameKo": "센다이 골든윙스",
+    "nameEn": "Sendai Goldenwings",
+    "shortNameKo": "센다이",
+    "shortNameEn": "SND",
+    "cityKo": "센다이",
+    "cityEn": "Sendai",
+    "mascotConceptKo": "자줏빛 하늘을 나는 도호쿠의 황금 수호조",
+    "colors": {
+      "primary": "#881337",
+      "secondary": "#FACC15",
+      "accent": "#F8FAFC",
+      "uniformPattern": "classic_two_tone"
+    },
+    "stadium": {
+      "nameKo": "센다이 크림슨 파크",
+      "nameEn": "Sendai Crimson Park",
+      "nicknameKo": "크림슨",
+      "type": "open_modern",
+      "weatherRisk": 0.15,
+      "parkFactor": {
+        "hrMult": 0.98,
+        "hitMult": 1.0,
+        "doubleTripleMult": 1.02,
+        "eraMod": 0
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "이즈미 골든윙스 2군"
+    },
+    "baseStrength": 75,
+    "marketTier": "small",
+    "droughtYears": 11,
+    "clubTrait": {
+      "key": "tohoku_iron_will",
+      "labelKo": "도호쿠의 불굴의 에이스",
+      "descKo": "부상 리스크 -8% 및 긴 이닝·연투 소화 시 멘탈 회복 가속"
+    },
+    "rivalClubIds": [
+      "npb_hokkaido_northstars",
+      "npb_fukuoka_falcons"
+    ],
+    "fanNicknameKo": "도호쿠 자줏빛 날개",
+    "championshipHeadlinesKo": [
+      "[NPB] 센다이 골든윙스, 11년 만에 도호쿠를 다시 감동으로 물들이다",
+      "{playerName}, 끝내 포기하지 않은 센다이의 심장으로 정상 등극"
+    ]
+  },
+  {
+    "id": "npb_saitama_crests",
+    "league": "npb",
+    "division": "NPB_PACIFIC",
+    "motifClub": "사이타마 도코로자와 반개방 돔 연고 딥블루 배색 장타 타선 구단 오마주",
+    "nameKo": "사이타마 크레스트즈",
+    "nameEn": "Saitama Crests",
+    "shortNameKo": "사이타마",
+    "shortNameEn": "STM",
+    "cityKo": "사이타마",
+    "cityEn": "Saitama",
+    "mascotConceptKo": "푸른 갈기와 흰 문장을 두른 무사 맹수",
+    "colors": {
+      "primary": "#1E3A8A",
+      "secondary": "#38BDF8",
+      "accent": "#F8FAFC",
+      "uniformPattern": "solid"
+    },
+    "stadium": {
+      "nameKo": "사이타마 캐슬 돔",
+      "nameEn": "Saitama Castle Dome",
+      "nicknameKo": "캐슬돔",
+      "type": "dome",
+      "weatherRisk": 0.04,
+      "parkFactor": {
+        "hrMult": 1.03,
+        "hitMult": 1.01,
+        "doubleTripleMult": 1.01,
+        "eraMod": 0.05
+      }
+    },
+    "minorAffiliates": {
+      "npb2": "도코로자와 크레스트즈 2군"
+    },
+    "baseStrength": 74,
+    "marketTier": "mid",
+    "droughtYears": 16,
+    "clubTrait": {
+      "key": "mountain_breeze_power_core",
+      "labelKo": "산악 성채 중심타선 화력",
+      "descKo": "타격 훈련 및 웨이트 트레이닝 효율 +8%로 클린업 장타력 극대화"
+    },
+    "rivalClubIds": [
+      "npb_chiba_seagulls",
+      "npb_fukuoka_falcons"
+    ],
+    "fanNicknameKo": "사이타마 블루 크레스트",
+    "championshipHeadlinesKo": [
+      "[NPB] 사이타마 크레스트즈, 호쾌한 클린업 포격으로 16년 한 풀다",
+      "{playerName}, 사이타마 왕조 재건의 주역으로 팬들 앞에 서다"
+    ]
+  }
+]

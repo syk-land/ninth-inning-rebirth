@@ -87,7 +87,7 @@ with sync_playwright() as p:
     def on_resp(res):
       if res.status >= 400:
         bad_responses.append((res.status, res.url))
-      if "/src/" in res.url and res.url.endswith(".js") and "v=20261204c" not in res.url:
+      if "/src/" in res.url and res.url.endswith(".js") and "v=20261205a" not in res.url:
         unversioned_src.append(res.url)
     page.on("response", on_resp)
 
@@ -358,6 +358,72 @@ with sync_playwright() as p:
     pg.click("#dreamteam-sim-end-btn")
   pg.click("#dreamteam-back-btn")
   pg.wait_for_selector(".start-screen")
+
+  # 4) Career Cash Shop Staff 10% Bundle + Cart Checkout
+  pg.goto(base_url, wait_until="networkidle")
+  pg.click("[data-tutorial-target='start-quick']")
+  pg.wait_for_selector(".dashboard-grid")
+  pg.evaluate("""() => {
+    window.__gameState.player.stage = 'pro1';
+    window.__gameState.player.money = 120000;
+  }""")
+  if pg.locator("#tab-btn-right").is_visible():
+    pg.click("#tab-btn-right")
+  pg.click("#open-career-shop-btn")
+  pg.wait_for_selector("[data-cart-item]")
+  pg.click("[data-cart-item='gear_01_ash_bat']")
+  pg.click("[data-cart-item='gear_05_calfskin_glove']")
+  pg.wait_for_selector("#shop-cart-buy-btn")
+  pg.click("#shop-cart-buy-btn")
+  pg.wait_for_function("() => window.__gameState.player.ownedShopItems.includes('gear_01_ash_bat') && window.__gameState.player.ownedShopItems.includes('gear_05_calfskin_glove')")
+  pg.click("button:has-text('스태프')")
+  pg.wait_for_selector("#buy-staff-bundle-btn")
+  pg.click("#buy-staff-bundle-btn")
+  pg.wait_for_function("() => window.__gameState.player.ownedShopItems.includes('staff_01_video_analyst')")
+
+  # 5) D-30 Posting Countdown Modal -> NPB Sign
+  pg.click("button:has-text('경기 화면으로')")
+  pg.wait_for_selector(".dashboard-grid")
+  pg.evaluate("""() => {
+    const p = window.__gameState.player;
+    p.stage = 'pro1';
+    p.kboSeasons = 6;
+    for (const k of ['contact','power','eye','speed','defense']) p.batter[k] = 175;
+    for (const k of ['velocity','control','breaking','stamina','mental']) p.pitcher[k] = 165;
+    window.__gameState.pendingFinal = null;
+    window.__gameState.pendingPostseason = null;
+    window.__gameState.season.finished = true;
+  }""")
+  pg.click("#lang-quick-toggle")
+  pg.click("#lang-quick-toggle")
+  pg.wait_for_selector(".season-end-grid button.primary:has-text('확인')")
+  pg.click(".season-end-grid button.primary:has-text('확인')")
+  pg.wait_for_selector("#open-d30-window-btn")
+  pg.click("#open-d30-window-btn")
+  pg.wait_for_selector("dialog.overseas-d30-modal[open]")
+  for _ in range(8):
+    if pg.locator("[data-choice-opt='quiet_talks']").count() > 0:
+      break
+    if pg.locator("#d30-skip-btn:enabled").count() > 0:
+      pg.click("#d30-skip-btn")
+  assert pg.locator("[data-choice-opt='quiet_talks']").count() == 1, "Expected D-20 media choice"
+  pg.click("[data-choice-opt='quiet_talks']")
+  while pg.locator("[data-sign-offer]").count() == 0 and pg.locator("#d30-skip-btn:enabled").count() > 0:
+    pg.click("#d30-skip-btn")
+    if pg.locator("[data-choice-opt='skip_medical_only']").count() > 0:
+      pg.click("[data-choice-opt='skip_medical_only']")
+  assert pg.locator("[data-sign-offer]").count() >= 1, "Expected at least 1 active D-30 offer"
+  pg.locator("[data-sign-offer]").first.click()
+  pg.wait_for_selector(".dashboard-grid")
+
+  # 6) Static SEO Guide Page (guide.html) responsive table + accordion check
+  pg.goto(f"{base_url}/guide.html", wait_until="domcontentloaded")
+  pg.wait_for_selector("#faq-accordion details")
+  assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "guide.html horizontal overflow on desktop"
+  pg.click("#faq-accordion [command='--toggle-all']")
+  assert pg.evaluate("Array.from(document.querySelectorAll('#faq-accordion details')).every(d => d.open)")
+  pg.set_viewport_size({"width": 390, "height": 844})
+  assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "guide.html horizontal overflow on 390px mobile"
 
   assert not feat_errors and not feat_console, (feat_errors, feat_console)
   ctx_feat.close()

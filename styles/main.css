@@ -2693,3 +2693,217 @@ dialog.nir-modal::backdrop {
   background: var(--panel-2);
   font-weight: 800;
 }
+
+/* ── D-30 실시간 해외 포스팅·FA 모달 & 상점 장바구니·스태프 번들 ── */
+dialog.overseas-d30-modal[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.overseas-modal-title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--accent);
+}
+.d30-led-banner {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 2px solid #4a3321;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.d30-led-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.d30-day-badge {
+  background: #dc2626;
+  color: #fff;
+  font-weight: 900;
+  font-family: "JetBrains Mono", monospace;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.d30-progress-track {
+  height: 6px;
+  background: #334155;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.d30-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #22c55e);
+  transition: width 0.2s ease;
+}
+.d30-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.d30-controls button {
+  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.d30-choice-box {
+  background: #fef3c7;
+  color: #2f1f14;
+  border: 2px solid #d97706;
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+.d30-ticker-feed {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  max-height: 92px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.d30-ticker-line + .d30-ticker-line {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(74, 51, 33, 0.25);
+}
+.d30-offers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.d30-offer-card {
+  background: #fffdf5;
+  color: #2f1f14;
+  border: 2px solid #4a3321;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.d30-offer-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+.d30-league-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #f8fafc;
+}
+.d30-league-pill.is-mlb { background: #1d4ed8; }
+.d30-league-pill.is-npb { background: #b91c1c; }
+.d30-league-pill.is-homecoming { background: #b45309; }
+.d30-bump-tag {
+  background: #15803d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.d30-warn-tag {
+  background: #b91c1c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.d30-offer-fin {
+  font-size: 12px;
+  font-weight: 700;
+  color: #14532d;
+}
+.d30-clause-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9a3412;
+  background: #ffedd5;
+  padding: 4px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.d30-sign-btn {
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.staff-bundle-banner {
+  background: #fef3c7;
+  color: #2f1f14;
+  border: 2px solid #d97706;
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.staff-bundle-title {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.staff-bundle-sub {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.shop-cart-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.shop-cart-toolbar button {
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.shop-cart-toggle {
+  padding: 3px 7px !important;
+  font-size: 10.5px !important;
+  font-weight: 800;
+  border-radius: 5px;
+}
+.shop-cart-toggle.is-in-cart {
+  background: #1d522b !important;
+  color: #fff !important;
+  border-color: #14532d !important;
+}
+.shop-cart-bar {
+  position: sticky;
+  bottom: 6px;
+  z-index: 10;
+  margin-top: 8px;
+  background: #fffbeb;
+  color: #2f1f14;
+  border: 2px solid #4a3321;
+  box-shadow: 0 3px 0 #4a3321;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}

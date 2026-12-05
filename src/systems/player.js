@@ -267,6 +267,8 @@ const PLAYER_STAT_CAP_BY_STAGE = {
   pro2:    219,   // 169 + 50
   sangmu:  225,   // 175 + 50
   pro1:    306,   // 256 + 50
+  npb2:    255,   // NPC 205 + 50
+  npb:     350,   // NPC 300 + 50
   mlb_a:   219,   // 169 + 50
   mlb_aa:  275,   // 225 + 50
   mlb_aaa: 374,   // 324 + 50
@@ -277,6 +279,7 @@ const PLAYER_STAT_CAP_BY_STAGE = {
 // 이 값으로 나눠 원래 0~150 스케일에서 동작시킨다(공식/임계 재튜닝 불필요). 고교=1.0(불변).
 const STAT_SCALE_BY_STAGE = {
   high: 1.0, univ: 1.1, pro2: 1.3, sangmu: 1.35, pro1: 1.6,
+  npb2: 1.45, npb: 1.75,
   mlb_a: 1.3, mlb_aa: 1.5, mlb_aaa: 1.8, mlb: 2.0,
 };
 export function statScale(stage) {

@@ -31,6 +31,8 @@ const NPC_STAT_CAP_BY_STAGE = {
   pro2:    169,   // 130²/100
   sangmu:  175,   // 상무 피닉스 퓨처스 정예
   pro1:    256,   // 160²/100
+  npb2:    205,   // NPB 2군 (팜)
+  npb:     300,   // NPB 1군
   mlb_a:   169,   // 130²/100
   mlb_aa:  225,   // 150²/100
   mlb_aaa: 324,   // 180²/100
@@ -121,7 +123,7 @@ export function buildNamedRivalNpc(tpl, stage, locale = "en") {
   const srcStats = tpl.stats ?? tpl.baseStats ?? {};
   const isPitcher = tpl.role === "pitcher";
   const keys = isPitcher ? PITCHER_STATS : BATTER_STATS;
-  const stageScaleRatio = stage === "pro2" ? 0.68 : stage === "mlb_a" ? 0.65 : stage === "mlb_aa" ? 0.78 : stage === "mlb_aaa" ? 0.90 : 1.0;
+  const stageScaleRatio = stage === "pro2" ? 0.68 : stage === "npb2" ? 0.72 : stage === "npb" ? 0.92 : stage === "mlb_a" ? 0.65 : stage === "mlb_aa" ? 0.78 : stage === "mlb_aaa" ? 0.90 : 1.0;
   const statBlock = {};
   for (const k of keys) {
     const raw = Number(srcStats[k] ?? 75);
@@ -234,6 +236,8 @@ export const STAGE_AGE_RANGE = {
   pro2:    [19, 30],
   sangmu:  [20, 27],
   pro1:    [20, 38],
+  npb2:    [19, 31],
+  npb:     [20, 39],
   mlb_a:   [18, 25],
   mlb_aa:  [20, 28],
   mlb_aaa: [22, 32],

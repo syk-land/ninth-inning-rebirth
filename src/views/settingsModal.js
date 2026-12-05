@@ -255,6 +255,17 @@ export function openSettingsModal(route) {
     window.NinthTutorial?.reset?.();
   });
   tutSection.appendChild(tutBtn);
+
+  const guideBtn = document.createElement("button");
+  guideBtn.type = "button";
+  guideBtn.id = "open-guide-page-btn";
+  guideBtn.textContent = getLocale() === "ko" ? "📖 초보자 · 해외진출 공략 가이드" : "📖 Strategy & Career Guide";
+  guideBtn.style.cssText = "width:100%; padding:10px; font-size:13px; margin-top:6px;";
+  guideBtn.addEventListener("click", () => {
+    window.open("./guide.html", "_blank", "noopener");
+  });
+  tutSection.appendChild(guideBtn);
+
   dialog.appendChild(tutSection);
 
   // 4) 데이터 전체 초기화 (타이틀 전면 버튼에서 설정 모달 내부로 일원화)

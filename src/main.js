@@ -60,6 +60,8 @@ function updateChrome() {
   // 게임명은 푸터 오른쪽에 표시(헤더 로고 제거, 버전 문자열 미표시).
   const footerTitle = document.getElementById("footer-title");
   if (footerTitle) footerTitle.textContent = t("app.logo");
+  const footerGuide = document.getElementById("footer-guide-link");
+  if (footerGuide) footerGuide.textContent = getLocale() === "ko" ? "📖 공략" : "📖 Guide";
   const toggle = document.getElementById("locale-toggle");
   if (toggle) {
     toggle.textContent = "⚙";

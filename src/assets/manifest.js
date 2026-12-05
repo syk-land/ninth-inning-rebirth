@@ -87,7 +87,7 @@ export function getStageStadiumAsset(stage = "high", stadiumType = "open_modern"
   if (stage === "high" || stage === "univ") {
     return isFinal ? "assets/img/stadiums/hs_final_sunset.webp" : "assets/img/stadiums/hs_dirt_day.webp";
   }
-  if (stage === "pro2") return "assets/img/stadiums/kbo_futures_provincial.webp";
+  if (stage === "pro2" || stage === "npb2") return "assets/img/stadiums/kbo_futures_provincial.webp";
   if (stage === "mlb") return "assets/img/stadiums/mlb_mega_stadium.webp";
   if (stage && String(stage).startsWith("mlb_")) return "assets/img/stadiums/milb_wooden_park.webp";
   if (stadiumType === "dome") return "assets/img/stadiums/kbo_indoor_dome.webp";

@@ -9,7 +9,9 @@ const STAGE_ORDER = {
   univ: 1,
   pro2: 2,
   sangmu: 2,
+  npb2: 2.5,
   pro1: 3,
+  npb: 3.5,
   mlb_a: 4,
   mlb_aa: 5,
   mlb_aaa: 6,
@@ -67,6 +69,14 @@ export function evaluateAnnualSalary(player, seasonStats = player?.seasonStats, 
       estimatedWar: 0.4,
     };
   }
+  if (stage === "npb2") {
+    return {
+      currency: "KRW_MAN",
+      recommendedSalary: 5400,
+      estimatedWar: 0.6,
+      isNpbDual: true,
+    };
+  }
   if (stage === "mlb_a" || stage === "mlb_aa" || stage === "mlb_aaa") {
     const minorSal = salarySystem?.currencyRules?.minorSplitSalaryUsd?.[stage] ?? 24;
     return { currency: "USD_MAN", recommendedSalary: minorSal, estimatedWar: 0.8 };
@@ -109,6 +119,18 @@ export function evaluateAnnualSalary(player, seasonStats = player?.seasonStats, 
       currency: "USD_MAN",
       recommendedSalary: Math.round(Math.max(base, estWar * rate * tierMult)),
       estimatedWar: estWar,
+    };
+  }
+
+  if (stage === "npb") {
+    const baseRate = player?.isFaSigned ? bw.kboManWonPerWarFa : bw.kboManWonPerWarNonFa;
+    const rate = baseRate * 1.45;
+    const base = 13500;
+    return {
+      currency: "KRW_MAN",
+      recommendedSalary: Math.round(Math.max(base, estWar * rate * tierMult)),
+      estimatedWar: estWar,
+      isNpbDual: true,
     };
   }
 
@@ -232,26 +254,9 @@ export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) 
   return expiredIds;
 }
 
-export function purchaseCareerShopItem(player, itemId) {
-  if (!player) return { ok: false, reason: "no_player" };
-  expireCareerShopItems(player);
-  const { shopById } = getShopData();
-  const item = shopById.get(itemId);
-  if (!item) return { ok: false, reason: "unknown_item" };
-
+function applyGrantedShopItem(player, item) {
   player.ownedShopItems = Array.isArray(player.ownedShopItems) ? player.ownedShopItems : [];
-  if (player.ownedShopItems.includes(itemId)) {
-    return { ok: false, reason: "already_owned" };
-  }
-
-  const { price, currency } = getItemPriceForStage(item, player.stage);
-  const balance = Number(player.money ?? 0);
-  if (balance < price) {
-    return { ok: false, reason: "insufficient_money", price, currency };
-  }
-
-  player.money = +(balance - price).toFixed(1);
-  player.ownedShopItems.push(itemId);
+  player.ownedShopItems.push(item.id);
 
   const eff = item.effect ?? {};
   const appliedBatter = {};
@@ -279,7 +284,7 @@ export function purchaseCareerShopItem(player, itemId) {
   if (TEMPORARY_SHOP_DURATIONS.has(item.durationType)) {
     player.shopItemLeases = Array.isArray(player.shopItemLeases) ? player.shopItemLeases : [];
     player.shopItemLeases.push({
-      itemId,
+      itemId: item.id,
       durationType: item.durationType,
       boughtSeason: player.careerHistory?.length ?? 0,
       appliedBatter,
@@ -288,7 +293,7 @@ export function purchaseCareerShopItem(player, itemId) {
   }
   if (item.category === "gear" && item.durationType === "durability_season") {
     player.gearDurability = player.gearDurability ?? {};
-    player.gearDurability[itemId] = Number(item.maxDurability ?? 40);
+    player.gearDurability[item.id] = Number(item.maxDurability ?? 40);
   }
   if (eff.clubTrustDelta) {
     player.clubTrust = Math.max(0, Math.min(100, (player.clubTrust ?? 50) + eff.clubTrustDelta));
@@ -297,7 +302,135 @@ export function purchaseCareerShopItem(player, itemId) {
     player.clubStrengthBoosts = player.clubStrengthBoosts ?? {};
     player.clubStrengthBoosts[player.clubId] = +((player.clubStrengthBoosts[player.clubId] ?? 0) + eff.teamStrengthDelta).toFixed(2);
   }
+}
+
+export function purchaseCareerShopItem(player, itemId) {
+  if (!player) return { ok: false, reason: "no_player" };
+  expireCareerShopItems(player);
+  const { shopById } = getShopData();
+  const item = shopById.get(itemId);
+  if (!item) return { ok: false, reason: "unknown_item" };
+
+  player.ownedShopItems = Array.isArray(player.ownedShopItems) ? player.ownedShopItems : [];
+  if (item.durationType !== "consumable_event" && player.ownedShopItems.includes(itemId)) {
+    return { ok: false, reason: "already_owned" };
+  }
+
+  const { price, currency } = getItemPriceForStage(item, player.stage);
+  const balance = Number(player.money ?? 0);
+  if (balance < price) {
+    return { ok: false, reason: "insufficient_money", price, currency };
+  }
+
+  player.money = +(balance - price).toFixed(1);
+  applyGrantedShopItem(player, item);
   return { ok: true, item, price, currency, remainingMoney: player.money };
+}
+
+export function getUncontractedStaffBundleQuote(player) {
+  if (!player) {
+    return { items: [], count: 0, rawTotal: 0, discountPct: 0, discountedTotal: 0, savedAmount: 0, currency: "KRW_MAN", canAfford: false };
+  }
+  expireCareerShopItems(player);
+  const ownedSet = new Set(player.ownedShopItems ?? []);
+  const staffCatalog = getCareerShopCatalog(player.stage, "staff");
+  const unowned = staffCatalog.filter((it) => !ownedSet.has(it.id));
+  const currency = isMlbCurrencyStage(player.stage) ? "USD_MAN" : "KRW_MAN";
+  const rawTotal = unowned.reduce((sum, it) => sum + getItemPriceForStage(it, player.stage).price, 0);
+  const discountPct = unowned.length >= 2 ? 10 : 0;
+  const discountedTotal = discountPct > 0 ? Math.round(rawTotal * (1 - discountPct / 100)) : rawTotal;
+  const savedAmount = Math.max(0, rawTotal - discountedTotal);
+  const balance = Number(player.money ?? 0);
+  return {
+    items: unowned,
+    count: unowned.length,
+    rawTotal,
+    discountPct,
+    discountedTotal,
+    savedAmount,
+    currency,
+    canAfford: unowned.length > 0 && balance >= discountedTotal,
+  };
+}
+
+export function purchaseUncontractedStaffBundle(player) {
+  if (!player) return { ok: false, reason: "no_player" };
+  const quote = getUncontractedStaffBundleQuote(player);
+  if (quote.count === 0) return { ok: false, reason: "all_contracted" };
+  const balance = Number(player.money ?? 0);
+  if (balance < quote.discountedTotal) {
+    return { ok: false, reason: "insufficient_money", price: quote.discountedTotal, currency: quote.currency };
+  }
+  player.money = +(balance - quote.discountedTotal).toFixed(1);
+  for (const item of quote.items) {
+    applyGrantedShopItem(player, item);
+  }
+  return {
+    ok: true,
+    count: quote.count,
+    itemIds: quote.items.map((it) => it.id),
+    paid: quote.discountedTotal,
+    savedAmount: quote.savedAmount,
+    discountPct: quote.discountPct,
+    currency: quote.currency,
+    remainingMoney: player.money,
+  };
+}
+
+export function getCareerShopCartQuote(player, itemIds = []) {
+  const { shopById } = getShopData();
+  const currency = isMlbCurrencyStage(player?.stage) ? "USD_MAN" : "KRW_MAN";
+  if (!player) {
+    return { validIds: [], items: [], count: 0, totalPrice: 0, currency, canAfford: false };
+  }
+  expireCareerShopItems(player);
+  const ownedSet = new Set(player.ownedShopItems ?? []);
+  const seen = new Set();
+  const items = [];
+  const validIds = [];
+  let totalPrice = 0;
+
+  for (const id of itemIds) {
+    if (seen.has(id)) continue;
+    const item = shopById.get(id);
+    if (!item) continue;
+    if (item.durationType !== "consumable_event" && ownedSet.has(id)) continue;
+    seen.add(id);
+    validIds.push(id);
+    items.push(item);
+    totalPrice += getItemPriceForStage(item, player.stage).price;
+  }
+
+  return {
+    validIds,
+    items,
+    count: items.length,
+    totalPrice,
+    currency,
+    canAfford: items.length > 0 && Number(player.money ?? 0) >= totalPrice,
+  };
+}
+
+export function purchaseCareerShopCart(player, itemIds = []) {
+  if (!player) return { ok: false, reason: "no_player" };
+  const quote = getCareerShopCartQuote(player, itemIds);
+  if (quote.count === 0) return { ok: false, reason: "empty_cart" };
+  const balance = Number(player.money ?? 0);
+  if (balance < quote.totalPrice) {
+    return { ok: false, reason: "insufficient_money", price: quote.totalPrice, currency: quote.currency };
+  }
+  player.money = +(balance - quote.totalPrice).toFixed(1);
+  for (const item of quote.items) {
+    applyGrantedShopItem(player, item);
+  }
+  return {
+    ok: true,
+    count: quote.count,
+    itemIds: quote.validIds,
+    totalPaid: quote.totalPrice,
+    currency: quote.currency,
+    remainingMoney: player.money,
+  };
 }
 
 export function getEquippedShopBonuses(player) {

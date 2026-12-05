@@ -75,3 +75,18 @@ export const MLB_TEAMS_EN = [
   { name: "Arizona Sidewinders", region: "Phoenix", strength: 83 },
   { name: "Colorado Summitpeaks", region: "Denver", strength: 71 },
 ];
+
+export const NPB_TEAMS_EN = [
+  { name: "Tokyo Imperials", region: "Tokyo", strength: 83 },
+  { name: "Hyogo Stripes", region: "Hyogo", strength: 81 },
+  { name: "Yokohama Baywaves", region: "Yokohama", strength: 78 },
+  { name: "Hiroshima Crimsons", region: "Hiroshima", strength: 77 },
+  { name: "Shinjuku Swifts", region: "Tokyo", strength: 75 },
+  { name: "Nagoya Wyverns", region: "Nagoya", strength: 74 },
+  { name: "Fukuoka Falcons", region: "Fukuoka", strength: 84 },
+  { name: "Osaka Bisons", region: "Osaka", strength: 80 },
+  { name: "Hokkaido Northstars", region: "Hokkaido", strength: 79 },
+  { name: "Chiba Seagulls", region: "Chiba", strength: 76 },
+  { name: "Sendai Goldenwings", region: "Sendai", strength: 75 },
+  { name: "Saitama Crests", region: "Saitama", strength: 74 },
+];

@@ -8,6 +8,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const items = [
   'index.html',
+  'guide.html',
   'manifest.webmanifest',
   'favicon.ico',
   'apple-touch-icon.png',

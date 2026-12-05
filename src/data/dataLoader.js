@@ -57,7 +57,7 @@ export function setMasterDb(db) {
 export function resolveLegacyClubId(rawTeamName, fallbackId = null) {
   if (typeof rawTeamName !== "string" || !rawTeamName.trim()) return fallbackId;
   const trimmed = rawTeamName.trim();
-  if (/^(kbo_|mlb_|hs_|univ_|sangmu_|nt_|korea_nt)/.test(trimmed)) return trimmed;
+  if (/^(kbo_|npb_|mlb_|hs_|univ_|sangmu_|nt_|korea_nt)/.test(trimmed)) return trimmed;
   if (_cachedDb?.clubs?.byId) {
     for (const club of _cachedDb.clubs.byId.values()) {
       if (club.nameKo === trimmed || club.nameEn === trimmed) return club.id;
@@ -97,6 +97,7 @@ export async function loadMasterGameDatabase({
     kboClubs,
     amateurClubs,
     mlbClubs,
+    npbClubs,
     intlClubs,
     npPart1,
     npPart2,
@@ -112,6 +113,7 @@ export async function loadMasterGameDatabase({
     load(jsonDir, "clubs_kbo_10_and_sangmu.json"),
     load(jsonDir, "clubs_amateur_hs16_univ8.json"),
     load(jsonDir, "clubs_mlb_30_with_minors.json"),
+    load(jsonDir, "clubs_npb_12_with_farm.json"),
     load(jsonDir, "clubs_intl_5_national.json"),
     load(jsonDir, "named_players_part1_hs24_kbo21.json"),
     load(jsonDir, "named_players_part2_kbo49.json"),
@@ -126,7 +128,7 @@ export async function loadMasterGameDatabase({
   ]);
 
   const allClubs = [...kboClubs, ...amateurClubs, ...mlbClubs];
-  const clubsById = new Map([...allClubs, ...intlClubs].map((c) => [c.id, c]));
+  const clubsById = new Map([...allClubs, ...intlClubs, ...npbClubs].map((c) => [c.id, c]));
 
   const namedPlayers = [...npPart1, ...npPart2, ...npPart3, ...npPart4];
   const namedById = new Map(namedPlayers.map((p) => [p.id, p]));
@@ -140,6 +142,7 @@ export async function loadMasterGameDatabase({
   const shopById = new Map(salaryAndShop.shopItems.map((s) => [s.id, s]));
 
   if (allClubs.length !== 66) throw new Error(`Club count mismatch: ${allClubs.length} !== 66`);
+  if (npbClubs.length !== 12) throw new Error(`NPB club count mismatch: ${npbClubs.length} !== 12`);
   if (intlClubs.length !== 5) throw new Error(`Intl club count mismatch: ${intlClubs.length} !== 5`);
   if (namedPlayers.length !== 150) throw new Error(`Named player count mismatch: ${namedPlayers.length} !== 150`);
   if (traits70.length !== 70) throw new Error(`Trait count mismatch: ${traits70.length} !== 70`);
@@ -149,6 +152,7 @@ export async function loadMasterGameDatabase({
   const palettesByClubId = {
     ...(uniformAndTiers.clubPalettes ?? {}),
     ...(uniformAndTiers.intlClubPalettes ?? {}),
+    ...(uniformAndTiers.npbClubPalettes ?? {}),
   };
 
   return {
@@ -157,6 +161,7 @@ export async function loadMasterGameDatabase({
       kbo: kboClubs,
       amateur: amateurClubs,
       mlb: mlbClubs,
+      npb: npbClubs,
       intl: intlClubs,
       byId: clubsById,
     },

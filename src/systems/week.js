@@ -145,10 +145,11 @@ export function endWeek() {
   const { player, league, season } = state;
   if (season.dayIndex < 5) return { ok: false, reason: "midweek" };
 
-  // 주말 컨디션/부상 갱신 + 체력 회복 (상점 스태프/숙면 보정 포함)
+  // 주말 컨디션/부상 갱신 + 체력 회복 (상점 스태프/숙면 및 NPB 6선발 로테이션 여유 보정 포함)
   tickConditionWeekly(player);
   const shopStam = getEquippedShopBonuses(player).weeklyStaminaRecovery ?? 0;
-  player.stamina = Math.min(player.maxStamina, player.stamina + 50 + shopStam);
+  const npbSixManRotationBonus = (player.stage === "npb" && (player.talent !== "batter" || player.archetype === "two_way")) ? 3 : 0;
+  player.stamina = Math.min(player.maxStamina, player.stamina + 50 + shopStam + npbSixManRotationBonus);
 
   // NPC 부상 카운터 감소 — 게임 시뮬레이션 *전에* 처리해서, 이번 주에 새로
   // 발생한 부상은 다음 주 endWeek 부터 깎이도록.
@@ -412,7 +413,7 @@ export function advanceToNextSeason() {
   const ip = (ss.ipOuts ?? 0) / 3;
   const avg = (ss.h ?? 0) / ab;
   const era = ip > 0 ? ((ss.er ?? 0) * 9) / ip : 5.0;
-  if ((player.stage === "pro1" || player.stage === "mlb") && player.clubId) {
+  if ((player.stage === "pro1" || player.stage === "npb" || player.stage === "mlb") && player.clubId) {
     const ops = ((ss.h ?? 0) + (ss.bb ?? 0) + (ss.hbp ?? 0)) / Math.max(1, ss.pa ?? ab) + ((ss.tb ?? 0) / ab);
     const batWar = (ss.pa ?? 0) > 20 ? ((ops - 0.68) * 0.28 * (ss.pa ?? 0)) / 10 : 0;
     const pitWar = ip > 10 ? (((5.0 - era) / 9) * ip) / 10 : 0;
@@ -440,14 +441,19 @@ export function advanceToNextSeason() {
   }
   // 리셋
   player.seasonStats = emptyStatsLike(player.seasonStats);
-  // KBO 서비스 연수 — 포스팅(7시즌)/해외FA(9시즌) 자격용. KBO(1군/2군) 시즌만 누적.
+  // KBO 서비스 연수 — 포스팅(7시즌)/해외FA(8시즌) 자격용. KBO(1군/2군) 시즌만 누적.
   if (!servedMidSeasonMilitary && (player.stage === "pro1" || player.stage === "pro2")) {
     player.kboSeasons = (player.kboSeasons ?? 0) + 1;
+  }
+  if (!servedMidSeasonMilitary && (player.stage === "npb" || player.stage === "npb2")) {
+    player.npbSeasons = (player.npbSeasons ?? 0) + 1;
   }
   if (!servedMidSeasonMilitary) {
     if (player.stage === "pro2") player.pro2Seasons = (player.pro2Seasons ?? 0) + 1;
     else player.pro2Seasons = 0;
   }
+  delete player._overseasResolvedThisSeason;
+  delete player._kboReturnResolvedThisSeason;
   if (!servedMidSeasonMilitary) {
     ageUp(player);
   }

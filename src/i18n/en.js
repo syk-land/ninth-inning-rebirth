@@ -75,6 +75,8 @@ export const en = {
     univ:    "College",
     pro2:    "Minor League",
     pro1:    "Domestic League",
+    npb2:    "NPB Farm",
+    npb:     "NPB",
     mlb:     "MLB",
     mlb_aaa: "AAA",
     mlb_aa:  "AA",
@@ -86,6 +88,8 @@ export const en = {
   stageShort: {
     pro2:    "Minors",
     pro1:    "Pro",
+    npb2:    "NPB2",
+    npb:     "NPB",
     mlb:     "Majors",
     mlb_aaa: "AAA",
     mlb_aa:  "AA",
@@ -395,6 +399,7 @@ export const en = {
     mvp:          "MVP",
     twoWayMvp:    "Two-Way MVP",
     goldenGlove:  "Golden Glove",
+    aceTrophy:    "Ace Pitcher Trophy",
   },
 
   // Single-game / career milestones (milestones.js)
@@ -427,6 +432,9 @@ export const en = {
       spo: "Semi-Playoff",
       po:  "Playoffs",
       ks:  "Championship Series",
+      cs1: "Climax Stage 1",
+      cs2: "Climax Final",
+      js:  "Japan Series",
       ds:  "Division Series",
       cs:  "League Championship",
       ws:  "World Series",
@@ -686,6 +694,8 @@ export const en = {
   // In-season events (seasonEvents.js)
   seasonEvent: {
     all_star:    "Selected for All-Star Game!",
+    npbSplitterClinicToast: "🇯🇵 NPB Splitter & Eye Clinic Completed! (+Stats)",
+    npbFungoCampToast: "🇯🇵 NPB 1,000-Fungo Defensive Drill Completed!",
     wbc:         "Called up for the World Baseball Classic!",
     olympics:    "Olympic Baseball — national team call-up!",
     asian_games: "Asian Games — national team call-up!",
@@ -1004,6 +1014,8 @@ export const en = {
       univ:     "College",
       kbo1:     "Domestic",
       kbo2:     "Domestic Minors",
+      npb1:     "NPB",
+      npb2:     "NPB Farm",
       mlbMajor: "MLB",
       mlbMinor: "MLB Minors",
     },

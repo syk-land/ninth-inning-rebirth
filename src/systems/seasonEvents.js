@@ -53,16 +53,16 @@ function fameUp(player, delta) {
   addFame(player, delta);
 }
 
-// 프로 단계 (KBO 1군/MLB) — 대표팀 선출 조건 공통
+// 프로 단계 (KBO 1군/NPB 1군/MLB) — 대표팀 선출 조건 공통
 function isProStage(stage) {
-  return stage === "pro1" || stage === "mlb";
+  return stage === "pro1" || stage === "npb" || stage === "mlb";
 }
 
 // 등록된 이벤트 카탈로그.
 // type="toast" 는 apply 즉시 실행 + 토스트.
 // type="modal" 은 큐에 적재 → UI 가 별도 모달 처리.
 export const SEASON_EVENTS = [
-  // 올스타전 — KBO/MLB, 7월 중순. 명성 50+. 휴식기 대체 X (단발 출전).
+  // 올스타전 — KBO/NPB/MLB, 7월 중순. 명성 50+. 휴식기 대체 X (단발 출전).
   // 라이브 모달 — 보상은 모달 종료 후 UI 가 applyAllStarReward 호출.
   {
     key: "all_star",
@@ -70,7 +70,7 @@ export const SEASON_EVENTS = [
     handlerKey: "allStarLive",
     canReplaceOffseason: false,
     trigger(player, gameDate) {
-      return (player.stage === "pro1" || player.stage === "mlb")
+      return isProStage(player.stage)
         && gameDate.month === 7
         && gameDate.dayOfMonth >= 8 && gameDate.dayOfMonth <= 18
         && (player.fame ?? 0) >= ALLSTAR_FAME_MIN
@@ -78,17 +78,55 @@ export const SEASON_EVENTS = [
     },
   },
 
+  // NPB 스플리터/포크볼 클리닉 (5월, 일본 무대 특화 기술 습득)
+  {
+    key: "npb_splitter_clinic",
+    type: "toast",
+    toastKey: "seasonEvent.npbSplitterClinicToast",
+    canReplaceOffseason: false,
+    trigger(player, gameDate) {
+      return (player.stage === "npb" || player.stage === "npb2")
+        && gameDate.month === 5
+        && gameDate.dayOfMonth >= 5 && gameDate.dayOfMonth <= 18;
+    },
+    apply(player) {
+      bump(player, "pitcher", "breaking", 3);
+      bump(player, "pitcher", "control", 2);
+      bump(player, "batter", "eye", 3);
+      bump(player, "batter", "contact", 2);
+      fameUp(player, 4);
+    },
+  },
+
+  // NPB 1,000개 펑고 수비·멘탈 특훈 (6월)
+  {
+    key: "npb_fungo_camp",
+    type: "toast",
+    toastKey: "seasonEvent.npbFungoCampToast",
+    canReplaceOffseason: false,
+    trigger(player, gameDate) {
+      return (player.stage === "npb" || player.stage === "npb2")
+        && gameDate.month === 6
+        && gameDate.dayOfMonth >= 5 && gameDate.dayOfMonth <= 18;
+    },
+    apply(player) {
+      bump(player, "batter", "defense", 3);
+      bump(player, "pitcher", "mental", 2);
+      fameUp(player, 3);
+    },
+  },
+
   // 올스타전 보상 — UI 가 라이브 모달 종료 후 호출.
   // (apply 가 SEASON_EVENTS 의 일부가 아니라 별도 export 함수로 빼서 모달 종료 시점에 부여)
 
-  // WBC — 4년 주기, 3월 초. KBO/MLB. 명성 60+. 라이브 모달.
+  // WBC — 4년 주기, 3월 초. KBO/NPB/MLB. 명성 60+. 라이브 모달.
   {
     key: "wbc",
     type: "modal",
     handlerKey: "intlTournamentLive",
     canReplaceOffseason: true,
     trigger(player, gameDate) {
-      return (player.stage === "pro1" || player.stage === "mlb")
+      return isProStage(player.stage)
         && gameDate.month === 3
         && gameDate.dayOfMonth <= 14
         && gameDate.year % 4 === 2
@@ -247,7 +285,7 @@ export function applyIntlTournamentReward(player, eventKey, year) {
 // 국제대회 단판 라이브 시뮬레이션 — 대표팀 vs 상대국 대표팀.
 // 양 팀 모두 stage cap 의 95% 강도 (국대급).
 export function simulateIntlTournamentGame(player, league) {
-  const baseStage = player.stage === "mlb" ? "mlb" : "pro1";
+  const baseStage = player.stage === "mlb" ? "mlb" : player.stage === "npb" ? "npb" : "pro1";
   const ageRange = [22, 36];
   const myTeam = getPlayerTeam(league);
   if (!myTeam) return null;
@@ -270,7 +308,7 @@ export function simulateIntlTournamentGame(player, league) {
     isPlayerTeam: false,
   };
   const tempLeague = {
-    stage: baseStage === "mlb" ? "mlb_final" : "pro1_final",
+    stage: baseStage === "mlb" ? "mlb_final" : baseStage === "npb" ? "npb_final" : "pro1_final",
     teams: [myNational, oppNational],
     schedule: [],
     weeksPerSeason: 1,
@@ -316,6 +354,7 @@ const INTL_OPP_STRENGTH = { qf: 76, sf: 86, final: 94, bronze: 84 };
 export function simulateIntlBracket(player) {
   // 청소년월드컵(고교)·대학은 해당 단계 cap 으로, 프로/MLB 는 각 단계로 대표팀 구성.
   const baseStage = player.stage === "mlb" ? "mlb"
+                  : player.stage === "npb" ? "npb"
                   : (player.stage === "high" || player.stage === "univ") ? player.stage
                   : "pro1";
   const ageRange = baseStage === "high" ? [16, 18]
@@ -352,7 +391,7 @@ export function simulateIntlBracket(player) {
 // 주인공은 자기 팀 베이스 + 양쪽 올스타 NPC 로 구성된 임시 매치업에 참여.
 // 단계 cap 90% 수준의 강한 양 팀을 만들어 화려한 경기.
 export function simulateAllStarGame(player, league) {
-  const baseStage = player.stage === "mlb" ? "mlb" : "pro1";
+  const baseStage = player.stage === "mlb" ? "mlb" : player.stage === "npb" ? "npb" : "pro1";
   const ageRange = baseStage === "mlb" ? [22, 38] : [22, 36];
   const myTeam = getPlayerTeam(league);
   if (!myTeam) return null;
@@ -379,7 +418,7 @@ export function simulateAllStarGame(player, league) {
   };
 
   const allStarLeague = {
-    stage: baseStage === "mlb" ? "mlb_final" : "pro1_final",
+    stage: baseStage === "mlb" ? "mlb_final" : baseStage === "npb" ? "npb_final" : "pro1_final",
     teams: [myAllStars, oppAllStars],
     schedule: [],
     weeksPerSeason: 1,
@@ -428,7 +467,7 @@ const DILEMMA_SEASON_REQUIREMENTS = {
   ev_pro1_16_veteran_mentor_rookie_slump: { minAge: 24, minProSeasons: 3 },
 };
 
-const PRO_HISTORY_STAGES = new Set(["pro1", "pro2", "sangmu", "mlb", "mlb_aaa", "mlb_aa", "mlb_a"]);
+const PRO_HISTORY_STAGES = new Set(["pro1", "pro2", "sangmu", "npb", "npb2", "mlb", "mlb_aaa", "mlb_aa", "mlb_a"]);
 
 export function countProSeasons(player) {
   if (!player) return 0;
@@ -487,14 +526,16 @@ export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
   let pool = dilemmas.filter((ev) => {
     const scope = Array.isArray(ev.stageScope) ? ev.stageScope : [];
     const stageOk = scope.length === 0 || scope.includes(targetStage)
-      || (targetStage.startsWith("mlb_") && scope.includes("mlb"));
+      || (targetStage.startsWith("mlb_") && scope.includes("mlb"))
+      || ((targetStage === "npb" || targetStage === "npb2") && scope.includes("pro1"));
     return stageOk && checkPlausibility(ev, true);
   });
 
   if (pool.length === 0) {
     pool = dilemmas.filter((ev) => {
       const scope = Array.isArray(ev.stageScope) ? ev.stageScope : [];
-      const stageOk = scope.length === 0 || scope.includes(targetStage);
+      const stageOk = scope.length === 0 || scope.includes(targetStage)
+        || ((targetStage === "npb" || targetStage === "npb2") && scope.includes("pro1"));
       return stageOk && checkPlausibility(ev, false);
     });
   }

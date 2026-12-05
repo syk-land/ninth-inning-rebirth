@@ -9,10 +9,12 @@ let _teamIdCounter = 1;
 function pickNamedInjectionsForTeam(rivalsPool, clubId, stage) {
   if (!Array.isArray(rivalsPool) || !clubId) return [];
   const isKbo = stage === "pro1" || stage === "pro2" || stage === "sangmu";
+  const isNpb = stage === "npb" || stage === "npb2";
   const isMlb = stage === "mlb" || stage === "mlb_aaa" || stage === "mlb_aa" || stage === "mlb_a";
   return rivalsPool.filter((r) => {
     if (stage === "high" || stage === "univ") return r.clubId === clubId;
     if (isKbo) return r.clubId === clubId || r.proClubId === clubId;
+    if (isNpb) return r.clubId === clubId || r.npbClubId === clubId;
     if (isMlb) return r.clubId === clubId || r.mlbClubId === clubId;
     return false;
   });

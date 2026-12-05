@@ -81,9 +81,14 @@ function computeAwards(player, league) {
     result.push("twoWayMvp");
   }
 
+  // NPB 에이스 대상 (투수 최고영예 오마주)
+  if (player.stage === "npb" && ip >= 35 && era !== null && era <= 1.75 && (ss.w ?? 0) >= 8) {
+    result.push("aceTrophy");
+  }
+
   // MVP — 한 카테고리 이상 수상 + 팀 1~2위
   const teamRank = getTeamRank(league, getPlayerTeam(league));
-  const hasMajor = ["battingTitle", "hrKing", "rbiKing", "kKing", "eraTitle"].some(k => result.includes(k));
+  const hasMajor = ["battingTitle", "hrKing", "rbiKing", "kKing", "eraTitle", "aceTrophy"].some(k => result.includes(k));
   if (hasMajor && teamRank >= 1 && teamRank <= 2) {
     result.push("mvp");
   }

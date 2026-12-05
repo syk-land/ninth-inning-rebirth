@@ -106,11 +106,16 @@ assert.equal(resolveHairStyleForStage("long_flow", "pro1", "none"), "long_flow")
 // 2. 6-layer composite across all 71 club palettes + home/away + developmental 3-digit numbers
 const allClubs = [...db.clubs.all, ...db.clubs.intl];
 assert.equal(allClubs.length, 71);
+for (const npbClub of db.clubs.npb) {
+  assert.ok(db.visuals.palettesByClubId[npbClub.id], `Missing NPB palette for ${npbClub.id}`);
+}
+const allClubsPlusNpb = [...allClubs, ...db.clubs.npb];
+assert.equal(allClubsPlusNpb.length, 83);
 const player = createPlayer({ name: "RenderHero", talent: "power", favoriteClubId: "kbo_gwangju" });
 player.archetype = "slugger";
 player.skinTone = "medium";
 
-for (const club of allClubs) {
+for (const club of allClubsPlusNpb) {
   const palette = db.visuals.palettesByClubId[club.id] || {
     primary: club.colors?.primary || "#B91C1C",
     secondary: club.colors?.secondary || "#0F172A",
