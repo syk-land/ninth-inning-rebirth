@@ -53,20 +53,21 @@ function computeAwards(player, league) {
   if ((ss.hr ?? 0) >= THRESHOLDS.hrKing.hr) {
     result.push("hrKing");
   }
-  if ((ss.rbi ?? 0) >= THRESHOLDS.rbiKing.rbi) {
+  if ((ss.rbi ?? 0) >= THRESHOLDS.rbiKing.rbi && (ab === 0 || avg >= 0.240)) {
     result.push("rbiKing");
   }
-  if ((ss.pK ?? 0) >= THRESHOLDS.kKing.pK) {
+  if ((ss.pK ?? 0) >= THRESHOLDS.kKing.pK && (era === null || era <= 4.50)) {
     result.push("kKing");
   }
   if (era !== null && ip >= THRESHOLDS.eraTitle.minIP && era <= THRESHOLDS.eraTitle.eraMax) {
     result.push("eraTitle");
   }
 
-  // 골든글러브 — 일정 게임 이상 출장 + 수비 능력치 임계
+  // 골든글러브 — 일정 게임 이상 출장 + 수비 능력치 임계 + 최소 비율 성적 컷
   const games = ss.games ?? 0;
   const defense = player.batter?.defense ?? 0;
-  if (games >= THRESHOLDS.goldenGlove.minGames && defense >= THRESHOLDS.goldenGlove.defenseMin) {
+  const ggPerfOk = (ab >= 20 && avg >= 0.240) || (ip >= 15 && era !== null && era <= 4.00) || (ab < 20 && ip < 15);
+  if (games >= THRESHOLDS.goldenGlove.minGames && defense >= THRESHOLDS.goldenGlove.defenseMin && ggPerfOk) {
     result.push("goldenGlove");
   }
 
@@ -86,10 +87,11 @@ function computeAwards(player, league) {
     result.push("aceTrophy");
   }
 
-  // MVP — 한 카테고리 이상 수상 + 팀 1~2위
+  // MVP — 한 카테고리 이상 수상 + 팀 1~2위 + 최소 비율 성적 컷
   const teamRank = getTeamRank(league, getPlayerTeam(league));
   const hasMajor = ["battingTitle", "hrKing", "rbiKing", "kKing", "eraTitle", "aceTrophy"].some(k => result.includes(k));
-  if (hasMajor && teamRank >= 1 && teamRank <= 2) {
+  const mvpPerfOk = (ab >= 20 && avg >= 0.280) || (ip >= 15 && era !== null && era <= 3.50);
+  if (hasMajor && teamRank >= 1 && teamRank <= 2 && mvpPerfOk) {
     result.push("mvp");
   }
 

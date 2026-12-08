@@ -17,6 +17,19 @@ function isMlbStage(stage) {
 
 export const META_ACHIEVEMENTS = [
   {
+    id: "ACH_RUN_01",
+    category: "runs",
+    nameKo: "첫 번째 9회말",
+    nameEn: "First 9th Inning",
+    condKo: "첫 커리어 완주 (첫 환생 보너스)",
+    condEn: "Complete your 1st career run",
+    rewardType: "rp",
+    rewardValue: 100,
+    rewardKo: "전생 포인트 +100 RP",
+    rewardEn: "+100 Rebirth Points",
+    check: ({ meta }) => (meta?.runs ?? 0) >= 1,
+  },
+  {
     id: "ACH_RUN_02",
     category: "runs",
     nameKo: "두 번째 9회말",

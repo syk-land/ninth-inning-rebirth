@@ -853,6 +853,7 @@ export const en = {
     seasonStart: "{team} Year {grade} season begins.",
     seasonStartPro: "{team} season begins (age {age}).",
     seasonEnd: "{stage} Year {grade} season ended.",
+    seasonEndPro: "{stage} Age {age} season ended.",
     trainingCritical: "{label} — critical! 2x effect",
     stageTransition: "Signed with {team} ({stage})!",
     retired: "Retired from baseball.",

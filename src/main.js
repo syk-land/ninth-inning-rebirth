@@ -202,6 +202,11 @@ export function route(name, opts = {}) {
   //   - route() 반환 후 추가되는 모달(승격/강등 등)은 이 정리 이후라 보존.
   if (isViewChange) {
     for (const el of document.querySelectorAll("body > .modal-backdrop")) el.remove();
+    for (const dlg of document.querySelectorAll("dialog.nir-modal[open], body > dialog[open]")) {
+      try { if (typeof dlg.close === "function") dlg.close("route"); } catch (_) {}
+      dlg.remove();
+    }
+    for (const toast of document.querySelectorAll("body > .kairo-toast")) toast.remove();
   }
   // 뷰 전환 시 BGM 곡 교체 (같은 곡이면 audio.js 가 무시).
   if (isViewChange && VIEW_BGM[name]) playBgm(VIEW_BGM[name]);
@@ -467,11 +472,14 @@ function wireKeyboardShortcuts() {
     const tag = e.target?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable) return;
 
-    const modals = document.querySelectorAll("body > .modal-backdrop");
+    const modals = document.querySelectorAll("body > .modal-backdrop, dialog.nir-modal[open], body > dialog[open]");
     if (e.key === "Escape" && modals.length > 0) {
       const top = modals[modals.length - 1];
       if (top.dataset.noDismiss == null) {
         e.preventDefault();
+        if (top.tagName === "DIALOG") {
+          try { if (typeof top.close === "function") top.close("escape"); } catch (_) {}
+        }
         top.remove();
       }
       return;
@@ -543,7 +551,7 @@ function setupScrollTopButton() {
 //      시작화면 전체 클릭을 가로채 이어하기/새 게임 먹통.)
 //  (2) 닫기(×) 버튼이 없는 모달엔 자동 주입. data-no-dismiss 모달(예: 군 입대)은 제외.
 function setupModalManager() {
-  const openModals = () => document.querySelectorAll("body > .modal-backdrop");
+  const openModals = () => document.querySelectorAll("body > .modal-backdrop, dialog.nir-modal[open], body > dialog[open]");
   const topModal = () => { const m = openModals(); return m.length ? m[m.length - 1] : null; };
 
   function injectCloseButton(backdrop) {
@@ -579,12 +587,14 @@ function setupModalManager() {
 
   new MutationObserver(mutations => {
     for (const m of mutations) {
-      for (const node of m.addedNodes) {
-        if (node.nodeType === 1 && node.classList?.contains("modal-backdrop")) injectCloseButton(node);
+      if (m.type === "childList") {
+        for (const node of m.addedNodes) {
+          if (node.nodeType === 1 && node.classList?.contains("modal-backdrop")) injectCloseButton(node);
+        }
       }
     }
     syncTrap();
-  }).observe(document.body, { childList: true });
+  }).observe(document.body, { childList: true, attributes: true, attributeFilter: ["open"], subtree: true });
 
   window.addEventListener("popstate", () => {
     if (ignorePop) { ignorePop = false; return; }
@@ -595,6 +605,9 @@ function setupModalManager() {
       return;
     }
     trapped = false;                                  // 이 뒤로가기로 트랩 엔트리 소비됨
+    if (m.tagName === "DIALOG") {
+      try { if (typeof m.close === "function") m.close("popstate"); } catch (_) {}
+    }
     m.remove();                                       // 최상단 모달 닫기 (남은 모달 있으면 syncTrap 이 재트랩)
   });
 }
@@ -632,12 +645,12 @@ async function init() {
   //   떨어져 의도치 않게 눌린다. pointerdown 이 모달 안에서 시작됐는데 click 이 모달 밖이면 그 click 을 무시.
   let pdInModal = false;
   document.addEventListener("pointerdown", e => {
-    pdInModal = !!e.target?.closest?.(".modal-backdrop");
+    pdInModal = !!e.target?.closest?.(".modal-backdrop, dialog.nir-modal");
     const btn = e.target?.closest?.("button");
     if (btn && !btn.disabled) sfx("click");
   }, true);
   document.addEventListener("click", e => {
-    if (pdInModal && !e.target?.closest?.(".modal-backdrop")) {
+    if (pdInModal && !e.target?.closest?.(".modal-backdrop, dialog.nir-modal")) {
       e.stopPropagation();
       e.preventDefault();
     }

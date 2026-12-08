@@ -234,7 +234,8 @@ export function renderPlayerCardElement({
   subEl.appendChild(handSpan);
   if (nemesisCount > 0) {
     const rivalSpan = d.createElement("span");
-    rivalSpan.textContent = ` · ${locale === "ko" ? `숙적 ${nemesisCount}` : `Rivals ${nemesisCount}`}`;
+    rivalSpan.textContent = ` · ${locale === "ko" ? `전생 숙적 ${nemesisCount}` : `Past Rivals ${nemesisCount}`}`;
+    rivalSpan.title = locale === "ko" ? "전생에서 넘어온 설욕 대상 수" : "Past-life rivals carried over to avenge";
     subEl.appendChild(rivalSpan);
   }
 

@@ -269,9 +269,21 @@ export function resolveClutchDecision(scenario, optionId, player, rival = null, 
     .replaceAll("{clubName}", cName)
     .replaceAll("{rivalName}", rName);
 
+  const outcomeKoMap = {
+    HR: "홈런",
+    "2B": "2루타",
+    "1B": "안타",
+    BB: "볼넷",
+    DP: "병살",
+    SV_K: "삼진",
+    K: "삼진",
+    OUT: "범타",
+    BS_HR: "피홈런",
+  };
+  const outcomeTag = isKo ? (outcomeKoMap[outcomeType] || outcomeType) : outcomeType;
   const playByPlay = isKo
-    ? `${opt.labelKo} -> ${success ? "성공!" : "실패"} [${outcomeType}] (${Math.round(prob * 100)}%)`
-    : `${fallback.label}: ${success ? fallback.winPlay : fallback.losePlay} [${outcomeType}] (${Math.round(prob * 100)}%)`;
+    ? `${opt.labelKo} -> ${success ? "성공!" : "실패"} [${outcomeTag}] (${Math.round(prob * 100)}%)`
+    : `${fallback.label}: ${success ? fallback.winPlay : fallback.losePlay} [${outcomeTag}] (${Math.round(prob * 100)}%)`;
 
   const absTelemetry = {
     xNorm: +(rng() * 1.4 - 0.7).toFixed(2),

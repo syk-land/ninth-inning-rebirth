@@ -258,29 +258,30 @@ function syncPastLifeMentorPoolAndPending(player) {
   };
   try {
     const db = getMasterDb();
+    const runs = Number(meta?.runs ?? 0);
     const containers = [db?.events, db].filter((c) => c && typeof c === "object");
     for (const container of containers) {
       for (const [k, val] of Object.entries(container)) {
         if (k.startsWith("_all_") || !Array.isArray(val) || val.length === 0) continue;
-        const looksLikeMentorPool = val.some((item) => item && typeof item === "object" && (
-          /mentor|전생의 그림자|영구결번/.test(String(item.id || "") + " " + String(item.titleKo || item.title || "") + " " + String(item.bodyKo || item.descKo || ""))
-        ));
-        if (!looksLikeMentorPool || Object.isFrozen(container)) continue;
+        // 전생 멘토 전용 풀만 대상으로 한정 (일반 딜레마 풀 오염 원천 차단)
+        const isMentorPoolKey = /mentor/i.test(k);
+        if (!isMentorPoolKey || Object.isFrozen(container)) continue;
         const backupKey = `_all_${k}`;
         if (!Array.isArray(container[backupKey])) {
           container[backupKey] = val.map((item) => structuredClone(item));
         }
         const grade = Math.min(3, Math.max(1, Number(player?.grade ?? 1)));
-        const runs = Number(meta?.runs ?? 0);
         const variant = (runs >= 2 && grade === 2) ? hsGradeVariants.multi : (hsGradeVariants[grade] || hsGradeVariants[1]);
         const filtered = [];
         for (const rawItem of container[backupKey]) {
+          if (runs <= 0) continue;
           const blob = `${rawItem.id || ""} ${rawItem.titleKo || rawItem.title || ""} ${rawItem.bodyKo || rawItem.descKo || rawItem.textKo || ""}`;
           if (!hasRetired && (Boolean(rawItem.requiresRetiredNumber) || retiredRe.test(blob))) {
             continue;
           }
           const itemClone = structuredClone(rawItem);
-          if (player?.stage === "high" && /고교 은사|전생의 그림자|high/i.test(`${rawItem.id || ""} ${rawItem.titleKo || ""} ${(rawItem.stageScope || []).join(",")}`)) {
+          const isHsMentorItem = /고교 은사|전생의 그림자|hs_mentor|high_mentor/i.test(`${rawItem.id || ""} ${rawItem.titleKo || ""}`);
+          if (player?.stage === "high" && isHsMentorItem) {
             if ("titleKo" in itemClone) itemClone.titleKo = variant.titleKo;
             if ("title" in itemClone && typeof itemClone.title === "string" && /[가-힣]/.test(itemClone.title)) itemClone.title = variant.titleKo;
             if ("titleEn" in itemClone) itemClone.titleEn = variant.titleEn;
@@ -297,6 +298,9 @@ function syncPastLifeMentorPoolAndPending(player) {
       }
     }
   } catch (_) {}
+  if (Number(meta?.runs ?? 0) <= 0 && state.pendingMentor) {
+    state.pendingMentor = null;
+  }
   if (!hasRetired && state.pendingMentor) {
     const mBlob = JSON.stringify(state.pendingMentor);
     if (retiredRe.test(mBlob)) state.pendingMentor = null;

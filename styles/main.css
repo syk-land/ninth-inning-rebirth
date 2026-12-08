@@ -3575,3 +3575,14 @@ dialog.overseas-d30-modal[open] {
   flex-wrap: wrap;
   font-size: 12px;
 }
+
+/* Batch 3 Korean readability — prevent mid-word syllable breaks in buttons/cards/modals */
+button,
+.nir-card,
+.nir-card-sub,
+.modal-dialog,
+.nir-modal,
+.start-sub-grid button {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

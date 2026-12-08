@@ -26,6 +26,7 @@ export function createImage(key, opts = {}) {
   const def = IMAGES[key];
   if (!def) {
     if (fallback) wrap.appendChild(fallback());
+    else wrap.style.display = "none";
     return wrap;
   }
 
@@ -42,6 +43,7 @@ export function createImage(key, opts = {}) {
   img.addEventListener("error", () => {
     wrap.innerHTML = "";
     if (fallback) wrap.appendChild(fallback());
+    else wrap.style.display = "none";
   });
   if (onload) img.addEventListener("load", () => onload(img, wrap));
   img.src = def.src;

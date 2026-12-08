@@ -241,7 +241,7 @@ export function endWeek() {
         handleDepletedGear(applyGearDurabilityWear(player, { kind: "game", role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter", wearAmount: 2 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
         const clutchCooldownOk = (season.weekIndex - (season.lastClutchWeek ?? -99)) >= 3;
-        if (!state.pendingClutch && !state.settings?.skipFinalsModal && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
+        if (!state.pendingClutch && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
           const mainClutchRole = r.mainPlayer.roles?.pitch ? "pitcher" : "batter";
           const metaForClutch = metaWeek;
           const completedRuns = Number(metaForClutch?.runs ?? 0);
@@ -411,7 +411,7 @@ export function endWeek() {
   checkScheduledEvents(player, state.gameDate);
 
   // 시즌 중 딜레마(60종) & 2회차+ 전생 멘토(20종) 이벤트 트리거
-  if (state.masterDb && !state.settings?.skipFinalsModal && season.weekIndex < league.weeksPerSeason) {
+  if (state.masterDb && season.weekIndex < league.weeksPerSeason) {
     if (!season.dilemmaTriggered && !state.pendingDilemma && !state.pendingClutch && !state.pendingFinal
         && season.weekIndex >= 3 && Math.random() < 0.10) {
       const dil = pickDilemmaEvent(player, player.stage);
@@ -436,8 +436,11 @@ export function endWeek() {
     // 시즌 수상 판정 — player.awards 에 누적, season.awardsThisSeason 에 키 배열 저장
     const wonKeys = evaluateAndApplySeasonAwards(player, league, state.gameDate);
     season.awardsThisSeason = wonKeys;
+    const isStudentStage = league.stage === "high" || league.stage === "univ";
     pushLog({
-      msg: t("log.seasonEnd", { stage: t("stage." + league.stage), grade: player.grade }),
+      msg: isStudentStage
+        ? t("log.seasonEnd", { stage: t("stage." + league.stage), grade: player.grade })
+        : t("log.seasonEndPro", { stage: t("stage." + league.stage), age: player.age }),
       kind: "info",
     });
     // 포스트시즌 진출 체크 — pro1/mlb 한정

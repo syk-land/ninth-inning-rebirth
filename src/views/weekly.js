@@ -26,13 +26,14 @@ import { createPOVScene, runInteractiveAtBat, pulseDiamondHome } from "../render
 import { sfx, playBgm } from "../assets/audio.js";
 import { createImage } from "../assets/images.js";
 
-// 이벤트 컷 삽입 헬퍼 — 에셋 있으면 일러스트, 없으면(파일 X) 아무것도 안 그림.
+// 이벤트 컷 삽입 헬퍼 — 에셋 있으면 즉시(eager) 일러스트 로드, 없으면(파일 X) 숨김 처리.
 function eventCut(key) {
   // 16:9 가로 픽셀아트 일러스트를 비율 유지 상태로 표시해 크롭 방지.
   return createImage(key, {
     className: "nir-event-cut",
     style: "width:100%; max-width:320px; aspect-ratio:16 / 9; margin:0 auto 10px; border-radius:8px; overflow:hidden; border:2px solid #4a3321;",
     imgStyle: "width:100%; height:100%; object-fit:cover;",
+    eager: true,
   });
 }
 import { randomName } from "../data/names.js";
@@ -442,70 +443,45 @@ function resolveTalentLabel(talentKey, isKo) {
   return isKo ? (mapKo[talentKey] || talentKey) : talentKey;
 }
 
-function installSkipFinalsScopeDescriptor() {
-  const s = state?.settings;
-  if (!s || typeof s !== "object") return;
-  const desc = Object.getOwnPropertyDescriptor(s, "skipFinalsModal");
-  if (desc && desc.get && desc.get._scopedForLiveOnly) return;
-  let rawVal = Boolean(s.skipFinalsModal);
-  const getter = function () {
-    if (!rawVal) return false;
-    try {
-      const st = String(new Error().stack || "");
-      const isRegularEventCaller = st.includes("systems/week.js") || /(?:Clutch|Dilemma|Mentor)/i.test(st);
-      const isLiveOrSettingsCaller = /(?:settingsModal|Final|Postseason|Playoff|AllStar|Intl)/i.test(st);
-      if (isRegularEventCaller && !isLiveOrSettingsCaller) return false;
-    } catch (_) {}
-    return rawVal;
-  };
-  getter._scopedForLiveOnly = true;
-  try {
-    Object.defineProperty(s, "skipFinalsModal", {
-      enumerable: true,
-      configurable: true,
-      get: getter,
-      set(v) { rawVal = Boolean(v); },
-    });
-  } catch (_) {}
-}
-
 let weeklyDomObserverInstalled = false;
 function normalizeWeeklyModalAndSummaryDom() {
   if (typeof document === "undefined" || !document.body) return;
+  const scopes = [
+    ...document.querySelectorAll(".modal-backdrop > .modal-dialog"),
+    ...document.querySelectorAll("#view-root .panel"),
+  ];
   for (const backdrop of document.querySelectorAll(".modal-backdrop")) {
     const dialog = backdrop.querySelector(":scope > .modal-dialog");
     if (!dialog) continue;
     if (!dialog.style.position) dialog.style.position = "relative";
     const strayClose = backdrop.querySelector(":scope > .modal-close");
     if (strayClose) dialog.insertBefore(strayClose, dialog.firstChild);
-
-    // 빈 이벤트 컷 / 미로드 이미지 프레임 자동 숨김
+  }
+  for (const dialog of scopes) {
+    // 빈 이벤트 컷 / 실제 로드 실패 이미지만 숨김 (lazy 로딩 중인 정상 이미지는 유지)
     for (const img of dialog.querySelectorAll("img")) {
       if (!img.dataset.emptyGuardBound) {
         img.dataset.emptyGuardBound = "1";
         const hideBroken = () => {
-          const box = img.parentElement;
+          const box = img.closest(".nir-event-cut") || img.parentElement;
           img.style.display = "none";
-          if (box && box !== dialog && box.children.length === 1 && !(box.textContent || "").trim()) {
+          if (box && box !== dialog && !(box.textContent || "").trim()) {
             box.style.display = "none";
           }
         };
-        if (!img.getAttribute("src") || (img.complete && img.naturalWidth === 0)) hideBroken();
+        if (!img.getAttribute("src")) hideBroken();
         else img.addEventListener("error", hideBroken, { once: true });
       }
     }
-    for (const el of dialog.querySelectorAll(".event-cut, .offseason-cut, .draft-cut, div")) {
+    for (const el of dialog.querySelectorAll(".nir-event-cut, .event-cut, .offseason-cut, .draft-cut")) {
       if (el === dialog || el.dataset.emptyBoxChecked === "1") continue;
       if (el.children.length === 0 && !(el.textContent || "").trim()) {
-        const cs = window.getComputedStyle(el);
-        const h = parseFloat(cs.height) || 0;
-        if (h >= 48 && (cs.borderStyle !== "none" || cs.backgroundColor !== "rgba(0, 0, 0, 0)")) {
-          el.dataset.emptyBoxChecked = "1";
-          el.style.display = "none";
-        }
+        el.dataset.emptyBoxChecked = "1";
+        el.style.display = "none";
       }
     }
 
+    if (!dialog.classList.contains("modal-dialog")) continue;
     // 시즌 결산 전적 표기에 무승부(승·패·무) 누락 없이 보강
     const myTeam = state.league?.teams?.find((tm) => tm?.isPlayerTeam || tm?.name === state.player?.teamName);
     const lastHist = Array.isArray(state.player?.careerHistory) && state.player.careerHistory.length > 0
@@ -528,8 +504,12 @@ function normalizeWeeklyModalAndSummaryDom() {
   }
 }
 
+function clearActiveToasts() {
+  if (typeof document === "undefined") return;
+  for (const el of document.querySelectorAll("body > .kairo-toast")) el.remove();
+}
+
 function ensureWeeklyUiGuards() {
-  installSkipFinalsScopeDescriptor();
   if (!weeklyDomObserverInstalled && typeof document !== "undefined" && typeof MutationObserver !== "undefined" && document.body) {
     weeklyDomObserverInstalled = true;
     new MutationObserver(() => normalizeWeeklyModalAndSummaryDom()).observe(document.body, { childList: true, subtree: true });
@@ -716,14 +696,7 @@ function renderV2QuickActionsBar(player, route, isKo) {
   shopBtn.type = "button";
   shopBtn.id = "open-career-shop-quick-btn";
   shopBtn.style.cssText = "font-size:11px; padding:5px 8px; display:inline-flex; align-items:center; gap:5px;";
-  const shopIcon = document.createElement("img");
-  shopIcon.className = "pixel-canvas";
-  shopIcon.width = 16;
-  shopIcon.height = 16;
-  shopIcon.alt = "";
-  shopIcon.src = getIconAsset("shop_custom_gear");
-  shopBtn.appendChild(shopIcon);
-  shopBtn.appendChild(document.createTextNode(isKo ? "구단 상점 (40종)" : "Career Shop"));
+  shopBtn.textContent = isKo ? "🛍️ 구단 상점 (40종)" : "🛍️ Career Shop";
   shopBtn.addEventListener("click", () => {
     state.paused = true;
     saveGame();
@@ -1377,13 +1350,14 @@ function buildFinalAnnounce(dialog, final, rerender) {
   dialog.appendChild(lineup);
 
   const btn = document.createElement("button");
+  btn.type = "button";
   btn.className = "primary";
   btn.textContent = t("weekly.btnStartFinal");
   btn.style.width = "100%";
   btn.style.padding = "12px";
   btn.style.fontWeight = "700";
-  btn.addEventListener("pointerdown", e => {
-    e.preventDefault();
+  btn.addEventListener("click", () => {
+    clearActiveToasts();
     // 미리 굴린 roles 를 시뮬에 전달 — UI 표시와 실제 결과 일치 보장.
     final.result = simulateFinal(state.player, state.league, final.opponent, final.rolesPreroll);
     final.status = "playing";
@@ -1602,6 +1576,7 @@ function playLiveGame(dialog, result, opts) {
   // 5) 메인 캐릭터 이벤트 로그 — 5줄 고정 (그 이상은 스크롤).
   //    line-height 18px × 5줄 + padding(8+8) + border(1+1) = 106px.
   const logBox = document.createElement("div");
+  logBox.className = "live-game-log-box";
   logBox.style.background = "var(--panel-2)";
   logBox.style.border = "1px solid var(--border)";
   logBox.style.borderRadius = "6px";
@@ -1611,6 +1586,14 @@ function playLiveGame(dialog, result, opts) {
   logBox.style.fontSize = "11px";
   logBox.style.lineHeight = "18px";
   logBox.style.margin = "8px 0";
+  const isKoLive = getLocale() === "ko";
+  const introRow = document.createElement("div");
+  introRow.dataset.earlyInningSummary = "1";
+  introRow.className = "muted small";
+  introRow.textContent = isKoLive
+    ? `[1~6회] ${my.team.name} vs ${opp.team.name} — 초반 선발 맞대결과 수비 집중력 대결이 전개됩니다.`
+    : `[Inn 1-6] ${my.team.name} vs ${opp.team.name} — Starters trade early frames in a tight duel.`;
+  logBox.appendChild(introRow);
   dialog.appendChild(logBox);
 
   // 6) 라이브 컨트롤 — 일시정지 + 배속. tickSpeed 토글로 라이브 속도도 동기화됨.
@@ -2066,7 +2049,7 @@ function renderLineScoreTable(my, opp) {
     tr.dataset.side = side;
     const teamName = side === "my" ? my.team.name : opp.team.name;
     const teamColor = side === "my" ? "var(--accent)" : "var(--muted)";
-    let row = `<td style="text-align:left; padding:3px 4px; color:${teamColor}; font-weight:700">${truncate(teamName, 6)}</td>`;
+    let row = `<td style="text-align:left; padding:3px 4px; color:${teamColor}; font-weight:700; white-space:nowrap; min-width:86px">${truncate(teamName, 10)}</td>`;
     for (let i = 0; i < totalCols; i++) {
       row += `<td data-cell="${side}-${i}" style="padding:2px 3px; color:var(--muted)">-</td>`;
     }
@@ -2454,14 +2437,7 @@ function renderSchedulePanel(route) {
   shopBtn.type = "button";
   shopBtn.id = "open-career-shop-btn";
   shopBtn.style.cssText = "font-size:10.5px; padding:3px 7px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;";
-  const shopIcon = document.createElement("img");
-  shopIcon.className = "pixel-canvas";
-  shopIcon.width = 14;
-  shopIcon.height = 14;
-  shopIcon.alt = "";
-  shopIcon.src = getIconAsset("shop_custom_gear");
-  shopBtn.appendChild(shopIcon);
-  shopBtn.appendChild(document.createTextNode(isKo ? "구단 상점" : "Shop"));
+  shopBtn.textContent = isKo ? "🛍️ 구단 상점" : "🛍️ Shop";
   shopBtn.title = isKo ? "구단 상점 (40종)" : "Career Shop (40 Items)";
   shopBtn.addEventListener("click", () => {
     state.paused = true;
@@ -3971,14 +3947,15 @@ function renderSeasonEnd(root, route) {
     }
 
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.className = "primary";
     btn.textContent = t("common.confirm");
     btn.style.width = "100%";
     btn.style.padding = "12px";
     btn.style.fontSize = "15px";
     btn.style.fontWeight = "700";
-    btn.addEventListener("pointerdown", e => {
-      e.preventDefault();
+    btn.addEventListener("click", () => {
+      clearActiveToasts();
       const continueAfterSalary = () => {
         const fa = checkFreeAgency(state.player);
         if (fa) {
@@ -4577,7 +4554,11 @@ function buildOffseasonPickPhase(dialog, rerender) {
   };
   for (const key of getAvailableCategories(state.player)) {
     const accent = accents[key] ?? "var(--accent)";
-    const card = document.createElement("div");
+    const card = document.createElement("button");
+    card.type = "button";
+    card.style.display = "block";
+    card.style.width = "100%";
+    card.style.textAlign = "left";
     card.style.background = "var(--panel-2)";
     card.style.border = "1px solid var(--border)";
     card.style.borderLeft = `3px solid ${accent}`;
@@ -4599,8 +4580,7 @@ function buildOffseasonPickPhase(dialog, rerender) {
     card.appendChild(lbl);
     card.appendChild(desc);
 
-    card.addEventListener("pointerdown", e => {
-      e.preventDefault();
+    card.addEventListener("click", () => {
       const { baseChanges, eventKey } = applyCategoryAndPickEvent(state.player, key);
       state.offseason.selectedCategory = key;
       state.offseason.baseChanges = baseChanges;
@@ -4662,12 +4642,12 @@ function buildOffseasonProposalPhase(dialog, rerender) {
   btnRow.style.gap = "6px";
 
   const yesBtn = document.createElement("button");
+  yesBtn.type = "button";
   yesBtn.className = "primary";
   yesBtn.textContent = t("offseason.btnYes");
   yesBtn.style.padding = "10px";
   yesBtn.style.fontSize = "13px";
-  yesBtn.addEventListener("pointerdown", e => {
-    e.preventDefault();
+  yesBtn.addEventListener("click", () => {
     // 청소년 세계대회 등 토너먼트 이벤트는 실제 브래킷 시뮬로 결과 결정.
     const bracket = isTournamentEvent(evKey) ? simulateIntlBracket(state.player) : null;
     const { outcomeKind, changes } = applyEventChoice(state.player, evKey, bracket?.outcomeKind ?? null);
@@ -4680,11 +4660,11 @@ function buildOffseasonProposalPhase(dialog, rerender) {
   });
 
   const noBtn = document.createElement("button");
+  noBtn.type = "button";
   noBtn.textContent = t("offseason.btnNo");
   noBtn.style.padding = "10px";
   noBtn.style.fontSize = "13px";
-  noBtn.addEventListener("pointerdown", e => {
-    e.preventDefault();
+  noBtn.addEventListener("click", () => {
     state.offseason.decided = "skipped";
     state.offseason.eventChanges = [];
     saveGame();
@@ -4808,6 +4788,7 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
 }
 
 function renderCareerEndedPanel(route) {
+  clearActiveToasts();
   const panel = document.createElement("section");
   panel.className = "panel";
   panel.style.padding = "14px";
@@ -4825,9 +4806,9 @@ function renderCareerEndedPanel(route) {
   const effectiveHofTotal = Math.round((hof.total ?? 0) * challMult);
   if (!state.player.regressionScored && !hasScoredCareer(state.player.careerId)) {
     recordRun(effectiveHofTotal, state.player.careerId);
-    retiredRes = inductClubRetiredNumber(state.player, state.player.careerHistory, state.regression);
-    if (retiredRes?.inducted && !retiredRes.duplicate && retiredRes.bonusPts > 0) {
-      addBalance(retiredRes.bonusPts);
+    retiredRes = inductClubRetiredNumber(state.player, state.player.careerHistory, state.regression, { hofScore: hof.total });
+    if (retiredRes?.inducted && !retiredRes.duplicate) {
+      if (retiredRes.bonusPts > 0) addBalance(retiredRes.bonusPts);
       saveRegressionMeta();
     }
     evaluateMetaAchievements(state.regression, state.player, state.season);

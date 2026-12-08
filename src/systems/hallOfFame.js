@@ -121,9 +121,11 @@ export function checkClubRetiredNumberEligibility(player, clubHistory = null, me
   };
 }
 
-export function inductClubRetiredNumber(player, clubHistory = null, meta = {}) {
+export function inductClubRetiredNumber(player, clubHistory = null, meta = {}, opts = {}) {
   const res = checkClubRetiredNumberEligibility(player, clubHistory, meta);
-  if (!res.eligible) {
+  const hofScore = Number(opts?.hofScore ?? 0);
+  const qualifiedByHof = hofScore >= 200 && Boolean(res.clubId);
+  if (!res.eligible && !qualifiedByHof) {
     return { inducted: false, ...res, plaque: null };
   }
   if (!meta.hallOfRecords || typeof meta.hallOfRecords !== "object") {

@@ -5,6 +5,7 @@
 import { sfx } from "../assets/audio.js";
 import { getClubById } from "../data/teams.js";
 import { getStageStadiumAsset, loadCachedBrowserImage } from "../assets/manifest.js";
+import { getLocale } from "../i18n/index.js";
 
 const NW = 320;
 const NH = 152;
@@ -535,15 +536,16 @@ export function updateKairoStage(box, player, league, season, tickSpeed = 500) {
   const recent = latestAction?.action || season?.lastAction || "";
   const isGameWeek = Boolean(season?.dayIndex >= 5 || (season?.weekResults?.length > 0 && actions.length === 0));
 
+  const isKo = getLocale() === "ko";
   if (recent === "rest") {
     st.mode = "rest";
-    st.label = "REST & RECOVERY";
+    st.label = isKo ? "휴식 & 회복" : "REST & RECOVERY";
   } else if (isGameWeek) {
     st.mode = "game";
-    st.label = "MATCH DAY";
+    st.label = isKo ? "경기일" : "MATCH DAY";
   } else {
     st.mode = "practice";
-    st.label = "CLUB PRACTICE";
+    st.label = isKo ? "구단 훈련" : "CLUB PRACTICE";
   }
 
   // Hot streak detection: high condition (>=82) or recent multi-hit / HR / K dominance

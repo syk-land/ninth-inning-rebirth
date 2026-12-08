@@ -200,6 +200,7 @@ function createAssetPortraitWithFallback(src, fallbackCanvas, size, altText) {
   img.style.width = `${size}px`;
   img.style.height = `${size}px`;
   img.style.objectFit = "cover";
+  img.loading = "eager";
   img.decoding = "async";
   img.addEventListener("error", () => {
     img.replaceWith(fallbackCanvas);
