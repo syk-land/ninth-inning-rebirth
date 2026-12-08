@@ -114,30 +114,38 @@ export function renderWeekly(root, route, opts = {}) {
     const existingGrid = root.querySelector("[data-keep='weekly-dashboard']");
     if (existingGrid) {
       const kairo = existingGrid.querySelector("[data-keep='kairo-stage']");
-      if (kairo) updateKairoStage(kairo, player, league, season);
+      if (kairo) updateKairoStage(kairo, player, league, season, state.tickSpeed ?? 500);
 
       const sched = existingGrid.querySelector("[data-keep='schedule']");
       if (sched) updateSchedulePanel(sched);
 
       const colLeft = existingGrid.querySelector("#dash-col-left");
       if (colLeft) {
-        colLeft.innerHTML = "";
-        colLeft.appendChild(renderPlayerCardElement({
-          player,
-          club,
-          nemesisCount,
-          locale: getLocale(),
-        }));
-        colLeft.appendChild(renderHeaderInfo(player, league, season));
-        colLeft.appendChild(renderTraitsPanel(player, isKo));
+        const nextLeftSig = computeLeftColSig(player, club, nemesisCount, isKo);
+        if (colLeft.dataset.sig !== nextLeftSig) {
+          colLeft.dataset.sig = nextLeftSig;
+          colLeft.innerHTML = "";
+          colLeft.appendChild(renderPlayerCardElement({
+            player,
+            club,
+            nemesisCount,
+            locale: getLocale(),
+          }));
+          colLeft.appendChild(renderHeaderInfo(player, league, season));
+          colLeft.appendChild(renderTraitsPanel(player, isKo));
+        }
       }
 
       const centerBottom = existingGrid.querySelector(".center-bottom-strip");
       if (centerBottom) {
-        centerBottom.innerHTML = "";
-        centerBottom.appendChild(renderAbsHudPanel(state.lastPitchTelemetry, isKo));
-        centerBottom.appendChild(renderMediaTickerPanel(state.mediaFeed, isKo));
+        const nextCenterSig = computeCenterBottomSig(state.lastPitchTelemetry, state.mediaFeed, isKo);
+        if (centerBottom.dataset.sig !== nextCenterSig) {
+          renderCenterBottomStrip(centerBottom, isKo, nextCenterSig);
+        }
       }
+
+      const mobileQuick = existingGrid.querySelector("[data-keep='mobile-quick-status']");
+      if (mobileQuick) updateMobileQuickStatus(mobileQuick, season, isKo);
 
       const carousel = existingGrid.querySelector("[data-keep='weekly-carousel']");
       if (carousel && typeof carousel._refreshFromTick === "function") {
@@ -211,7 +219,8 @@ export function renderWeekly(root, route, opts = {}) {
   }
   syncMobileTabs();
 
-  // Left Column: 6-tier live card + player summary + catalog traits
+  // Left Column: 6-tier live card + compact core vitals + collapsible traits
+  colLeft.dataset.sig = computeLeftColSig(player, club, nemesisCount, isKo);
   colLeft.appendChild(renderPlayerCardElement({
     player,
     club,
@@ -221,15 +230,20 @@ export function renderWeekly(root, route, opts = {}) {
   colLeft.appendChild(renderHeaderInfo(player, league, season));
   colLeft.appendChild(renderTraitsPanel(player, isKo));
 
-  // Center Column: Wide 512x256 Kairo stadium + side-by-side ABS Zone HUD & Media Ticker
+  // Center Column: Wide 512x256 Kairo stadium + collapsible 1-line ABS & Media summary strip
   const stageEl = createKairoStage(player, league, season);
   stageEl.dataset.tutorialTarget = "stadium-and-shop";
   colCenter.appendChild(stageEl);
   const centerBottom = document.createElement("div");
   centerBottom.className = "center-bottom-strip";
-  centerBottom.appendChild(renderAbsHudPanel(state.lastPitchTelemetry, isKo));
-  centerBottom.appendChild(renderMediaTickerPanel(state.mediaFeed, isKo));
+  renderCenterBottomStrip(centerBottom, isKo, computeCenterBottomSig(state.lastPitchTelemetry, state.mediaFeed, isKo));
   colCenter.appendChild(centerBottom);
+
+  const mobileQuick = renderMobileQuickStatus(season, isKo, () => {
+    activeMobileTab = "right";
+    syncMobileTabs();
+  });
+  colCenter.appendChild(mobileQuick);
 
   // Right Column: Schedule (+ Career Shop / Sangmu inline quick bar) + 1-Click Command Dock
   colRight.appendChild(renderSchedulePanel(route));
@@ -264,6 +278,133 @@ export function renderWeekly(root, route, opts = {}) {
 }
 
 let activeMobileTab = "center";
+let centerDrawerOpen = false;
+let traitsExpanded = false;
+let activePresetCat = null; // "bat" | "pit" | "mix" | null (auto-follow active preset)
+
+const PRESET_CATEGORIES = [
+  { key: "bat", labelKo: "타격", labelEn: "Batting", presets: ["slugger", "contact", "speedster", "defender", "batter_balance"] },
+  { key: "pit", labelKo: "투구", labelEn: "Pitching", presets: ["fireballer", "finesse", "pitcher_balance"] },
+  { key: "mix", labelKo: "종합·회복", labelEn: "Two-Way / Rest", presets: ["two_way", "recovery"] },
+];
+
+function inferPresetCategory(mode, talent) {
+  if (mode) {
+    const found = PRESET_CATEGORIES.find((c) => c.presets.includes(mode));
+    if (found) return found.key;
+  }
+  if (talent === "pitcher") return "pit";
+  if (talent === "batter") return "bat";
+  return "mix";
+}
+
+function renderMobileQuickStatus(season, isKo, onOpenClubhouse) {
+  const bar = document.createElement("div");
+  bar.className = "mobile-quick-status";
+  bar.dataset.keep = "mobile-quick-status";
+
+  const info = document.createElement("div");
+  info.className = "mobile-quick-info";
+  info.dataset.mq = "info";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "mobile-quick-btn";
+  btn.textContent = isKo ? "훈련·일정 →" : "Train / Plan →";
+  btn.addEventListener("click", onOpenClubhouse);
+
+  bar.append(info, btn);
+  updateMobileQuickStatus(bar, season, isKo);
+  return bar;
+}
+
+function updateMobileQuickStatus(bar, season, isKo) {
+  const info = bar.querySelector("[data-mq='info']");
+  if (!info || !season) return;
+  const wk = (season.weekIndex ?? 0) + 1;
+  const day = Math.min(5, season.dayIndex ?? 0);
+  const modeLabel = state.autoMode ? t("preset." + state.autoMode + ".label") : (isKo ? "수동" : "Manual");
+  info.innerHTML = `<span class="mq-week">${isKo ? `${wk}주차 (${day}/5일)` : `W${wk} (D${day}/5)`}</span><span class="mq-mode">${isKo ? "훈련" : "Focus"}: <strong>${modeLabel}</strong></span>`;
+}
+
+function computeLeftColSig(player, club, nemesisCount, isKo) {
+  const traitsKey = [...(player.catalogTraits ?? []), ...(player.traits ?? [])].join(",");
+  const injKey = player.injury ? `${player.injury.severity}:${player.injury.weeksLeft}` : "0";
+  // 정수 OVR 기준으로 비교해 4x 고속 진행 중 평일 소수점 미세 변동마다 좌측 카드가 재조립되지 않게 억제
+  return [
+    player.name,
+    player.age,
+    player.grade,
+    player.stage,
+    club?.id ?? player.teamName ?? "",
+    Math.round(batterOVR(player)),
+    Math.round(pitcherOVR(player)),
+    injKey,
+    nemesisCount,
+    traitsKey,
+    traitsExpanded ? "1" : "0",
+    isKo ? "ko" : "en",
+  ].join("|");
+}
+
+function computeCenterBottomSig(telemetry, feed, isKo) {
+  const telKey = telemetry
+    ? `${telemetry.isStrike ? 1 : 0}:${telemetry.isBorderlineClip ? 1 : 0}:${telemetry.pitchClockSec ?? 18}:${Math.round((telemetry.xNorm ?? 0) * 10)}:${Math.round((telemetry.zNorm ?? 0) * 10)}`
+    : "none";
+  const topHeadline = Array.isArray(feed) && feed.length > 0 ? `${feed.length}:${feed[0]?.headline ?? ""}` : "empty";
+  return `${centerDrawerOpen ? "open" : "closed"}|${telKey}|${topHeadline}|${isKo ? "ko" : "en"}`;
+}
+
+function renderCenterBottomStrip(container, isKo, sig) {
+  container.dataset.sig = sig;
+  container.innerHTML = "";
+  container.classList.toggle("is-collapsed", !centerDrawerOpen);
+
+  const telemetry = state.lastPitchTelemetry;
+  const feed = state.mediaFeed;
+  const absShort = !telemetry
+    ? (isKo ? "ABS 대기" : "ABS Ready")
+    : telemetry.isStrike
+      ? (telemetry.isBorderlineClip ? (isKo ? "ABS 보더라인 S" : "ABS Borderline S") : (isKo ? "ABS 스트라이크" : "ABS Strike"))
+      : (isKo ? "ABS 볼" : "ABS Ball");
+  const latestHeadline = Array.isArray(feed) && feed.length > 0
+    ? (feed[0]?.headline || "")
+    : (isKo ? "첫 공식 경기 후 구단 뉴스가 올라옵니다." : "Clubhouse news appears after game days.");
+
+  const summaryBar = document.createElement("button");
+  summaryBar.type = "button";
+  summaryBar.className = "center-summary-bar";
+  summaryBar.setAttribute("aria-expanded", String(centerDrawerOpen));
+
+  const absBadge = document.createElement("span");
+  absBadge.className = `center-summary-badge ${telemetry ? (telemetry.isStrike ? "is-strike" : "is-ball") : ""}`;
+  absBadge.textContent = absShort;
+
+  const headlineEl = document.createElement("span");
+  headlineEl.className = "center-summary-headline";
+  headlineEl.textContent = latestHeadline;
+
+  const toggleEl = document.createElement("span");
+  toggleEl.className = "center-summary-toggle";
+  toggleEl.textContent = centerDrawerOpen
+    ? (isKo ? "▲ 접기" : "▲ Hide")
+    : (isKo ? "▼ 상세" : "▼ More");
+
+  summaryBar.append(absBadge, headlineEl, toggleEl);
+  summaryBar.addEventListener("click", () => {
+    centerDrawerOpen = !centerDrawerOpen;
+    renderCenterBottomStrip(container, isKo, computeCenterBottomSig(state.lastPitchTelemetry, state.mediaFeed, isKo));
+  });
+  container.appendChild(summaryBar);
+
+  if (centerDrawerOpen) {
+    const detailWrap = document.createElement("div");
+    detailWrap.className = "center-bottom-details";
+    detailWrap.appendChild(renderAbsHudPanel(telemetry, isKo));
+    detailWrap.appendChild(renderMediaTickerPanel(feed, isKo));
+    container.appendChild(detailWrap);
+  }
+}
 
 function renderTraitsPanel(player, isKo) {
   const panel = document.createElement("section");
@@ -286,7 +427,8 @@ function renderTraitsPanel(player, isKo) {
     empty.textContent = isKo ? "시즌 활약을 통해 특수능력을 획득하세요." : "Earn Blue/Gold traits via seasonal milestones.";
     row.appendChild(empty);
   } else {
-    for (const id of ids.slice(0, 8)) {
+    const visibleIds = traitsExpanded ? ids.slice(0, 8) : ids.slice(0, 3);
+    for (const id of visibleIds) {
       const def = db?.traits?.byId?.get(id);
       const pill = document.createElement("span");
       const rawGrade = id === "nemesis_slayer_blue" || def?.grade === "purple" ? "purple" : (def?.grade ?? "blue");
@@ -303,6 +445,24 @@ function renderTraitsPanel(player, isKo) {
       pill.appendChild(badge);
       pill.appendChild(document.createTextNode(def ? localizedField(def, "name", isKo ? "ko" : "en") : id));
       row.appendChild(pill);
+    }
+    if (ids.length > 3) {
+      const hiddenCount = Math.min(ids.length, 8) - 3;
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "trait-expand-btn";
+      moreBtn.textContent = traitsExpanded
+        ? (isKo ? "접기" : "Less")
+        : `+${hiddenCount}`;
+      moreBtn.addEventListener("click", () => {
+        traitsExpanded = !traitsExpanded;
+        const parent = panel.parentElement;
+        if (parent) {
+          parent.dataset.sig = "";
+          panel.replaceWith(renderTraitsPanel(player, isKo));
+        }
+      });
+      row.appendChild(moreBtn);
     }
   }
   panel.appendChild(row);
@@ -721,6 +881,8 @@ function showDilemmaModalIfNeeded(route) {
 
 function showGearRebuyModalIfNeeded(route) {
   if (!Array.isArray(state.pendingGearRebuy) || state.pendingGearRebuy.length === 0) return;
+  // 평일 진행 중에는 흐름 끊김을 막기 위해 주말 종료 시점(dayIndex === 0) 또는 시즌 종료 시 일괄 노출
+  if (state.season && !state.season.finished && (state.season.dayIndex ?? 0) > 0) return;
   if (document.querySelector("dialog[data-modal='gear-rebuy']") || document.querySelector("dialog[open]")) return;
   const player = state.player;
   if (!player) return;
@@ -2006,19 +2168,6 @@ function renderSchedulePanel(route) {
   const btnGroup = document.createElement("div");
   btnGroup.style.cssText = "display:inline-flex; gap:4px; align-items:center; flex-shrink:0;";
 
-  const inlinePlayBtn = document.createElement("button");
-  inlinePlayBtn.type = "button";
-  inlinePlayBtn.className = "primary kairo-paused-inline";
-  inlinePlayBtn.dataset.tb = "paused-inline";
-  inlinePlayBtn.hidden = !state.paused || !!state.season.finished;
-  inlinePlayBtn.textContent = `▶ ${t("v2.playBtn")}`;
-  inlinePlayBtn.addEventListener("click", () => {
-    state.paused = false;
-    updateSchedulePanel(panel);
-    window.__updateHudChrome?.();
-  });
-  btnGroup.appendChild(inlinePlayBtn);
-
   const milCheck = player ? checkMilitaryTrigger(player, { allowEarlyVolunteer: true }) : { eligible: false };
   if (player && milCheck.eligible && !player.militaryDone && !player.militaryAttemptedThisSeason && player.stage !== "sangmu") {
     const milBtn = document.createElement("button");
@@ -2183,7 +2332,7 @@ function renderHeaderInfo(player, league, season) {
   panel.className = "panel player-vitals-panel";
   panel.style.padding = "8px 10px";
 
-  // 정보 grid — 3-col × 2줄 (부상 시 3줄). 선수명/소속/등급은 위 .nir-player-card 에 이미 표시.
+  // 핵심 요약 3칸 (부상 시 4칸) — 체력/컨디션/주차/자금은 상단 HUD로 일원화해 중복 제거.
   const grid = document.createElement("div");
   grid.style.display = "grid";
   grid.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
@@ -2201,30 +2350,8 @@ function renderHeaderInfo(player, league, season) {
     null,
     "sm",
   ));
-  grid.appendChild(infoBlock(
-    t("weekly.infoStamina"),
-    t("weekly.staminaVal", { cur: Math.round(player.stamina), max: player.maxStamina }),
-    player.stamina < 30 ? "warn" : null,
-    "sm",
-  ));
-  grid.appendChild(infoBlock(
-    t("weekly.infoCondition"),
-    `${Math.round(player.condition)}`,
-    player.condition > 70 ? "good" : player.condition < 30 ? "bad" : null,
-    "sm",
-  ));
-  const activeTournamentNames = getActiveTournaments(state.player.stage, state.gameDate)
-    .map(tn => t("tournament." + tn.key))
-    .join(" · ");
-  grid.appendChild(infoBlock(
-    t("weekly.infoWeek"),
-    t("weekly.weekVal", { cur: season.weekIndex + 1, max: league.weeksPerSeason }),
-    null,
-    "sm",
-    activeTournamentNames || null,
-  ));
   if (player.injury) {
-    grid.appendChild(infoBlock(
+    const injBlock = infoBlock(
       t("weekly.infoInjury"),
       t("weekly.injuryVal", {
         type: t("injury." + player.injury.severity),
@@ -2232,22 +2359,11 @@ function renderHeaderInfo(player, league, season) {
       }),
       "bad",
       "sm",
-    ));
+    );
+    injBlock.style.gridColumn = "1 / -1";
+    grid.appendChild(injBlock);
   }
   panel.appendChild(grid);
-
-  const curStam = Math.max(0, Math.round(player.stamina ?? 0));
-  const maxStam = Math.max(1, Math.round(player.maxStamina ?? 100));
-  const stamPct = Math.min(100, Math.round((curStam / maxStam) * 100));
-  const stamClass = stamPct < 30 ? "bad" : stamPct < 55 ? "warn" : "";
-  const gaugeRow = document.createElement("div");
-  gaugeRow.className = "stat-gauge-row";
-  gaugeRow.innerHTML = `
-    <span class="muted" style="font-size:10px; font-weight:700;">${t("weekly.infoStamina")}</span>
-    <span class="stat-gauge-track"><span class="stat-gauge-fill ${stamClass}" style="width:${stamPct}%"></span></span>
-    <span style="font-size:10px; font-weight:800; font-family:'JetBrains Mono',monospace;">${curStam}/${maxStam}</span>
-  `;
-  panel.appendChild(gaugeRow);
   return panel;
 }
 
@@ -2729,11 +2845,43 @@ const PRESET_ICON_MAP = {
 };
 
 function renderAutoPanel(route) {
+  const wrap = document.createElement("div");
+  wrap.className = "kairo-preset-wrap";
+
+  const isKo = getLocale() === "ko";
+  const selectedCat = activePresetCat || inferPresetCategory(state.autoMode, state.player?.talent);
+
+  // 카테고리 필터 바 (타격 / 투구 / 종합·회복) — 10개 버튼 동시 노출 과밀 해소
+  const catBar = document.createElement("div");
+  catBar.className = "preset-cat-bar";
+  catBar.setAttribute("role", "tablist");
+  for (const cat of PRESET_CATEGORIES) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `preset-cat-pill${cat.key === selectedCat ? " is-active" : ""}`;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(cat.key === selectedCat));
+    const hasUnclaimedHint = cat.presets.some((pk) => {
+      const h = getActiveCoachHintForPreset(state.season, pk);
+      return h && !h.claimedThisWeek;
+    });
+    btn.textContent = `${isKo ? cat.labelKo : cat.labelEn}${hasUnclaimedHint ? " ⚡" : ""}`;
+    btn.addEventListener("click", () => {
+      activePresetCat = cat.key;
+      const next = renderAutoPanel(route);
+      wrap.replaceWith(next);
+    });
+    catBar.appendChild(btn);
+  }
+  wrap.appendChild(catBar);
+
   const grid = document.createElement("div");
   grid.className = "kairo-preset-grid";
 
-  const isKo = getLocale() === "ko";
-  for (const key of Object.keys(AUTO_PRESETS)) {
+  const activeCatDef = PRESET_CATEGORIES.find((c) => c.key === selectedCat) ?? PRESET_CATEGORIES[0];
+  const visibleKeys = activeCatDef.presets.filter((k) => k in AUTO_PRESETS);
+
+  for (const key of visibleKeys) {
     const active = state.autoMode === key;
     const hint = getActiveCoachHintForPreset(state.season, key);
     const card = document.createElement("button");
@@ -2777,6 +2925,7 @@ function renderAutoPanel(route) {
 
     card.addEventListener("click", () => {
       state.autoMode = key;
+      activePresetCat = inferPresetCategory(key, state.player?.talent);
       state.trainSwitchAcked = false;   // 방향 바꾸면 새 방향의 cap 도달 안내 재활성화
       const summary = autoFillWeek(key);
       saveGame();
@@ -2789,10 +2938,13 @@ function renderAutoPanel(route) {
     });
     grid.appendChild(card);
   }
-  return grid;
+  wrap.appendChild(grid);
+  return wrap;
 }
 
-// 토스트 — kind = "good" (긍정) | "bad" (부정) | "info" (중립)
+let lastToastSfxAt = 0;
+
+// 토스트 — kind = "good" (긍정) | "bad" (부정/긴급) | "info" (중립), 최대 2슬롯 스택으로 겹침·과밀 방지
 function showToast(msg, kind = "good") {
   const colors = {
     good: { bg: "#ffe259", fg: "#3b2412", border: "#4a3321", shadow: "rgba(74,51,33,0.45)" },
@@ -2800,26 +2952,39 @@ function showToast(msg, kind = "good") {
     info: { bg: "#fff9ea", fg: "#1d522b", border: "#4a3321", shadow: "rgba(74,51,33,0.35)" },
   };
   const c = colors[kind] ?? colors.good;
-  if (kind === "good") sfx("milestone");
+  const now = Date.now();
+  if (kind === "good" && now - lastToastSfxAt > 600) {
+    lastToastSfxAt = now;
+    sfx("milestone");
+  }
+
+  // 기존 활성 토스트가 2개 이상이면 가장 오래된 비긴급 토스트 제거
+  const active = [...document.querySelectorAll("body > .kairo-toast")];
+  if (active.length >= 2) {
+    const victim = active.find((n) => !n.classList.contains("kairo-toast-bad")) ?? active[0];
+    victim?.remove();
+  }
+  const slotIdx = document.querySelectorAll("body > .kairo-toast").length;
+
   const el = document.createElement("div");
   el.className = `kairo-toast kairo-toast-${kind}`;
   el.textContent = msg;
   Object.assign(el.style, {
     position: "fixed",
-    top: "calc(16px + env(safe-area-inset-top, 0px))",
+    top: `calc(${16 + slotIdx * 48}px + env(safe-area-inset-top, 0px))`,
     left: "50%",
     transform: "translateX(-50%)",
     background: c.bg,
     color: c.fg,
     border: `2px solid ${c.border}`,
-    padding: "10px 18px",
+    padding: "9px 16px",
     borderRadius: "8px",
     fontWeight: "800",
     fontSize: "13px",
     maxWidth: "92vw",
     boxShadow: `0 3px 0 ${c.border}, 0 8px 18px ${c.shadow}`,
     zIndex: "1000",
-    transition: "opacity 320ms, transform 320ms",
+    transition: "opacity 280ms, transform 280ms",
     pointerEvents: "none",
   });
   document.body.appendChild(el);
@@ -2829,8 +2994,8 @@ function showToast(msg, kind = "good") {
   setTimeout(() => {
     el.style.opacity = "0";
     el.style.transform = "translateX(-50%) translateY(-10px)";
-  }, 1900);
-  setTimeout(() => el.remove(), 2300);
+  }, 1800);
+  setTimeout(() => el.remove(), 2150);
 }
 
 // 부상 토스트 — applyInjury 에서 set 한 _isNew 플래그를 감지해 한 번만 띄움.
@@ -2934,12 +3099,22 @@ function showInjuryModal(msg, route = null) {
   document.body.appendChild(backdrop);
 }
 
-// pendingToasts 큐를 소비 — 여러 개면 시간 차로 띄움.
+// pendingToasts 큐를 소비 — 동일 메시지 압축 + 긴급(bad) 우선 + 최대 2개까지만 동시 노출.
 function drainPendingToasts() {
   const queue = state.pendingToasts ?? [];
   if (queue.length === 0) return;
-  queue.forEach((toast, idx) => {
-    setTimeout(() => showToast(toast.msg, toast.kind), idx * 300);
+  const merged = [];
+  for (const item of queue) {
+    const prev = merged.find((m) => m.msg === item.msg && m.kind === item.kind);
+    if (prev) prev.count += 1;
+    else merged.push({ msg: item.msg, kind: item.kind, count: 1 });
+  }
+  // 긴급(bad) 우선 정렬 후 최대 2개만 화면 토스트로 표시
+  merged.sort((a, b) => (a.kind === "bad" ? -1 : 0) - (b.kind === "bad" ? -1 : 0));
+  const toShow = merged.slice(0, 2);
+  toShow.forEach((toast, idx) => {
+    const label = toast.count > 1 ? `${toast.msg} (x${toast.count})` : toast.msg;
+    setTimeout(() => showToast(label, toast.kind), idx * 280);
   });
   state.pendingToasts = [];
 }

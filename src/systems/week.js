@@ -68,13 +68,17 @@ function handleDepletedGear(depleted) {
       const msg = isKo
         ? `${nm} 내구도 소진 → 자동 재구매 완료`
         : `${nm} worn out -> auto-repurchased`;
-      pushToast(msg, "info");
+      // 반복 알림은 화면 가리는 토스트 대신 하단 상태바 로그로 통합
       pushLog({ msg, kind: "info" });
     } else {
       if (!state.pendingGearRebuy.some((x) => x.itemId === d.itemId)) {
         state.pendingGearRebuy.push(d);
       }
-      state.paused = true;
+      // 평일 훈련 도중 강제 일시정지를 피하고 주말 종료 시점에 재구매 모달을 일괄 노출
+      const waitMsg = isKo
+        ? `${nm} 내구도 소진 (주말 종료 시 재구매 안내)`
+        : `${nm} worn out (repurchase prompt after weekend)`;
+      pushLog({ msg: waitMsg, kind: "warn" });
     }
   }
 }
@@ -121,7 +125,7 @@ export function doDailyAction(action, detail, opts = {}) {
         const comboMsg = getLocale() === "ko"
           ? `⚡ [! 합류] ${activeHint.nameKo}와 특훈 콤보! (${t("stat." + bStat)} +0.8${traitInspired ? " · 비기 전수!" : ""})`
           : `⚡ [! Combo] Trained with ${activeHint.nameEn}! (${t("stat." + bStat)} +0.8${traitInspired ? " · Trait Inspired!" : ""})`;
-        pushToast(comboMsg, "good");
+        // 경기장 말풍선(! COMBO!!)과 이중 알림 방지를 위해 하단 로그로만 기록
         pushLog({ msg: comboMsg, kind: "good" });
       }
       handleDepletedGear(applyGearDurabilityWear(player, { kind: "train", activity: detail, wearAmount: 1 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
@@ -221,7 +225,8 @@ export function endWeek() {
 
         handleDepletedGear(applyGearDurabilityWear(player, { kind: "game", role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter", wearAmount: 2 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
-        if (!state.pendingClutch && !state.settings?.skipFinalsModal && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
+        const clutchCooldownOk = (season.weekIndex - (season.lastClutchWeek ?? -99)) >= 3;
+        if (!state.pendingClutch && !state.settings?.skipFinalsModal && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
           const oppRival = r.rivalEncounters?.[0] ?? null;
           const metaForClutch = state.regression ?? loadRegressionMeta();
           const completedRuns = Number(metaForClutch?.runs ?? 0);
@@ -242,6 +247,7 @@ export function endWeek() {
             }
             state.pendingClutch = { scenario: scen, rivalId: clutchRivalId };
             season.clutchCount = (season.clutchCount ?? 0) + 1;
+            season.lastClutchWeek = season.weekIndex;
           }
         }
 

@@ -78,6 +78,7 @@ export function createKairoStage(player, league, season) {
     oppColors: { primary: "#d63b3b", secondary: "#1e293b", accent: "#facc15" },
     tick: 0,
     lastTs: 0,
+    tickSpeed: 500,
     ball: { x: 160, y: 78, vx: 0, vy: 0, active: false, hit: false },
     bubbles: [],
     sparks: [],
@@ -97,15 +98,21 @@ export function createKairoStage(player, league, season) {
   const practiceImg = loadImg("assets/img/field-practice.webp");
 
   function spawnBubble(x, y, text, bg, fg) {
-    if (st.bubbles.length >= MAX_BUBBLES) st.bubbles.shift();
+    const cap = st.tickSpeed <= 250 ? 1 : 2;
+    while (st.bubbles.length >= cap) st.bubbles.shift();
+    // 기존 말풍선과 세로 겹침 방지
+    let safeY = Math.max(20, Math.min(NH - 12, y));
+    for (const prev of st.bubbles) {
+      if (Math.abs(prev.y - safeY) < 16) safeY = Math.max(18, prev.y - 17);
+    }
     st.bubbles.push({
       x: Math.max(36, Math.min(NW - 36, x)),
-      y: Math.max(20, Math.min(NH - 12, y)),
-      vy: -0.36,
+      y: safeY,
+      vy: -0.34,
       text,
       bg: bg || "#fff9e0",
       fg: fg || "#3b2618",
-      life: 64,
+      life: st.tickSpeed <= 250 ? 44 : 58,
     });
   }
 
@@ -355,10 +362,10 @@ export function createKairoStage(player, league, season) {
           st.ball.hit = true;
           st.ball.vx = -4.2 - Math.random() * 1.5;
           st.ball.vy = -2.8 - Math.random() * 1.2;
-          spawnSparks(bx - 8, by - 12, 12, ["#ffe655", "#ff9f1c", "#ffffff"]);
-          spawnRing(bx - 8, by - 12, "#ffe655", 20);
-          const calls = st.isPitcher ? ["STRIKE!", "NICE PITCH!", "K!"] : ["CRACK!", "BASE HIT!", "HOMERUN!"];
-          spawnBubble(bx, by - 28, calls[Math.floor(Math.random() * calls.length)], "#ffe866", "#3b2618");
+          // 장식 루프에서는 과도한 랜덤 말풍선(CRACK! 등)을 제거하고 절제된 타구 스파크만 유지
+          if (st.tickSpeed > 125) {
+            spawnSparks(bx - 8, by - 12, 4, ["#ffe655", "#ffffff"]);
+          }
         }
         if (st.ball.hit) st.ball.vy += 0.08 * dtScale;
         ctx.fillStyle = "#2a1c12";
@@ -383,10 +390,6 @@ export function createKairoStage(player, league, season) {
         swing: false,
         aura: st.hotStreak,
       });
-      if (crossedTick && tickInt % 48 === 0) {
-        spawnSparks(cx, cy - 18, 8, ["#6ee787", "#d4ffdc"]);
-        spawnBubble(cx, cy - 28, "STAMINA UP!", "#d4ffdc", "#1d5c2a");
-      }
     } else {
       const patrol = reduced ? 0 : Math.sin(st.tick * 0.045) * 46;
       const cx = 160 + patrol;
@@ -410,13 +413,8 @@ export function createKairoStage(player, league, season) {
         role: st.isPitcher ? "pitcher" : "batter", phase: stepPhase, swing: (tickInt % 52) < 10,
         aura: st.hotStreak,
       });
-      if (st.hotStreak && crossedTick && tickInt % 18 === 0) {
+      if (st.hotStreak && crossedTick && tickInt % 30 === 0 && st.tickSpeed > 125) {
         spawnSparks(cx, cy - 12, 2, ["#ffe259", "#ff9f1c"]);
-      }
-      if (crossedTick && tickInt % 60 === 0 && st.bubbles.length === 0) {
-        const statTags = st.isPitcher ? ["+VEL", "+CTRL", "+BRK", "+STA"] : ["+PWR", "+CON", "+SPD", "+EYE"];
-        spawnSparks(cx, cy - 16, 8, "#ffd84d");
-        spawnBubble(cx, cy - 28, statTags[Math.floor(Math.random() * statTags.length)], "#fff7d6", "#4a2c10");
       }
     }
 
@@ -492,9 +490,12 @@ export function createKairoStage(player, league, season) {
   return box;
 }
 
-export function updateKairoStage(box, player, league, season) {
+export function updateKairoStage(box, player, league, season, tickSpeed = 500) {
   if (!box || !box._kairoState) return;
   const st = box._kairoState;
+  st.tickSpeed = Number(tickSpeed) || 500;
+  const isFast4x = st.tickSpeed <= 125;
+  const isFast2x = !isFast4x && st.tickSpeed <= 250;
   st.face = (player?.avatar?.face ?? 0) + 1;
   st.isPitcher = player?.role === "pitcher" || (player?.archetype === "fireballer" || player?.archetype === "finesse_pit");
   const myClub = getClubById(player?.clubId);
@@ -538,7 +539,7 @@ export function updateKairoStage(box, player, league, season) {
   st.hotStreak = (player?.condition ?? 50) >= 82 || hotFromGame;
   box.classList.toggle("is-hot-streak", st.hotStreak);
 
-  // Trigger real floating stat-gain popups on new daily action
+  // Trigger real floating stat-gain popups on new daily action (speed-aware to prevent clutter)
   const actionSig = `${season?.weekIndex ?? 0}-${season?.dayIndex ?? 0}-${actions.length}`;
   if (latestAction && actionSig !== st.lastActionSig) {
     st.lastActionSig = actionSig;
@@ -547,32 +548,34 @@ export function updateKairoStage(box, player, league, season) {
       const isCrit = !!latestAction.result.critical;
       const isCombo = !!latestAction.result.coachCombo;
       if (isCombo) {
-        st.spawnBubble?.(160, 62, "! COMBO!!", "#fde047", "#7a2e00");
-        st.spawnSparks?.(160, 88, 16, ["#fde047", "#38bdf8", "#ffffff"]);
-        st.spawnRing?.(160, 88, "#fde047", 28);
-      }
-      entries.slice(0, 2).forEach(([statKey, val], idx) => {
+        st.spawnBubble?.(160, 66, "! COMBO!!", "#fde047", "#7a2e00");
+        if (!isFast4x) {
+          st.spawnSparks?.(160, 88, isFast2x ? 8 : 12, ["#fde047", "#38bdf8", "#ffffff"]);
+          if (!isFast2x) st.spawnRing?.(160, 88, "#fde047", 26);
+        }
+      } else if (isCrit) {
+        const first = entries[0];
+        if (first) {
+          const abbr = STAT_ABBR[first[0]] || first[0].slice(0, 3).toUpperCase();
+          st.spawnBubble?.(160, 78, `CRIT +${abbr}!`, "#ffe259", "#7a2e00");
+        }
+        if (!isFast4x) {
+          st.spawnSparks?.(160, 92, isFast2x ? 8 : 14, ["#ffe259", "#ff9f1c", "#ffffff"]);
+          if (!isFast2x) {
+            st.spawnRing?.(160, 92, "#ffe259", 28);
+            st.triggerMilestone?.();
+            sfx("statUp");
+          }
+        }
+      } else if (!isFast2x && !isFast4x && entries.length > 0) {
+        // 1x: show only the primary stat bubble + restrained sparks
+        const [statKey, val] = entries[0];
         const abbr = STAT_ABBR[statKey] || statKey.slice(0, 3).toUpperCase();
-        const txt = isCrit ? `CRIT +${abbr}!` : `+${abbr} +${val.toFixed(1)}`;
-        st.spawnBubble?.(
-          160 + (idx * 34 - (entries.length > 1 ? 17 : 0)),
-          82 - idx * 14,
-          txt,
-          isCrit ? "#ffe259" : "#fff7d6",
-          isCrit ? "#7a2e00" : "#4a2c10",
-        );
-      });
-      if (isCrit) {
-        st.spawnSparks?.(160, 92, 18, ["#ffe259", "#ff9f1c", "#ffffff"]);
-        st.spawnRing?.(160, 92, "#ffe259", 30);
-        st.triggerMilestone?.();
-        sfx("statUp");
-      } else if (entries.length > 0) {
-        st.spawnSparks?.(160, 96, 8, ["#ffd84d", "#fff9e0"]);
+        st.spawnBubble?.(160, 82, `+${abbr} +${val.toFixed(1)}`, "#fff7d6", "#4a2c10");
+        st.spawnSparks?.(160, 96, 4, ["#ffd84d", "#fff9e0"]);
       }
-    } else if (latestAction.action === "rest") {
+    } else if (latestAction.action === "rest" && !isFast2x && !isFast4x) {
       st.spawnBubble?.(160, 84, "+STAMINA!", "#d4ffdc", "#1d5c2a");
-      st.spawnSparks?.(160, 96, 8, ["#6ee787", "#d4ffdc"]);
     }
   }
 
@@ -589,17 +592,19 @@ export function updateKairoStage(box, player, league, season) {
       if (p) { totalK += p.pK ?? 0; }
     }
     if (totalHr > 0) {
-      st.spawnSparks?.(160, 70, 24, ["#ffe259", "#ff6b4a", "#5aff87", "#ffffff"]);
-      st.spawnRing?.(160, 70, "#ffe259", 36);
+      st.spawnSparks?.(160, 70, isFast4x ? 8 : isFast2x ? 14 : 20, ["#ffe259", "#ff6b4a", "#5aff87", "#ffffff"]);
+      if (!isFast4x) st.spawnRing?.(160, 70, "#ffe259", 34);
       st.spawnBubble?.(160, 66, totalHr > 1 ? `${totalHr} HR!!` : "HOMERUN!!", "#ffe259", "#8c1d00");
-      st.triggerMilestone?.();
+      if (!isFast4x) st.triggerMilestone?.();
     } else if (totalK >= 4) {
-      st.spawnSparks?.(120, 84, 16, ["#ff5757", "#ffe259", "#ffffff"]);
-      st.spawnRing?.(120, 84, "#ff5757", 28);
+      st.spawnSparks?.(120, 84, isFast4x ? 6 : isFast2x ? 10 : 14, ["#ff5757", "#ffe259", "#ffffff"]);
+      if (!isFast4x) st.spawnRing?.(120, 84, "#ff5757", 26);
       st.spawnBubble?.(120, 76, `${totalK} K!`, "#ffe5e5", "#991b1b");
     } else if (totalH > 0) {
-      st.spawnSparks?.(204, 92, 12, ["#ffe655", "#ffffff"]);
-      st.spawnRing?.(204, 92, "#ffe655", 22);
+      if (!isFast4x) {
+        st.spawnSparks?.(204, 92, isFast2x ? 6 : 10, ["#ffe655", "#ffffff"]);
+        if (!isFast2x) st.spawnRing?.(204, 92, "#ffe655", 20);
+      }
       st.spawnBubble?.(204, 82, totalH > 1 ? `${totalH} HITS!` : "BASE HIT!", "#fff7d6", "#3b2618");
     }
   }
