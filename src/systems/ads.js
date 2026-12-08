@@ -12,6 +12,69 @@
 // 시즌 광고 주기 — 매 N시즌(새 시즌 시작 시) 1회. 고교 3시즌 → 졸업 후 첫 프로시즌에 첫 노출.
 const SEASON_AD_INTERVAL = 3;
 
+// Production AdMob Rewarded Ad Unit ID (com.sykland.ninthinningrebirth / ca-app-pub-6410281118825145~5765887322)
+const ADMOB_REWARDED_UNIT_ID = "ca-app-pub-6410281118825145/5153971247";
+
+let admobInitialized = false;
+let admobInitPromise = null;
+
+function getNativeAdMob() {
+  try {
+    const cap = typeof window !== "undefined" ? window.Capacitor : null;
+    if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return null;
+    return cap.Plugins?.AdMob || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function ensureNativeAdMobInitialized(admob) {
+  if (admobInitialized) return;
+  if (!admobInitPromise) {
+    admobInitPromise = admob
+      .initialize({})
+      .then(() => { admobInitialized = true; })
+      .catch(() => { admobInitPromise = null; });
+  }
+  await admobInitPromise;
+}
+
+async function showNativeRewardedAd(admob) {
+  try {
+    await ensureNativeAdMobInitialized(admob);
+    let rewarded = false;
+    const handles = await Promise.all([
+      admob.addListener("onRewardedVideoAdShowed", () => {
+        try { window.__adPause && window.__adPause(); } catch (_) {}
+      }),
+      admob.addListener("onRewardedVideoAdReward", () => {
+        rewarded = true;
+      }),
+      admob.addListener("onRewardedVideoAdDismissed", () => {
+        try { window.__adResume && window.__adResume(); } catch (_) {}
+      }),
+      admob.addListener("onRewardedVideoAdFailedToShow", () => {
+        try { window.__adResume && window.__adResume(); } catch (_) {}
+      }),
+    ]);
+
+    try {
+      await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT_ID });
+      await admob.showRewardVideoAd();
+      return rewarded;
+    } catch (_) {
+      // Offline / no-fill / transient SDK failure: do not block player progress
+      try { window.__adResume && window.__adResume(); } catch (_) {}
+      return true;
+    } finally {
+      await Promise.all(handles.map((h) => h?.remove?.().catch?.(() => {})));
+    }
+  } catch (_) {
+    try { window.__adResume && window.__adResume(); } catch (_) {}
+    return true;
+  }
+}
+
 // 새 시즌 시작 시 호출 — 진행 시즌 수가 주기 배수면 전면 광고.
 export function maybeShowSeasonAd(seasonCount) {
   if (seasonCount > 0 && seasonCount % SEASON_AD_INTERVAL === 0) showInterstitialAd();
@@ -19,6 +82,7 @@ export function maybeShowSeasonAd(seasonCount) {
 
 // 전면(인터스티셜) 광고 — CrazyGames SDK v3 / Yandex Games SDK / GameMonetize SDK 멀티 지원.
 export function showInterstitialAd() {
+  if (getNativeAdMob()) return; // Android native uses rewarded-only policy
   try {
     if (window.__cgSdkReady && window.CrazyGames?.SDK?.ad?.requestAd) {
       try { window.CrazyGames.SDK.game.gameplayStop(); } catch (_) {}
@@ -53,8 +117,10 @@ export function showInterstitialAd() {
   } catch (_) { /* SDK 미준비/미설정 — 무시 */ }
 }
 
-// 보상형 광고 — CrazyGames SDK v3 / Yandex Games SDK / GameMonetize SDK 멀티 지원.
+// 보상형 광고 — Capacitor AdMob / CrazyGames SDK v3 / Yandex Games SDK / GameMonetize SDK 멀티 지원.
 export function showRewardedAd() {
+  const nativeAdMob = getNativeAdMob();
+  if (nativeAdMob) return showNativeRewardedAd(nativeAdMob);
   if (window.__cgSdkReady && window.CrazyGames?.SDK?.ad?.requestAd) {
     return new Promise((resolve) => {
       try { window.CrazyGames.SDK.game.gameplayStop(); } catch (_) {}
