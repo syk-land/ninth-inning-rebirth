@@ -65,6 +65,7 @@ import { renderPlayerCardElement } from "../render/playerCard.js";
 import { countPendingNemeses, findRivalById } from "../systems/rivals.js";
 import { resolveClutchDecision } from "../systems/clutchAtBat.js";
 import { getIconAsset } from "../assets/manifest.js";
+import { PAID_TRAININGS, getPaidTrainingCost, executePaidTraining, evaluateMetaAchievements } from "../systems/achievements.js";
 
 export function renderWeekly(root, route, opts = {}) {
   const { player, league, season } = state;
@@ -2529,7 +2530,67 @@ function renderTrainingDirectionBody(route) {
     });
     wrap.appendChild(campBtn);
   }
+  if (state.season && !state.season.finished && state.player) {
+    wrap.appendChild(renderPaidTrainingAccordion(route));
+  }
   return wrap;
+}
+
+let paidTrainOpen = false;
+
+function renderPaidTrainingAccordion(route) {
+  const isKo = getLocale() === "ko";
+  const player = state.player;
+  const season = state.season;
+  const box = document.createElement("div");
+  box.className = "paid-train-box";
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "paid-train-toggle";
+  const bal = Math.round(player?.money ?? 0);
+  const unit = isMlbCurrencyStage(player?.stage) ? (isKo ? "만$" : "0K$") : (isKo ? "만원" : "0KW");
+  toggle.textContent = isKo
+    ? `💰 유료 고급 특훈 (보유 ${bal.toLocaleString()}${unit}) ${paidTrainOpen ? "▲" : "▼"}`
+    : `💰 Paid Pro Training (${bal.toLocaleString()}${unit}) ${paidTrainOpen ? "▲" : "▼"}`;
+  toggle.addEventListener("click", () => {
+    paidTrainOpen = !paidTrainOpen;
+    box.replaceWith(renderPaidTrainingAccordion(route));
+  });
+  box.appendChild(toggle);
+
+  if (!paidTrainOpen) return box;
+
+  const list = document.createElement("div");
+  list.className = "paid-train-list";
+  for (const trn of PAID_TRAININGS) {
+    const { amount, isMlb } = getPaidTrainingCost(trn, player);
+    const costLabel = isMlb
+      ? (isKo ? `${amount}만$` : `$${amount * 10}K`)
+      : (isKo ? `${amount.toLocaleString()}만원` : `${(amount * 10).toLocaleString()}K`);
+    const usedSeason = season?.paidTrainCounts?.[trn.id] ?? 0;
+    const usedWeek = (season?.paidTrainWeekIndex === season?.weekIndex ? season?.paidTrainWeekCounts?.[trn.id] : 0) ?? 0;
+    const canAfford = bal >= amount;
+    const withinLimit = usedSeason < trn.maxPerSeason && usedWeek < trn.weeklyLimit;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "paid-train-item";
+    btn.disabled = !canAfford || !withinLimit;
+    btn.innerHTML = `<div class="pt-head"><strong>${isKo ? trn.nameKo : trn.nameEn}</strong><span class="pt-cost">${costLabel}</span></div><div class="pt-desc">${isKo ? trn.descKo : trn.descEn} · ${trn.maxPerSeason - usedSeason}/${trn.maxPerSeason}</div>`;
+    btn.addEventListener("click", () => {
+      const res = executePaidTraining(player, season, trn.id);
+      if (res.ok) {
+        sfx("statUp");
+        pushToast(isKo ? `💰 ${trn.nameKo} 완료!` : `💰 ${trn.nameEn} complete!`, "good");
+        saveGame();
+        route("weekly");
+      }
+    });
+    list.appendChild(btn);
+  }
+  box.appendChild(list);
+  return box;
 }
 
 function renderSeasonBody(player) {
@@ -4491,6 +4552,7 @@ function renderCareerEndedPanel(route) {
       addBalance(retiredRes.bonusPts);
       saveRegressionMeta();
     }
+    evaluateMetaAchievements(state.regression, state.player, state.season);
     state.player.regressionScored = true;
     // 명예의 전당 헌액 시 회귀 도전과제 해금. rank === "hof" 만 (300+ 점수).
     if (rank === "hof") {

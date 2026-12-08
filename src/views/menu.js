@@ -7,6 +7,7 @@ import { state, hasSave, loadGame, deleteSave, saveGame, resetState, getLocalSav
 import { createPlayer, TALENTS } from "../systems/player.js";
 import { startHighSchoolCareer, captureSeasonStartSnapshot, REGION_SCHOOL_MAP } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
+import { getAchievementBonusTalentSlots } from "../systems/achievements.js";
 import { saveToCloud, loadFromCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud } from "../cloud/auth.js";
 import { createGameDate } from "../systems/tick.js";
@@ -39,10 +40,12 @@ const draft = {
   accessory: "none",
 };
 
-// 회귀 메타 기준 현재 총 재능 슬롯 수 (기본 1 + 영구 구매 N).
+// 회귀 메타 기준 현재 총 재능 슬롯 수 (기본 1 + 영구 구매 N + 회차 업적 보너스 0~2).
 function totalTalentSlots() {
   if (!state.regression) loadRegressionMeta();
-  return 1 + (state.regression?.permanentPurchases?.talentSlots ?? 0);
+  const shopSlots = state.regression?.permanentPurchases?.talentSlots ?? 0;
+  const achSlots = getAchievementBonusTalentSlots(state.regression);
+  return Math.min(5, 1 + shopSlots + achSlots);
 }
 
 // draft.talents 배열을 슬롯 수에 맞게 정규화 (부족 시 첫 항목 복제 / 초과 시 자르기).

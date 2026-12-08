@@ -3,6 +3,7 @@
 import { getMasterDb } from "../data/dataLoader.js";
 import { getClubById } from "../data/teams.js";
 import { getPlayerStatCap } from "./player.js";
+import { getTrophyGearBonuses } from "./achievements.js";
 
 const STAGE_ORDER = {
   high: 0,
@@ -474,6 +475,11 @@ export function getEquippedShopBonuses(player) {
     }
     if (typeof e.injuryRiskMult === "number") out.injuryRiskMult *= e.injuryRiskMult;
     if (typeof e.holdoutRiskMult === "number") out.holdoutRiskMult *= e.holdoutRiskMult;
+  }
+  // 회차 업적/이벤트로 획득한 영구 트로피 장비 보너스 합산 (내구도 소모 없음)
+  const trophyBonus = getTrophyGearBonuses();
+  for (const [k, v] of Object.entries(trophyBonus)) {
+    if (typeof out[k] === "number" && typeof v === "number") out[k] += v;
   }
   return out;
 }

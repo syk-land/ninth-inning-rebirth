@@ -37,6 +37,7 @@ export function defaultRegressionMeta() {
       relicLevels: {},                              // 유물 레벨 { relicKey: level(>=1) } — 재구매 시 +1, 효과 점증
     },
     unlockedItems: [],                              // 도전과제 해금 키
+    trophyGear: [],                                 // 업적/이벤트 보상 영구 트로피 장비 ID 목록
     loadout: {
       startingStat: null,                           // "balanced" | "battingFocus" | "pitchingFocus"
       traits: [],                                   // 최대 3 — 장착 trait 키
@@ -61,6 +62,7 @@ function migrateMeta(data) {
   }
   if (!Array.isArray(migrated.adDoubledCareerIds)) migrated.adDoubledCareerIds = [];
   if (!Array.isArray(migrated.legendCards)) migrated.legendCards = [];
+  if (!Array.isArray(migrated.trophyGear)) migrated.trophyGear = [];
   if (!migrated.dreamTeam || typeof migrated.dreamTeam !== "object") {
     migrated.dreamTeam = { lineup: {}, clearedStages: [], matchCount: 0 };
   } else {

@@ -39,6 +39,7 @@ import {
 } from "../systems/economy.js";
 import { getSetting, setSetting } from "../systems/settings.js";
 import { getIconAsset } from "../assets/manifest.js";
+import { META_ACHIEVEMENTS, getAchievementBonusTalentSlots, getUnlockedTrophyGearList } from "../systems/achievements.js";
 
 let shopMode = "rebirth"; // "rebirth" | "career"
 let activeTab = "talent";
@@ -189,7 +190,7 @@ function renderTabBar() {
     return panel;
   }
 
-  row.style.cssText = "display:grid; grid-template-columns:repeat(5, 1fr); gap:3px;";
+  row.style.cssText = "display:grid; grid-template-columns:repeat(6, 1fr); gap:3px;";
 
   const tabs = [
     { key: "talent", labelKey: "shop.tabTalent" },
@@ -197,11 +198,12 @@ function renderTabBar() {
     { key: "start",  labelKey: "shop.tabStart" },
     { key: "trait",  labelKey: "shop.tabTrait" },
     { key: "relic",  labelKey: "shop.tabRelic" },
+    { key: "ach",    labelKo: "🏆 업적", labelEn: "🏆 Goals" },
   ];
   for (const tab of tabs) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = t(tab.labelKey);
+    btn.textContent = tab.labelKey ? t(tab.labelKey) : (getLocale() === "ko" ? tab.labelKo : tab.labelEn);
     btn.style.cssText = "padding:8px 2px; font-size:11px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;";
     if (activeTab === tab.key) btn.classList.add("primary");
     btn.addEventListener("click", () => {
@@ -221,7 +223,44 @@ function renderTabContent() {
   if (activeTab === "start")  return renderStartTab();
   if (activeTab === "trait")  return renderTraitTab();
   if (activeTab === "relic")  return renderRelicTab();
+  if (activeTab === "ach")    return renderAchievementsTab();
   return renderTalentTab();
+}
+
+function renderAchievementsTab() {
+  const isKo = getLocale() === "ko";
+  const meta = state.regression;
+  const unlocked = new Set(meta?.unlockedItems ?? []);
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.style.padding = "10px";
+
+  const bonusSlots = getAchievementBonusTalentSlots(meta);
+  const trophies = getUnlockedTrophyGearList(meta);
+  const summary = document.createElement("div");
+  summary.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px; margin-bottom:10px; font-size:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;";
+  summary.innerHTML = isKo
+    ? `<span>달성 업적: <strong>${META_ACHIEVEMENTS.filter(a => unlocked.has(a.id)).length} / ${META_ACHIEVEMENTS.length}</strong></span><span>회차 보너스 재능 슬롯: <strong>+${bonusSlots}</strong> (2회차 +1 · 5회차 +2)</span><span>영구 트로피 장비: <strong>${trophies.length}종 적용 중</strong></span>`
+    : `<span>Unlocked: <strong>${META_ACHIEVEMENTS.filter(a => unlocked.has(a.id)).length} / ${META_ACHIEVEMENTS.length}</strong></span><span>Bonus Talent Slots: <strong>+${bonusSlots}</strong></span><span>Permanent Trophy Gear: <strong>${trophies.length} active</strong></span>`;
+  panel.appendChild(summary);
+
+  const grid = document.createElement("div");
+  grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px;";
+  for (const ach of META_ACHIEVEMENTS) {
+    const done = unlocked.has(ach.id);
+    const card = document.createElement("div");
+    card.style.cssText = `padding:8px 10px; border-radius:8px; border:2px solid ${done ? "#1d522b" : "#c8b792"}; background:${done ? "#ecfdf5" : "#fff9ea"}; font-size:12px;`;
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+        <strong style="color:${done ? "#166534" : "#3b2412"};">${done ? "✅ " : "🔒 "}${isKo ? ach.nameKo : ach.nameEn}</strong>
+      </div>
+      <div class="muted" style="font-size:11px; margin-bottom:4px;">${isKo ? ach.condKo : ach.condEn}</div>
+      <div style="font-size:11px; font-weight:700; color:#b45309;">🎁 ${isKo ? ach.rewardKo : ach.rewardEn}</div>
+    `;
+    grid.appendChild(card);
+  }
+  panel.appendChild(grid);
+  return panel;
 }
 
 function formatShopMoney(amount, currency, loc) {

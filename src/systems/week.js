@@ -26,6 +26,7 @@ import { updateFaRegistrationDays } from "./faAndPosting.js";
 import { loadRegressionMeta, saveRegressionMeta, addBalance } from "./regression.js";
 import { getEquippedShopBonuses, applyGearDurabilityWear } from "./economy.js";
 import { pickLegacyMentorEvent } from "./hallOfFame.js";
+import { evaluateMetaAchievements } from "./achievements.js";
 
 export function createSeason(stage) {
   return {
@@ -350,6 +351,9 @@ export function endWeek() {
     }
     // 비시즌 국제대회 체크 — 9월 AG / 11월 P12 가 시뮬 캘린더 한계로 시즌 중에 발화 못함.
     checkOffseasonEvents(player, state.gameDate?.year);
+  }
+  if (state.regression) {
+    evaluateMetaAchievements(state.regression, player, season);
   }
   return { ok: true, results };
 }
