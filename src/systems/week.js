@@ -397,6 +397,82 @@ export function mergeSeasonStats(player, mainPlayer) {
   }
 }
 
+// 라이브 수동 경기(결승/포스트시즌/올스타/국제대회) 개인 성적을 시즌·통산 기록에 1회만 합산.
+export function mergeLiveGameStatsOnce(player, result) {
+  if (!player?.seasonStats || !result?.mainPlayer || result._seasonStatsMerged) return false;
+  mergeSeasonStats(player, result.mainPlayer);
+  result._seasonStatsMerged = true;
+  return true;
+}
+
+// 9회말 클러치 직접 승부(단일 타석/투구) 결과를 시즌·통산 성적에 즉시 합산.
+export function applyManualPlateAppearanceToSeasonStats(player, { role = "bat", outcomeType = "OUT", basesOccupied = 1 } = {}) {
+  const ss = player?.seasonStats;
+  if (!ss) return null;
+  const occ = Math.max(0, Math.min(3, Number(basesOccupied) || 0));
+  const out = String(outcomeType || "OUT").toUpperCase();
+  if (role === "pit" || role === "pitcher") {
+    const d = { ipOuts: 0, pK: 0, pBB: 0, pH: 0, pHR: 0, er: 0 };
+    if (out === "K") {
+      d.ipOuts = 1; d.pK = 1;
+    } else if (out === "OUT" || out === "DP" || out === "SF") {
+      d.ipOuts = out === "DP" ? 2 : 1;
+      if (out === "SF" && occ > 0) d.er = 1;
+    } else if (out === "BB" || out === "HBP") {
+      d.pBB = 1;
+      if (occ >= 3) d.er = 1;
+    } else if (out === "HR") {
+      d.pH = 1; d.pHR = 1; d.er = 1 + occ;
+    } else if (out === "1B" || out === "2B" || out === "3B") {
+      d.pH = 1;
+      if (out === "3B") d.er = Math.max(1, occ);
+      else if (out === "2B") d.er = occ >= 1 ? occ : 0;
+      else if (occ >= 2) d.er = 1;
+    }
+    ss.ipOuts = (ss.ipOuts ?? 0) + d.ipOuts;
+    ss.ip = ss.ipOuts / 3;
+    ss.pK = (ss.pK ?? 0) + d.pK;
+    ss.pBB = (ss.pBB ?? 0) + d.pBB;
+    ss.pH = (ss.pH ?? 0) + d.pH;
+    ss.pHR = (ss.pHR ?? 0) + d.pHR;
+    ss.er = (ss.er ?? 0) + d.er;
+    return { role: "pit", outcomeType: out, delta: d };
+  }
+
+  const d = { pa: 1, ab: 0, h: 0, hr: 0, bb: 0, k: 0, tb: 0, r: 0, rbi: 0 };
+  if (out === "BB" || out === "HBP") {
+    d.bb = 1;
+    if (occ >= 3) d.rbi = 1;
+  } else if (out === "SF") {
+    d.rbi = occ > 0 ? 1 : 0;
+  } else if (out === "1B") {
+    d.ab = 1; d.h = 1; d.tb = 1;
+    if (occ >= 2) d.rbi = 1;
+  } else if (out === "2B") {
+    d.ab = 1; d.h = 1; d.tb = 2;
+    d.rbi = Math.max(1, occ);
+  } else if (out === "3B") {
+    d.ab = 1; d.h = 1; d.tb = 3;
+    d.rbi = Math.max(1, occ);
+  } else if (out === "HR") {
+    d.ab = 1; d.h = 1; d.hr = 1; d.tb = 4; d.r = 1; d.rbi = 1 + occ;
+  } else if (out === "K") {
+    d.ab = 1; d.k = 1;
+  } else {
+    d.ab = 1;
+  }
+  ss.pa = (ss.pa ?? 0) + d.pa;
+  ss.ab = (ss.ab ?? 0) + d.ab;
+  ss.h = (ss.h ?? 0) + d.h;
+  ss.hr = (ss.hr ?? 0) + d.hr;
+  ss.bb = (ss.bb ?? 0) + d.bb;
+  ss.k = (ss.k ?? 0) + d.k;
+  ss.tb = (ss.tb ?? 0) + d.tb;
+  ss.r = (ss.r ?? 0) + d.r;
+  ss.rbi = (ss.rbi ?? 0) + d.rbi;
+  return { role: "bat", outcomeType: out, delta: d };
+}
+
 // 시즌 → 다음 시즌으로 진급 (Phase 1: 단순히 학년/나이만 증가, 같은 팀 유지)
 export function advanceToNextSeason() {
   const { player, league } = state;

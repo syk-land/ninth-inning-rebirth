@@ -8,7 +8,7 @@ import {
   BATTER_STATS, PITCHER_STATS, TALENTS, overallScore, nationalTeamRating, getStatLabels, getPlayerStatCap, getPlayerMaxStatCap, applyGameExperience, addFame,
   canUndoInjuryWithAd, undoInjuryWithAftereffect, MAX_AD_INJURY_UNDO_PER_CAREER,
 } from "../systems/player.js";
-import { advanceToNextSeason, mergeSeasonStats } from "../systems/week.js";
+import { advanceToNextSeason, mergeSeasonStats, mergeLiveGameStatsOnce, applyManualPlateAppearanceToSeasonStats } from "../systems/week.js";
 import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME, canReplaySeasonWithAd, replaySeasonFromSnapshot, getNextStageGoal } from "../systems/career.js";
 import { getPlayerTeam, standings } from "../systems/league.js";
 import { createFaceSVG } from "../render/avatars.js";
@@ -778,9 +778,36 @@ function showClutchModalIfNeeded(route) {
       return `: ${labels.join(" → ")}`;
     };
     const seqStr = formatPitchLogSummary(paRes.pitchLog);
+    const manualStatRes = applyManualPlateAppearanceToSeasonStats(state.player, {
+      role: duelMode,
+      outcomeType: outType,
+      basesOccupied: scen.basesOccupied ?? (scen.runners ? scen.runners.length : 1),
+    });
+    let statNote = "";
+    if (manualStatRes) {
+      const d = manualStatRes.delta;
+      if (manualStatRes.role === "pit") {
+        const parts = [];
+        if (d.ipOuts) parts.push(isKo ? `+0.${d.ipOuts}이닝` : `+0.${d.ipOuts} IP`);
+        if (d.pK) parts.push(isKo ? `+${d.pK}탈삼진` : `+${d.pK} K`);
+        if (d.pBB) parts.push(isKo ? `+${d.pBB}볼넷` : `+${d.pBB} BB`);
+        if (d.pH) parts.push(isKo ? `+${d.pH}피안타` : `+${d.pH} H`);
+        if (d.er) parts.push(isKo ? `+${d.er}자책` : `+${d.er} ER`);
+        if (parts.length) statNote = isKo ? ` · 📊 시즌·통산 합산(${parts.join(" ")})` : ` · 📊 Merged(${parts.join(" ")})`;
+      } else {
+        const parts = [];
+        if (d.ab) parts.push(isKo ? `${d.ab}타수` : `${d.ab}AB`);
+        if (d.h) parts.push(isKo ? `${d.h}안타` : `${d.h}H`);
+        if (d.hr) parts.push(isKo ? `${d.hr}홈런` : `${d.hr}HR`);
+        if (d.bb) parts.push(isKo ? `${d.bb}볼넷` : `${d.bb}BB`);
+        if (d.k) parts.push(isKo ? `${d.k}삼진` : `${d.k}K`);
+        if (d.rbi) parts.push(isKo ? `${d.rbi}타점` : `${d.rbi}RBI`);
+        if (parts.length) statNote = isKo ? ` · 📊 시즌·통산 합산(${parts.join(" ")})` : ` · 📊 Merged(${parts.join(" ")})`;
+      }
+    }
     const playByPlay = isKo
-      ? `직접 승부 결과 [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown}구${seqStr})`
-      : `Live Duel Result [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown} pitches${seqStr})`;
+      ? `직접 승부 결과 [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown}구${seqStr})${statNote}`
+      : `Live Duel Result [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown} pitches${seqStr})${statNote}`;
     const audioCue = success
       ? (outType === "HR" ? "hrFanfare" : isPitcher ? "strikeoutSiren" : "batCrack")
       : (outType === "K" ? "strikeoutSiren" : "brokenBat");
@@ -1103,6 +1130,7 @@ function showFinalModalIfNeeded(route) {
   // 설정 — skipFinalsModal ON 이면 모달 띄우지 않고 자동 시뮬+보상+토스트만.
   if (state.settings?.skipFinalsModal) {
     const result = f.result ?? simulateFinal(state.player, state.league, f.opponent);
+    mergeLiveGameStatsOnce(state.player, result);
     const reward = applyFinalReward(state.player, result, f.tournamentKey);
     const my = result.home?.team?.isPlayerTeam ? result.home : result.away;
     const won = result.winner && result.winner === my.team.name;
@@ -1138,7 +1166,8 @@ function showFinalModalIfNeeded(route) {
     if (f.status === "announce") buildFinalAnnounce(dialog, f, rerender);
     else if (f.status === "playing") buildFinalPlaying(dialog, f, rerender);
     else buildFinalResult(dialog, f, () => {
-      // 보너스 수령 + 기록 누적 (tournamentKey 전달)
+      // 보너스 수령 + 기록 누적 (결승 수동 플레이 포함 시즌·통산 성적 합산)
+      mergeLiveGameStatsOnce(state.player, f.result);
       const reward = applyFinalReward(state.player, f.result, f.tournamentKey);
       if (state.regression) evaluateMetaAchievements(state.regression, state.player, state.season);
       if (reward.mvp) {
@@ -5522,6 +5551,7 @@ function showPostseasonModalIfNeeded(route) {
 
       // 한 게임 결과 누적 (시리즈 단위). 무승부면 미집계(재경기), 한 번만 처리.
       if (!ps._gameProcessed) {
+        mergeLiveGameStatsOnce(state.player, r);
         if (!isDraw) recordSeriesGame(ps, won, myEntry.score, oppEntry.score);
         ps._gameProcessed = true;
       }
@@ -5722,6 +5752,7 @@ function showAllStarModal(route) {
       return;
     } else if (data.status === "result") {
       const r = data.result;
+      mergeLiveGameStatsOnce(state.player, r);
       const myEntry  = r.home.team.isPlayerTeam ? r.home : r.away;
       const oppEntry = myEntry === r.home ? r.away : r.home;
       const won = r.winner === myEntry.team.name;
@@ -5831,6 +5862,7 @@ function showIntlTournamentModal(ev, route) {
       return;
     } else if (data.status === "result") {
       const r = data.result;
+      mergeLiveGameStatsOnce(state.player, r);
       const myEntry  = r.home.team.isPlayerTeam ? r.home : r.away;
       const oppEntry = myEntry === r.home ? r.away : r.home;
 
