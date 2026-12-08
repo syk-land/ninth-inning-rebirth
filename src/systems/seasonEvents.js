@@ -390,13 +390,19 @@ export function checkScheduledEvents(player, gameDate) {
         player.catalogTraits = Array.isArray(player.catalogTraits) ? player.catalogTraits : [];
         const newlyGranted = !player.catalogTraits.includes(sigTrait);
         if (newlyGranted) player.catalogTraits.push(sigTrait);
+        const dbTraits = getMasterDb()?.traits ?? getMasterDb()?.traitsById ?? null;
+        const traitDef = Array.isArray(dbTraits)
+          ? dbTraits.find((tr) => tr && tr.id === sigTrait)
+          : (dbTraits && typeof dbTraits === "object" ? dbTraits[sigTrait] : null);
+        const traitNameKo = traitDef?.nameKo || sigTrait;
+        const traitNameEn = traitDef?.nameEn || sigTrait;
         state.pendingMentor = {
           event: {
             id: "heir_awakening_stage2",
             titleKo: `동판 앞의 자격 증명 — #${num} 금특 계승`,
             titleEn: `Worthy of #${num} — Signature Trait Inherited`,
-            storyKo: `구단 영구결번 동판 앞에서 선대 레전드 ${pastName}의 투지가 온전히 깨어났다! ${newlyGranted ? `선대의 시그니처 금특(${sigTrait})을 직접 전수받았다.` : "선대의 유산이 능력치를 한 단계 끌어올렸다."}`,
-            storyEn: `Before ${pastName}'s retired number plaque, you prove yourself worthy and inherit their legacy signature trait (${sigTrait})!`,
+            storyKo: `구단 영구결번 동판 앞에서 선대 레전드 ${pastName}의 투지가 온전히 깨어났다! ${newlyGranted ? `선대의 시그니처 금특 [${traitNameKo}]을(를) 직접 전수받았다.` : "선대의 유산이 능력치를 한 단계 끌어올렸다."}`,
+            storyEn: `Before ${pastName}'s retired number plaque, you prove yourself worthy and inherit their legacy signature trait [${traitNameEn}]!`,
             statChanges: { mental: 3, contact: 2, power: 2, velocity: 2, control: 2 },
             grantedTraitId: sigTrait,
           },

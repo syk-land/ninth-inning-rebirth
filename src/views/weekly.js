@@ -65,7 +65,7 @@ import { getMasterDb, localizedField } from "../data/dataLoader.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
 import { countPendingNemeses, findRivalById } from "../systems/rivals.js";
 import { resolveClutchDecision } from "../systems/clutchAtBat.js";
-import { getIconAsset } from "../assets/manifest.js";
+import { getIconAsset, getClubEmblemAsset, hasClubEmblemAsset } from "../assets/manifest.js";
 import { createNamedPlayerPortrait, createNpcPortrait } from "../render/pixelPortrait.js";
 import { PAID_TRAININGS, getPaidTrainingCost, executePaidTraining, evaluateMetaAchievements } from "../systems/achievements.js";
 

@@ -83,4 +83,19 @@ export function preloadImages() {
     im.src = targetSrc;
     preloadedCache.set(targetSrc, im);
   }
+  // 소형 NPC 초상화(48×48) 프리로드로 딜레마/멘토 최초 오픈 시 0.1s 빈 박스 깜빡임 방지
+  const npcPreloads = [
+    "assets/img/portraits/npc_coach.webp",
+    "assets/img/portraits/npc_trainer.webp",
+    "assets/img/portraits/npc_reporter.webp",
+    "assets/img/portraits/npc_scout.webp",
+    "assets/img/portraits/npc_mentor.webp",
+  ];
+  for (const src of npcPreloads) {
+    if (preloadedCache.has(src)) continue;
+    const im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    preloadedCache.set(src, im);
+  }
 }
