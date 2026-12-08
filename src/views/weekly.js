@@ -9,7 +9,7 @@ import {
   canUndoInjuryWithAd, undoInjuryWithAftereffect, MAX_AD_INJURY_UNDO_PER_CAREER,
 } from "../systems/player.js";
 import { advanceToNextSeason, mergeSeasonStats } from "../systems/week.js";
-import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME, canReplaySeasonWithAd, replaySeasonFromSnapshot } from "../systems/career.js";
+import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME, canReplaySeasonWithAd, replaySeasonFromSnapshot, getNextStageGoal } from "../systems/career.js";
 import { getPlayerTeam, standings } from "../systems/league.js";
 import { createFaceSVG } from "../render/avatars.js";
 import { AUTO_PRESETS, autoFillWeek, topWeightStat, isTrainDirectionMaxed, getActiveCoachHintForPreset } from "../systems/autoTrain.js";
@@ -612,6 +612,9 @@ function showClutchModalIfNeeded(route) {
   dialog.dataset.modal = "clutch";
   dialog.setAttribute("aria-labelledby", "clutch-modal-title");
 
+  const ctxChip = createModalContextChip(isKo);
+  if (ctxChip) dialog.appendChild(ctxChip);
+
   const title = document.createElement("h2");
   title.id = "clutch-modal-title";
   title.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
@@ -799,6 +802,9 @@ function showDilemmaModalIfNeeded(route) {
   dialog.className = "nir-modal";
   dialog.dataset.modal = "dilemma";
   dialog.setAttribute("aria-labelledby", "dilemma-modal-title");
+
+  const ctxChip = createModalContextChip(isKo);
+  if (ctxChip) dialog.appendChild(ctxChip);
 
   const h = document.createElement("h2");
   h.id = "dilemma-modal-title";
@@ -2364,7 +2370,37 @@ function renderHeaderInfo(player, league, season) {
     grid.appendChild(injBlock);
   }
   panel.appendChild(grid);
+
+  const goal = getNextStageGoal(player, getLocale());
+  if (goal) {
+    const gBox = document.createElement("div");
+    gBox.className = "scout-goal-bar";
+    const gTop = document.createElement("div");
+    gTop.className = "scout-goal-top";
+    gTop.innerHTML = `<span class="scout-goal-label">🎯 ${goal.label}</span><span class="scout-goal-sub">${goal.sub}</span>`;
+    const gTrack = document.createElement("div");
+    gTrack.className = "scout-goal-track";
+    const gFill = document.createElement("div");
+    gFill.className = `scout-goal-fill${goal.pct >= 100 ? " is-ready" : ""}`;
+    gFill.style.width = `${goal.pct}%`;
+    gTrack.appendChild(gFill);
+    gBox.append(gTop, gTrack);
+    panel.appendChild(gBox);
+  }
   return panel;
+}
+
+function createModalContextChip(isKo) {
+  if (!state.player || !state.season) return null;
+  const yr = state.gameDate?.year ?? 2027;
+  const wk = (state.season.weekIndex ?? 0) + 1;
+  const ovr = Math.round(overallScore(state.player));
+  const chip = document.createElement("div");
+  chip.className = "modal-context-chip";
+  chip.textContent = isKo
+    ? `${yr}년 · ${wk}주차 · OVR ${ovr}`
+    : `Y${yr} · W${wk} · OVR ${ovr}`;
+  return chip;
 }
 
 function infoBlock(label, value, tone, size = "md", sub = null) {
@@ -2879,7 +2915,13 @@ function renderAutoPanel(route) {
   grid.className = "kairo-preset-grid";
 
   const activeCatDef = PRESET_CATEGORIES.find((c) => c.key === selectedCat) ?? PRESET_CATEGORIES[0];
-  const visibleKeys = activeCatDef.presets.filter((k) => k in AUTO_PRESETS);
+  const baseKeys = activeCatDef.presets.filter((k) => k in AUTO_PRESETS);
+  // 다른 카테고리에 코치 합류(!) 힌트가 걸린 프리셋도 놓치지 않게 함께 노출
+  const extraHintKeys = Object.keys(AUTO_PRESETS).filter((k) => {
+    if (baseKeys.includes(k)) return false;
+    return Boolean(getActiveCoachHintForPreset(state.season, k));
+  });
+  const visibleKeys = [...baseKeys, ...extraHintKeys];
 
   for (const key of visibleKeys) {
     const active = state.autoMode === key;

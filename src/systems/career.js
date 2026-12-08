@@ -665,6 +665,93 @@ export function checkPromotion(player) {
   return nationalTeamRating(player) >= rule.minScore ? rule.next : null;
 }
 
+// 현재 단계에서 다음 무대(승격/드래프트/해외진출/HOF)까지의 스카우트 목표 게이지 데이터.
+export function getNextStageGoal(player, locale = "ko") {
+  if (!player) return null;
+  const isKo = locale === "ko";
+  const rating = Math.round(nationalTeamRating(player));
+  const stage = player.stage;
+
+  if (stage === "high" || stage === "univ") {
+    const target = rating < 95 ? 95 : 118;
+    const label = rating < 95
+      ? (isKo ? "프로 드래프트 지명권" : "Pro Draft Target")
+      : (isKo ? "드래프트 1라운드 지명" : "1st Round Pick");
+    return {
+      label,
+      current: rating,
+      target,
+      pct: Math.min(100, Math.round((rating / target) * 100)),
+      sub: isKo ? `스카우트 지수 ${rating}/${target}` : `Scout ${rating}/${target}`,
+    };
+  }
+
+  const ladder = PROMOTION_LADDER[stage];
+  if (ladder) {
+    const nextMapKo = {
+      pro1: "KBO 1군 콜업",
+      npb: "NPB 1군 승격",
+      mlb_aa: "MLB AA 승격",
+      mlb_aaa: "MLB AAA 승격",
+      mlb: "메이저리그 콜업",
+    };
+    const nextMapEn = {
+      pro1: "KBO 1st Team Call-up",
+      npb: "NPB 1st Team",
+      mlb_aa: "MLB AA Promotion",
+      mlb_aaa: "MLB AAA Promotion",
+      mlb: "MLB Majors Call-up",
+    };
+    const target = ladder.minScore;
+    return {
+      label: isKo ? (nextMapKo[ladder.next] || ladder.next) : (nextMapEn[ladder.next] || ladder.next),
+      current: rating,
+      target,
+      pct: Math.min(100, Math.round((rating / target) * 100)),
+      sub: isKo ? `승격 지수 ${rating}/${target}` : `Rating ${rating}/${target}`,
+    };
+  }
+
+  if (stage === "pro1") {
+    const kboS = Number(player.kboSeasons ?? 0);
+    const needS = Math.max(0, MLB_POSTING_SEASONS - kboS);
+    const target = 165;
+    return {
+      label: isKo ? "MLB 포스팅 도전" : "MLB Posting Target",
+      current: rating,
+      target,
+      pct: Math.min(100, Math.round((rating / target) * 100)),
+      sub: needS > 0
+        ? (isKo ? `지수 ${rating}/${target} · ${needS}시즌 남음` : `${rating}/${target} · ${needS}y left`)
+        : (isKo ? `지수 ${rating}/${target} · 자격 충족` : `${rating}/${target} · Eligible`),
+    };
+  }
+
+  if (stage === "npb") {
+    const target = 205;
+    return {
+      label: isKo ? "MLB FA 진출" : "MLB FA Target",
+      current: rating,
+      target,
+      pct: Math.min(100, Math.round((rating / target) * 100)),
+      sub: isKo ? `지수 ${rating}/${target}` : `Rating ${rating}/${target}`,
+    };
+  }
+
+  if (stage === "mlb") {
+    const target = 245;
+    return {
+      label: isKo ? "명예의 전당 레전드" : "Hall of Fame Legend",
+      current: rating,
+      target,
+      pct: Math.min(100, Math.round((rating / target) * 100)),
+      sub: isKo ? `지수 ${rating}/${target}` : `Rating ${rating}/${target}`,
+    };
+  }
+
+  return null;
+}
+
 // ── 시즌 개막 스냅샷 & 광고 보상 시즌 재도전 (커리어당 1회) ───────────────
 export function captureSeasonStartSnapshot() {
   if (!state.player) return null;

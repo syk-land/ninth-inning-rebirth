@@ -789,6 +789,15 @@ function renderCreatePanel(route) {
   headBar.appendChild(back);
   panel.appendChild(headBar);
 
+  // 스토리 대화형 온보딩 가이드 바 (최초 1회 자동 노출, 언제든 건너뛰기 가능)
+  const storyKey = "nir_story_onboard_v1";
+  let storyDismissed = false;
+  try { storyDismissed = localStorage.getItem(storyKey) === "1"; } catch (_) {}
+  const storyBar = document.createElement("div");
+  storyBar.className = "story-onboarding-bar";
+  storyBar.hidden = storyDismissed;
+  let storyStep = 0;
+
   const grid = document.createElement("div");
   grid.className = "create-grid-desktop";
 
@@ -802,8 +811,10 @@ function renderCreatePanel(route) {
   topPair.appendChild(renderHandField());
   formCol.appendChild(topPair);
 
-  formCol.appendChild(renderRegionSelector());
-  formCol.appendChild(renderCustomRow());
+  const regionEl = renderRegionSelector();
+  const customEl = renderCustomRow();
+  formCol.appendChild(regionEl);
+  formCol.appendChild(customEl);
   if (totalTalentSlots() > 1) {
     formCol.appendChild(renderTalentField({ extraOnly: true }));
   }
@@ -818,6 +829,7 @@ function renderCreatePanel(route) {
   previewCol.appendChild(previewWrap);
 
   const startBtn = button(t("menu.startBtn"), "primary", () => {
+    try { localStorage.setItem(storyKey, "1"); } catch (_) {}
     const name = draft.name.trim() || t("menu.defaultName");
     syncDraftTalents();
     const loadout = state.regression
@@ -866,7 +878,57 @@ function renderCreatePanel(route) {
 
   grid.appendChild(formCol);
   grid.appendChild(previewCol);
+
+  // 스토리 대화형 온보딩 3스텝 렌더러 (감독 대사 흐름으로 이름 → 지역/재능 → 입부 안내)
+  const focusTargets = [topPair, customEl, startBtn];
+  function renderStoryStep() {
+    for (const el of focusTargets) el.classList.remove("story-focus-ring");
+    if (storyBar.hidden) return;
+    const isKo = getLocale() === "ko";
+    const nm = draft.name.trim() || (isKo ? "신입" : "Rookie");
+    const steps = isKo
+      ? [
+          { spk: "야구부 감독", line: "눈을 뜨니 다시 고교 야구부 입부 첫날이군. 어이 신입, 먼저 네 이름을 적어라!" },
+          { spk: "야구부 감독", line: `좋아 ${nm}! 마운드에 설 거냐, 타석에 설 거냐? 출신 지역과 포지션을 골라봐.` },
+          { spk: "야구부 감독", line: "준비됐으면 입부 시작을 눌러라! 이번 생엔 9회말을 꼭 뒤집어 보자고." },
+        ]
+      : [
+          { spk: "Coach", line: "Back to Day 1 of high school baseball! First, write down your name, rookie." },
+          { spk: "Coach", line: `Alright ${nm}! Pick your hometown region and batting/pitching style below.` },
+          { spk: "Coach", line: "All set? Hit Start Career and let's flip the 9th inning this time!" },
+        ];
+    const cur = steps[Math.min(storyStep, steps.length - 1)];
+    const target = focusTargets[Math.min(storyStep, focusTargets.length - 1)];
+    if (target) target.classList.add("story-focus-ring");
+
+    storyBar.innerHTML = "";
+    const txt = document.createElement("div");
+    txt.className = "story-onboarding-text";
+    txt.innerHTML = `<span class="story-onboarding-speaker">${cur.spk}</span>${cur.line}`;
+
+    const acts = document.createElement("div");
+    acts.className = "story-onboarding-actions";
+    if (storyStep < steps.length - 1) {
+      const nextBtn = button(isKo ? "다음 →" : "Next →", "primary", () => {
+        storyStep++;
+        renderStoryStep();
+      });
+      nextBtn.style.cssText = "font-size:11px; padding:4px 8px;";
+      acts.appendChild(nextBtn);
+    }
+    const skipBtn = button(isKo ? "건너뛰기" : "Skip", "", () => {
+      storyBar.hidden = true;
+      for (const el of focusTargets) el.classList.remove("story-focus-ring");
+      try { localStorage.setItem(storyKey, "1"); } catch (_) {}
+    });
+    skipBtn.style.cssText = "font-size:11px; padding:4px 8px;";
+    acts.appendChild(skipBtn);
+
+    storyBar.append(txt, acts);
+  }
+  panel.appendChild(storyBar);
   panel.appendChild(grid);
+  renderStoryStep();
   return panel;
 }
 
