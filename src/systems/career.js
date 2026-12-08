@@ -675,14 +675,14 @@ export function getNextStageGoal(player, locale = "ko") {
   if (stage === "high" || stage === "univ") {
     const target = rating < 95 ? 95 : 118;
     const label = rating < 95
-      ? (isKo ? "프로 드래프트 지명권" : "Pro Draft Target")
-      : (isKo ? "드래프트 1라운드 지명" : "1st Round Pick");
+      ? (isKo ? "프로 지명권" : "Pro Draft")
+      : (isKo ? "1라운드 지명" : "1st Round");
     return {
       label,
       current: rating,
       target,
       pct: Math.min(100, Math.round((rating / target) * 100)),
-      sub: isKo ? `스카우트 지수 ${rating}/${target}` : `Scout ${rating}/${target}`,
+      sub: `${rating}/${target}`,
     };
   }
 

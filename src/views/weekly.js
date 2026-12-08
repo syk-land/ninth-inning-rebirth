@@ -847,12 +847,12 @@ function showDilemmaModalIfNeeded(route) {
   h.textContent = isKo ? (ev.titleKo || "시즌 중 돌발 딜레마") : (ev.titleEn || `Season Dilemma (${t("stage." + state.player.stage)})`);
   dialog.appendChild(h);
 
-  const rawTag = `${ev.category || ""} ${ev.titleKo || ""}`;
+  const rawTag = `${ev.category || ""} ${ev.titleKo || ""} ${ev.storyKo || ""}`;
   const npcKey = /부상|재활|통증|병원|컨디션/.test(rawTag)
     ? "doctor"
     : /언론|기자|인터뷰|팬|커뮤니티/.test(rawTag)
       ? "reporter"
-      : /스카웃|드래프트|포스팅|FA|이적/.test(rawTag)
+      : /스카우트|스카웃|트라이아웃|드래프트|포스팅|FA|이적/.test(rawTag)
         ? "scout"
         : /훈련|트레이너|체력|웨이트/.test(rawTag)
           ? "trainer"
@@ -1137,6 +1137,7 @@ function showFinalModalIfNeeded(route) {
     else buildFinalResult(dialog, f, () => {
       // 보너스 수령 + 기록 누적 (tournamentKey 전달)
       const reward = applyFinalReward(state.player, f.result, f.tournamentKey);
+      if (state.regression) evaluateMetaAchievements(state.regression, state.player, state.season);
       if (reward.mvp) {
         pushToast(t("weekly.mvpAwarded", { tournament: t("tournament." + f.tournamentKey) }), "good");
       }
@@ -2248,6 +2249,19 @@ function renderSchedulePanel(route) {
     btnGroup.appendChild(milBtn);
   }
 
+  const achBtn = document.createElement("button");
+  achBtn.type = "button";
+  achBtn.id = "open-achievements-quick-btn";
+  achBtn.style.cssText = "font-size:11px; padding:3px 7px; white-space:nowrap;";
+  achBtn.textContent = isKo ? "🏆 업적" : "🏆 Goals";
+  achBtn.title = isKo ? "회차 업적 & 라이벌·구단 도감" : "Career Achievements & Codex";
+  achBtn.addEventListener("click", () => {
+    state.paused = true;
+    saveGame();
+    route("shop", { mode: "rebirth", tab: "ach", returnView: "weekly" });
+  });
+  btnGroup.appendChild(achBtn);
+
   const shopBtn = document.createElement("button");
   shopBtn.type = "button";
   shopBtn.id = "open-career-shop-btn";
@@ -3029,13 +3043,24 @@ function renderAutoPanel(route) {
   grid.className = "kairo-preset-grid";
 
   const activeCatDef = PRESET_CATEGORIES.find((c) => c.key === selectedCat) ?? PRESET_CATEGORIES[0];
-  const baseKeys = activeCatDef.presets.filter((k) => k in AUTO_PRESETS);
-  // 다른 카테고리에 코치 합류(!) 힌트가 걸린 프리셋도 놓치지 않게 함께 노출
-  const extraHintKeys = Object.keys(AUTO_PRESETS).filter((k) => {
-    if (baseKeys.includes(k)) return false;
-    return Boolean(getActiveCoachHintForPreset(state.season, k));
-  });
-  const visibleKeys = [...baseKeys, ...extraHintKeys];
+  const visibleKeys = activeCatDef.presets.filter((k) => k in AUTO_PRESETS);
+
+  // 다른 카테고리에 코치 합류(!) 힌트가 있으면 섞어 넣지 않고 1줄 바로가기 배너로 안내
+  const otherHintCat = PRESET_CATEGORIES.find((c) => c.key !== selectedCat && c.presets.some((pk) => Boolean(getActiveCoachHintForPreset(state.season, pk))));
+  if (otherHintCat) {
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.className = "kairo-coach-hint-badge coach-cat-jump";
+    jump.textContent = isKo
+      ? `⚡ [${otherHintCat.labelKo}] 탭에 코치 합류 특훈! → 보기`
+      : `⚡ Coach Combo in [${otherHintCat.labelEn}] → View`;
+    jump.addEventListener("click", () => {
+      activePresetCat = otherHintCat.key;
+      const next = renderAutoPanel(route);
+      wrap.replaceWith(next);
+    });
+    wrap.appendChild(jump);
+  }
 
   for (const key of visibleKeys) {
     const active = state.autoMode === key;
@@ -3127,7 +3152,7 @@ function showToast(msg, kind = "good") {
   el.textContent = msg;
   Object.assign(el.style, {
     position: "fixed",
-    top: `calc(${16 + slotIdx * 48}px + env(safe-area-inset-top, 0px))`,
+    top: `calc(${64 + slotIdx * 46}px + env(safe-area-inset-top, 0px))`,
     left: "50%",
     transform: "translateX(-50%)",
     background: c.bg,

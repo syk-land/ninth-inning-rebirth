@@ -1394,8 +1394,21 @@ canvas, img, svg {
   white-space: nowrap;
 }
 .preset-cat-pill.is-active {
-  background: #1d522b;
-  color: #fff9ea;
+  background: #1d522b !important;
+  color: #fff9ea !important;
+  border-color: #143d1f !important;
+  box-shadow: inset 0 -2px 0 #ffe259;
+}
+.coach-cat-jump {
+  position: static !important;
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
 }
 .mobile-quick-status {
   display: flex;

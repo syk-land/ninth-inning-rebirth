@@ -73,7 +73,9 @@ export const META_ACHIEVEMENTS = [
     },
     rewardKo: "영구 장비: 우승기 엠블럼 (올 스탯 +1)",
     rewardEn: "Permanent Gear: Pennant Emblem (All +1)",
-    check: ({ player }) => (player?.tournamentWins?.length ?? 0) >= 1 || (player?.awards ?? []).some((a) => String(a?.key || a).includes("champ")),
+    check: ({ player }) => (player?.tournamentHistory ?? []).some((r) => r?.result === "champion")
+      || (player?.tournamentWins?.length ?? 0) >= 1
+      || (player?.awards ?? []).some((a) => String(a?.key || a).includes("champ")),
   },
   {
     id: "ACH_PRO_DEBUT",

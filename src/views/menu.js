@@ -890,7 +890,13 @@ function renderCreatePanel(route) {
       relicLevels: loadout.relicLevels,
     });
     state.gameDate = createGameDate();
-    startHighSchoolCareer(name, draft.talent, null);
+    // P0-3: 미리보기에서 확정한 학교·초기 능력치를 시작 시 그대로 유지 (재추첨 불일치 제거)
+    if (draft._previewSnapshot && draft._previewSnapshot.talent === draft.talent && draft._previewSnapshot.region === (draft.region || "seoul")) {
+      if (draft._previewSnapshot.batter) state.player.batter = { ...draft._previewSnapshot.batter };
+      if (draft._previewSnapshot.pitcher) state.player.pitcher = { ...draft._previewSnapshot.pitcher };
+      state.player.clubId = draft._previewSnapshot.clubId;
+    }
+    startHighSchoolCareer(name, draft.talent, draft._previewSnapshot?.clubId || draft._previewSnapshot?.teamName || null);
     // 2회차+ "이번 생 컨셉" 적용 (RP 배수 + 소폭 시작 컨셉 스탯)
     const chosenConcept = RUN_CONCEPTS.find((c) => c.id === draft.runConcept);
     if ((state.regression?.runs ?? 0) >= 1 && chosenConcept && chosenConcept.id !== "standard") {
@@ -930,9 +936,11 @@ function renderCreatePanel(route) {
   grid.appendChild(previewCol);
 
   // 스토리 대화형 온보딩 3스텝 렌더러 (감독 대사 흐름으로 이름 → 지역/재능 → 입부 안내)
-  const focusTargets = [topPair, customEl, startBtn];
+  const focusGroups = [[topPair], [regionEl, customEl], [startBtn]];
   function renderStoryStep() {
-    for (const el of focusTargets) el.classList.remove("story-focus-ring");
+    for (const grp of focusGroups) {
+      for (const el of grp) el.classList.remove("story-focus-ring");
+    }
     if (storyBar.hidden) return;
     const isKo = getLocale() === "ko";
     const nm = draft.name.trim() || (isKo ? "신입" : "Rookie");
@@ -940,16 +948,16 @@ function renderCreatePanel(route) {
       ? [
           { spk: "야구부 감독", line: "눈을 뜨니 다시 고교 야구부 입부 첫날이군. 어이 신입, 먼저 네 이름을 적어라!" },
           { spk: "야구부 감독", line: `좋아 ${nm}! 마운드에 설 거냐, 타석에 설 거냐? 출신 지역과 포지션을 골라봐.` },
-          { spk: "야구부 감독", line: "준비됐으면 입부 시작을 눌러라! 이번 생엔 9회말을 꼭 뒤집어 보자고." },
+          { spk: "야구부 감독", line: "준비됐으면 게임 시작을 눌러라! 이번 생엔 9회말을 꼭 뒤집어 보자고." },
         ]
       : [
           { spk: "Coach", line: "Back to Day 1 of high school baseball! First, write down your name, rookie." },
           { spk: "Coach", line: `Alright ${nm}! Pick your hometown region and batting/pitching style below.` },
-          { spk: "Coach", line: "All set? Hit Start Career and let's flip the 9th inning this time!" },
+          { spk: "Coach", line: "All set? Hit Start Game and let's flip the 9th inning this time!" },
         ];
     const cur = steps[Math.min(storyStep, steps.length - 1)];
-    const target = focusTargets[Math.min(storyStep, focusTargets.length - 1)];
-    if (target) target.classList.add("story-focus-ring");
+    const targets = focusGroups[Math.min(storyStep, focusGroups.length - 1)] || [];
+    for (const el of targets) el.classList.add("story-focus-ring");
 
     storyBar.innerHTML = "";
     const coachPortrait = createNpcPortrait("coach", { size: 42, expressionKey: storyStep === 2 ? "victory" : "normal" });
@@ -959,6 +967,14 @@ function renderCreatePanel(route) {
 
     const acts = document.createElement("div");
     acts.className = "story-onboarding-actions";
+    if (storyStep > 0) {
+      const prevBtn = button(isKo ? "← 이전" : "← Back", "", () => {
+        storyStep = Math.max(0, storyStep - 1);
+        renderStoryStep();
+      });
+      prevBtn.style.cssText = "font-size:11px; padding:4px 8px;";
+      acts.appendChild(prevBtn);
+    }
     if (storyStep < steps.length - 1) {
       const nextBtn = button(isKo ? "다음 →" : "Next →", "primary", () => {
         storyStep++;
@@ -969,7 +985,9 @@ function renderCreatePanel(route) {
     }
     const skipBtn = button(isKo ? "건너뛰기" : "Skip", "", () => {
       storyBar.hidden = true;
-      for (const el of focusTargets) el.classList.remove("story-focus-ring");
+      for (const grp of focusGroups) {
+        for (const el of grp) el.classList.remove("story-focus-ring");
+      }
       try { localStorage.setItem(storyKey, "1"); } catch (_) {}
     });
     skipBtn.style.cssText = "font-size:11px; padding:4px 8px;";
@@ -1109,6 +1127,14 @@ function renderPreview() {
   previewPlayer.stage = "high";
   previewPlayer.clubId = hsId;
   previewPlayer.teamName = getLocale() === "ko" ? (club?.nameKo || "") : (club?.nameEn || "");
+  draft._previewSnapshot = {
+    talent: draft.talent,
+    region: draft.region || "seoul",
+    clubId: hsId,
+    teamName: previewPlayer.teamName,
+    batter: { ...previewPlayer.batter },
+    pitcher: { ...previewPlayer.pitcher },
+  };
   return renderPlayerCardElement({
     player: previewPlayer,
     club,

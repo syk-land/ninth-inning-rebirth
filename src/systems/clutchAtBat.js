@@ -246,9 +246,28 @@ export function resolveClutchDecision(scenario, optionId, player, rival = null, 
   };
 
   const isKo = locale === "ko";
-  const headline = isKo
+  let rawHeadline = isKo
     ? (success ? (scenario.heroHeadlineKo || scenario.titleKo) : (scenario.failHeadlineKo || scenario.titleKo))
     : `${scenario.titleEn || fallback.label}: ${success ? "CLUTCH HERO" : "HEARTBREAK"} (${outcomeType})`;
+
+  // P0-2: 단타/볼넷/2루타 성공 시 "솔로포/홈런" 헤드라인 모순 보정
+  if (isKo && success && outcomeType !== "HR" && /(솔로포|만루포|홈런|축포)/.test(rawHeadline)) {
+    const hitWord = outcomeType === "2B" ? "극적인 2루타"
+      : outcomeType === "BB" ? "천금 같은 볼넷"
+      : "결정적 적시타";
+    rawHeadline = rawHeadline.replace(/(동점\s*)?(솔로포|만루포|홈런|축포)/g, hitWord);
+  }
+
+  // P0-1: {playerName}, {clubName}, {rivalName} 미치환 토큰 완전 바인딩
+  const pName = player?.name || (isKo ? "주인공" : "Player");
+  const cName = player?.teamName || (isKo ? "우리 팀" : "Our Club");
+  const rName = isKo
+    ? (rival?.nameKo || rival?.nameEn || "상대 에이스")
+    : (rival?.nameEn || rival?.nameKo || "Rival");
+  const headline = String(rawHeadline || "")
+    .replaceAll("{playerName}", pName)
+    .replaceAll("{clubName}", cName)
+    .replaceAll("{rivalName}", rName);
 
   const playByPlay = isKo
     ? `${opt.labelKo} -> ${success ? "성공!" : "실패"} [${outcomeType}] (${Math.round(prob * 100)}%)`

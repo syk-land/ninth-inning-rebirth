@@ -40,6 +40,7 @@ import {
 import { getSetting, setSetting } from "../systems/settings.js";
 import { getIconAsset, hasClubEmblemAsset, getClubEmblemAsset } from "../assets/manifest.js";
 import { getMasterDb } from "../data/dataLoader.js";
+import { getClubById } from "../data/teams.js";
 import { createNamedPlayerPortrait } from "../render/pixelPortrait.js";
 import { META_ACHIEVEMENTS, getAchievementBonusTalentSlots, getUnlockedTrophyGearList } from "../systems/achievements.js";
 
@@ -60,6 +61,7 @@ export function setShopMode(mode) {
 export function renderShop(root, route, opts = {}) {
   routeRef = route;
   if (opts?.mode) setShopMode(opts.mode);
+  if (opts?.tab) activeTab = opts.tab;
   if (!state.regression) loadRegressionMeta();
   const activeCareer = Boolean(state.player && state.season && !state.career?.ended);
   if (!activeCareer && shopMode === "career") shopMode = "rebirth";
@@ -260,9 +262,12 @@ function renderAchievementsTab() {
 
   if (achSubTab === "codex") {
     const db = getMasterDb();
-    const allNamed = db?.namedPlayers?.list ?? [];
+    const allNamed = db?.namedPlayers?.all ?? [];
     const ledger = meta?.nemesisLedger ?? {};
-    const metIds = new Set(Object.keys(ledger));
+    const metIds = new Set([
+      ...Object.keys(ledger),
+      ...(meta?.metRivalIds ?? []),
+    ]);
     for (const r of state.rivals ?? []) {
       if (r?.id) metIds.add(r.id);
     }
@@ -318,6 +323,10 @@ function renderAchievementsTab() {
       cRow.appendChild(empty);
     } else {
       for (const cid of visitedClubs) {
+        const clubObj = getClubById(cid);
+        const clubLabel = clubObj
+          ? (isKo ? (clubObj.nameKo || clubObj.shortNameKo || cid) : (clubObj.nameEn || clubObj.shortNameEn || cid))
+          : cid;
         const badge = document.createElement("span");
         badge.className = "codex-club-pill";
         if (hasClubEmblemAsset(cid)) {
@@ -329,7 +338,7 @@ function renderAchievementsTab() {
           img.src = getClubEmblemAsset(cid);
           badge.appendChild(img);
         }
-        badge.appendChild(document.createTextNode(cid));
+        badge.appendChild(document.createTextNode(clubLabel));
         cRow.appendChild(badge);
       }
     }

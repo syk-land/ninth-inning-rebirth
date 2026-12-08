@@ -627,7 +627,7 @@ function interpolateTemplate(str, ctx = {}) {
     clubName: ctx.clubName || "Sabers",
     statValue: ctx.statValue || ctx.statLine || "OVR UP",
     statLine: ctx.statLine || ctx.statValue || "OVR UP",
-    rivalName: ctx.rivalName || "Rival",
+    rivalName: ctx.rivalName || (getLocale() === "ko" ? "상대 라이벌" : "Rival"),
     year: String(ctx.year ?? 2026),
   };
   let out = String(str);

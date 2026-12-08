@@ -196,8 +196,13 @@ export function endWeek() {
       if (state.masterDb) {
         if (r.rivalEncounters?.length) {
           const meta = state.regression ?? loadRegressionMeta();
+          if (!Array.isArray(meta.metRivalIds)) meta.metRivalIds = [];
           let metaDirty = false;
           for (const enc of r.rivalEncounters) {
+            if (enc.rivalId && !meta.metRivalIds.includes(enc.rivalId)) {
+              meta.metRivalIds.push(enc.rivalId);
+              metaDirty = true;
+            }
             const isGrudgeBreak = (enc.mainRole === "batter" && (enc.outcomeType === "K" || enc.outcomeType === "DP") && (r.mainPlayer.batterBox?.h ?? 0) === 0)
               || (enc.mainRole === "pitcher" && enc.outcomeType === "HR");
             const isRevengeWin = (enc.mainRole === "batter" && (enc.outcomeType === "HR" || enc.outcomeType === "2B"))
