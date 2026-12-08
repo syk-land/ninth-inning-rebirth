@@ -317,6 +317,44 @@ function wireSpeedButton() {
   }
 }
 
+function wireOrientFullscreenButton() {
+  const btn = document.getElementById("orient-fs-toggle");
+  if (!btn) return;
+  const syncLabel = () => {
+    const isLand = window.innerWidth >= window.innerHeight;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const isKo = getLocale() === "ko";
+    btn.textContent = isLand ? (isFs ? "세로" : "⛶") : (isKo ? "가로" : "Land");
+    btn.title = isKo
+      ? (isLand ? "세로 전환 / 전체화면 토글" : "가로 전체화면 (주소창 숨김)")
+      : (isLand ? "Switch to Portrait / Fullscreen" : "Landscape Fullscreen");
+  };
+  syncLabel();
+  window.addEventListener("resize", syncLabel);
+  document.addEventListener("fullscreenchange", syncLabel);
+  btn.addEventListener("click", async () => {
+    const isLand = window.innerWidth >= window.innerHeight;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    try {
+      if (!isFs) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      }
+      if (screen.orientation?.lock) {
+        const target = isLand && isFs ? "portrait" : "landscape";
+        await screen.orientation.lock(target).catch(() => {});
+      } else if (isFs) {
+        if (document.exitFullscreen) await document.exitFullscreen().catch(() => {});
+      }
+    } catch (_) {
+      // iOS Safari 등 미지원 브라우저 폴백: 주소창 축소 유도
+      try { window.scrollTo(0, 1); } catch (__) {}
+    }
+    syncLabel();
+  });
+}
+
 function wireQuickLocaleButton() {
   const btn = document.getElementById("lang-quick-toggle");
   if (!btn) return;
@@ -578,6 +616,7 @@ async function init() {
   }
   updateChrome();
   wireSettingsButton();
+  wireOrientFullscreenButton();
   wireQuickLocaleButton();
   setupLandscapePrompt();
   wireSpeedButton();

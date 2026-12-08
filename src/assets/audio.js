@@ -141,7 +141,11 @@ export function initAudioUnlock() {
     const pa = getProceduralAudio();
     pa.markUserGestureUnlocked();
     const c = audioCtx();
-    if (c) { pa.ctx = c; if (c.state === "suspended") c.resume().catch(() => {}); }
+    if (c) {
+      pa.ctx = c;
+      if (c.state === "suspended") c.resume().catch(() => {});
+      preloadSfxBuffers(c);
+    }
     startPendingBgmIfReady();
     window.removeEventListener("pointerdown", handler);
     window.removeEventListener("keydown", handler);
