@@ -159,8 +159,21 @@ export function renderPlayerCardElement({
   header.className = "nir-card-header";
   const tierLabel = locale === "ko" ? (spec.labelKo || spec.tier) : (spec.labelEn || spec.tier.toUpperCase());
   const tierBadge = d.createElement("span");
-  tierBadge.className = "nir-card-tier";
-  tierBadge.textContent = `${tierLabel} · #${player?.jerseyNumber ?? 7}`;
+  const plaque = player?.succeededPlaque;
+  if (plaque) {
+    tierBadge.className = "nir-card-tier nir-card-heir";
+    tierBadge.textContent = locale === "ko"
+      ? `${tierLabel} · 👑 #${player?.jerseyNumber ?? 7} 계승`
+      : `${tierLabel} · 👑 #${player?.jerseyNumber ?? 7} Heir`;
+    const pastName = plaque.playerName || (locale === "ko" ? "선대 레전드" : "Club Legend");
+    const pastWar = plaque.careerWar != null ? plaque.careerWar : "-";
+    tierBadge.title = locale === "ko"
+      ? `선대 레전드 ${pastName} (통산 WAR ${pastWar})의 영구결번 계승`
+      : `Inherited retired #${player?.jerseyNumber ?? 7} from ${pastName} (Career WAR ${pastWar})`;
+  } else {
+    tierBadge.className = "nir-card-tier";
+    tierBadge.textContent = `${tierLabel} · #${player?.jerseyNumber ?? 7}`;
+  }
 
   const ovrBadge = d.createElement("strong");
   ovrBadge.className = "nir-card-ovr";

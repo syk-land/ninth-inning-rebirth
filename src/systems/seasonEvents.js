@@ -333,6 +333,78 @@ export function checkScheduledEvents(player, gameDate) {
   }
 
   const hasRetired = hasActualRetiredNumberRecord(state.regression);
+
+  // 선대 레전드 영구결번 등번호 계승 2단계 서사 (언론 압박 → 자격 증명 & 시그니처 금특 전수)
+  if (player.succeededPlaque && player.stage !== "high" && player.stage !== "univ" && player.stage !== "sangmu") {
+    const plaque = player.succeededPlaque;
+    const pastName = plaque.playerName || "선대 레전드";
+    const pastWar = plaque.careerWar != null ? plaque.careerWar : "-";
+    const num = Number(player.jerseyNumber ?? plaque.jerseyNumber ?? 18);
+    const pressureMult = Number(player.mediaExpectationPressure ?? 1.15).toFixed(2);
+    const weekIdx = Number(state.season?.weekIndex ?? 0);
+
+    if (!player.processedEvents.heirPressureDone && !state.pendingDilemma && !state.pendingMentor && weekIdx >= 4) {
+      player.processedEvents.heirPressureDone = true;
+      state.pendingDilemma = {
+        event: {
+          id: "heir_pressure_stage1",
+          category: "media",
+          titleKo: `영구결번 #${num}의 무게`,
+          titleEn: `Weight of Retired #${num}`,
+          storyKo: `선대 레전드 ${pastName}(통산 WAR ${pastWar})의 영구결번 #${num}을 물려받은 첫 시즌, 언론과 팬들의 시선이 집중된다. (기대 압박 ×${pressureMult}) 어떻게 응수할까?`,
+          storyEn: `Wearing retired #${num} of club legend ${pastName} (Career WAR ${pastWar}) brings intense media scrutiny (×${pressureMult}). How do you respond?`,
+          choices: [
+            {
+              labelKo: "정면 돌파 — \"선대의 기록을 넘어서겠다\"",
+              labelEn: "Embrace the pressure — \"I'll surpass the legend\"",
+              greatTextKo: "당당한 선언에 팬들이 열광한다! 명성과 멘탈이 크게 상승했다.",
+              greatTextEn: "Fans roar at your bold declaration! Fame and Mental surge.",
+              statChanges: { mental: 3 },
+              fameDelta: 12,
+            },
+            {
+              labelKo: "묵묵한 실력 증명 — 훈련에만 집중",
+              labelEn: "Stay humble and let performance speak",
+              greatTextKo: "흔들림 없는 태도에 코칭스태프의 신뢰가 깊어졌다.",
+              greatTextEn: "Your steady focus earns deep coaching staff trust.",
+              statChanges: { contact: 1.5, control: 1.5, mental: 1.5 },
+              fameDelta: 5,
+            },
+          ],
+        },
+      };
+    } else if (player.processedEvents.heirPressureDone && !player.processedEvents.heirAwakenedDone && !state.pendingMentor && !state.pendingDilemma) {
+      const ss = player.seasonStats ?? {};
+      const ab = ss.ab ?? 0;
+      const avg = ab > 0 ? (ss.h ?? 0) / ab : 0;
+      const ip = ss.ip ?? 0;
+      const era = ip > 0 ? ((ss.er ?? 0) * 9 / ip) : 99;
+      const proven = (ab >= 20 && avg >= 0.300)
+        || (ss.hr ?? 0) >= 8
+        || (ip >= 20 && era <= 3.00)
+        || (ss.w ?? 0) >= 5
+        || (player.championships?.length ?? 0) >= 1;
+      if (proven) {
+        player.processedEvents.heirAwakenedDone = true;
+        const sigTrait = plaque.signatureTraitId || "clutch_god_gold";
+        player.catalogTraits = Array.isArray(player.catalogTraits) ? player.catalogTraits : [];
+        const newlyGranted = !player.catalogTraits.includes(sigTrait);
+        if (newlyGranted) player.catalogTraits.push(sigTrait);
+        state.pendingMentor = {
+          event: {
+            id: "heir_awakening_stage2",
+            titleKo: `동판 앞의 자격 증명 — #${num} 금특 계승`,
+            titleEn: `Worthy of #${num} — Signature Trait Inherited`,
+            storyKo: `구단 영구결번 동판 앞에서 선대 레전드 ${pastName}의 투지가 온전히 깨어났다! ${newlyGranted ? `선대의 시그니처 금특(${sigTrait})을 직접 전수받았다.` : "선대의 유산이 능력치를 한 단계 끌어올렸다."}`,
+            storyEn: `Before ${pastName}'s retired number plaque, you prove yourself worthy and inherit their legacy signature trait (${sigTrait})!`,
+            statChanges: { mental: 3, contact: 2, power: 2, velocity: 2, control: 2 },
+            grantedTraitId: sigTrait,
+          },
+        };
+      }
+    }
+  }
+
   for (const ev of SEASON_EVENTS) {
     const seasonKey = `${gameDate.year}-${ev.key}`;
     if (player.processedEvents[seasonKey]) continue;

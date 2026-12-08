@@ -737,14 +737,30 @@ function showClutchModalIfNeeded(route) {
   const isKo = getLocale() === "ko";
   const scen = pending.scenario;
   const rival = pending.rivalId ? findRivalById(pending.rivalId, state) : null;
+  const nemesisEntry = rival ? state.regression?.nemesisLedger?.[rival.id] : null;
+  const isPastNemesis = Boolean(
+    nemesisEntry && !nemesisEntry.avenged && (Number(nemesisEntry.losses ?? nemesisEntry.defeatCount ?? 1) >= 1)
+  );
+  const nemesisLosses = Math.max(1, Number(nemesisEntry?.losses ?? nemesisEntry?.defeatCount ?? 1));
 
   const dialog = document.createElement("dialog");
-  dialog.className = "nir-modal";
+  dialog.className = isPastNemesis ? "nir-modal is-nemesis-duel" : "nir-modal";
   dialog.dataset.modal = "clutch";
   dialog.setAttribute("aria-labelledby", "clutch-modal-title");
 
   const ctxChip = createModalContextChip(isKo);
   if (ctxChip) dialog.appendChild(ctxChip);
+
+  if (isPastNemesis && rival) {
+    const nemBanner = document.createElement("div");
+    nemBanner.className = "clutch-nemesis-banner";
+    const rNameBanner = isKo ? (rival.nameKo || rival.nameEn) : (rival.nameEn || rival.nameKo);
+    const rNickBanner = isKo && rival.nicknameKo ? ` "${rival.nicknameKo}"` : "";
+    nemBanner.textContent = isKo
+      ? `🔥 전생 숙적 조우 — ${rNameBanner}${rNickBanner} (전생 패배 ${nemesisLosses}회)`
+      : `🔥 PAST-LIFE NEMESIS — ${rNameBanner} (${nemesisLosses} prior defeats)`;
+    dialog.appendChild(nemBanner);
+  }
 
   const title = document.createElement("h2");
   title.id = "clutch-modal-title";
@@ -817,10 +833,24 @@ function showClutchModalIfNeeded(route) {
       }
     }
     if (outcome.fameDelta) addFame(state.player, outcome.fameDelta);
+    let revengeBannerHtml = "";
+    if (isPastNemesis && outcome.success && nemesisEntry) {
+      nemesisEntry.avenged = true;
+      nemesisEntry.avengedCount = Number(nemesisEntry.avengedCount ?? 0) + 1;
+      saveRegressionMeta();
+      addFame(state.player, 15);
+      sfx("milestone");
+      dialog.classList.remove("nir-clutch-shake");
+      void dialog.offsetWidth;
+      dialog.classList.add("nir-clutch-shake");
+      const revMsg = isKo ? "⚔️ 전생 설욕 완료! (명성 +15)" : "⚔️ PAST-LIFE NEMESIS AVENGED! (Fame +15)";
+      revengeBannerHtml = `<div class="clutch-revenge-banner">${revMsg}</div>`;
+      pushToast(revMsg, "good");
+    }
     optsWrap.hidden = true;
     liveStageWrap.hidden = true;
     resultBox.hidden = false;
-    resultBox.innerHTML = `<div style="font-weight:800; color:${outcome.success ? "var(--good)" : "var(--bad)"}">${outcome.headline}</div><div class="small muted" style="margin-top:4px">${outcome.playByPlay}</div>`;
+    resultBox.innerHTML = `${revengeBannerHtml}<div style="font-weight:800; color:${outcome.success ? "var(--good)" : "var(--bad)"}">${outcome.headline}</div><div class="small muted" style="margin-top:4px">${outcome.playByPlay}</div>`;
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
@@ -5258,7 +5288,41 @@ function openDraftLiveModal(player, onClose) {
         : t("careerPath.draftUndraftedDesc");
       dialog.appendChild(desc);
 
-      if (draft.picked) dialog.appendChild(eventCut("eventDraft"));   // 입단 컷
+      if (draft.picked) {
+        const spotCard = document.createElement("div");
+        spotCard.className = "draft-spotlight-card";
+        const emblemSrc = draft.clubId ? getClubEmblemAsset(draft.clubId) : null;
+        if (emblemSrc) {
+          const emb = document.createElement("img");
+          emb.src = emblemSrc;
+          emb.alt = myTeamName || "";
+          emb.className = "draft-spotlight-emblem pixel-canvas";
+          emb.addEventListener("error", () => { emb.style.display = "none"; }, { once: true });
+          spotCard.appendChild(emb);
+        }
+        const spotMeta = document.createElement("div");
+        spotMeta.className = "draft-spotlight-meta";
+        const roundTag = document.createElement("div");
+        roundTag.className = "draft-spotlight-badge";
+        roundTag.textContent = locale === "ko"
+          ? `⚾ ${draft.round ? `${draft.round}라운드 지명` : "육성선수 입단"} · ${myTeamName}`
+          : `⚾ ${draft.round ? `Round ${draft.round} Pick` : "Developmental Sign"} · ${myTeamName}`;
+        const scoutLine = document.createElement("div");
+        scoutLine.className = "draft-spotlight-scout";
+        const isTwoWay = state.player?.archetype === "two_way" || (state.player?.talents?.length ?? 0) >= 2;
+        scoutLine.textContent = locale === "ko"
+          ? (draft.round === 1
+              ? (isTwoWay ? "\"고교 무대를 평정한 즉시전력감 이도류 — 구단의 미래를 맡긴다!\"" : "\"스카우트 만장일치 1라운드 최상위 지명 — 차세대 프랜차이즈 스타!\"")
+              : "\"잠재력과 야구 센스를 높이 평가한 전략적 지명 — 프로 무대에서 꽃피워라!\"")
+          : (draft.round === 1
+              ? "\"Unanimous 1st-round franchise cornerstone — ready to electrify the pro stage!\""
+              : "\"High-upside pro selection — scouts love your ceiling and grit!\"");
+        spotMeta.appendChild(roundTag);
+        spotMeta.appendChild(scoutLine);
+        spotCard.appendChild(spotMeta);
+        dialog.appendChild(spotCard);
+        dialog.appendChild(eventCut("eventDraft"));   // 입단 컷
+      }
 
       if (!draft.picked && draft.developmentalOffer) {
         const dev = draft.developmentalOffer;

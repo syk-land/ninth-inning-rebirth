@@ -295,6 +295,24 @@ export function createKairoStage(player, league, season) {
         ctx.fillRect(0, 0, NW, 8);
         ctx.fillStyle = st.clubColors.accent || "#facc15";
         ctx.fillRect(0, 8, NW, 2);
+
+        // Live crowd density + camera flashes (2x density & flashes on HOT streak or big games)
+        const crowdStep = (st.hotStreak || st.isBigGame) ? 6 : 12;
+        const crowdPalette = [st.clubColors.accent || "#facc15", "#ffffff", "#fda4af", "#93c5fd"];
+        for (let cx = 3; cx < NW - 3; cx += crowdStep) {
+          const hop = (!prefersReducedMotion() && (st.hotStreak || st.isBigGame) && ((tickInt + cx) % 18 < 6)) ? -1 : 0;
+          ctx.fillStyle = crowdPalette[(cx / crowdStep) % crowdPalette.length | 0];
+          ctx.fillRect(cx, 3 + hop, 2, 2);
+        }
+        if ((st.hotStreak || st.isBigGame) && !prefersReducedMotion()) {
+          const flashSeed = Math.floor(st.tick / 4);
+          for (let f = 0; f < 4; f++) {
+            const fx = ((flashSeed * 73 + f * 89) % (NW - 16)) + 8;
+            const fy = 2 + ((flashSeed + f * 3) % 5);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+            ctx.fillRect(fx, fy, 3, 2);
+          }
+        }
       }
     } else {
       for (let i = 0; i < 16; i++) {
@@ -433,6 +451,32 @@ export function createKairoStage(player, league, season) {
         role: st.isPitcher ? "pitcher" : "batter", phase: stepPhase, swing: (tickInt % 52) < 10,
         aura: st.hotStreak, gearTier: st.gearTier, tired: st.isTired, injured: st.isInjured,
       });
+      const focus = st.trainFocus || "general";
+      if (focus === "bat" && !reduced) {
+        // Golden batting arc streaks from home plate
+        const arcPhase = (tickInt % 36) / 36;
+        const bxArc = 88 + arcPhase * 130;
+        const byArc = 96 - Math.sin(arcPhase * Math.PI) * 34;
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(Math.round(bxArc), Math.round(byArc), 4, 3);
+        ctx.fillStyle = "rgba(253, 224, 71, 0.45)";
+        ctx.fillRect(Math.round(bxArc - 5), Math.round(byArc + 1), 4, 2);
+      } else if (focus === "pit" && !reduced) {
+        // Cyan fastball streak in bullpen
+        const pitPhase = (tickInt % 28) / 28;
+        const pxBall = 236 - pitPhase * 110;
+        const pyBall = 95 + Math.sin(pitPhase * Math.PI) * 4;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(Math.round(pxBall), Math.round(pyBall), 6, 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(Math.round(pxBall), Math.round(pyBall), 3, 2);
+      } else if (focus === "rest" && !reduced) {
+        // Gentle green recovery plus sparkles
+        const rise = (tickInt % 30) * 0.5;
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(Math.round(cx - 1), Math.round(cy - 26 - rise), 3, 1);
+        ctx.fillRect(Math.round(cx), Math.round(cy - 27 - rise), 1, 3);
+      }
       if (st.hotStreak && crossedTick && tickInt % 30 === 0 && st.tickSpeed > 125) {
         spawnSparks(cx, cy - 12, 2, ["#ffe259", "#ff9f1c"]);
       }
@@ -560,6 +604,17 @@ export function updateKairoStage(box, player, league, season, tickSpeed = 500) {
         break;
       }
     }
+  }
+  st.isBigGame = Boolean(season?.inPostseason || season?.isFinal || (season?.weekIndex ?? 0) >= 22);
+  const recentStat = latestAction?.stat || latestAction?.trainingKey || season?.lastTrainingKey || "";
+  if (recent === "rest" || /rest|recover|stamina|mental/i.test(String(recentStat))) {
+    st.trainFocus = "rest";
+  } else if (/velocity|control|breaking|pitch/i.test(String(recentStat))) {
+    st.trainFocus = "pit";
+  } else if (/contact|power|eye|speed|defense|bat/i.test(String(recentStat))) {
+    st.trainFocus = "bat";
+  } else {
+    st.trainFocus = st.isPitcher ? "pit" : "bat";
   }
   st.hotStreak = (player?.condition ?? 50) >= 82 || hotFromGame;
   box.classList.toggle("is-hot-streak", st.hotStreak);
