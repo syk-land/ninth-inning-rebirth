@@ -26,8 +26,8 @@ import { initAudioUnlock, playBgm, stopBgm, sfx } from "./assets/audio.js";
 import { preloadImages } from "./assets/images.js";
 import { showInterstitialAd } from "./systems/ads.js";
 
-// 뷰별 BGM 매핑 — 시작/메뉴/상점은 menu 곡, 경기는 game 곡.
-const VIEW_BGM = { start: "menu", menu: "menu", shop: "menu", dreamteam: "menu", weekly: "game", homerunderby: "game" };
+// 뷰별 BGM 매핑 — 시작/메뉴는 menu, 상점/드림팀은 shop, 정규 시즌은 game, 홈런더비는 derby.
+const VIEW_BGM = { start: "menu", menu: "menu", shop: "shop", dreamteam: "shop", weekly: "game", homerunderby: "derby" };
 
 const VIEWS = {
   start: renderStart,

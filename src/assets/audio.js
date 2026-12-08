@@ -52,23 +52,27 @@ function isBreakingPitch(pitchType) {
   return BREAKING_PITCHES.has(String(pitchType || "").toLowerCase());
 }
 
-let bgmFadeTimer = null;
-function fadeAudioVolume(el, targetVol, ms = 280, onDone = null) {
+const bgmFadeTimers = new WeakMap();
+function fadeAudioVolume(el, targetVol, ms = 360, onDone = null) {
   if (!el) { if (onDone) onDone(); return; }
-  if (bgmFadeTimer) { clearInterval(bgmFadeTimer); bgmFadeTimer = null; }
+  const prevTimer = bgmFadeTimers.get(el);
+  if (prevTimer) { clearInterval(prevTimer); bgmFadeTimers.delete(el); }
   const startVol = Number.isFinite(el.volume) ? el.volume : 0;
   const steps = Math.max(1, Math.round(ms / 25));
   let step = 0;
-  bgmFadeTimer = setInterval(() => {
+  const timer = setInterval(() => {
     step++;
     const u = Math.min(1, step / steps);
-    try { el.volume = clamp01(startVol + (targetVol - startVol) * u); } catch (_) {}
+    // Smooth cosine-eased crossfade curve
+    const eased = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    try { el.volume = clamp01(startVol + (targetVol - startVol) * eased); } catch (_) {}
     if (u >= 1) {
-      clearInterval(bgmFadeTimer);
-      bgmFadeTimer = null;
+      clearInterval(timer);
+      bgmFadeTimers.delete(el);
       if (onDone) onDone();
     }
   }, 25);
+  bgmFadeTimers.set(el, timer);
 }
 
 let ctx = null;
@@ -127,7 +131,7 @@ function ensureBgmElement(key) {
   return el;
 }
 
-const CHIPTUNE_BGM_KEYS = new Set(["menu", "title", "start", "shop", "game", "weekly", "homerunderby", "final", "finals", "clutch"]);
+const CHIPTUNE_BGM_KEYS = new Set(["menu", "title", "start", "shop", "dreamteam", "game", "weekly", "derby", "homerunderby", "final", "finals", "clutch"]);
 
 function startPendingBgmIfReady() {
   if (!currentBgm || isMuted() || adPaused || !hasActiveUserGesture()) return;
@@ -497,11 +501,23 @@ export function getCurrentBgmKey() {
 
 export function playBgm(key) {
   if (!key || (!CHIPTUNE_BGM_KEYS.has(key) && !BGM[key])) { stopBgm(); return; }
-  if (currentBgm?.key === key) {
+  // Same audio file already active (e.g. menu -> start, shop -> dreamteam)
+  if (currentBgm?.key === key || (currentBgm?.key && BGM[currentBgm.key]?.src && BGM[currentBgm.key].src === BGM[key]?.src)) {
+    currentBgm.key = key;
     startPendingBgmIfReady();
     return;
   }
-  stopBgm();
+  const prevEl = currentBgm?.el || null;
+  if (procAudio) procAudio.stopBgm();
+  if (prevEl && !prevEl.paused) {
+    fadeAudioVolume(prevEl, 0, 380, () => {
+      if (currentBgm?.el !== prevEl) {
+        try { prevEl.pause(); prevEl.currentTime = 0; } catch (_) {}
+      }
+    });
+  } else if (prevEl) {
+    try { prevEl.pause(); prevEl.currentTime = 0; } catch (_) {}
+  }
   currentBgm = { key, el: null };
   startPendingBgmIfReady();
 }
@@ -510,7 +526,10 @@ export function stopBgm() {
   if (procAudio) procAudio.stopBgm();
   if (!currentBgm) return;
   if (currentBgm.el) {
-    try { currentBgm.el.pause(); currentBgm.el.currentTime = 0; } catch (_) {}
+    const el = currentBgm.el;
+    const t = bgmFadeTimers.get(el);
+    if (t) { clearInterval(t); bgmFadeTimers.delete(el); }
+    try { el.pause(); el.currentTime = 0; } catch (_) {}
   }
   currentBgm = null;
 }
