@@ -41,18 +41,18 @@ export const IMAGES = {
 };
 
 export const BGM = {
-  menu:         { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
-  title:        { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
-  start:        { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
-  shop:         { src: "assets/audio/bgm-shop.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
-  dreamteam:    { src: "assets/audio/bgm-shop.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
-  game:         { src: "assets/audio/bgm-game.ogg",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  weekly:       { src: "assets/audio/bgm-game.ogg",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  derby:        { src: "assets/audio/bgm-derby.ogg",  fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  homerunderby: { src: "assets/audio/bgm-derby.ogg",  fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  clutch:       { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  final:        { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  finals:       { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  menu:         { src: "assets/audio/bgm-menu.ogg?v=3",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  title:        { src: "assets/audio/bgm-menu.ogg?v=3",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  start:        { src: "assets/audio/bgm-menu.ogg?v=3",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  shop:         { src: "assets/audio/bgm-shop.ogg?v=3",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  dreamteam:    { src: "assets/audio/bgm-shop.ogg?v=3",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  game:         { src: "assets/audio/bgm-game.ogg?v=3",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  weekly:       { src: "assets/audio/bgm-game.ogg?v=3",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  derby:        { src: "assets/audio/bgm-derby.ogg?v=3",  fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  homerunderby: { src: "assets/audio/bgm-derby.ogg?v=3",  fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  clutch:       { src: "assets/audio/bgm-clutch.ogg?v=3", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  final:        { src: "assets/audio/bgm-clutch.ogg?v=3", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  finals:       { src: "assets/audio/bgm-clutch.ogg?v=3", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
 };
 
 export const SFX_FILES = {
