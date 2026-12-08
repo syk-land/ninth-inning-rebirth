@@ -328,8 +328,13 @@ function wireOrientFullscreenButton() {
   const syncLabel = () => {
     const isLand = window.innerWidth >= window.innerHeight;
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const isNativeAndroid = Boolean(window.AndroidOrientation?.setOrientation);
     const isKo = getLocale() === "ko";
-    btn.textContent = isLand ? (isFs ? "세로" : "⛶") : (isKo ? "가로" : "Land");
+    if (isNativeAndroid) {
+      btn.textContent = isLand ? (isKo ? "세로" : "Port") : (isKo ? "가로" : "Land");
+    } else {
+      btn.textContent = isLand ? (isFs ? (isKo ? "세로" : "Port") : "⛶") : (isKo ? "가로" : "Land");
+    }
     btn.title = isKo
       ? (isLand ? "세로 전환 / 전체화면 토글" : "가로 전체화면 (주소창 숨김)")
       : (isLand ? "Switch to Portrait / Fullscreen" : "Landscape Fullscreen");
@@ -340,6 +345,13 @@ function wireOrientFullscreenButton() {
   btn.addEventListener("click", async () => {
     const isLand = window.innerWidth >= window.innerHeight;
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (window.AndroidOrientation?.setOrientation) {
+      try {
+        window.AndroidOrientation.setOrientation(isLand ? "portrait" : "landscape");
+        setTimeout(syncLabel, 250);
+        return;
+      } catch (_) {}
+    }
     try {
       if (!isFs) {
         const el = document.documentElement;
@@ -437,6 +449,13 @@ function setupLandscapePrompt() {
   app.prepend(banner);
 
   banner.querySelector("#try-landscape-fullscreen-btn")?.addEventListener("click", async () => {
+    if (window.AndroidOrientation?.setOrientation) {
+      try {
+        window.AndroidOrientation.setOrientation("landscape");
+        setTimeout(syncLandscapePromptVisibility, 250);
+        return;
+      } catch (_) {}
+    }
     try {
       if (navigator.userActivation && !navigator.userActivation.isActive) return;
       await document.documentElement.requestFullscreen?.();
