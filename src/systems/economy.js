@@ -177,6 +177,8 @@ export function getCareerShopCatalog(stage = "high", category = null) {
   const { shopItems } = getShopData();
   const curOrder = STAGE_ORDER[stage] ?? 0;
   return shopItems.filter((it) => {
+    // 장비는 업적/대회 우승 부상 전용으로 전환 — 구단 상점에서 제외
+    if (it.category === "gear") return false;
     if (category && it.category !== category) return false;
     const reqOrder = STAGE_ORDER[it.stageUnlock ?? "high"] ?? 0;
     return curOrder >= reqOrder || stage === "high";
@@ -501,8 +503,8 @@ export function getEquippedShopBonuses(player) {
     if (typeof e.injuryRiskMult === "number") out.injuryRiskMult *= e.injuryRiskMult;
     if (typeof e.holdoutRiskMult === "number") out.holdoutRiskMult *= e.holdoutRiskMult;
   }
-  // 회차 업적/이벤트로 획득한 영구 트로피 장비 보너스 합산 (내구도 소모 없음)
-  const trophyBonus = getTrophyGearBonuses();
+  // 회차 계승 장비(1개) + 이번 회차 최초 획득 업적 장비 보너스 합산 (내구도 소모 없음)
+  const trophyBonus = getTrophyGearBonuses(undefined, player);
   for (const [k, v] of Object.entries(trophyBonus)) {
     if (typeof out[k] === "number" && typeof v === "number") out[k] += v;
   }

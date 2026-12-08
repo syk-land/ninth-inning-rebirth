@@ -16,6 +16,7 @@ import { createRoster, stageAgeRange } from "./npc.js";
 import { simulateGame } from "./simulator.js";
 import { overallScore, BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
 import { effectMultiplier } from "./traitEffects.js";
+import { evaluateMetaAchievements } from "./achievements.js";
 import { state, pushToast } from "../state.js";
 import { t } from "../i18n/index.js";
 
@@ -229,6 +230,9 @@ export function applyFinalReward(player, result, tournamentKey = null) {
   // 대회 기록 누적
   if (tournamentKey) {
     pushTournamentRecord(player, tournamentKey, won ? "champion" : "runner", mvp);
+    if (won && state.regression) {
+      evaluateMetaAchievements(state.regression, player, state.season);
+    }
   }
 
   return { won, mvp, myScore: my.score, oppScore: opp.score, changes, perfMult };

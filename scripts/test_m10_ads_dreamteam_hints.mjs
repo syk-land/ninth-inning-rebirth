@@ -36,12 +36,12 @@ resetState();
 resetRegressionMeta();
 state.masterDb = await ensureMasterDb({ fetchJsonFn: nodeFetchJson });
 
-// ── 1. P0-4a: Injury + Permanent Aftereffect Undo (2/career) ──────────────
+// ── 1. P0-4a: Injury + Permanent Aftereffect Undo (1/season) ──────────────
 {
   const p = createPlayer({ name: "UndoHero", talent: "power", favoriteClubId: "kbo_busan" });
+  const s1 = { weekIndex: 3, adInjuryUndoUsed: false };
   const beforeVel = p.pitcher.velocity;
   const beforeBrk = p.pitcher.breaking;
-  // Force severe elbow injury & aftereffect via deterministic RNG or direct injection
   applyInjury(p, "severe", { bodyPart: "elbow" });
   p.injury.aftereffect = {
     severity: "severe",
@@ -54,27 +54,26 @@ state.masterDb = await ensureMasterDb({ fetchJsonFn: nodeFetchJson });
   p.pitcher.velocity = Math.max(20, +(beforeVel - 5).toFixed(1));
   p.pitcher.breaking = Math.max(20, +(beforeBrk - 5).toFixed(1));
 
-  assert.equal(canUndoInjuryWithAd(p), true);
-  const res1 = undoInjuryWithAftereffect(p);
+  assert.equal(canUndoInjuryWithAd(p, s1), true);
+  const res1 = undoInjuryWithAftereffect(p, s1);
   assert.equal(res1.ok, true);
   assert.equal(p.injury, null);
   assert.equal(p.pitcher.velocity, beforeVel);
   assert.equal(p.pitcher.breaking, beforeBrk);
   assert.ok(p.stamina >= 85);
-  assert.equal(res1.remaining, MAX_AD_INJURY_UNDO_PER_CAREER - 1);
+  assert.equal(res1.remaining, 0);
 
-  // Second undo works
+  // Same season second undo blocked (1/season limit)
   p.injury = { severity: "minor", bodyPart: "wrist", weeksLeft: 1, surgery: false, aftereffect: null };
-  assert.equal(canUndoInjuryWithAd(p), true);
-  const res2 = undoInjuryWithAftereffect(p);
-  assert.equal(res2.ok, true);
-  assert.equal(res2.remaining, 0);
+  assert.equal(canUndoInjuryWithAd(p, s1), false);
+  const res2 = undoInjuryWithAftereffect(p, s1);
+  assert.equal(res2.ok, false);
 
-  // Third undo blocked
-  p.injury = { severity: "minor", bodyPart: "wrist", weeksLeft: 1, surgery: false, aftereffect: null };
-  assert.equal(canUndoInjuryWithAd(p), false);
-  const res3 = undoInjuryWithAftereffect(p);
-  assert.equal(res3.ok, false);
+  // Next season resets limit to 1 again
+  const s2 = { weekIndex: 1, adInjuryUndoUsed: false };
+  assert.equal(canUndoInjuryWithAd(p, s2), true);
+  const res3 = undoInjuryWithAftereffect(p, s2);
+  assert.equal(res3.ok, true);
 }
 
 // ── 2. P0-4b: Replay Bad Season Once per Career ───────────────────────────

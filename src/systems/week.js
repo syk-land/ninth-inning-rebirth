@@ -129,7 +129,7 @@ export function doDailyAction(action, detail, opts = {}) {
         // 경기장 말풍선(! COMBO!!)과 이중 알림 방지를 위해 하단 로그로만 기록
         pushLog({ msg: comboMsg, kind: "good" });
       }
-      handleDepletedGear(applyGearDurabilityWear(player, { kind: "train", activity: detail, wearAmount: 1 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
+      // 상점 장비 제거(업적 장비 내구도 무제한 전환)로 훈련 내구도 소모 비활성화
     }
   } else if (action === "work") {
     res = applyWork(player);
@@ -238,7 +238,7 @@ export function endWeek() {
           if (metaDirty) saveRegressionMeta();
         }
 
-        handleDepletedGear(applyGearDurabilityWear(player, { kind: "game", role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter", wearAmount: 2 }, { autoRebuy: Boolean(state.settings?.autoRebuyGear) }));
+        // 상점 장비 제거(업적 장비 내구도 무제한 전환)로 경기 내구도 소모 비활성화
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
         const clutchCooldownOk = (season.weekIndex - (season.lastClutchWeek ?? -99)) >= 3;
         if (!state.pendingClutch && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {

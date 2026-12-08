@@ -19,7 +19,7 @@ import { localizedField } from "../data/dataLoader.js";
 import {
   loadRegressionMeta,
   spendBalance,
-  purchasePermanent, setStartingStat, setTraits, setRelics,
+  purchasePermanent, setStartingStat, setTraits, setRelics, setCarryoverGear,
   purchaseTrait, purchaseRelic,
 } from "../systems/regression.js";
 import {
@@ -42,11 +42,16 @@ import { getIconAsset, hasClubEmblemAsset, getClubEmblemAsset } from "../assets/
 import { getMasterDb } from "../data/dataLoader.js";
 import { getClubById } from "../data/teams.js";
 import { createNamedPlayerPortrait } from "../render/pixelPortrait.js";
-import { META_ACHIEVEMENTS, getAchievementBonusTalentSlots, getUnlockedTrophyGearList } from "../systems/achievements.js";
+import {
+  META_ACHIEVEMENTS,
+  getAchievementBonusTalentSlots,
+  getUnlockedTrophyGearList,
+  getActiveTrophyGearList,
+} from "../systems/achievements.js";
 
 let shopMode = "rebirth"; // "rebirth" | "career"
-let activeTab = "talent";
-let careerCategory = "gear";
+let activeTab = "gear";
+let careerCategory = "staff";
 let routeRef = null;
 const careerCart = new Set();
 
@@ -89,7 +94,7 @@ function renderHeader() {
   const title = document.createElement("h2");
   title.style.cssText = "margin:0; font-size:15px;";
   title.textContent = shopMode === "career"
-    ? (getLocale() === "ko" ? "연봉 상점 (장비 · 스태프 · 라이프 · 기부)" : "Career Cash Shop (40 Items)")
+    ? (getLocale() === "ko" ? "연봉 상점 (스태프 · 라이프 · 기부)" : "Career Cash Shop (28 Items)")
     : t("shop.title");
   top.appendChild(title);
 
@@ -165,9 +170,9 @@ function renderTabBar() {
 
   const row = document.createElement("div");
   if (shopMode === "career") {
-    row.style.cssText = "display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;";
+    if (careerCategory === "gear") careerCategory = "staff";
+    row.style.cssText = "display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;";
     const cats = [
-      { key: "gear", ko: "장비(12)", en: "Gear (12)", icon: "shop_custom_gear" },
       { key: "staff", ko: "스태프(8)", en: "Staff (8)", icon: "shop_coach_whistle" },
       { key: "lifestyle", ko: "주거/차량(10)", en: "Lifestyle (10)", icon: "trait_badge_gold" },
       { key: "philanthropy", ko: "기부/회식(10)", en: "Charity (10)", icon: "honor_retired_plaque" },
@@ -200,7 +205,7 @@ function renderTabBar() {
   row.style.cssText = "display:grid; grid-template-columns:repeat(6, 1fr); gap:3px;";
 
   const tabs = [
-    { key: "talent", labelKey: "shop.tabTalent" },
+    { key: "gear",   labelKo: "🎒 계승 장비", labelEn: "🎒 Gear" },
     { key: "cap",    labelKey: "shop.tabCap" },
     { key: "start",  labelKey: "shop.tabStart" },
     { key: "trait",  labelKey: "shop.tabTrait" },
@@ -225,13 +230,13 @@ function renderTabBar() {
 
 function renderTabContent() {
   if (shopMode === "career") return renderCareerShopTab();
-  if (activeTab === "talent") return renderTalentTab();
+  if (activeTab === "gear")   return renderCarryoverGearTab();
   if (activeTab === "cap")    return renderCapTab();
   if (activeTab === "start")  return renderStartTab();
   if (activeTab === "trait")  return renderTraitTab();
   if (activeTab === "relic")  return renderRelicTab();
   if (activeTab === "ach")    return renderAchievementsTab();
-  return renderTalentTab();
+  return renderCarryoverGearTab();
 }
 
 let achSubTab = "goals"; // "goals" | "codex"
@@ -353,16 +358,17 @@ function renderAchievementsTab() {
 
   const bonusSlots = getAchievementBonusTalentSlots(meta);
   const trophies = getUnlockedTrophyGearList(meta);
+  const activeGears = getActiveTrophyGearList(state.player, meta);
   const summary = document.createElement("div");
   summary.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px; margin-bottom:10px; font-size:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;";
   summary.innerHTML = isKo
-    ? `<span>달성 업적: <strong>${META_ACHIEVEMENTS.filter(a => unlocked.has(a.id)).length} / ${META_ACHIEVEMENTS.length}</strong></span><span>회차 보너스 재능 슬롯: <strong>+${bonusSlots}</strong> (2회차 +1 · 5회차 +2)</span><span>영구 트로피 장비: <strong>${trophies.length}종 적용 중</strong></span>`
-    : `<span>Unlocked: <strong>${META_ACHIEVEMENTS.filter(a => unlocked.has(a.id)).length} / ${META_ACHIEVEMENTS.length}</strong></span><span>Bonus Talent Slots: <strong>+${bonusSlots}</strong></span><span>Permanent Trophy Gear: <strong>${trophies.length} active</strong></span>`;
+    ? `<span>달성 업적: <strong>${META_ACHIEVEMENTS.filter(a => unlocked.has(a.id)).length} / ${META_ACHIEVEMENTS.length}</strong></span><span>회차 재능 슬롯: <strong>+${bonusSlots}</strong> (업적 전용 · 2회차 +1 · 5회차 +2)</span><span>획득 장비: <strong>${trophies.length}종</strong> (현재 적용 ${activeGears.length}종 · 회차 계승 1종)</span>`
+    : `<span>Unlocked: <strong>${META_ACHIEVEMENTS.filter(a => unlocked.has(a.id)).length} / ${META_ACHIEVEMENTS.length}</strong></span><span>Bonus Talent Slots: <strong>+${bonusSlots}</strong> (Achievements only)</span><span>Prize Gear: <strong>${trophies.length} owned</strong> (${activeGears.length} active · 1 carryover)</span>`;
   panel.appendChild(summary);
 
-  // 영구 트로피 8종 미니 진열장 (미획득 실루엣 → 획득 시 황금 컬러 점등)
+  // 업적/대회 장비 미니 진열장 (미획득 실루엣 → 획득 시 황금 컬러 점등)
   const shelf = document.createElement("div");
-  shelf.style.cssText = "display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:6px; margin-bottom:10px; padding:8px; background:#fff9ea; border:2px solid #4a3321; border-radius:8px;";
+  shelf.style.cssText = "display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:5px; margin-bottom:10px; padding:8px; background:#fff9ea; border:2px solid #4a3321; border-radius:8px;";
   for (const ach of META_ACHIEVEMENTS.filter((a) => a.trophy?.icon)) {
     const done = unlocked.has(ach.id);
     const slot = document.createElement("div");
@@ -427,19 +433,6 @@ function renderCareerShopTab() {
   const ownedSet = new Set(p.ownedShopItems ?? []);
   for (const id of [...careerCart]) {
     if (ownedSet.has(id)) careerCart.delete(id);
-  }
-
-  if (careerCategory === "gear") {
-    const bar = document.createElement("label");
-    bar.style.cssText = "display:flex; align-items:center; gap:6px; margin:0 0 8px; padding:6px 8px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; font-size:12px; cursor:pointer;";
-    const chk = document.createElement("input");
-    chk.type = "checkbox";
-    chk.checked = Boolean(getSetting("autoRebuyGear"));
-    chk.addEventListener("change", () => setSetting("autoRebuyGear", chk.checked));
-    const sp = document.createElement("span");
-    sp.textContent = isKo ? "장비 내구도 소진 시 자동 재구매 (OFF 시 일시정지 후 알림)" : "Auto-repurchase worn-out gear (pauses & prompts when OFF)";
-    bar.append(chk, sp);
-    panel.appendChild(bar);
   }
 
   if (careerCategory === "staff") {
@@ -614,38 +607,102 @@ function renderCareerShopTab() {
   return panel;
 }
 
-// ── 재능 슬롯 탭 ──────────────────────────────────────────────────
-function renderTalentTab() {
+const GEAR_TYPE_LABELS = {
+  bat:     { ko: "방망이", en: "Bat" },
+  glove:   { ko: "글러브", en: "Glove" },
+  cleats:  { ko: "신발",   en: "Cleats" },
+  helmet:  { ko: "헬멧",   en: "Helmet" },
+  uniform: { ko: "유니폼", en: "Uniform" },
+};
+
+// ── 계승 장비(1개 선택) 탭 (재능 슬롯 구매 대체) ──────────────────────────
+function renderCarryoverGearTab() {
   const panel = document.createElement("section");
   panel.className = "panel";
   panel.style.padding = "10px";
 
+  const isKo = getLocale() === "ko";
   const m = state.regression;
-  const owned = m.permanentPurchases.talentSlots;
+  const ownedList = getUnlockedTrophyGearList(m);
+  const ownedIds = new Set(ownedList.map((g) => g.id));
+  const selectedId = m?.loadout?.carryoverGear && ownedIds.has(m.loadout.carryoverGear)
+    ? m.loadout.carryoverGear
+    : (ownedList[0]?.id ?? null);
 
-  const desc = document.createElement("div");
-  desc.className = "muted small";
-  desc.style.cssText = "font-size:11px; margin-bottom:8px; line-height:1.4;";
-  desc.textContent = t("shop.talentDesc", { current: 1 + owned });
-  panel.appendChild(desc);
+  const info = document.createElement("div");
+  info.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:11.5px; line-height:1.5;";
+  info.innerHTML = isKo
+    ? `<strong>🎒 회차 계승 장비 (최대 1개)</strong><br>장비는 상점에서 판매하지 않으며, <strong>고교·대학·KBO·NPB·MLB 대회 우승 및 기록 업적</strong>으로 최초 1회만 획득할 수 있습니다.<br>회차를 넘어갈 때 보유 장비 중 <strong>1개만 선택해 계승</strong>합니다. (재능 슬롯도 2회차 +1 · 5회차 +2 회차 업적으로 자동 확장됩니다.)`
+    : `<strong>🎒 Carryover Prize Gear (Max 1)</strong><br>Gear is no longer sold in shops. Earn unique gear once from <strong>HS / Univ / KBO / NPB / MLB tournaments & achievements</strong>.<br>Pick <strong>1 gear</strong> to carry into your next run. (Talent slots also unlock via 2nd/5th run achievements.)`;
+  panel.appendChild(info);
+
+  const allGearAchs = META_ACHIEVEMENTS.filter((a) => a.rewardType === "trophy_gear" && a.trophy);
+  // 보유 장비 먼저, 그 다음 티어 높은 순으로 정렬
+  const sorted = [...allGearAchs].sort((a, b) => {
+    const ao = ownedIds.has(a.trophy.id) ? 0 : 1;
+    const bo = ownedIds.has(b.trophy.id) ? 0 : 1;
+    if (ao !== bo) return ao - bo;
+    return (b.trophy.tier ?? 1) - (a.trophy.tier ?? 1);
+  });
 
   const grid = document.createElement("div");
-  grid.className = "shop-items-grid";
-  for (let i = 0; i < TALENT_SLOTS_TIERS.length; i++) {
-    const tier = TALENT_SLOTS_TIERS[i];
-    const isOwned = owned >= i + 1;
-    const canBuy = !isOwned && (i === owned) && m.balance >= tier.cost;
-    grid.appendChild(makeShopCard({
-      title: t("shop.talentTierTitle", { n: tier.tier, total: tier.totalSlots }),
-      desc: t("shop.talentTierDesc", { total: tier.totalSlots }),
-      cost: tier.cost,
-      state: isOwned ? "owned" : (i > owned ? "locked" : (canBuy ? "buyable" : "insufficient")),
-      onClick: () => {
-        const r = purchasePermanent("talentSlots");
-        if (r.ok) renderShop(document.getElementById("view-root"), routeRef);
-      },
-    }));
+  grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px;";
+
+  for (const ach of sorted) {
+    const g = ach.trophy;
+    const isOwned = ownedIds.has(g.id);
+    const isSelected = isOwned && selectedId === g.id;
+    const typeInfo = GEAR_TYPE_LABELS[g.gearType];
+    const typeTag = typeInfo ? `[${isKo ? typeInfo.ko : typeInfo.en}] ` : "";
+    const tierBadge = g.tier ? `T${g.tier}` : "★";
+
+    const card = document.createElement("div");
+    card.style.cssText = `display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:2px solid ${isSelected ? "#d97706" : isOwned ? "#1d522b" : "#c8b792"}; background:${isSelected ? "#fef3c7" : isOwned ? "#ecfdf5" : "#f8f4ea"}; font-size:12px; opacity:${isOwned ? "1" : "0.75"};`;
+
+    const ico = document.createElement("img");
+    ico.src = g.icon;
+    ico.alt = "";
+    ico.className = "pixel-canvas";
+    ico.style.cssText = `width:42px; height:42px; flex-shrink:0; object-fit:contain; ${isOwned ? "" : "filter:brightness(0) opacity(0.32);"}`;
+    card.appendChild(ico);
+
+    const body = document.createElement("div");
+    body.style.cssText = "min-width:0; flex:1;";
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:2px;">
+        <strong style="color:${isSelected ? "#b45309" : isOwned ? "#166534" : "#5c4a32"}; font-size:12px;">${typeTag}${isKo ? g.nameKo : g.nameEn}</strong>
+        <span style="font-size:10px; font-weight:800; padding:1px 5px; border-radius:4px; background:${isOwned ? "#fde68a" : "#e5dcc5"}; color:#4a3321;">${tierBadge}</span>
+      </div>
+      <div style="font-size:11px; color:#1f2937; font-weight:700; margin-bottom:2px;">${isKo ? g.descKo : g.descEn}</div>
+      <div class="muted" style="font-size:10.5px;">${isOwned ? (isKo ? "✅ 획득 완료 (중복 획득 불가)" : "✅ Owned") : `🔒 ${isKo ? ach.condKo : ach.condEn}`}</div>
+    `;
+    card.appendChild(body);
+
+    if (isOwned) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = isSelected ? "gold" : "primary";
+      btn.style.cssText = "padding:6px 8px; font-size:11px; font-weight:700; flex-shrink:0; white-space:nowrap;";
+      btn.textContent = isSelected
+        ? (isKo ? "계승 중" : "Equipped")
+        : (isKo ? "계승 선택" : "Carry");
+      btn.disabled = isSelected;
+      btn.addEventListener("click", () => {
+        const res = setCarryoverGear(g.id);
+        if (res.ok) {
+          pushToast(
+            isKo ? `🎒 다음 회차 계승 장비: ${g.nameKo}` : `🎒 Next-run carryover gear: ${g.nameEn}`,
+            "good"
+          );
+          renderShop(document.getElementById("view-root"), routeRef);
+        }
+      });
+      card.appendChild(btn);
+    }
+
+    grid.appendChild(card);
   }
+
   panel.appendChild(grid);
   return panel;
 }

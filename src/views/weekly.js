@@ -696,7 +696,7 @@ function renderV2QuickActionsBar(player, route, isKo) {
   shopBtn.type = "button";
   shopBtn.id = "open-career-shop-quick-btn";
   shopBtn.style.cssText = "font-size:11px; padding:5px 8px; display:inline-flex; align-items:center; gap:5px;";
-  shopBtn.textContent = isKo ? "🛍️ 구단 상점 (40종)" : "🛍️ Career Shop";
+  shopBtn.textContent = isKo ? "🛍️ 구단 상점 (28종)" : "🛍️ Career Shop";
   shopBtn.addEventListener("click", () => {
     state.paused = true;
     saveGame();
@@ -2468,7 +2468,7 @@ function renderSchedulePanel(route) {
   shopBtn.id = "open-career-shop-btn";
   shopBtn.style.cssText = "font-size:10.5px; padding:3px 7px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;";
   shopBtn.textContent = isKo ? "🛍️ 구단 상점" : "🛍️ Shop";
-  shopBtn.title = isKo ? "구단 상점 (40종)" : "Career Shop (40 Items)";
+  shopBtn.title = isKo ? "구단 상점 (28종)" : "Career Shop (28 Items)";
   shopBtn.addEventListener("click", () => {
     state.paused = true;
     saveGame();
@@ -2718,8 +2718,7 @@ function renderTrainingDirectionBody(route) {
     });
     wrap.appendChild(n);
 
-    if (canUndoInjuryWithAd(state.player)) {
-      const remUndo = MAX_AD_INJURY_UNDO_PER_CAREER - (state.player.adInjuryUndoCount ?? 0);
+    if (canUndoInjuryWithAd(state.player, state.season)) {
       const isKoLoc = getLocale() === "ko";
       const healBtn = document.createElement("button");
       healBtn.type = "button";
@@ -2727,20 +2726,20 @@ function renderTrainingDirectionBody(route) {
       healBtn.className = "gold";
       healBtn.style.cssText = "width:100%; margin-top:8px; padding:10px; font-size:12.5px; font-weight:700;";
       healBtn.textContent = isKoLoc
-        ? `📺 광고 보고 부상·후유증 무르기 (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
-        : `📺 Ad: Undo Injury & Stat Loss (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`;
+        ? "📺 광고 보고 부상·후유증 무르기 (시즌당 1회)"
+        : "📺 Ad: Undo Injury & Stat Loss (1/season)";
       healBtn.addEventListener("click", async () => {
         healBtn.disabled = true;
         healBtn.textContent = t("weekly.adLoading");
         const ok = await showRewardedAd();
         if (ok && state.player) {
-          const undoRes = undoInjuryWithAftereffect(state.player);
+          const undoRes = undoInjuryWithAftereffect(state.player, state.season);
           if (undoRes.ok) {
             sfx("milestone");
             pushToast(
               isKoLoc
-                ? `부상·후유증 복구 완료! (남은 횟수 ${undoRes.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
-                : `Injury & aftereffects undone! (${undoRes.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`,
+                ? "부상·후유증 복구 완료! (이번 시즌 무료 복구 사용됨)"
+                : "Injury & aftereffects undone! (Season limit reached)",
               "good"
             );
             saveGame();
@@ -2750,8 +2749,8 @@ function renderTrainingDirectionBody(route) {
         }
         healBtn.disabled = false;
         healBtn.textContent = isKoLoc
-          ? `📺 광고 보고 부상·후유증 무르기 (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
-          : `📺 Ad: Undo Injury & Stat Loss (${remUndo}/${MAX_AD_INJURY_UNDO_PER_CAREER})`;
+          ? "📺 광고 보고 부상·후유증 무르기 (시즌당 1회)"
+          : "📺 Ad: Undo Injury & Stat Loss (1/season)";
       });
       wrap.appendChild(healBtn);
     }
@@ -3425,28 +3424,27 @@ function showInjuryModal(msg, route = null) {
   p.textContent = msg;
   dialog.appendChild(p);
 
-  if (canUndoInjuryWithAd(state.player)) {
-    const rem = MAX_AD_INJURY_UNDO_PER_CAREER - (state.player.adInjuryUndoCount ?? 0);
+  if (canUndoInjuryWithAd(state.player, state.season)) {
     const adBtn = document.createElement("button");
     adBtn.type = "button";
     adBtn.id = "ad-undo-injury-modal-btn";
     adBtn.className = "gold";
     adBtn.style.cssText = "width:100%; padding:10px; font-weight:800; margin-bottom:8px; font-size:12.5px;";
     adBtn.textContent = isKo
-      ? `📺 광고 보고 부상·후유증 무르기 (커리어 ${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER}회)`
-      : `📺 Ad: Undo Injury & Stat Loss (${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`;
+      ? "📺 광고 보고 부상·후유증 무르기 (시즌당 1회)"
+      : "📺 Ad: Undo Injury & Stat Loss (1/season)";
     adBtn.addEventListener("click", async () => {
       adBtn.disabled = true;
       adBtn.textContent = t("weekly.adLoading");
       const ok = await showRewardedAd();
       if (ok && state.player) {
-        const res = undoInjuryWithAftereffect(state.player);
+        const res = undoInjuryWithAftereffect(state.player, state.season);
         if (res.ok) {
           sfx("milestone");
           pushToast(
             isKo
-              ? `부상·후유증 무르기 완료! (남은 횟수 ${res.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER})`
-              : `Injury & aftereffects undone! (${res.remaining}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`,
+              ? "부상·후유증 무르기 완료! (이번 시즌 무료 복구 사용됨)"
+              : "Injury & aftereffects undone! (Season limit reached)",
             "good"
           );
           saveGame();
@@ -3457,8 +3455,8 @@ function showInjuryModal(msg, route = null) {
       }
       adBtn.disabled = false;
       adBtn.textContent = isKo
-        ? `📺 광고 보고 부상·후유증 무르기 (커리어 ${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER}회)`
-        : `📺 Ad: Undo Injury & Stat Loss (${rem}/${MAX_AD_INJURY_UNDO_PER_CAREER} left)`;
+        ? "📺 광고 보고 부상·후유증 무르기 (시즌당 1회)"
+        : "📺 Ad: Undo Injury & Stat Loss (1/season)";
     });
     dialog.appendChild(adBtn);
   }

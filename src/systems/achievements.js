@@ -10,6 +10,27 @@ import { state, pushLog, pushToast } from "../state.js";
 import { addBalance, saveRegressionMeta } from "./regression.js";
 import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
 import { getLocale } from "../i18n/index.js";
+import { TOURNAMENT_GEAR_ACHIEVEMENTS } from "../data/tournamentGear.js";
+
+const POSTSEASON_KEYS = new Set([
+  "kbo_wc", "kbo_spo", "kbo_po", "kbo_ks",
+  "npb_cs1", "npb_cs2", "npb_js",
+  "mlb_wc", "mlb_ds", "mlb_cs", "mlb_ws",
+]);
+
+function makeTournamentAchievement(def) {
+  const tk = def.tournamentKey;
+  const isPs = POSTSEASON_KEYS.has(tk);
+  return {
+    ...def,
+    rewardType: "trophy_gear",
+    check: ({ player }) => {
+      if (!player) return false;
+      if (isPs && (player.postseasonWins ?? []).includes(tk)) return true;
+      return (player.tournamentHistory ?? []).some((r) => r?.tournamentKey === tk && r?.result === "champion");
+    },
+  };
+}
 
 function isMlbStage(stage) {
   return stage === "mlb" || stage === "mlb_aaa" || stage === "mlb_aa" || stage === "mlb_a";
@@ -68,29 +89,7 @@ export const META_ACHIEVEMENTS = [
     rewardEn: "All Stat Caps +5 (Permanent)",
     check: ({ meta }) => (meta?.runs ?? 0) >= 10,
   },
-  {
-    id: "ACH_HS_CHAMP",
-    category: "career",
-    nameKo: "고교 전국 제패",
-    nameEn: "High School Champion",
-    condKo: "고교 전국대회 우승 달성",
-    condEn: "Win a High School national tournament",
-    rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_HS_EMBLEM",
-      icon: "assets/img/icons/trophy_hs_emblem.webp",
-      nameKo: "우승기 엠블럼",
-      nameEn: "Championship Pennant Emblem",
-      descKo: "올 스탯 +1 (영구·내구도 무제한)",
-      descEn: "All Stats +1 (Permanent)",
-      effect: { contactBonus: 1, powerBonus: 1, eyeBonus: 1, speedBonus: 1, defenseBonus: 1, velocityBonus: 1, controlBonus: 1, breakingBonus: 1, mentalBonus: 1 },
-    },
-    rewardKo: "영구 장비: 우승기 엠블럼 (올 스탯 +1)",
-    rewardEn: "Permanent Gear: Pennant Emblem (All +1)",
-    check: ({ player }) => (player?.tournamentHistory ?? []).some((r) => r?.result === "champion")
-      || (player?.tournamentWins?.length ?? 0) >= 1
-      || (player?.awards ?? []).some((a) => String(a?.key || a).includes("champ")),
-  },
+  ...TOURNAMENT_GEAR_ACHIEVEMENTS.map(makeTournamentAchievement),
   {
     id: "ACH_PRO_DEBUT",
     category: "career",
@@ -345,16 +344,45 @@ export function getAchievementBonusStatCap(meta = state.regression) {
   return unlocked.includes("ACH_RUN_10") ? 5 : 0;
 }
 
-export function getUnlockedTrophyGearList(meta = state.regression) {
-  const unlocked = new Set(meta?.unlockedItems ?? []);
+export function getAllTrophyGearDefs() {
   return META_ACHIEVEMENTS
-    .filter((a) => a.rewardType === "trophy_gear" && a.trophy && unlocked.has(a.id))
+    .filter((a) => a.rewardType === "trophy_gear" && a.trophy)
     .map((a) => a.trophy);
 }
 
-export function getTrophyGearBonuses(meta = state.regression) {
+export function getTrophyGearById(trophyId) {
+  if (!trophyId) return null;
+  const hit = META_ACHIEVEMENTS.find((a) => a.trophy?.id === trophyId);
+  return hit?.trophy ?? null;
+}
+
+export function getUnlockedTrophyGearList(meta = state.regression) {
+  const unlockedIds = new Set(meta?.unlockedItems ?? []);
+  const ownedTrophyIds = new Set(meta?.trophyGear ?? []);
+  return META_ACHIEVEMENTS
+    .filter((a) => a.rewardType === "trophy_gear" && a.trophy && (unlockedIds.has(a.id) || ownedTrophyIds.has(a.trophy.id)))
+    .map((a) => a.trophy);
+}
+
+// 현재 회차에서 실제 적용 중인 장비 목록:
+//   - 회차 시작 시 계승 선택한 1개 + 이번 회차 중 새로 최초 달성해 획득한 장비들.
+//   - player.activeGearIds 가 없으면(구 세이브 호환) carryoverGear 또는 첫 보유 장비 1개만 적용.
+export function getActiveTrophyGearList(player = state.player, meta = state.regression) {
+  const unlockedList = getUnlockedTrophyGearList(meta);
+  if (unlockedList.length === 0) return [];
+  const byId = new Map(unlockedList.map((g) => [g.id, g]));
+
+  if (player && Array.isArray(player.activeGearIds)) {
+    return player.activeGearIds.map((id) => byId.get(id)).filter(Boolean);
+  }
+  const carryId = meta?.loadout?.carryoverGear;
+  if (carryId && byId.has(carryId)) return [byId.get(carryId)];
+  return [unlockedList[0]];
+}
+
+export function getTrophyGearBonuses(meta = state.regression, player = state.player) {
   const out = {};
-  for (const trophy of getUnlockedTrophyGearList(meta)) {
+  for (const trophy of getActiveTrophyGearList(player, meta)) {
     for (const [k, v] of Object.entries(trophy.effect ?? {})) {
       if (typeof v === "number") out[k] = (out[k] ?? 0) + v;
     }
@@ -371,7 +399,12 @@ export function evaluateMetaAchievements(meta = state.regression, player = state
   const isKo = getLocale() === "ko";
 
   for (const ach of META_ACHIEVEMENTS) {
+    // 이미 달성한 업적/장비는 중복 획득 불가
     if (meta.unlockedItems.includes(ach.id)) continue;
+    if (ach.trophy?.id && meta.trophyGear.includes(ach.trophy.id)) {
+      meta.unlockedItems.push(ach.id);
+      continue;
+    }
     let ok = false;
     try {
       ok = Boolean(ach.check({ meta, player, season }));
@@ -386,6 +419,20 @@ export function evaluateMetaAchievements(meta = state.regression, player = state
     } else if (ach.rewardType === "trophy_gear" && ach.trophy) {
       if (!meta.trophyGear.includes(ach.trophy.id)) {
         meta.trophyGear.push(ach.trophy.id);
+      }
+      // 이번 회차에서 새로 최초 획득한 장비는 즉시 현재 캐릭터에 장착
+      if (player) {
+        if (!Array.isArray(player.activeGearIds)) {
+          const carry = meta.loadout?.carryoverGear;
+          player.activeGearIds = carry && meta.trophyGear.includes(carry) ? [carry] : [];
+        }
+        if (!player.activeGearIds.includes(ach.trophy.id)) {
+          player.activeGearIds.push(ach.trophy.id);
+        }
+      }
+      // 계승 장비가 아직 미지정이면 자동 지정
+      if (meta.loadout && !meta.loadout.carryoverGear) {
+        meta.loadout.carryoverGear = ach.trophy.id;
       }
     }
     newlyUnlocked.push(ach);

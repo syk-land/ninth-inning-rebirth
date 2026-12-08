@@ -49,12 +49,11 @@ const RUN_CONCEPTS = [
   { id: "twoway_legend", ko: "👑 이도류 전설 (RP+25%)", en: "👑 Two-Way (+25% RP)", mult: 1.25, bonus: { group: "batter", stat: "contact", val: 3, group2: "pitcher", stat2: "control", val2: 3 } },
 ];
 
-// 회귀 메타 기준 현재 총 재능 슬롯 수 (기본 1 + 영구 구매 N + 회차 업적 보너스 0~2).
+// 회귀 메타 기준 현재 총 재능 슬롯 수 (기본 1 + 회차 업적 보너스 0~2 — 상점 구매 제거).
 function totalTalentSlots() {
   if (!state.regression) loadRegressionMeta();
-  const shopSlots = state.regression?.permanentPurchases?.talentSlots ?? 0;
   const achSlots = getAchievementBonusTalentSlots(state.regression);
-  return Math.min(5, 1 + shopSlots + achSlots);
+  return Math.min(5, 1 + achSlots);
 }
 
 // draft.talents 배열을 슬롯 수에 맞게 정규화 (부족 시 첫 항목 복제 / 초과 시 자르기).
@@ -283,6 +282,7 @@ function renderStartButtons(route) {
         traits: loadout.traits,
         relics: loadout.relics,
         relicLevels: loadout.relicLevels,
+        carryoverGear: loadout.carryoverGear,
       });
       state.gameDate = createGameDate();
       startHighSchoolCareer(name, "all_round", null);
@@ -888,6 +888,7 @@ function renderCreatePanel(route) {
       traits: loadout.traits,
       relics: loadout.relics,
       relicLevels: loadout.relicLevels,
+      carryoverGear: loadout.carryoverGear,
     });
     state.gameDate = createGameDate();
     // P0-3: 미리보기에서 확정한 학교·초기 능력치를 시작 시 그대로 유지 (재추첨 불일치 제거)

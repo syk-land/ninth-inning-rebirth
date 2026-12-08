@@ -43,6 +43,7 @@ export function defaultRegressionMeta() {
       startingStat: null,                           // "balanced" | "battingFocus" | "pitchingFocus"
       traits: [],                                   // 최대 3 — 장착 trait 키
       relics: [],                                   // 최대 2 — 장착 relic 키
+      carryoverGear: null,                          // 다음 회차로 계승할 업적 장비 1개 ID
     },
     nemesisLedger: {},                              // 전생 숙적 및 설욕 기록장 (rivalId -> record map)
     hallOfRecords: {},                              // 구단별 영구결번·레전드 헌액 기록
@@ -162,14 +163,8 @@ export function recordRun(score, careerId = null) {
 export function purchasePermanent(kind, payload = {}) {
   const m = ensureMeta();
   if (kind === "talentSlots") {
-    const current = m.permanentPurchases.talentSlots;
-    const next = TALENT_SLOTS_TIERS[current];   // 0 이면 첫 tier (totalSlots:2), 1 이면 두 번째 (totalSlots:3)
-    if (!next) return { ok: false, reason: "max_tier" };
-    if (m.balance < next.cost) return { ok: false, reason: "insufficient_balance" };
-    m.balance -= next.cost;
-    m.permanentPurchases.talentSlots = current + 1;
-    saveRegressionMeta();
-    return { ok: true, kind, tier: next.tier, cost: next.cost, totalSlots: next.totalSlots };
+    // 재능 슬롯은 회차 업적(2회차 +1, 5회차 +2) 전용 — 상점 구매 비활성화
+    return { ok: false, reason: "achievement_only" };
   }
   if (kind === "capBoost") {
     const stat = payload.stat;
@@ -280,23 +275,47 @@ export function resetLoadout() {
   saveRegressionMeta();
 }
 
+// 다음 회차로 계승할 업적 장비 1개 선택 (null 이면 미선택)
+export function setCarryoverGear(trophyId) {
+  const m = ensureMeta();
+  if (!m.loadout || typeof m.loadout !== "object") {
+    m.loadout = { startingStat: null, traits: [], relics: [], carryoverGear: null };
+  }
+  if (!trophyId) {
+    m.loadout.carryoverGear = null;
+    saveRegressionMeta();
+    return { ok: true, carryoverGear: null };
+  }
+  const owned = Array.isArray(m.trophyGear) ? m.trophyGear : [];
+  if (!owned.includes(trophyId)) return { ok: false, reason: "not_owned" };
+  m.loadout.carryoverGear = trophyId;
+  saveRegressionMeta();
+  return { ok: true, carryoverGear: trophyId };
+}
+
 // 캐릭터 생성 직전 호출 — 현재 loadout snapshot 을 반환하고 1회성 시작 능력치(startingStat)만 소진.
-// 영구 보유 특성(traits)과 유물(relics) 장착 프리셋은 다음 회차에서도 자동 유지된다.
+// 영구 보유 특성(traits), 유물(relics), 계승 장비(carryoverGear 1개) 프리셋은 다음 회차에서도 자동 유지된다.
 export function consumeLoadoutForCharacter() {
   const m = ensureMeta();
   // 장착 유물의 레벨도 함께 넘김 — 캐릭터 효과 계산(traitEffects)에서 레벨 반영.
   const relicLevels = {};
   for (const k of m.loadout.relics) relicLevels[k] = m.permanentPurchases.relicLevels?.[k] ?? 1;
+  const ownedGear = Array.isArray(m.trophyGear) ? m.trophyGear : [];
+  const carryoverGear = m.loadout.carryoverGear && ownedGear.includes(m.loadout.carryoverGear)
+    ? m.loadout.carryoverGear
+    : (ownedGear[0] ?? null);
   const snapshot = {
     startingStat: m.loadout.startingStat,
     traits: [...m.loadout.traits],
     relics: [...m.loadout.relics],
     relicLevels,
+    carryoverGear,
   };
   m.loadout = {
     startingStat: null,
     traits: [...m.loadout.traits],
     relics: [...m.loadout.relics],
+    carryoverGear,
   };
   saveRegressionMeta();
   return snapshot;

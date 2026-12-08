@@ -21,6 +21,7 @@ import { getTeamPool } from "../data/teams.js";
 import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
 import { effectMultiplier } from "./traitEffects.js";
 import { unlockItem } from "./regression.js";
+import { evaluateMetaAchievements } from "./achievements.js";
 
 const STAT_MIN = 20;
 
@@ -220,6 +221,14 @@ export function applyRoundReward(player, round, won) {
   const fameDelta = addFame(player, baseFame);
   changes.push({ group: "meta", stat: "fame", delta: fameDelta });
 
+  // 포스트시즌 라운드 승리 기록 누적 (와일드카드~챔피언십 각 라운드 부상 장비 업적 체크용)
+  const prefix = player.stage === "pro1" ? "kbo_" : player.stage === "npb" ? "npb_" : "mlb_";
+  const winKey = prefix + round;
+  player.postseasonWins = player.postseasonWins ?? [];
+  if (!player.postseasonWins.includes(winKey)) {
+    player.postseasonWins.push(winKey);
+  }
+
   // 챔피언십(ks/js/ws) 우승 — 우승 기록 누적 (player.championships) + 회귀 도전과제.
   if (round === "ks" || round === "js" || round === "ws") {
     player.championships = player.championships ?? [];
@@ -231,6 +240,11 @@ export function applyRoundReward(player, round, won) {
     if (unlockItem("championship_one")) {
       pushToast(t("regression.unlocked", { name: t("unlock.championship_one") }), "good");
     }
+  }
+
+  // 라운드 승리 즉시 해당 포스트시즌 부상 장비 업적 평가 (최초 1회만 지급)
+  if (state.regression) {
+    evaluateMetaAchievements(state.regression, player, state.season);
   }
 
   return changes;

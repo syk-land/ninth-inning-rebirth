@@ -69,6 +69,7 @@ export function createPlayer({
   traits = [],
   relics = [],
   relicLevels = {},
+  carryoverGear = null,
   favoriteClubId = null,
   region = "seoul",
   jerseyNumber = 7,
@@ -165,6 +166,8 @@ export function createPlayer({
     traits: traitList,
     catalogTraits: [],
     ownedShopItems: [],
+    activeGearIds: carryoverGear ? [carryoverGear] : [],
+    postseasonWins: [],
     relics: relicList,
     relicLevels: { ...relicLevels },   // 장착 유물 레벨 — traitEffects 가 효과 스케일에 사용
   };
@@ -529,15 +532,19 @@ function applyAftereffect(player, bodyPart, severity, surgery) {
   return { affected, surgery, severity };
 }
 
-export const MAX_AD_INJURY_UNDO_PER_CAREER = 2;
+export const MAX_AD_INJURY_UNDO_PER_SEASON = 1;
+// 하위 호환용 alias (기존 import 유지)
+export const MAX_AD_INJURY_UNDO_PER_CAREER = MAX_AD_INJURY_UNDO_PER_SEASON;
 
-export function canUndoInjuryWithAd(player) {
-  return Boolean(player?.injury && (player.adInjuryUndoCount ?? 0) < MAX_AD_INJURY_UNDO_PER_CAREER);
+export function canUndoInjuryWithAd(player, season = state.season) {
+  if (!player?.injury) return false;
+  if (season) return !season.adInjuryUndoUsed;
+  return (player.adInjuryUndoSeasonCount ?? 0) < MAX_AD_INJURY_UNDO_PER_SEASON;
 }
 
-// 광고 보상: 현재 부상 및 영구 후유증(aftereffect) 능력치 감소를 즉시 원상 복구 (커리어 2회).
-export function undoInjuryWithAftereffect(player) {
-  if (!canUndoInjuryWithAd(player)) return { ok: false, reason: "not_available" };
+// 광고 보상: 현재 부상 및 영구 후유증(aftereffect) 능력치 감소를 즉시 원상 복구 (시즌당 1회).
+export function undoInjuryWithAftereffect(player, season = state.season) {
+  if (!canUndoInjuryWithAd(player, season)) return { ok: false, reason: "not_available" };
   const restoredStats = [];
   const affected = player.injury?.aftereffect?.affected;
   if (Array.isArray(affected)) {
@@ -557,10 +564,15 @@ export function undoInjuryWithAftereffect(player) {
   player.injury = null;
   player.stamina = Math.max(player.stamina ?? 0, 85);
   player.adInjuryUndoCount = (player.adInjuryUndoCount ?? 0) + 1;
+  if (season) {
+    season.adInjuryUndoUsed = true;
+  } else {
+    player.adInjuryUndoSeasonCount = (player.adInjuryUndoSeasonCount ?? 0) + 1;
+  }
   return {
     ok: true,
     restoredStats,
-    remaining: MAX_AD_INJURY_UNDO_PER_CAREER - player.adInjuryUndoCount,
+    remaining: 0,
   };
 }
 

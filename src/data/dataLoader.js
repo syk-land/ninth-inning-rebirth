@@ -292,18 +292,25 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
     nemesisLedger = structuredClone(src.nemesisLedger);
   }
 
+  const rawTalentSlots = Math.max(0, Math.min(2, Number(oldPerm.talentSlots ?? 0)));
+  // 재능 슬롯은 회차 업적 전용으로 전환 — 기존 상점 구매분 RP 자동 환불 (1단계 300RP, 2단계 800RP)
+  const talentSlotRefund = rawTalentSlots === 2 ? 1100 : rawTalentSlots === 1 ? 300 : 0;
+  const carryoverGear = typeof src.loadout?.carryoverGear === "string" && trophyGear.includes(src.loadout.carryoverGear)
+    ? src.loadout.carryoverGear
+    : (trophyGear[0] ?? null);
+
   return {
     schemaVersion: 2,
     migratedFromV1: src.schemaVersion !== 2,
-    balance,
-    totalEarned,
+    balance: balance + talentSlotRefund,
+    totalEarned: Math.max(totalEarned, balance + talentSlotRefund),
     runs,
     unlockedItems,
     trophyGear,
     visitedClubs,
     favoriteClubId: resolveLegacyClubId(src.favoriteTeamName ?? src.favoriteClubId, src.favoriteClubId ?? "kbo_busan"),
     permanentPurchases: {
-      talentSlots: Math.max(0, Math.min(2, Number(oldPerm.talentSlots ?? 0))),
+      talentSlots: 0,
       statCaps: normalizedCaps,
       ownedTraits,
       ownedRelics,
@@ -315,6 +322,7 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
         : null,
       traits: loadoutTraits,
       relics: loadoutRelics,
+      carryoverGear,
     },
     nemesisLedger,
     hallOfRecords,

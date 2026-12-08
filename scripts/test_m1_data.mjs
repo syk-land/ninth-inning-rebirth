@@ -58,7 +58,9 @@ const v1Meta = {
 localStorage.setItem(REGRESSION_KEY, JSON.stringify(v1Meta));
 const migratedMeta = loadRegressionMeta();
 assert.equal(migratedMeta.schemaVersion, 2);
-assert.equal(migratedMeta.balance, 900);
+// talentSlots: 1 -> 회차 업적 전용 전환으로 300 RP 자동 환불 (900 + 300 = 1200)
+assert.equal(migratedMeta.balance, 1200);
+assert.equal(migratedMeta.permanentPurchases.talentSlots, 0);
 assert.equal(migratedMeta.totalEarned, 1500);
 assert.equal(migratedMeta.runs, 2);
 assert.deepEqual(migratedMeta.unlockedItems, ["walkoff_one"]);

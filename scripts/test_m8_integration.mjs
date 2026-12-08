@@ -236,7 +236,10 @@ const hof = computeHallOfFameScore(state.player);
 assert.ok(hof.total > 0);
 recordRun(hof.total);
 addBalance(1000);
-const upgRes = purchasePermanent("talentSlots");
+const blockedTalent = purchasePermanent("talentSlots");
+assert.equal(blockedTalent.ok, false);
+assert.equal(blockedTalent.reason, "achievement_only");
+const upgRes = purchasePermanent("capBoost", { stat: "contact" });
 assert.equal(upgRes.ok, true);
 
 // Seed a retired club plaque on kbo_busan #17 and start Run 2 with Same-Number Succession
