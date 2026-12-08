@@ -5600,7 +5600,7 @@ function renderPostseasonStandby(root, route) {
 // po/cs    = po_long      (1~4등 SP)
 // wc/spo/ds = po_short    (1~5등 SP)
 function gateTypeForRound(round) {
-  if (round === "ks" || round === "ws") return "championship";
+  if (round === "ks" || round === "js" || round === "ws") return "championship";
   if (round === "po" || round === "cs") return "po_long";
   return "po_short";
 }
@@ -5630,7 +5630,7 @@ function autoRunPostseason(ps) {
     if (isSeriesClinched(ps)) {
       const winner = seriesWinner(ps);
       const myWonSeries = winner === "my";
-      const isFinalRound = (ps.round === "ks" || ps.round === "ws");
+      const isFinalRound = (ps.round === "ks" || ps.round === "js" || ps.round === "ws");
       applyRoundReward(player, ps.round, myWonSeries);
       ps.completedRounds = ps.completedRounds ?? [];
       ps.completedRounds.push({
@@ -5807,7 +5807,7 @@ function showPostseasonModalIfNeeded(route) {
       const clinched = isSeriesClinched(ps);
       const winner = seriesWinner(ps);  // "my" | "opp" | null
       const myWonSeries = winner === "my";
-      const isFinalRound = (ps.round === "ks" || ps.round === "ws");
+      const isFinalRound = (ps.round === "ks" || ps.round === "js" || ps.round === "ws");
 
       // 시리즈가 끝나면 보상 부여 + completedRounds 누적
       if (clinched && !ps._roundProcessed) {

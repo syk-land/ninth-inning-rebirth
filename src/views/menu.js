@@ -7,7 +7,7 @@ import { state, hasSave, loadGame, deleteSave, saveGame, resetState, getLocalSav
 import { createPlayer, TALENTS } from "../systems/player.js";
 import { startHighSchoolCareer, captureSeasonStartSnapshot, REGION_SCHOOL_MAP } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
-import { getAchievementBonusTalentSlots } from "../systems/achievements.js";
+import { getAchievementBonusTalentSlots, getTrophyGearById } from "../systems/achievements.js";
 import { saveToCloud, loadFromCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud } from "../cloud/auth.js";
 import { createGameDate } from "../systems/tick.js";
@@ -979,7 +979,9 @@ function renderCreatePanel(route) {
   const eqTraits = Array.isArray(regMeta?.loadout?.traits) ? regMeta.loadout.traits : [];
   const eqRelics = Array.isArray(regMeta?.loadout?.relics) ? regMeta.loadout.relics : [];
   const eqStart = regMeta?.loadout?.startingStat ?? null;
-  if ((regMeta?.runs ?? 0) >= 1 || eqTraits.length > 0 || eqRelics.length > 0 || eqStart) {
+  const eqGearId = regMeta?.loadout?.carryoverGear ?? null;
+  const eqGear = eqGearId && (regMeta?.trophyGear ?? []).includes(eqGearId) ? getTrophyGearById(eqGearId) : null;
+  if ((regMeta?.runs ?? 0) >= 1 || eqTraits.length > 0 || eqRelics.length > 0 || eqStart || eqGear) {
     const isKoBadge = getLocale() === "ko";
     const traitNames = eqTraits.map((k) => {
       const key = `trait.${k}.name`;
@@ -996,13 +998,14 @@ function renderCreatePanel(route) {
     badgeBox.className = "loadout-summary-badge";
     badgeBox.style.cssText = "padding:7px 10px; border-radius:8px; border:1.5px solid #4a3321; background:#fff4d6; font-size:11.5px; line-height:1.45; color:#2f1f14;";
     const parts = [];
+    if (eqGear) parts.push((isKoBadge ? "🎒 계승 장비: " : "🎒 Gear: ") + (isKoBadge ? eqGear.nameKo : eqGear.nameEn));
     if (traitNames.length > 0) parts.push((isKoBadge ? "특성: " : "Traits: ") + traitNames.join(", "));
     if (relicNames.length > 0) parts.push((isKoBadge ? "유물: " : "Relics: ") + relicNames.join(", "));
     if (eqStart) parts.push((isKoBadge ? "시작보너스: " : "Start: ") + eqStart);
     if (parts.length > 0) {
       badgeBox.innerHTML = `<div style="font-weight:800; color:#1d522b; margin-bottom:2px;">${isKoBadge ? "⚡ 장착 중인 회귀 프리셋" : "⚡ Equipped Rebirth Loadout"}</div><div>${parts.join(" · ")}</div>`;
     } else {
-      badgeBox.innerHTML = `<div style="font-weight:800; color:#b34700;">${isKoBadge ? "⚠️ 장착된 회귀 특성·유물 없음 (회귀 상점에서 장착 가능)" : "⚠️ No Rebirth Traits/Relics Equipped"}</div>`;
+      badgeBox.innerHTML = `<div style="font-weight:800; color:#b34700;">${isKoBadge ? "⚠️ 장착된 회귀 프리셋 없음 (회귀 상점에서 장착 가능)" : "⚠️ No Rebirth Loadout Equipped"}</div>`;
     }
     previewCol.appendChild(badgeBox);
   }

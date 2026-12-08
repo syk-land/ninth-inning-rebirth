@@ -743,22 +743,39 @@ export function ageUp(player) {
   }
 }
 
-// 종합 평가 (스카우트 점수 대용)
+const GEAR_BONUS_KEY_MAP = {
+  contact: "contactBonus",
+  power: "powerBonus",
+  eye: "eyeBonus",
+  speed: "speedBonus",
+  defense: "defenseBonus",
+  velocity: "velocityBonus",
+  control: "controlBonus",
+  breaking: "breakingBonus",
+  mental: "mentalBonus",
+};
+
+function getGearStatBonusesForPlayer(player) {
+  if (!player) return {};
+  return getEquippedShopBonuses(player) ?? {};
+}
+
+// 종합 평가 (스카우트 점수 대용) — 장착/계승 장비 스탯 보너스 반영
 export function overallScore(player) {
-  const b = player.batter;
-  const p = player.pitcher;
-  const bat = (b.contact + b.power + b.eye + b.speed + b.defense) / 5;
-  const pit = (p.velocity + p.control + p.breaking + p.stamina + p.mental) / 5;
+  const { bat, pit } = roleOVRs(player);
   return +((bat * 0.6 + pit * 0.4)).toFixed(1);
 }
 
-// 포지션(타자) / 투수 역할별 OVR — 각 스탯 평균.
+// 포지션(타자) / 투수 역할별 OVR — 각 스탯 평균 (장착/계승 장비 보너스 반영).
 export function roleOVRs(player) {
   const b = player.batter;
   const p = player.pitcher;
+  const gb = getGearStatBonusesForPlayer(player);
+  const batSum = BATTER_STATS.reduce((s, k) => s + Number(b[k] ?? 0) + Number(gb[GEAR_BONUS_KEY_MAP[k]] ?? 0), 0);
+  const pitSum = PITCHER_STATS.reduce((s, k) => s + Number(p[k] ?? 0) + Number(gb[GEAR_BONUS_KEY_MAP[k]] ?? 0), 0);
   return {
-    bat: (b.contact + b.power + b.eye + b.speed + b.defense) / 5,
-    pit: (p.velocity + p.control + p.breaking + p.stamina + p.mental) / 5,
+    bat: batSum / 5,
+    pit: pitSum / 5,
   };
 }
 
@@ -769,8 +786,9 @@ export function nationalTeamRating(player) {
   if (!player) return 0;
   const b = player.batter ?? {};
   const p = player.pitcher ?? {};
-  const batVals = BATTER_STATS.map((k) => Number(b[k] ?? 45)).sort((x, y) => y - x);
-  const pitVals = PITCHER_STATS.map((k) => Number(p[k] ?? 45)).sort((x, y) => y - x);
+  const gb = getGearStatBonusesForPlayer(player);
+  const batVals = BATTER_STATS.map((k) => Number(b[k] ?? 45) + Number(gb[GEAR_BONUS_KEY_MAP[k]] ?? 0)).sort((x, y) => y - x);
+  const pitVals = PITCHER_STATS.map((k) => Number(p[k] ?? 45) + Number(gb[GEAR_BONUS_KEY_MAP[k]] ?? 0)).sort((x, y) => y - x);
   const avg5 = (arr) => arr.reduce((s, v) => s + v, 0) / arr.length;
   const top3 = (arr) => (arr[0] + arr[1] + arr[2]) / 3;
   const top2 = (arr) => (arr[0] + arr[1]) / 2;
@@ -830,8 +848,12 @@ export function getEffectiveBatter(player) {
   const fatigueMod = player.stamina < 50 ? -(50 - player.stamina) * 0.003 : 0;
   const injuryMod = player.injury ? -0.25 : 0;
   const total = 1 + condMod * 0.3 + fatigueMod + injuryMod;
+  const gb = getGearStatBonusesForPlayer(player);
   const out = {};
-  for (const stat of BATTER_STATS) out[stat] = player.batter[stat] * total;
+  for (const stat of BATTER_STATS) {
+    const gearAdd = Number(gb[GEAR_BONUS_KEY_MAP[stat]] ?? 0);
+    out[stat] = (player.batter[stat] + gearAdd) * total;
+  }
   return out;
 }
 
@@ -840,8 +862,12 @@ export function getEffectivePitcher(player) {
   const fatigueMod = player.stamina < 50 ? -(50 - player.stamina) * 0.003 : 0;
   const injuryMod = player.injury ? -0.25 : 0;
   const total = 1 + condMod * 0.3 + fatigueMod + injuryMod;
+  const gb = getGearStatBonusesForPlayer(player);
   const out = {};
-  for (const stat of PITCHER_STATS) out[stat] = player.pitcher[stat] * total;
+  for (const stat of PITCHER_STATS) {
+    const gearAdd = Number(gb[GEAR_BONUS_KEY_MAP[stat]] ?? 0);
+    out[stat] = (player.pitcher[stat] + gearAdd) * total;
+  }
   return out;
 }
 

@@ -252,7 +252,7 @@ function renderAchievementsTab() {
   const subBar = document.createElement("div");
   subBar.style.cssText = "display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;";
   for (const st of [
-    { key: "goals", ko: "🏆 회차 업적 (14)", en: "🏆 Career Goals (14)" },
+    { key: "goals", ko: `🏆 회차 업적 (${META_ACHIEVEMENTS.length})`, en: `🏆 Career Goals (${META_ACHIEVEMENTS.length})` },
     { key: "codex", ko: "📖 라이벌 · 구단 도감", en: "📖 Rivals & Clubs Codex" },
   ]) {
     const b = document.createElement("button");
