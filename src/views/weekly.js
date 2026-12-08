@@ -65,6 +65,7 @@ import { renderPlayerCardElement } from "../render/playerCard.js";
 import { countPendingNemeses, findRivalById } from "../systems/rivals.js";
 import { resolveClutchDecision } from "../systems/clutchAtBat.js";
 import { getIconAsset } from "../assets/manifest.js";
+import { createNamedPlayerPortrait, createNpcPortrait } from "../render/pixelPortrait.js";
 import { PAID_TRAININGS, getPaidTrainingCost, executePaidTraining, evaluateMetaAchievements } from "../systems/achievements.js";
 
 export function renderWeekly(root, route, opts = {}) {
@@ -622,6 +623,23 @@ function showClutchModalIfNeeded(route) {
   title.textContent = isKo ? scen.titleKo : (scen.titleEn || `9th-Inning Clutch Decision (${scen.inning}F/B)`);
   dialog.appendChild(title);
 
+  if (rival) {
+    const faceoff = document.createElement("div");
+    faceoff.className = "rival-faceoff-card";
+    faceoff.appendChild(createNamedPlayerPortrait(rival, { size: 54, expressionKey: "clutch" }));
+    const rInfo = document.createElement("div");
+    rInfo.className = "rival-faceoff-info";
+    const rName = isKo ? (rival.nameKo || rival.nameEn) : (rival.nameEn || rival.nameKo);
+    const rNick = isKo && rival.nicknameKo ? ` · "${rival.nicknameKo}"` : "";
+    const rNum = rival.appearance?.jerseyNumber ? ` #${rival.appearance.jerseyNumber}` : "";
+    const rLine = isKo
+      ? (rival.nemesisLines?.onRematch || rival.scoutingReportKo || "")
+      : (rival.scoutingReportEn || "Key rival matchup on the line.");
+    rInfo.innerHTML = `<div class="rival-faceoff-name">${rName}${rNum}<span class="rival-faceoff-nick">${rNick}</span></div><div class="rival-faceoff-line">${rLine}</div>`;
+    faceoff.appendChild(rInfo);
+    dialog.appendChild(faceoff);
+  }
+
   const desc = document.createElement("p");
   desc.className = "small";
   desc.style.cssText = "margin:0 0 10px; line-height:1.45;";
@@ -813,13 +831,28 @@ function showDilemmaModalIfNeeded(route) {
   h.textContent = isKo ? (ev.titleKo || "시즌 중 돌발 딜레마") : (ev.titleEn || `Season Dilemma (${t("stage." + state.player.stage)})`);
   dialog.appendChild(h);
 
+  const rawTag = `${ev.category || ""} ${ev.titleKo || ""}`;
+  const npcKey = /부상|재활|통증|병원|컨디션/.test(rawTag)
+    ? "doctor"
+    : /언론|기자|인터뷰|팬|커뮤니티/.test(rawTag)
+      ? "reporter"
+      : /스카웃|드래프트|포스팅|FA|이적/.test(rawTag)
+        ? "scout"
+        : /훈련|트레이너|체력|웨이트/.test(rawTag)
+          ? "trainer"
+          : "coach";
+  const npcRow = document.createElement("div");
+  npcRow.className = "npc-dialogue-row";
+  npcRow.appendChild(createNpcPortrait(npcKey, { size: 48, expressionKey: "normal" }));
+
   const story = document.createElement("p");
   story.className = "small";
-  story.style.cssText = "margin:0 0 10px; line-height:1.45;";
+  story.style.cssText = "margin:0; line-height:1.45; flex:1; min-width:0;";
   story.textContent = isKo
     ? (ev.storyKo || "")
     : (ev.storyEn || "A high-impact clubhouse turning point has arrived. Choose your response!");
-  dialog.appendChild(story);
+  npcRow.appendChild(story);
+  dialog.appendChild(npcRow);
 
   const optsWrap = document.createElement("div");
   optsWrap.className = "stack";

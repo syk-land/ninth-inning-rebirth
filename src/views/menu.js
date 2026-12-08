@@ -22,6 +22,7 @@ import { ensureRunRivals } from "../systems/rivals.js";
 import { getWeeklyChallengeConfig, createSeededRng } from "../systems/shareAndChallenge.js";
 import { checkSameNumberSuccession, applySameNumberSuccession } from "../systems/hallOfFame.js";
 import { hasClubEmblemAsset, getClubEmblemAsset } from "../assets/manifest.js";
+import { createNpcPortrait } from "../render/pixelPortrait.js";
 
 // 신규 게임 입력 상태 (라이브 갱신용)
 // talents: 회귀 talentSlots 확장 시 추가 슬롯 키 — 첫번째는 draft.talent, 그 외는 talents[1..N].
@@ -905,6 +906,7 @@ function renderCreatePanel(route) {
     if (target) target.classList.add("story-focus-ring");
 
     storyBar.innerHTML = "";
+    const coachPortrait = createNpcPortrait("coach", { size: 42, expressionKey: storyStep === 2 ? "victory" : "normal" });
     const txt = document.createElement("div");
     txt.className = "story-onboarding-text";
     txt.innerHTML = `<span class="story-onboarding-speaker">${cur.spk}</span>${cur.line}`;
@@ -927,7 +929,7 @@ function renderCreatePanel(route) {
     skipBtn.style.cssText = "font-size:11px; padding:4px 8px;";
     acts.appendChild(skipBtn);
 
-    storyBar.append(txt, acts);
+    storyBar.append(coachPortrait, txt, acts);
   }
   panel.appendChild(storyBar);
   panel.appendChild(grid);

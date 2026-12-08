@@ -72,6 +72,9 @@ export function createKairoStage(player, league, season) {
     face: 1,
     isPitcher: false,
     hotStreak: false,
+    gearTier: 0, // 0: wood, 1: silver, 2: gold, 3: diamond
+    isTired: false,
+    isInjured: false,
     clubColors: initClub?.colors ?? { primary: "#1e6bd6", secondary: "#0f172a", accent: "#f5b942" },
     stadiumType: initClub?.stadium?.type ?? "open_modern",
     stadiumSrc: getStageStadiumAsset(player?.stage, initClub?.stadium?.type ?? "open_modern", false),
@@ -159,7 +162,7 @@ export function createKairoStage(player, league, season) {
 
   function drawKairoPlayer(cx, bottomY, opts) {
     // Authentic Kairosoft 2-head-tall chibi pixel baseball player (14x20 native pixels)
-    const { flipX, capColor, jerseyColor, trimColor, role, phase, swing, aura } = opts;
+    const { flipX, capColor, jerseyColor, trimColor, role, phase, swing, aura, gearTier = 0, tired = false, injured = false } = opts;
     const x0 = Math.round(cx);
     const y0 = Math.round(bottomY);
     ctx.save();
@@ -201,20 +204,36 @@ export function createKairoStage(player, league, season) {
     px(1, -17, 2, 2, outline);
     px(-2, -17, 1, 2, outline);
 
-    // Arms & equipment (Bat or Glove)
+    // Arms & equipment (Bat or Glove — tier-colored by owned/trophy gear)
+    const batPalette = [
+      { edge: "#3b2210", core: "#d99a54" }, // 0: wood
+      { edge: "#475569", core: "#e2e8f0" }, // 1: silver
+      { edge: "#92400e", core: "#fde047" }, // 2: gold
+      { edge: "#0e7490", core: "#67e8f9" }, // 3: diamond
+    ][Math.min(3, Math.max(0, gearTier))];
+    const gloveCol = ["#8c4a1c", "#64748b", "#d97706", "#06b6d4"][Math.min(3, Math.max(0, gearTier))];
     if (role === "batter") {
       if (swing) {
         px(4, -11, 4, 3, skin);
-        px(6, -12, 11, 3, "#3b2210");
-        px(7, -11, 9, 1, "#d99a54");
+        px(6, -12, 11, 3, batPalette.edge);
+        px(7, -11, 9, 1, batPalette.core);
       } else {
         px(4, -12, 3, 3, skin);
-        px(5, -22, 3, 12, "#3b2210");
-        px(6, -21, 1, 10, "#d99a54");
+        px(5, -22, 3, 12, batPalette.edge);
+        px(6, -21, 1, 10, batPalette.core);
       }
     } else {
-      px(4, -11 + legShift, 4, 4, "#8c4a1c");
+      px(4, -11 + legShift, 4, 4, gloveCol);
       px(-7, -11 - legShift, 3, 3, skin);
+    }
+
+    // Visual status cues (sweat drop when tired, bandage when injured)
+    if (tired) {
+      px(-7, -21, 2, 3, "#38bdf8");
+    }
+    if (injured) {
+      px(-4, -15, 4, 2, "#fef3c7");
+      px(-3, -15, 2, 2, "#ef4444");
     }
 
     ctx.restore();
@@ -411,7 +430,7 @@ export function createKairoStage(player, league, season) {
       drawKairoPlayer(cx, cy - bounce, {
         flipX: facingLeft, capColor: "#1e6bd6", jerseyColor: "#ffffff", trimColor: "#ff9f1c",
         role: st.isPitcher ? "pitcher" : "batter", phase: stepPhase, swing: (tickInt % 52) < 10,
-        aura: st.hotStreak,
+        aura: st.hotStreak, gearTier: st.gearTier, tired: st.isTired, injured: st.isInjured,
       });
       if (st.hotStreak && crossedTick && tickInt % 30 === 0 && st.tickSpeed > 125) {
         spawnSparks(cx, cy - 12, 2, ["#ffe259", "#ff9f1c"]);
@@ -498,6 +517,10 @@ export function updateKairoStage(box, player, league, season, tickSpeed = 500) {
   const isFast2x = !isFast4x && st.tickSpeed <= 250;
   st.face = (player?.avatar?.face ?? 0) + 1;
   st.isPitcher = player?.role === "pitcher" || (player?.archetype === "fireballer" || player?.archetype === "finesse_pit");
+  const gearCount = (player?.ownedShopItems?.length ?? 0);
+  st.gearTier = gearCount >= 6 ? 3 : gearCount >= 3 ? 2 : gearCount >= 1 ? 1 : 0;
+  st.isTired = (player?.stamina ?? 100) < 30;
+  st.isInjured = Boolean(player?.injury);
   const myClub = getClubById(player?.clubId);
   if (myClub) {
     st.clubColors = myClub.colors ?? st.clubColors;

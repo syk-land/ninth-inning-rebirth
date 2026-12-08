@@ -54,8 +54,14 @@ function ensureBgmElement(key) {
     el = new Audio();
     el.preload = "none";
     el.loop = !!def.loop;
-    el.src = def.src;
-    el.addEventListener("error", () => {});   // 파일 없으면 무음
+    const canOgg = typeof el.canPlayType === "function" && el.canPlayType("audio/ogg; codecs=vorbis") !== "";
+    el.src = canOgg || !def.fallbackSrc ? def.src : def.fallbackSrc;
+    el.addEventListener("error", () => {
+      if (def.fallbackSrc && !el.dataset.fellBack) {
+        el.dataset.fellBack = "1";
+        el.src = def.fallbackSrc;
+      }
+    });
     bgmCache[key] = el;
   }
   el.volume = bgmVol();
@@ -149,6 +155,17 @@ function whiteNoise(c, dur) {
   return src;
 }
 
+const SFX_LAST_PLAYED = new Map();
+const SFX_COOLDOWN_MS = {
+  statUp: 140,
+  milestone: 450,
+  good: 180,
+  click: 45,
+  speed: 60,
+  bat_single: 120,
+  bat_homerun: 300,
+};
+
 export function sfx(name, opts = {}) {
   const pa = getProceduralAudio();
   pa.setMuted(isMuted());
@@ -158,6 +175,10 @@ export function sfx(name, opts = {}) {
     return;
   }
   if (isMuted() || (typeof document !== "undefined" && document.hidden) || adPaused) return;
+  const cd = SFX_COOLDOWN_MS[name] ?? 60;
+  const nowTs = Date.now();
+  if (nowTs - (SFX_LAST_PLAYED.get(name) ?? 0) < cd) return;
+  SFX_LAST_PLAYED.set(name, nowTs);
   if (typeof window !== "undefined" && !unlocked) {
     const ua = globalThis.navigator?.userActivation;
     if (!ua || (!ua.hasBeenActive && !ua.isActive)) return;
@@ -321,6 +342,19 @@ export function sfx(name, opts = {}) {
       tone(659, 0.09, "square", 0.16, 0.08);
       tone(784, 0.09, "square", 0.16, 0.16);
       tone(1046, 0.26, "triangle", 0.24, 0.24);
+      break;
+    case "achievement":
+      // 16-bit triumphant trophy fanfare
+      tone(523, 0.08, "square", 0.16, 0);
+      tone(659, 0.08, "square", 0.16, 0.07);
+      tone(784, 0.08, "square", 0.18, 0.14);
+      tone(1046, 0.10, "triangle", 0.22, 0.21);
+      tone(1318, 0.28, "triangle", 0.24, 0.30);
+      break;
+    case "paidTrain":
+      // Crisp coin + power-up arpeggio
+      tone(988, 0.06, "square", 0.14, 0);
+      tone(1318, 0.14, "triangle", 0.18, 0.06);
       break;
     case "good":
       tone(880, 0.11, "square", 0.16, 0);

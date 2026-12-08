@@ -41,8 +41,8 @@ export const IMAGES = {
 };
 
 export const BGM = {
-  menu: { src: "assets/audio/bgm-menu.wav", loop: true },   // 타이틀/메뉴 (차분)
-  game: { src: "assets/audio/bgm-game.wav", loop: true },   // 경기(weekly) (경쾌)
+  menu: { src: "assets/audio/bgm-menu.ogg", fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },   // 타이틀/메뉴 (177KB OGG 경량화)
+  game: { src: "assets/audio/bgm-game.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },   // 경기(weekly) (186KB OGG 경량화)
 };
 
 export function getClubEmblemAsset(clubId = "kbo_gwangju") {
