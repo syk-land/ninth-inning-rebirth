@@ -9,8 +9,43 @@
 //   - 음소거/볼륨: systems/settings.js (muted / bgmVolume / sfxVolume).
 
 import { getSetting } from "../systems/settings.js";
-import { BGM } from "./manifest.js";
+import { BGM, SFX_FILES } from "./manifest.js";
 import { ProceduralBaseballAudio } from "../audio/proceduralAudio.js";
+import { state } from "../state.js";
+
+const sfxBufferCache = new Map();
+let sfxPreloadStarted = false;
+
+function preloadSfxBuffers(c) {
+  if (!c || sfxPreloadStarted || typeof fetch !== "function") return;
+  sfxPreloadStarted = true;
+  for (const [key, url] of Object.entries(SFX_FILES)) {
+    fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => (buf ? c.decodeAudioData(buf) : null))
+      .then((decoded) => { if (decoded) sfxBufferCache.set(key, decoded); })
+      .catch(() => {});
+  }
+}
+
+function playDecodedSfx(c, key, vol, gainScale = 1.0) {
+  const buf = sfxBufferCache.get(key);
+  if (!c || !buf) return false;
+  if (c.state === "suspended") c.resume().catch(() => {});
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  g.gain.value = Math.min(1, vol * gainScale);
+  src.connect(g);
+  g.connect(c.destination);
+  src.start(0);
+  return true;
+}
+
+function isAmateurStage() {
+  const st = state?.player?.stage;
+  return st === "high" || st === "univ";
+}
 
 let ctx = null;
 let unlocked = false;
@@ -186,26 +221,38 @@ export function sfx(name, opts = {}) {
   const vol = sfxVol();
   if (vol <= 0.001) return;
   const c = audioCtx();
-  if (c) pa.ctx = c;
+  if (c) {
+    pa.ctx = c;
+    preloadSfxBuffers(c);
+  }
 
   if (unlocked) pa.markUserGestureUnlocked();
+  const batKey = isAmateurStage() ? "bat_metal" : "bat_crack";
   switch (name) {
     case "bat_single":
+      if (playDecodedSfx(c, batKey, vol, 0.95)) return;
       pa.playBatSingle(opts.exitVeloKmh ?? 152);
       return;
     case "bat_double":
+      if (playDecodedSfx(c, batKey, vol, 1.05)) return;
       pa.playBatDouble(opts.exitVeloKmh ?? 164);
       return;
     case "bat_triple":
+      if (playDecodedSfx(c, batKey, vol, 1.1)) return;
       pa.playBatTriple(opts.exitVeloKmh ?? 172);
       return;
     case "bat_homerun":
+      if (playDecodedSfx(c, batKey, vol, 1.15)) {
+        playDecodedSfx(c, "hr_cheer", vol, 0.85);
+        return;
+      }
       pa.playBatHomerun(opts.exitVeloKmh ?? 180);
       return;
     case "swing_miss":
       pa.playSwingMiss();
       return;
     case "mitt_pop":
+      if (playDecodedSfx(c, "mitt_pop", vol, 0.95)) return;
       pa.playMittPop(opts.velocityKmh ?? 152);
       return;
     case "foul_tick":
@@ -221,6 +268,7 @@ export function sfx(name, opts = {}) {
       pa.playBrokenBat();
       return;
     case "mittPop":
+      if (playDecodedSfx(c, "mitt_pop", vol, 0.95)) return;
       pa.playMittPop(opts.velocityKmh ?? 152);
       return;
     case "clutchHeartbeatStart":
@@ -233,9 +281,11 @@ export function sfx(name, opts = {}) {
       pa.playCardTierUpgrade();
       return;
     case "crowdCheer":
+      if (playDecodedSfx(c, "hr_cheer", vol, 0.8)) return;
       pa.playCrowdCheer(opts.durationSec ?? 0.8);
       return;
     case "batCrack":
+      if (playDecodedSfx(c, batKey, vol, 1.0)) return;
       pa.playBatCrack(opts.exitVeloKmh ?? 165);
       return;
     case "strikeoutSiren":

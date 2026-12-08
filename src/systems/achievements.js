@@ -65,6 +65,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_HS_EMBLEM",
+      icon: "assets/img/icons/trophy_hs_emblem.webp",
       nameKo: "우승기 엠블럼",
       nameEn: "Championship Pennant Emblem",
       descKo: "올 스탯 +1 (영구·내구도 무제한)",
@@ -100,6 +101,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_30HR_BAT",
+      icon: "assets/img/icons/trophy_30hr_bat.webp",
       nameKo: "30홈런 커스텀 배트",
       nameEn: "30-HR Custom Bat",
       descKo: "파워 +3 (영구·내구도 무제한)",
@@ -120,6 +122,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_15W_BALL",
+      icon: "assets/img/icons/trophy_15w_ball.webp",
       nameKo: "15승 에이스 기념구",
       nameEn: "15-Win Ace Game Ball",
       descKo: "구속 +2 · 제구 +2 (영구)",
@@ -140,6 +143,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_300HR_PLATE",
+      icon: "assets/img/icons/trophy_300hr_plate.webp",
       nameKo: "300홈런 골든 플레이트",
       nameEn: "300-HR Golden Plate",
       descKo: "파워 +4 · 컨택 +2 (영구)",
@@ -160,6 +164,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_200W_GLOVE",
+      icon: "assets/img/icons/trophy_200w_glove.webp",
       nameKo: "200승 다이아 글러브",
       nameEn: "200-Win Diamond Glove",
       descKo: "구속 +3 · 제구 +3 · 변화구 +2 (영구)",
@@ -193,6 +198,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_MLB_PASS",
+      icon: "assets/img/icons/trophy_mlb_pass.webp",
       nameKo: "메이저 플래티넘 패스",
       nameEn: "MLB Platinum Pass",
       descKo: "올 스탯 +2 (영구)",
@@ -213,6 +219,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_TRIPLE_CROWN",
+      icon: "assets/img/icons/trophy_triple_crown.webp",
       nameKo: "3국 정복 트로피",
       nameEn: "3-League Trophy",
       descKo: "올 스탯 +3 · 훈련 효율 +5% (영구)",
@@ -252,6 +259,7 @@ export const META_ACHIEVEMENTS = [
     rewardType: "trophy_gear",
     trophy: {
       id: "TROPHY_HOF_RING",
+      icon: "assets/img/icons/trophy_hof_ring.webp",
       nameKo: "명예의 전당 링",
       nameEn: "Hall of Fame Ring",
       descKo: "올 스탯 +4 · 훈련 효율 +5% (영구)",

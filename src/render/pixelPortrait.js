@@ -156,6 +156,57 @@ function drawPortraitPixels(ctx, spec) {
   }
 }
 
+const RIVAL_PORTRAIT_ASSETS = {
+  hs_ace:     "assets/img/portraits/rival_hs_ace.webp",
+  hs_slugger: "assets/img/portraits/rival_hs_slugger.webp",
+  kbo_ace:    "assets/img/portraits/rival_kbo_ace.webp",
+  kbo_closer: "assets/img/portraits/rival_kbo_closer.webp",
+  npb_ace:    "assets/img/portraits/rival_npb_ace.webp",
+  mlb_boss:   "assets/img/portraits/rival_mlb_boss.webp",
+};
+
+const NPC_PORTRAIT_ASSETS = {
+  coach:    "assets/img/portraits/npc_coach.webp",
+  scout:    "assets/img/portraits/npc_scout.webp",
+  trainer:  "assets/img/portraits/npc_trainer.webp",
+  doctor:   "assets/img/portraits/npc_doctor.webp",
+  reporter: "assets/img/portraits/npc_reporter.webp",
+  mentor:   "assets/img/portraits/npc_mentor.webp",
+  agent:    "assets/img/portraits/npc_agent.webp",
+  guide:    "assets/img/portraits/npc_guide.webp",
+};
+
+function resolveRivalAsset(rival) {
+  if (!rival) return null;
+  const st = String(rival.initialStage || rival.stage || "");
+  const arch = String(rival.archetype || "");
+  if (st.startsWith("mlb")) return RIVAL_PORTRAIT_ASSETS.mlb_boss;
+  if (st === "npb" || st === "npb2") return RIVAL_PORTRAIT_ASSETS.npb_ace;
+  if (st === "high" || st === "univ") {
+    return arch === "fireballer" || rival.role === "pitcher"
+      ? RIVAL_PORTRAIT_ASSETS.hs_ace
+      : RIVAL_PORTRAIT_ASSETS.hs_slugger;
+  }
+  if (rival.pos === "CP" || rival.pos === "RP") return RIVAL_PORTRAIT_ASSETS.kbo_closer;
+  if (rival.role === "pitcher") return RIVAL_PORTRAIT_ASSETS.kbo_ace;
+  return null;
+}
+
+function createAssetPortraitWithFallback(src, fallbackCanvas, size, altText) {
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = altText;
+  img.className = "pixel-canvas nir-pixel-portrait";
+  img.style.width = `${size}px`;
+  img.style.height = `${size}px`;
+  img.style.objectFit = "cover";
+  img.decoding = "async";
+  img.addEventListener("error", () => {
+    img.replaceWith(fallbackCanvas);
+  }, { once: true });
+  return img;
+}
+
 export function createNamedPlayerPortrait(rival, opts = {}) {
   const size = opts.size ?? 56;
   const canvas = document.createElement("canvas");
@@ -185,6 +236,11 @@ export function createNamedPlayerPortrait(rival, opts = {}) {
     accessory: app.accessory && app.accessory !== "none" ? app.accessory : (app.face === "f5" ? "glasses" : null),
     expressionKey: opts.expressionKey || "clutch",
   });
+
+  const assetSrc = resolveRivalAsset(rival);
+  if (assetSrc && !opts.forceProcedural) {
+    return createAssetPortraitWithFallback(assetSrc, canvas, size, rival?.nameKo || rival?.nameEn || "Player");
+  }
   return canvas;
 }
 
@@ -206,5 +262,10 @@ export function createNpcPortrait(npcKey = "coach", opts = {}) {
     ...preset,
     expressionKey: opts.expressionKey || "normal",
   });
+
+  const assetSrc = NPC_PORTRAIT_ASSETS[npcKey] || NPC_PORTRAIT_ASSETS.coach;
+  if (assetSrc && !opts.forceProcedural) {
+    return createAssetPortraitWithFallback(assetSrc, canvas, size, npcKey);
+  }
   return canvas;
 }

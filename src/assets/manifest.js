@@ -41,8 +41,16 @@ export const IMAGES = {
 };
 
 export const BGM = {
-  menu: { src: "assets/audio/bgm-menu.ogg", fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },   // 타이틀/메뉴 (177KB OGG 경량화)
-  game: { src: "assets/audio/bgm-game.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },   // 경기(weekly) (186KB OGG 경량화)
+  menu:   { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },   // 타이틀/메뉴 (177KB OGG)
+  game:   { src: "assets/audio/bgm-game.ogg",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },   // 경기(weekly) (186KB OGG)
+  clutch: { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },   // 9회말 클러치·결승 전용 긴장 BGM
+};
+
+export const SFX_FILES = {
+  bat_crack: "assets/audio/sfx-bat-crack.ogg",
+  bat_metal: "assets/audio/sfx-bat-metal.ogg",
+  mitt_pop:  "assets/audio/sfx-mitt-pop.ogg",
+  hr_cheer:  "assets/audio/sfx-hr-cheer.ogg",
 };
 
 export function getClubEmblemAsset(clubId = "kbo_gwangju") {

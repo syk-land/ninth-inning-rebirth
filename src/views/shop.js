@@ -355,19 +355,48 @@ function renderAchievementsTab() {
     : `<span>Unlocked: <strong>${META_ACHIEVEMENTS.filter(a => unlocked.has(a.id)).length} / ${META_ACHIEVEMENTS.length}</strong></span><span>Bonus Talent Slots: <strong>+${bonusSlots}</strong></span><span>Permanent Trophy Gear: <strong>${trophies.length} active</strong></span>`;
   panel.appendChild(summary);
 
+  // 영구 트로피 8종 미니 진열장 (미획득 실루엣 → 획득 시 황금 컬러 점등)
+  const shelf = document.createElement("div");
+  shelf.style.cssText = "display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:6px; margin-bottom:10px; padding:8px; background:#fff9ea; border:2px solid #4a3321; border-radius:8px;";
+  for (const ach of META_ACHIEVEMENTS.filter((a) => a.trophy?.icon)) {
+    const done = unlocked.has(ach.id);
+    const slot = document.createElement("div");
+    slot.title = isKo ? `${ach.trophy.nameKo} — ${ach.trophy.descKo}` : `${ach.trophy.nameEn} — ${ach.trophy.descEn}`;
+    slot.style.cssText = `display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px; border-radius:6px; border:1.5px solid ${done ? "#d97706" : "#d6c39c"}; background:${done ? "#fef3c7" : "#f5efe0"};`;
+    const img = document.createElement("img");
+    img.src = ach.trophy.icon;
+    img.alt = isKo ? ach.trophy.nameKo : ach.trophy.nameEn;
+    img.className = "pixel-canvas";
+    img.style.cssText = `width:36px; height:36px; object-fit:contain; ${done ? "" : "filter:brightness(0) opacity(0.28);"}`;
+    slot.appendChild(img);
+    shelf.appendChild(slot);
+  }
+  panel.appendChild(shelf);
+
   const grid = document.createElement("div");
   grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px;";
   for (const ach of META_ACHIEVEMENTS) {
     const done = unlocked.has(ach.id);
     const card = document.createElement("div");
-    card.style.cssText = `padding:8px 10px; border-radius:8px; border:2px solid ${done ? "#1d522b" : "#c8b792"}; background:${done ? "#ecfdf5" : "#fff9ea"}; font-size:12px;`;
-    card.innerHTML = `
+    card.style.cssText = `display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:2px solid ${done ? "#1d522b" : "#c8b792"}; background:${done ? "#ecfdf5" : "#fff9ea"}; font-size:12px;`;
+    if (ach.trophy?.icon) {
+      const ico = document.createElement("img");
+      ico.src = ach.trophy.icon;
+      ico.alt = "";
+      ico.className = "pixel-canvas";
+      ico.style.cssText = `width:38px; height:38px; flex-shrink:0; object-fit:contain; ${done ? "" : "filter:brightness(0) opacity(0.3);"}`;
+      card.appendChild(ico);
+    }
+    const body = document.createElement("div");
+    body.style.cssText = "min-width:0; flex:1;";
+    body.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
         <strong style="color:${done ? "#166534" : "#3b2412"};">${done ? "✅ " : "🔒 "}${isKo ? ach.nameKo : ach.nameEn}</strong>
       </div>
       <div class="muted" style="font-size:11px; margin-bottom:4px;">${isKo ? ach.condKo : ach.condEn}</div>
       <div style="font-size:11px; font-weight:700; color:#b45309;">🎁 ${isKo ? ach.rewardKo : ach.rewardEn}</div>
     `;
+    card.appendChild(body);
     grid.appendChild(card);
   }
   panel.appendChild(grid);
