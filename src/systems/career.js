@@ -13,6 +13,18 @@ import { effectAdd } from "./traitEffects.js";
 import { classifyFaGrade, offerPreFaMultiYearExtension, calcPostingFeeUsdMan } from "./faAndPosting.js";
 import { convertPlayerCurrencyOnStageChange } from "./economy.js";
 import { recordVisitedClub } from "./regression.js";
+import { checkSameNumberSuccession, applySameNumberSuccession } from "./hallOfFame.js";
+
+function tryApplySameNumberSuccession(player) {
+  if (!player || player.succeededPlaque) return null;
+  const heirPlaque = checkSameNumberSuccession(player, state.regression);
+  if (!heirPlaque) return null;
+  const effect = applySameNumberSuccession(player, heirPlaque);
+  const msg = t("v2.successHeir", { num: player.jerseyNumber });
+  pushLog({ msg, kind: "good" });
+  pushToast(msg, "good");
+  return effect;
+}
 
 export const REGION_SCHOOL_MAP = {
   seoul:            { labelKo: "서울",      labelEn: "Seoul",                 schoolIds: ["hs_seoul_01", "hs_seoul_02", "hs_seoul_03", "hs_seoul_04"], proTeamIds: ["kbo_seoul_jamsil_red", "kbo_seoul_jamsil_navy", "kbo_gocheok"] },
@@ -473,12 +485,13 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
   convertPlayerCurrencyOnStageChange(player, prevStage, targetStage);
   if (targetStage === "univ") player.enteredViaUniv = true;
   player.teamName = picked?.name ?? teamNameOverride;
-  player.clubId = picked?.parentClubId ?? picked?.clubId ?? player.clubId;
+  player.clubId = picked?.parentClubId ?? picked?.clubId ?? opts.clubId ?? findClubByTeamName(player.teamName)?.id ?? player.clubId;
   if ((targetStage === "pro1" || targetStage === "pro2") && !player.kboOriginClubId && player.clubId) {
     player.kboOriginClubId = player.clubId;
   }
   if (opts.isDevelopmental !== undefined) player.isDevelopmental = Boolean(opts.isDevelopmental);
   if (opts.jerseyNumber !== undefined) player.jerseyNumber = opts.jerseyNumber;
+  tryApplySameNumberSuccession(player);
   if (typeof opts.agreedSalary === "number" && opts.agreedSalary > 0) {
     player.salary = Math.round(opts.agreedSalary);
   }
@@ -621,6 +634,7 @@ export function applyFreeAgencyDecision(player, decision, newTeamName = null) {
   const matched = pool.find((tm) => tm.name === targetName) ?? findClubByTeamName(targetName);
   player.teamName = targetName;
   player.clubId = matched?.clubId ?? matched?.id ?? player.clubId;
+  tryApplySameNumberSuccession(player);
   player.contract = { yearsLeft: 4 };
   player._faJustResolved = true;
   addFame(player, 12);
@@ -658,6 +672,7 @@ export function applyTradeAccept(player, newTeamName) {
   const matched = pool.find((tm) => tm.name === newTeamName) ?? findClubByTeamName(newTeamName);
   player.teamName = newTeamName;
   player.clubId = matched?.clubId ?? matched?.id ?? player.clubId;
+  tryApplySameNumberSuccession(player);
   // contract.yearsLeft 그대로 유지 — 계약 인수
   state.league = createLeague(player.stage, player.teamName, { player });
   addFame(player, 5);
