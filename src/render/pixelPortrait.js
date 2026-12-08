@@ -37,6 +37,8 @@ const NPC_PRESETS = {
   doctor:   { bg1: "#1e3a5f", bg2: "#2563eb", aura: "#93c5fd", skin: "light",  hair: "short_crop", cap: null,      jersey: "#ffffff", trim: "#ef4444", accessory: "glasses", tag: "의사" },
   reporter: { bg1: "#3b1f3b", bg2: "#6b21a8", aura: "#f0abfc", skin: "light",  hair: "curly",      cap: null,      jersey: "#334155", trim: "#f59e0b", accessory: "glasses", tag: "기자" },
   mentor:   { bg1: "#3f2e08", bg2: "#854d0e", aura: "#fde047", skin: "tan",    hair: "silver",     cap: "#b45309", jersey: "#fffbeb", trim: "#d97706", accessory: "mustache", tag: "전설" },
+  agent:    { bg1: "#0f172a", bg2: "#1e3a5f", aura: "#facc15", skin: "medium", hair: "short_crop", cap: null,      jersey: "#0f172a", trim: "#eab308", accessory: "sunglasses", tag: "에이전트" },
+  guide:    { bg1: "#2e1065", bg2: "#581c87", aura: "#fde047", skin: "light",  hair: "silver",     cap: "#4c1d95", jersey: "#312e81", trim: "#fde047", accessory: null, tag: "안내자" },
 };
 
 function drawPortraitPixels(ctx, spec) {

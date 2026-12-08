@@ -38,7 +38,9 @@ import {
   getGearDurabilityStatus,
 } from "../systems/economy.js";
 import { getSetting, setSetting } from "../systems/settings.js";
-import { getIconAsset } from "../assets/manifest.js";
+import { getIconAsset, hasClubEmblemAsset, getClubEmblemAsset } from "../assets/manifest.js";
+import { getMasterDb } from "../data/dataLoader.js";
+import { createNamedPlayerPortrait } from "../render/pixelPortrait.js";
 import { META_ACHIEVEMENTS, getAchievementBonusTalentSlots, getUnlockedTrophyGearList } from "../systems/achievements.js";
 
 let shopMode = "rebirth"; // "rebirth" | "career"
@@ -227,6 +229,8 @@ function renderTabContent() {
   return renderTalentTab();
 }
 
+let achSubTab = "goals"; // "goals" | "codex"
+
 function renderAchievementsTab() {
   const isKo = getLocale() === "ko";
   const meta = state.regression;
@@ -234,6 +238,104 @@ function renderAchievementsTab() {
   const panel = document.createElement("section");
   panel.className = "panel";
   panel.style.padding = "10px";
+
+  const subBar = document.createElement("div");
+  subBar.style.cssText = "display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;";
+  for (const st of [
+    { key: "goals", ko: "🏆 회차 업적 (14)", en: "🏆 Career Goals (14)" },
+    { key: "codex", ko: "📖 라이벌 · 구단 도감", en: "📖 Rivals & Clubs Codex" },
+  ]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = isKo ? st.ko : st.en;
+    b.style.cssText = "padding:7px; font-size:12px; font-weight:800;";
+    if (achSubTab === st.key) b.classList.add("primary");
+    b.addEventListener("click", () => {
+      achSubTab = st.key;
+      renderShop(document.getElementById("view-root"), routeRef);
+    });
+    subBar.appendChild(b);
+  }
+  panel.appendChild(subBar);
+
+  if (achSubTab === "codex") {
+    const db = getMasterDb();
+    const allNamed = db?.namedPlayers?.list ?? [];
+    const ledger = meta?.nemesisLedger ?? {};
+    const metIds = new Set(Object.keys(ledger));
+    for (const r of state.rivals ?? []) {
+      if (r?.id) metIds.add(r.id);
+    }
+
+    const metList = allNamed.filter((p) => metIds.has(p.id));
+    const unseenSample = allNamed.filter((p) => !metIds.has(p.id)).slice(0, Math.max(0, 12 - metList.length));
+    const displayList = [...metList, ...unseenSample];
+
+    const rHead = document.createElement("div");
+    rHead.style.cssText = "font-size:12.5px; font-weight:800; color:var(--accent-2); margin:2px 0 6px;";
+    rHead.textContent = isKo
+      ? `네임드 라이벌 도감 (${metList.length} / ${allNamed.length || 150}명 조우)`
+      : `Named Rivals Codex (${metList.length} / ${allNamed.length || 150} Met)`;
+    panel.appendChild(rHead);
+
+    const rGrid = document.createElement("div");
+    rGrid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; margin-bottom:12px;";
+    for (const np of displayList) {
+      const isMet = metIds.has(np.id);
+      const isAvenged = Boolean(ledger[np.id]?.avenged);
+      const card = document.createElement("div");
+      card.className = `codex-rival-card${isMet ? "" : " is-locked"}`;
+      const portrait = createNamedPlayerPortrait(np, { size: 42, expressionKey: isAvenged ? "tired" : "clutch" });
+      const info = document.createElement("div");
+      info.style.cssText = "min-width:0; flex:1;";
+      const nm = isMet ? (isKo ? np.nameKo : np.nameEn) : "???";
+      const nick = isMet ? (isKo ? (np.nicknameKo || np.archetype) : np.archetype) : (isKo ? "미조우 라이벌" : "Unknown Rival");
+      info.innerHTML = `<div style="font-weight:800; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isAvenged ? "⚔️ " : ""}${nm}</div><div class="muted" style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${nick}</div>`;
+      card.append(portrait, info);
+      rGrid.appendChild(card);
+    }
+    panel.appendChild(rGrid);
+
+    // 거쳐간 구단 & 영구결번 엠블럼 도감
+    const visitedClubs = new Set([
+      ...Object.keys(meta?.hallOfRecords ?? {}),
+      ...(state.player?.careerHistory ?? []).map((h) => h?.clubId).filter(Boolean),
+      state.player?.clubId,
+    ].filter(Boolean));
+    const cHead = document.createElement("div");
+    cHead.style.cssText = "font-size:12.5px; font-weight:800; color:var(--accent-2); margin:4px 0 6px;";
+    cHead.textContent = isKo
+      ? `거쳐간 구단 · 영구결번 엠블럼 (${visitedClubs.size}개)`
+      : `Visited & Retired Clubs (${visitedClubs.size})`;
+    panel.appendChild(cHead);
+
+    const cRow = document.createElement("div");
+    cRow.style.cssText = "display:flex; flex-wrap:wrap; gap:6px;";
+    if (visitedClubs.size === 0) {
+      const empty = document.createElement("span");
+      empty.className = "muted small";
+      empty.textContent = isKo ? "시즌을 진행하며 구단 엠블럼을 수집하세요." : "Play seasons to collect club emblems.";
+      cRow.appendChild(empty);
+    } else {
+      for (const cid of visitedClubs) {
+        const badge = document.createElement("span");
+        badge.className = "codex-club-pill";
+        if (hasClubEmblemAsset(cid)) {
+          const img = document.createElement("img");
+          img.className = "pixel-canvas";
+          img.width = 18;
+          img.height = 18;
+          img.alt = "";
+          img.src = getClubEmblemAsset(cid);
+          badge.appendChild(img);
+        }
+        badge.appendChild(document.createTextNode(cid));
+        cRow.appendChild(badge);
+      }
+    }
+    panel.appendChild(cRow);
+    return panel;
+  }
 
   const bonusSlots = getAchievementBonusTalentSlots(meta);
   const trophies = getUnlockedTrophyGearList(meta);

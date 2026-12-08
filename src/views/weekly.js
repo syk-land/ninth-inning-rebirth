@@ -640,6 +640,22 @@ function showClutchModalIfNeeded(route) {
     dialog.appendChild(faceoff);
   }
 
+  // 유료 고급 훈련(트랙맨/1:1 전설 코치) ↔ 클러치 실전 시너지 배지 & 멘탈/컨디션 임시 부스트
+  const paidCounts = state.season?.paidTrainCounts ?? {};
+  const hasProPrep = (paidCounts.TRN_TRACKMAN_BIO ?? 0) > 0 || (paidCounts.TRN_LEGEND_1ON1 ?? 0) > 0;
+  if (hasProPrep) {
+    const pitchHint = rival?.signaturePitches?.primary || "fastball";
+    const prepBadge = document.createElement("div");
+    prepBadge.className = "clutch-synergy-badge";
+    prepBadge.textContent = isKo
+      ? `📊 트랙맨/전설코치 분석 활성 · 상대 주무기 예측(${pitchHint}) · 승부 집중력 +6%`
+      : `📊 Pro Lab Intel Active · Pitch Tendency (${pitchHint}) · Clutch Focus +6%`;
+    dialog.appendChild(prepBadge);
+    if (state.player) {
+      state.player.condition = Math.min(100, (state.player.condition ?? 50) + 6);
+    }
+  }
+
   const desc = document.createElement("p");
   desc.className = "small";
   desc.style.cssText = "margin:0 0 10px; line-height:1.45;";
@@ -1027,13 +1043,17 @@ function showMentorModalIfNeeded(route) {
   h.textContent = isKo ? (ev.titleKo || "전생의 스승과 조우") : (ev.titleEn || "Legacy Mentor Encounter");
   dialog.appendChild(h);
 
+  const mentorRow = document.createElement("div");
+  mentorRow.className = "npc-dialogue-row";
+  mentorRow.appendChild(createNpcPortrait("mentor", { size: 50, expressionKey: "victory" }));
   const story = document.createElement("p");
   story.className = "small";
-  story.style.cssText = "margin:0 0 12px; line-height:1.45;";
+  story.style.cssText = "margin:0; line-height:1.45; flex:1; min-width:0;";
   story.textContent = isKo
     ? (ev.storyKo || "")
     : (ev.storyEn || "A veteran coach shares timeless wisdom passed down from your past life.");
-  dialog.appendChild(story);
+  mentorRow.appendChild(story);
+  dialog.appendChild(mentorRow);
 
   const acceptBtn = document.createElement("button");
   acceptBtn.type = "button";
@@ -3928,6 +3948,18 @@ function showSalaryNegotiationModal(sal, route, onDone) {
   h.style.cssText = "margin:0 0 6px; color:var(--accent-2); font-size:16px;";
   h.textContent = isKo ? "연봉 고과 평가 및 협상" : "Annual Salary Negotiation";
   dialog.appendChild(h);
+
+  const agentRow = document.createElement("div");
+  agentRow.className = "npc-dialogue-row";
+  agentRow.appendChild(createNpcPortrait("agent", { size: 46, expressionKey: "normal" }));
+  const agentMsg = document.createElement("div");
+  agentMsg.className = "small";
+  agentMsg.style.cssText = "flex:1; min-width:0; line-height:1.4;";
+  agentMsg.textContent = isKo
+    ? "구단 제시안이 도착했습니다. 협상 태도에 따라 연봉과 구단 신뢰도가 달라집니다."
+    : "The club's annual offer is on the table. Your stance affects both salary and club trust.";
+  agentRow.appendChild(agentMsg);
+  dialog.appendChild(agentRow);
 
   const summary = document.createElement("div");
   summary.className = "small";

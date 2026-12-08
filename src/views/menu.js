@@ -39,7 +39,15 @@ const draft = {
   skinTone: "medium",
   hair: "short_crop",
   accessory: "none",
+  runConcept: "standard", // 2회차+ "이번 생 컨셉" ("standard" | "slugger_path" | "ace_path" | "twoway_legend")
 };
+
+const RUN_CONCEPTS = [
+  { id: "standard",      ko: "표준 회귀",          en: "Standard",       mult: 1.0,  bonus: null },
+  { id: "slugger_path",  ko: "🔥 거포의 길 (RP+20%)", en: "🔥 Slugger (+20% RP)", mult: 1.2,  bonus: { group: "batter", stat: "power", val: 4 } },
+  { id: "ace_path",      ko: "⚡ 철완 에이스 (RP+20%)", en: "⚡ Ace (+20% RP)",    mult: 1.2,  bonus: { group: "pitcher", stat: "velocity", val: 4 } },
+  { id: "twoway_legend", ko: "👑 이도류 전설 (RP+25%)", en: "👑 Two-Way (+25% RP)", mult: 1.25, bonus: { group: "batter", stat: "contact", val: 3, group2: "pitcher", stat2: "control", val2: 3 } },
+];
 
 // 회귀 메타 기준 현재 총 재능 슬롯 수 (기본 1 + 영구 구매 N + 회차 업적 보너스 0~2).
 function totalTalentSlots() {
@@ -822,6 +830,29 @@ function renderCreatePanel(route) {
   if (totalTalentSlots() > 1) {
     formCol.appendChild(renderTalentField({ extraOnly: true }));
   }
+  // 2회차+ "이번 생 컨셉" 1줄 선택 바
+  if ((state.regression?.runs ?? 0) >= 1) {
+    const isKoLoc = getLocale() === "ko";
+    const cWrap = document.createElement("div");
+    cWrap.className = "run-concept-bar";
+    const cLbl = label(isKoLoc ? "이번 생 컨셉 (2회차+ 보너스)" : "Run Concept (2nd+ Run Bonus)");
+    const cRow = document.createElement("div");
+    cRow.style.cssText = "display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px;";
+    for (const rc of RUN_CONCEPTS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `preset-cat-pill${draft.runConcept === rc.id ? " is-active" : ""}`;
+      b.textContent = isKoLoc ? rc.ko : rc.en;
+      b.addEventListener("click", () => {
+        draft.runConcept = rc.id;
+        for (const sib of cRow.querySelectorAll("button")) sib.classList.remove("is-active");
+        b.classList.add("is-active");
+      });
+      cRow.appendChild(b);
+    }
+    cWrap.append(cLbl, cRow);
+    formCol.appendChild(cWrap);
+  }
 
   const previewCol = document.createElement("div");
   previewCol.className = "stack create-preview-col";
@@ -860,6 +891,21 @@ function renderCreatePanel(route) {
     });
     state.gameDate = createGameDate();
     startHighSchoolCareer(name, draft.talent, null);
+    // 2회차+ "이번 생 컨셉" 적용 (RP 배수 + 소폭 시작 컨셉 스탯)
+    const chosenConcept = RUN_CONCEPTS.find((c) => c.id === draft.runConcept);
+    if ((state.regression?.runs ?? 0) >= 1 && chosenConcept && chosenConcept.id !== "standard") {
+      state.player.challengeThemeId = chosenConcept.id;
+      state.player.challengeBonusMult = chosenConcept.mult;
+      if (chosenConcept.bonus) {
+        const b = chosenConcept.bonus;
+        if (b.group && b.stat && typeof state.player[b.group]?.[b.stat] === "number") {
+          state.player[b.group][b.stat] = +(state.player[b.group][b.stat] + b.val).toFixed(1);
+        }
+        if (b.group2 && b.stat2 && typeof state.player[b.group2]?.[b.stat2] === "number") {
+          state.player[b.group2][b.stat2] = +(state.player[b.group2][b.stat2] + b.val2).toFixed(1);
+        }
+      }
+    }
     ensureRunRivals(state);
     const heirPlaque = checkSameNumberSuccession(state.player, state.regression);
     if (heirPlaque) {

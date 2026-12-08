@@ -1660,6 +1660,62 @@ canvas, img, svg {
     animation: none;
   }
 }
+.clutch-synergy-badge {
+  margin-bottom: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #e0f2fe;
+  border: 1.5px solid #0284c7;
+  color: #0c4a6e;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.codex-rival-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 2px solid #4a3321;
+  background: #fff9ea;
+}
+.codex-rival-card.is-locked {
+  border-color: #c8b792;
+  background: #f5efe0;
+}
+.codex-rival-card.is-locked .nir-pixel-portrait {
+  filter: brightness(0) opacity(0.32);
+}
+.codex-club-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #4a3321;
+  background: #fff9ea;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+@media (max-height: 360px) {
+  .run-concept-bar {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .topbar {
+    padding: 5px 8px !important;
+    gap: 4px !important;
+  }
+  .topbar-hud-gauges {
+    gap: 4px !important;
+  }
+  .kairo-preset-desc,
+  .daycell .label,
+  .daycell .val {
+    font-size: 11px !important;
+  }
+}
 .start-sub-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
