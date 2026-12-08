@@ -1610,7 +1610,7 @@ function playLiveGame(dialog, result, opts) {
   pauseBtn.style.fontSize = "12px";
   pauseBtn.style.fontWeight = "700";
   pauseBtn.style.minWidth = "60px";
-  pauseBtn.addEventListener("pointerdown", e => {
+  pauseBtn.addEventListener("click", e => {
     e.preventDefault();
     pauseState.paused = !pauseState.paused;
     pauseBtn.textContent = pauseState.paused ? t("weekly.btnPlay") : t("weekly.btnPause");
@@ -1623,7 +1623,7 @@ function playLiveGame(dialog, result, opts) {
     b.style.fontSize = "12px";
     b.style.minWidth = "0";
     if (state.tickSpeed === sp.ms) b.classList.add("primary");
-    b.addEventListener("pointerdown", e => {
+    b.addEventListener("click", e => {
       e.preventDefault();
       state.tickSpeed = sp.ms;
       saveGame();
@@ -2168,7 +2168,7 @@ function buildFinalResult(dialog, final, onClose) {
   btn.style.width = "100%";
   btn.style.padding = "12px";
   btn.style.fontWeight = "700";
-  btn.addEventListener("pointerdown", e => { e.preventDefault(); onClose(); });
+  btn.addEventListener("click", e => { e.preventDefault(); onClose(); });
   dialog.appendChild(btn);
 }
 
@@ -2990,7 +2990,7 @@ function renderLastWeekBody(results) {
         const playBtn = document.createElement("button");
         playBtn.style.cssText = "margin-top:5px; align-self:flex-start; padding:4px 10px; font-size:11px; background:var(--panel-2); border:1px solid var(--accent); color:var(--accent); border-radius:4px; cursor:pointer;";
         playBtn.textContent = t("weekly.btnReplay");
-        playBtn.addEventListener("pointerdown", e => {
+        playBtn.addEventListener("click", e => {
           e.preventDefault();
           openGameReplayModal(r);
         });
@@ -3039,7 +3039,7 @@ function openGameReplayModal(gameResult) {
   const closeBtn = document.createElement("button");
   closeBtn.textContent = t("common.close") || "닫기";
   closeBtn.style.cssText = "width:100%; padding:8px; font-size:13px;";
-  closeBtn.addEventListener("pointerdown", e => {
+  closeBtn.addEventListener("click", e => {
     e.preventDefault();
     cancelled = true;
     backdrop.remove();
@@ -3437,7 +3437,7 @@ function showInjuryModal(msg, route = null) {
   btn.className = "primary";
   btn.style.cssText = "width:100%; padding:11px; font-weight:700;";
   btn.textContent = t("common.confirm");
-  btn.addEventListener("pointerdown", e => { e.preventDefault(); backdrop.remove(); });
+  btn.addEventListener("click", e => { e.preventDefault(); backdrop.remove(); });
   dialog.appendChild(btn);
   backdrop.appendChild(dialog);
   backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.remove(); });
@@ -3698,7 +3698,7 @@ function renderCareerTotalsBody(player) {
     const era = ip > 0 ? ((a.er / ip) * 9).toFixed(2) : "-";
     const tr = document.createElement("tr");
     const cells = [
-      [t("leagueGroup." + g), false],
+      [t("weekly.leagueGroup." + g), false],
       [String(a.games), true],
       [ba, true],
       [String(a.hr), true],
@@ -3742,7 +3742,7 @@ function renderLeagueTitlesBody(player) {
     row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:5px 2px; border-bottom:1px solid var(--border); font-size:12px;";
     const name = document.createElement("span");
     name.style.fontWeight = "600";
-    name.textContent = t("leagueGroup." + g);
+    name.textContent = t("weekly.leagueGroup." + g);
     row.appendChild(name);
     const rec = document.createElement("span");
     const parts = [];
@@ -4253,7 +4253,7 @@ function showFreeAgencyModal(fa, route, onClose) {
   const stayBtn = document.createElement("button");
   stayBtn.style.cssText = "width:100%; padding:10px; margin-bottom:6px; font-weight:700;";
   stayBtn.textContent = t("fa.btnStay", { team: state.player.teamName });
-  stayBtn.addEventListener("pointerdown", e => {
+  stayBtn.addEventListener("click", e => {
     e.preventDefault();
     if (!confirm(t("fa.confirmStay", { team: state.player.teamName }))) return;
     applyFreeAgencyDecision(state.player, "stay");
@@ -4290,7 +4290,7 @@ function showFreeAgencyModal(fa, route, onClose) {
       btn.className = "primary";
       btn.style.cssText = "width:100%; padding:10px; margin-top:4px; font-weight:700;";
       btn.textContent = t("fa.btnLeave", { team: offer.name });
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         if (!confirm(t("fa.confirmLeave", { team: offer.name }))) return;
         const res = applyFreeAgencyDecision(state.player, "leave", offer.name);
@@ -4350,7 +4350,7 @@ function showTradeModal(trade, route, onClose) {
   acceptBtn.className = "primary";
   acceptBtn.style.cssText = "width:100%; padding:10px; margin-bottom:6px; font-weight:700;";
   acceptBtn.textContent = t("trade.btnAccept", { team: trade.fromTeam });
-  acceptBtn.addEventListener("pointerdown", e => {
+  acceptBtn.addEventListener("click", e => {
     e.preventDefault();
     if (!confirm(t("trade.confirmAccept", { team: trade.fromTeam }))) return;
     applyTradeAccept(state.player, trade.fromTeam);
@@ -4362,7 +4362,7 @@ function showTradeModal(trade, route, onClose) {
   const declineBtn = document.createElement("button");
   declineBtn.style.cssText = "width:100%; padding:10px; font-weight:700;";
   declineBtn.textContent = t("trade.btnDecline");
-  declineBtn.addEventListener("pointerdown", e => {
+  declineBtn.addEventListener("click", e => {
     e.preventDefault();
     pushToast(t("trade.declineResult"), "info");
     finish();
@@ -4438,7 +4438,7 @@ function showDemotionModal(fromStage, toStage, route) {
   continueBtn.className = "primary";
   continueBtn.style.cssText = "width:100%; padding:10px; margin-bottom:6px; font-weight:700;";
   continueBtn.textContent = t("demotion.btnContinue");
-  continueBtn.addEventListener("pointerdown", e => {
+  continueBtn.addEventListener("click", e => {
     e.preventDefault();
     state.paused = false;
     saveGame();
@@ -4451,7 +4451,7 @@ function showDemotionModal(fromStage, toStage, route) {
   retireBtn.className = "danger";
   retireBtn.style.cssText = "width:100%; padding:10px; font-weight:700;";
   retireBtn.textContent = t("demotion.btnRetire");
-  retireBtn.addEventListener("pointerdown", e => {
+  retireBtn.addEventListener("click", e => {
     e.preventDefault();
     if (!confirm(t("careerPath.confirmRetire"))) return;
     transitionToStage("retire");
@@ -4470,6 +4470,7 @@ function showDemotionModal(fromStage, toStage, route) {
 // 시즌 종료 후 "확인" 클릭 시 띄움. 내부에서 카테고리 → 이벤트 → 결과 phase 진행.
 // "다음 연차 진행하기" 클릭 시 모달 닫고 다음 시즌으로.
 function showOffseasonModal(route) {
+  try { const im = new Image(); im.src = "assets/img/event-training.webp"; } catch (_) {}
   if (!state.offseason) {
     state.offseason = {
       selectedCategory: null,
@@ -4780,7 +4781,7 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
   btn.style.padding = "12px";
   btn.style.marginTop = "12px";
   btn.style.fontWeight = "700";
-  btn.addEventListener("pointerdown", e => {
+  btn.addEventListener("click", e => {
     e.preventDefault();
     onContinue();
   });
@@ -5116,7 +5117,7 @@ function renderCareerPathPanel(route) {
     card.appendChild(d);
 
     if (opt.enabled) {
-      card.addEventListener("pointerdown", e => {
+      card.addEventListener("click", e => {
         e.preventDefault();
         chooseCareerPath(opt.key, eligible, route);
       });
@@ -5226,7 +5227,7 @@ function openDraftLiveModal(player, onClose) {
       btn.className = "primary";
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       btn.textContent = t("careerPath.draftStartBtn");
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         status = "picking";
         rerender();
@@ -5270,7 +5271,7 @@ function openDraftLiveModal(player, onClose) {
         devBtn.textContent = locale === "ko"
           ? `${dev.teamName} 육성선수 입단 (#${dev.jerseyNumber})`
           : `Join ${dev.teamName} as Developmental (#${dev.jerseyNumber})`;
-        devBtn.addEventListener("pointerdown", e => {
+        devBtn.addEventListener("click", e => {
           e.preventDefault();
           backdrop.remove();
           onClose({
@@ -5291,7 +5292,7 @@ function openDraftLiveModal(player, onClose) {
       btn.className = draft.picked ? "primary" : "";
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       btn.textContent = draft.picked ? t("careerPath.draftResultBtn") : t("careerPath.draftRetireBtn");
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         backdrop.remove();
         onClose({ ...draft, teamName: myTeamName });
@@ -5387,7 +5388,7 @@ function showMLBChallengeModal(challenge, route, onDecline) {
     const btn = document.createElement("button");
     btn.style.cssText = "display:block; width:100%; padding:10px; margin-bottom:6px; text-align:left; background:var(--panel-2); border:1px solid var(--accent); color:inherit; font-family:inherit; cursor:pointer; border-radius:6px;";
     btn.innerHTML = `<div style="font-weight:700; color:var(--accent); font-size:13px">${team.name}</div><div style="font-size:10px; color:var(--muted); margin-top:2px">${t("careerPath.teamAvgOvr", { ovr: teamAvgOvr(team.strength, "mlb") })}</div>`;
-    btn.addEventListener("pointerdown", e => {
+    btn.addEventListener("click", e => {
       e.preventDefault();
       if (!confirm(t("mlbChallenge.confirm", { team: team.name }))) return;
       backdrop.remove();
@@ -5407,7 +5408,7 @@ function showMLBChallengeModal(challenge, route, onDecline) {
   reject.className = "danger";
   reject.style.cssText = "width:100%; margin-top:8px; padding:10px;";
   reject.textContent = t("mlbChallenge.reject");
-  reject.addEventListener("pointerdown", e => {
+  reject.addEventListener("click", e => {
     e.preventDefault();
     backdrop.remove();
     onDecline();
@@ -5444,7 +5445,7 @@ function openTrainSwitchModal(route) {
   change.className = "primary";
   change.style.cssText = "width:100%; padding:10px; margin-bottom:6px; font-weight:700;";
   change.textContent = t("trainSwitch.btnChange");
-  change.addEventListener("pointerdown", e => {
+  change.addEventListener("click", e => {
     e.preventDefault();
     backdrop.remove();
     weeklyCarouselIdx = 0;          // 훈련방향 탭(슬라이드 0)
@@ -5455,7 +5456,7 @@ function openTrainSwitchModal(route) {
   const keep = document.createElement("button");
   keep.style.cssText = "width:100%; padding:10px;";
   keep.textContent = t("trainSwitch.btnKeep");
-  keep.addEventListener("pointerdown", e => {
+  keep.addEventListener("click", e => {
     e.preventDefault();
     backdrop.remove();               // 그대로(일시정지 유지, 재생은 사용자가)
   });
@@ -5493,7 +5494,7 @@ function openMLBOfferModal(offers, onChoose) {
     const btn = document.createElement("button");
     btn.style.cssText = "display:block; width:100%; padding:10px; margin-bottom:6px; text-align:left; background:var(--panel-2); border:1px solid var(--accent); color:inherit; font-family:inherit; cursor:pointer; border-radius:6px;";
     btn.innerHTML = `<div style="font-weight:700; color:var(--accent); font-size:13px">${team.name}</div><div style="font-size:10px; color:var(--muted); margin-top:2px">${t("careerPath.teamAvgOvr", { ovr: teamAvgOvr(team.strength, "mlb") })}</div>`;
-    btn.addEventListener("pointerdown", e => {
+    btn.addEventListener("click", e => {
       e.preventDefault();
       if (!confirm(t("careerPath.confirmMlb", { team: team.name }))) return;
       pick(team);
@@ -5505,7 +5506,7 @@ function openMLBOfferModal(offers, onChoose) {
   reject.className = "danger";
   reject.style.cssText = "width:100%; margin-top:8px; padding:10px;";
   reject.textContent = t("careerPath.mlbReject");
-  reject.addEventListener("pointerdown", e => { e.preventDefault(); pick(null); });
+  reject.addEventListener("click", e => { e.preventDefault(); pick(null); });
   dialog.appendChild(reject);
 
   backdrop.appendChild(dialog);
@@ -5684,7 +5685,7 @@ function showPostseasonModalIfNeeded(route) {
       btn.className = "primary";
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       btn.textContent = t("postseason.btnPlay");
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         playNextSeriesGame(ps);
         rerender();
@@ -5780,7 +5781,7 @@ function showPostseasonModalIfNeeded(route) {
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       if (!clinched) {
         btn.textContent = t("postseason.btnNextGame");
-        btn.addEventListener("pointerdown", e => {
+        btn.addEventListener("click", e => {
           e.preventDefault();
           ps._gameProcessed = false;  // 다음 게임 처리 가능하게 reset
           playNextSeriesGame(ps);
@@ -5788,7 +5789,7 @@ function showPostseasonModalIfNeeded(route) {
         });
       } else if (myWonSeries && !isFinalRound) {
         btn.textContent = t("postseason.btnNextRound");
-        btn.addEventListener("pointerdown", e => {
+        btn.addEventListener("click", e => {
           e.preventDefault();
           advanceToNextRound(ps);
           ps._gameProcessed = false;
@@ -5799,7 +5800,7 @@ function showPostseasonModalIfNeeded(route) {
         });
       } else {
         btn.textContent = t("postseason.btnEnd");
-        btn.addEventListener("pointerdown", e => {
+        btn.addEventListener("click", e => {
           e.preventDefault();
           pushPostseasonRecord(state.player, ps.stage, ps.round, myWonSeries && isFinalRound);
           state.pendingPostseason = null;
@@ -5885,7 +5886,7 @@ function showAllStarModal(route) {
       btn.className = "primary";
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       btn.textContent = t("seasonEvent.allStarBtnPlay");
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         data.result = simulateAllStarGame(state.player, state.league);
         if (!data.result) {
@@ -5943,7 +5944,7 @@ function showAllStarModal(route) {
       btn.className = "primary";
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       btn.textContent = t("seasonEvent.allStarBtnEnd");
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         clearPendingEvent();
         state.paused = false;
@@ -5995,7 +5996,7 @@ function showIntlTournamentModal(ev, route) {
       btn.className = "primary";
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       btn.textContent = t("seasonEvent.intlBtnPlay");
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         data.result = simulateIntlTournamentGame(state.player, state.league);
         if (!data.result) {
@@ -6052,7 +6053,7 @@ function showIntlTournamentModal(ev, route) {
       btn.className = "primary";
       btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
       btn.textContent = t("seasonEvent.intlBtnEnd");
-      btn.addEventListener("pointerdown", e => {
+      btn.addEventListener("click", e => {
         e.preventDefault();
         clearPendingEvent();
         state.paused = false;
@@ -6101,7 +6102,7 @@ function openMilitaryModal(player, onClose) {
       <div style="font-weight:700; color:var(--accent); font-size:13px">${t("military.option." + key)}</div>
       <div style="font-size:10px; color:var(--muted); margin-top:3px; line-height:1.4">${t("military.optionDesc." + key)}</div>
     `;
-    btn.addEventListener("pointerdown", e => {
+    btn.addEventListener("click", e => {
       e.preventDefault();
       applyMilitaryService(player, key);
       backdrop.remove();

@@ -155,6 +155,10 @@ export function inductClubRetiredNumber(player, clubHistory = null, meta = {}, o
     inductedYear: player.retiredYear || 2038,
   };
   bucket.push(plaque);
+  meta.hallOfRecords[res.clubId].championships = bucket.reduce(
+    (sum, p) => sum + Number(p?.championships ?? 0),
+    0
+  );
   player.isRetiredNumberInducted = true;
   return { inducted: true, ...res, plaque, duplicate: false };
 }

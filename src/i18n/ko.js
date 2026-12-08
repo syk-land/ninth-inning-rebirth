@@ -595,7 +595,7 @@ export const ko = {
     capDesc:         "능력치 상한을 스탯별로 +5씩 영구히 끌어올린다. 전 무대 공통 적용, 상한 없음 (살수록 비싸짐).",
     capGroupBatter:  "타자 능력치",
     capGroupPitcher: "투수 능력치",
-    capStatTitle:    "{stat} cap +{step}",
+    capStatTitle:    "{stat} 상한 +{step}",
     capStatOwned:    "현재 +{bonus} (구매 {count}회)",
 
     startDesc:       "다음 캐릭터의 시작 능력치 보너스. 캐릭터 생성 1회 적용 후 소진.",

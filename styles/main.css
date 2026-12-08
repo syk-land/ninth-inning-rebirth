@@ -3576,10 +3576,12 @@ dialog.overseas-d30-modal[open] {
   font-size: 12px;
 }
 
-/* Batch 3 Korean readability — prevent mid-word syllable breaks in buttons/cards/modals */
+/* Batch 3+4 Korean readability — prevent mid-word syllable breaks in buttons/cards/modals/vitals */
 button,
 .nir-card,
 .nir-card-sub,
+.player-vitals-panel,
+.player-vitals-panel *,
 .modal-dialog,
 .nir-modal,
 .start-sub-grid button {
