@@ -38,6 +38,7 @@ export function defaultRegressionMeta() {
     },
     unlockedItems: [],                              // 도전과제 해금 키
     trophyGear: [],                                 // 업적/이벤트 보상 영구 트로피 장비 ID 목록
+    visitedClubs: [],                               // 다회차 누적 거쳐간 구단 ID 목록
     loadout: {
       startingStat: null,                           // "balanced" | "battingFocus" | "pitchingFocus"
       traits: [],                                   // 최대 3 — 장착 trait 키
@@ -63,6 +64,7 @@ function migrateMeta(data) {
   if (!Array.isArray(migrated.adDoubledCareerIds)) migrated.adDoubledCareerIds = [];
   if (!Array.isArray(migrated.legendCards)) migrated.legendCards = [];
   if (!Array.isArray(migrated.trophyGear)) migrated.trophyGear = [];
+  if (!Array.isArray(migrated.visitedClubs)) migrated.visitedClubs = [];
   if (!migrated.dreamTeam || typeof migrated.dreamTeam !== "object") {
     migrated.dreamTeam = { lineup: {}, clearedStages: [], matchCount: 0 };
   } else {
@@ -278,8 +280,8 @@ export function resetLoadout() {
   saveRegressionMeta();
 }
 
-// 캐릭터 생성 직전 호출 — 현재 loadout snapshot 을 반환하고 즉시 reset.
-// 1회용 효과 (시작 능력치/특성/유물) 가 캐릭터당 1번만 적용되도록 보장.
+// 캐릭터 생성 직전 호출 — 현재 loadout snapshot 을 반환하고 1회성 시작 능력치(startingStat)만 소진.
+// 영구 보유 특성(traits)과 유물(relics) 장착 프리셋은 다음 회차에서도 자동 유지된다.
 export function consumeLoadoutForCharacter() {
   const m = ensureMeta();
   // 장착 유물의 레벨도 함께 넘김 — 캐릭터 효과 계산(traitEffects)에서 레벨 반영.
@@ -291,8 +293,23 @@ export function consumeLoadoutForCharacter() {
     relics: [...m.loadout.relics],
     relicLevels,
   };
-  resetLoadout();
+  m.loadout = {
+    startingStat: null,
+    traits: [...m.loadout.traits],
+    relics: [...m.loadout.relics],
+  };
+  saveRegressionMeta();
   return snapshot;
+}
+
+export function recordVisitedClub(clubId) {
+  if (!clubId || typeof clubId !== "string") return false;
+  const m = ensureMeta();
+  if (!Array.isArray(m.visitedClubs)) m.visitedClubs = [];
+  if (m.visitedClubs.includes(clubId)) return false;
+  m.visitedClubs.push(clubId);
+  saveRegressionMeta();
+  return true;
 }
 
 export const MAX_DAILY_AD_RP_DOUBLE = 3;

@@ -269,14 +269,11 @@ function renderAchievementsTab() {
     const ledger = meta?.nemesisLedger ?? {};
     const metIds = new Set([
       ...Object.keys(ledger),
-      ...(meta?.metRivalIds ?? []),
-    ]);
-    for (const r of state.rivals ?? []) {
-      if (r?.id) metIds.add(r.id);
-    }
+      ...(Array.isArray(meta?.metRivalIds) ? meta.metRivalIds : []),
+    ].filter(Boolean));
 
     const metList = allNamed.filter((p) => metIds.has(p.id));
-    const unseenSample = allNamed.filter((p) => !metIds.has(p.id)).slice(0, Math.max(0, 12 - metList.length));
+    const unseenSample = allNamed.filter((p) => !metIds.has(p.id)).slice(0, Math.max(8, 20 - metList.length));
     const displayList = [...metList, ...unseenSample];
 
     const rHead = document.createElement("div");
@@ -290,22 +287,27 @@ function renderAchievementsTab() {
     rGrid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; margin-bottom:12px;";
     for (const np of displayList) {
       const isMet = metIds.has(np.id);
-      const isAvenged = Boolean(ledger[np.id]?.avenged);
+      const isAvenged = Boolean(ledger[np.id]?.avenged) || (ledger[np.id]?.avengedCount ?? 0) > 0;
       const card = document.createElement("div");
       card.className = `codex-rival-card${isMet ? "" : " is-locked"}`;
-      const portrait = createNamedPlayerPortrait(np, { size: 42, expressionKey: isAvenged ? "tired" : "clutch" });
+      const portrait = createNamedPlayerPortrait(np, { size: 42, expressionKey: isMet ? (isAvenged ? "tired" : "clutch") : "neutral" });
+      if (!isMet && portrait && portrait.style) {
+        portrait.style.filter = "brightness(0)";
+        portrait.style.opacity = "0.72";
+      }
       const info = document.createElement("div");
       info.style.cssText = "min-width:0; flex:1;";
       const nm = isMet ? (isKo ? np.nameKo : np.nameEn) : "???";
-      const nick = isMet ? (isKo ? (np.nicknameKo || np.archetype) : np.archetype) : (isKo ? "미조우 라이벌" : "Unknown Rival");
-      info.innerHTML = `<div style="font-weight:800; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isAvenged ? "⚔️ " : ""}${nm}</div><div class="muted" style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${nick}</div>`;
+      const nick = isMet ? (isKo ? (np.nicknameKo || np.archetype) : np.archetype) : (isKo ? "??? · 미조우" : "??? · Unknown");
+      info.innerHTML = `<div style="font-weight:800; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${isMet && isAvenged ? "⚔️ " : ""}${nm}</div><div class="muted" style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${nick}</div>`;
       card.append(portrait, info);
       rGrid.appendChild(card);
     }
     panel.appendChild(rGrid);
 
-    // 거쳐간 구단 & 영구결번 엠블럼 도감
+    // 거쳐간 구단 & 영구결번 엠블럼 도감 (다회차 누적 visitedClubs 포함)
     const visitedClubs = new Set([
+      ...(Array.isArray(meta?.visitedClubs) ? meta.visitedClubs : []),
       ...Object.keys(meta?.hallOfRecords ?? {}),
       ...(state.player?.careerHistory ?? []).map((h) => h?.clubId).filter(Boolean),
       state.player?.clubId,
@@ -773,8 +775,8 @@ function renderTraitTab() {
     else cardState = "insufficient";
 
     grid.appendChild(makeShopCard({
-      title: t("trait." + key + ".name"),
-      desc: t("trait." + key + ".desc") + (unlocked ? "" : " · " + t("shop.unlockReq", { req: t("unlock." + tr.unlock) })),
+      title: localizeShopTextKo(t("trait." + key + ".name")),
+      desc: localizeShopTextKo(t("trait." + key + ".desc") + (unlocked ? "" : " · " + t("shop.unlockReq", { req: t("unlock." + tr.unlock) }))),
       cost: tr.cost,
       state: cardState,
       onClick: () => {
@@ -797,8 +799,50 @@ function renderTraitTab() {
     }));
   }
   panel.appendChild(grid);
+  scheduleShopKoCleanup();
   return panel;
 }
+
+function localizeShopTextKo(str) {
+  if (typeof str !== "string" || getLocale() !== "ko") return str;
+  return str
+    .replace(/\bsevere\s*부상/gi, "중증 부상")
+    .replace(/\bsevere\b/gi, "중증")
+    .replace(/\bstat\s*cap\b/gi, "능력치 상한")
+    .replace(/\bcap\b/gi, "상한")
+    .replace(/\bboost\s*가\b/gi, "성장 배율이")
+    .replace(/\bboost\b/gi, "성장 배율")
+    .replace(/\btier\b/gi, "단계")
+    .replace(/\bstage\b/gi, "무대");
+}
+
+let shopKoObserverInstalled = false;
+function scheduleShopKoCleanup() {
+  if (typeof document === "undefined") return;
+  const sweep = () => {
+    if (getLocale() !== "ko") return;
+    const root = document.getElementById("view-root");
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const raw = node.nodeValue;
+      if (raw && /\b(?:boost|cap|severe|tier|stage)\b/i.test(raw)) {
+        const fixed = localizeShopTextKo(raw);
+        if (fixed !== raw) node.nodeValue = fixed;
+      }
+    }
+  };
+  queueMicrotask(sweep);
+  if (!shopKoObserverInstalled && typeof MutationObserver !== "undefined") {
+    shopKoObserverInstalled = true;
+    const host = document.getElementById("view-root") || document.body;
+    if (host) {
+      new MutationObserver(() => sweep()).observe(host, { childList: true, subtree: true });
+    }
+  }
+}
+if (typeof document !== "undefined") scheduleShopKoCleanup();
 
 // ── 유물 탭 ───────────────────────────────────────────────────────
 function renderRelicTab() {
@@ -807,67 +851,89 @@ function renderRelicTab() {
   panel.style.padding = "10px";
 
   const m = state.regression;
+  const isKo = getLocale() === "ko";
 
   const desc = document.createElement("div");
   desc.className = "muted small";
   desc.style.cssText = "font-size:11px; margin-bottom:8px; line-height:1.4;";
-  desc.textContent = t("shop.relicDesc", { equipped: m.loadout.relics.length });
+  desc.textContent = localizeShopTextKo(t("shop.relicDesc", { equipped: m.loadout.relics.length }));
   panel.appendChild(desc);
 
   const grid = document.createElement("div");
   grid.className = "shop-items-grid";
   for (const key of Object.keys(RELICS)) {
-    const re = RELICS[key];
     const lvl = m.permanentPurchases.relicLevels?.[key] ?? 0;
     const owned = lvl >= 1;
     const equipped = m.loadout.relics.includes(key);
     const capacity = m.loadout.relics.length < 2;
-    const cost = relicCost(key, lvl);            // 다음 레벨 구매 비용
+    const cost = relicCost(key, lvl);            // 다음 레벨 구매/강화 비용
     const canBuy = m.balance >= cost;
     const curStr = owned ? fmtRelicVal(key, relicEffectValue(key, lvl)) : null;
     const nextStr = fmtRelicVal(key, relicEffectValue(key, lvl + 1));
 
-    // 효과 안내 — 현재(보유 시) → 다음 레벨
+    // 효과 안내 — Lv.N+1 오표기 없이 명확히 Lv.N → Lv.N+1 로 표기
     const effLine = owned
-      ? t("shop.relicLevelCur", { lvl, cur: curStr, next: nextStr })
-      : t("shop.relicLevelBuy", { next: nextStr });
+      ? (isKo ? `현재 Lv.${lvl} (${curStr}) → Lv.${lvl + 1} (${nextStr})` : `Lv.${lvl} (${curStr}) → Lv.${lvl + 1} (${nextStr})`)
+      : localizeShopTextKo(t("shop.relicLevelBuy", { next: nextStr }));
+
+    let cardState;
+    if (owned) {
+      if (equipped) cardState = "equipped";
+      else cardState = capacity ? "equippable" : "full";
+    } else {
+      cardState = canBuy ? "buyable" : "insufficient";
+    }
 
     const cell = document.createElement("div");
     cell.className = "shop-relic-cell";
 
-    const buyCard = makeShopCard({
-      title: t("relic." + key + ".name") + (owned ? ` Lv.${lvl}` : ""),
-      desc: t("relic." + key + ".desc") + " · " + effLine,
+    const mainCard = makeShopCard({
+      title: localizeShopTextKo(t("relic." + key + ".name")) + (owned ? ` Lv.${lvl}` : ""),
+      desc: localizeShopTextKo(t("relic." + key + ".desc")) + " · " + effLine,
       cost,
-      state: canBuy ? "buyable" : "insufficient",
+      state: cardState,
       onClick: () => {
-        const r = purchaseRelic(key);
-        if (!r.ok) return;
-        // 첫 구매 자동 장착은 purchaseRelic 코어에서 처리됨 (모든 경로 일관).
+        if (owned) {
+          // 특성 탭과 동일하게 보유 유물 카드 본체 클릭 시 0 RP 장착/해제 토글
+          if (equipped) {
+            setRelics(m.loadout.relics.filter(k => k !== key));
+          } else if (capacity) {
+            setRelics([...m.loadout.relics, key]);
+          } else {
+            return;
+          }
+        } else {
+          // 미보유 시 본체 클릭은 최초 구매 (+ 빈 슬롯 자동 장착)
+          const r = purchaseRelic(key);
+          if (!r.ok) return;
+        }
         renderShop(document.getElementById("view-root"), routeRef);
       },
     });
-    cell.appendChild(buyCard);
+    cell.appendChild(mainCard);
 
-    // 장착/해제 토글 (보유 시) — 캐릭터당 최대 2개.
+    // 보유 유물의 레벨 강화는 별도 명시적 버튼으로 분리 (오클릭 RP 차감 방지)
     if (owned) {
-      const eq = document.createElement("button");
-      eq.type = "button";
-      eq.style.cssText = "width:100%; margin:-2px 0 4px; padding:6px; font-size:11px;";
-      eq.textContent = equipped ? t("shop.relicUnequip") : (capacity ? t("shop.relicEquip") : t("shop.relicEquipFull"));
-      eq.className = equipped ? "primary" : "";
-      eq.disabled = !equipped && !capacity;
-      eq.addEventListener("click", () => {
-        if (equipped) setRelics(m.loadout.relics.filter(k => k !== key));
-        else if (capacity) setRelics([...m.loadout.relics, key]);
-        else return;
+      const upgBtn = document.createElement("button");
+      upgBtn.type = "button";
+      upgBtn.style.cssText = "width:100%; margin:-2px 0 4px; padding:6px 8px; font-size:11px; font-weight:800;";
+      upgBtn.className = canBuy ? "primary" : "";
+      upgBtn.disabled = !canBuy;
+      upgBtn.textContent = isKo
+        ? `[강화 -${cost} RP] Lv.${lvl} → Lv.${lvl + 1}`
+        : `[Upgrade -${cost} RP] Lv.${lvl} → Lv.${lvl + 1}`;
+      upgBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const r = purchaseRelic(key);
+        if (!r.ok) return;
         renderShop(document.getElementById("view-root"), routeRef);
       });
-      cell.appendChild(eq);
+      cell.appendChild(upgBtn);
     }
     grid.appendChild(cell);
   }
   panel.appendChild(grid);
+  scheduleShopKoCleanup();
   return panel;
 }
 

@@ -12,16 +12,35 @@ import { overallScore, addFame, nationalTeamRating } from "./player.js";
 import { effectAdd } from "./traitEffects.js";
 import { classifyFaGrade, offerPreFaMultiYearExtension, calcPostingFeeUsdMan } from "./faAndPosting.js";
 import { convertPlayerCurrencyOnStageChange } from "./economy.js";
+import { recordVisitedClub } from "./regression.js";
 
 export const REGION_SCHOOL_MAP = {
-  seoul:            { labelKo: "서울",      labelEn: "Seoul",               schoolIds: ["hs_seoul_01", "hs_seoul_02", "hs_seoul_03", "hs_seoul_04"] },
-  gyeonggi_incheon: { labelKo: "인천·경기", labelEn: "Incheon / Gyeonggi",  schoolIds: ["hs_gyeonggi_01", "hs_gyeonggi_02", "hs_gyeonggi_03"] },
-  chungcheong:      { labelKo: "대전·충청", labelEn: "Daejeon / Chungcheong", schoolIds: ["hs_chungcheong_01", "hs_chungcheong_02"] },
-  honam:            { labelKo: "광주·호남", labelEn: "Gwangju / Honam",     schoolIds: ["hs_honam_01", "hs_honam_02"] },
-  daegu:            { labelKo: "대구·경북", labelEn: "Daegu / Gyeongbuk",   schoolIds: ["hs_yeongnam_03"] },
-  busan_gyeongnam:  { labelKo: "부산·경남", labelEn: "Busan / Gyeongnam",   schoolIds: ["hs_yeongnam_01", "hs_yeongnam_02", "hs_yeongnam_04"] },
-  gangwon:          { labelKo: "강원",      labelEn: "Gangwon",             schoolIds: ["hs_gangwon_01"] },
+  seoul:            { labelKo: "서울",      labelEn: "Seoul",                 schoolIds: ["hs_seoul_01", "hs_seoul_02", "hs_seoul_03", "hs_seoul_04"], proTeamIds: ["kbo_seoul_jamsil_red", "kbo_seoul_jamsil_navy", "kbo_gocheok"] },
+  gyeonggi_incheon: { labelKo: "인천·경기", labelEn: "Incheon / Gyeonggi",    schoolIds: ["hs_gyeonggi_01", "hs_gyeonggi_02", "hs_gyeonggi_03"], proTeamIds: ["kbo_incheon", "kbo_suwon"] },
+  chungcheong:      { labelKo: "대전·충청", labelEn: "Daejeon / Chungcheong", schoolIds: ["hs_chungcheong_01", "hs_chungcheong_02"], proTeamIds: ["kbo_daejeon"] },
+  honam:            { labelKo: "광주·호남", labelEn: "Gwangju / Honam",       schoolIds: ["hs_honam_01", "hs_honam_02"], proTeamIds: ["kbo_gwangju"] },
+  daegu:            { labelKo: "대구·경북", labelEn: "Daegu / Gyeongbuk",     schoolIds: ["hs_yeongnam_03"], proTeamIds: ["kbo_daegu"] },
+  busan_gyeongnam:  { labelKo: "부산·경남", labelEn: "Busan / Gyeongnam",     schoolIds: ["hs_yeongnam_01", "hs_yeongnam_02", "hs_yeongnam_04"], proTeamIds: ["kbo_busan", "kbo_changwon"] },
+  gangwon:          { labelKo: "강원",      labelEn: "Gangwon",               schoolIds: ["hs_gangwon_01"], proTeamIds: ["kbo_seoul_jamsil_red", "kbo_seoul_jamsil_navy", "kbo_gocheok"] },
 };
+
+const REGION_KEY_ALIASES = {
+  busan: "busan_gyeongnam",
+  gyeongnam: "busan_gyeongnam",
+  changwon: "busan_gyeongnam",
+  incheon: "gyeonggi_incheon",
+  gyeonggi: "gyeonggi_incheon",
+  suwon: "gyeonggi_incheon",
+  daejeon: "chungcheong",
+  gwangju: "honam",
+};
+
+export function getRegionProTeamIds(region) {
+  if (!region || typeof region !== "string") return [];
+  const key = REGION_SCHOOL_MAP[region] ? region : REGION_KEY_ALIASES[region];
+  const entry = key ? REGION_SCHOOL_MAP[key] : null;
+  return Array.isArray(entry?.proTeamIds) ? entry.proTeamIds : [];
+}
 
 export function startHighSchoolCareer(playerName, talent, schoolName, rng = Math.random) {
   // 학교가 명시 안되면 거주지(region) 기반 고교 풀 우선, 없으면 전체 고교 풀에서 무작위 배정
@@ -39,6 +58,7 @@ export function startHighSchoolCareer(playerName, talent, schoolName, rng = Math
   }
   state.player.teamName = picked?.name ?? schoolName;
   state.player.clubId = picked?.clubId ?? null;
+  if (state.player.clubId) recordVisitedClub(state.player.clubId);
   state.player.stage = "high";
   state.league = createLeague("high", state.player.teamName, { player: state.player });
   state.season = createSeason("high");
@@ -50,6 +70,7 @@ export function startHighSchoolCareer(playerName, talent, schoolName, rng = Math
 // 호출 시점: advanceToNextSeason() 직후 (player.grade는 이미 +1 된 상태)
 export function transitionAfterSeason() {
   const { player } = state;
+  if (player?.clubId) recordVisitedClub(player.clubId);
 
   // 3학년 시즌까지 끝난 후엔 ageUp으로 grade=4가 됨 → 진로 선택 대기
   if (player.stage === "high" && player.grade > 3) {
@@ -267,7 +288,7 @@ export function determineMLBStartStage(score) {
   return "mlb_a";
 }
 
-// KBO 신인 드래프트 역순 배정 (최하위 구단 1순위) + 응원 구단 육성선수 입단 경로 제공
+// KBO 신인 드래프트 역순 배정 (최하위 구단 1순위) + 지역 연고 우선 지명 + 응원 구단 육성선수 입단 경로 제공
 export function resolveKboDraftOffer({
   player,
   playerScore = null,
@@ -279,10 +300,16 @@ export function resolveKboDraftOffer({
   const locale = getLocale();
   const score = playerScore ?? nationalTeamRating(player) + isRunBonus;
   const kboPool = getTeamPool("pro1", locale);
-  const favId = favoriteClubId || player?.favoriteClubId || null;
+  const regionProIds = getRegionProTeamIds(player?.region);
+  const regionPool = regionProIds.length > 0
+    ? kboPool.filter((c) => regionProIds.includes(c.clubId))
+    : [];
+  const favId = favoriteClubId || (regionPool.length === 0 ? (player?.favoriteClubId || null) : null);
   const favClub = favId
     ? (kboPool.find((c) => c.clubId === favId) || getClubById(favId) || kboPool[0])
-    : kboPool[Math.floor(rng() * kboPool.length)];
+    : regionPool.length > 0
+      ? regionPool[Math.floor(rng() * regionPool.length)]
+      : kboPool[Math.floor(rng() * kboPool.length)];
   const favName = favClub ? (favClub.name || localizedField(favClub, "name", locale)) : "";
 
   let stage = null, round = null, signingBonus = 0;
@@ -314,21 +341,38 @@ export function resolveKboDraftOffer({
 
   let pickedClub = null;
   if (stage) {
-    const pickIdx = round === 1 ? 0 : Math.min(orderedWeakFirst.length - 1, round - 1);
-    pickedClub = orderedWeakFirst[pickIdx];
-    const favIdx = favId ? orderedWeakFirst.findIndex((c) => c.clubId === favId) : -1;
-    const favIsBottomHalf = favIdx !== -1 && favIdx < Math.ceil(orderedWeakFirst.length / 2);
-    if (favIdx !== -1 && round <= 2 && (favIsBottomHalf || roundBoost > 0 || rng() < 0.75)) {
-      pickedClub = orderedWeakFirst[favIdx];
+    const regionOrdered = regionProIds.length > 0
+      ? orderedWeakFirst.filter((c) => regionProIds.includes(c.clubId))
+      : [];
+    if (regionOrdered.length > 0 && !favoriteClubId) {
+      const matchingFav = player?.favoriteClubId
+        ? regionOrdered.find((c) => c.clubId === player.favoriteClubId)
+        : null;
+      pickedClub = (matchingFav && round <= 2 && rng() < 0.5)
+        ? matchingFav
+        : regionOrdered[Math.floor(rng() * regionOrdered.length)];
+    } else {
+      const pickIdx = round === 1 ? 0 : Math.min(orderedWeakFirst.length - 1, round - 1);
+      pickedClub = orderedWeakFirst[pickIdx];
+      const favIdx = favId ? orderedWeakFirst.findIndex((c) => c.clubId === favId) : -1;
+      const favIsBottomHalf = favIdx !== -1 && favIdx < Math.ceil(orderedWeakFirst.length / 2);
+      if (favIdx !== -1 && round <= 2 && (favIsBottomHalf || roundBoost > 0 || rng() < 0.75)) {
+        pickedClub = orderedWeakFirst[favIdx];
+      }
+    }
+    if (player && round != null) {
+      player.draftRound = round;
     }
   }
 
   const rawJersey = Number(player?.jerseyNumber ?? 7);
+  const devClub = (!favoriteClubId && pickedClub) ? pickedClub : favClub;
+  const devTeamName = devClub ? (devClub.name || localizedField(devClub, "name", locale)) : favName;
   const developmentalOffer = {
     status: "developmental",
     stage: "pro2",
-    clubId: favClub?.clubId ?? kboPool[0]?.clubId ?? "kbo_busan",
-    teamName: favName,
+    clubId: devClub?.clubId ?? kboPool[0]?.clubId ?? "kbo_busan",
+    teamName: devTeamName,
     jerseyNumber: rawJersey >= 100 ? rawJersey : Math.max(100, rawJersey + 100),
     signingBonus: 0,
     salaryManWon: 3000,
@@ -353,6 +397,7 @@ export function kboDraft(player) {
 }
 
 export function updateClubStrengthByContribution(clubId, playerSeasonWar, player = null) {
+  if (clubId && player) recordVisitedClub(clubId);
   const club = getClubById(clubId);
   const base = club?.baseStrength ?? 70;
   if (!player) return base;

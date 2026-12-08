@@ -112,12 +112,31 @@ export function openSettingsModal(route) {
   const isSkip = !!getSetting("skipFinalsModal");
   finalsBtn.textContent = isSkip ? t("settingsModal.toggleOff") : t("settingsModal.toggleOn");
   finalsBtn.className = isSkip ? "" : "primary";
+  const finalsTextWrap = finalsRow.firstElementChild;
+  if (finalsTextWrap) {
+    const isKoModal = getLocale() === "ko";
+    const fTitleEl = finalsTextWrap.children[0];
+    const fDescEl = finalsTextWrap.children[1];
+    if (fTitleEl) {
+      fTitleEl.textContent = isKoModal ? "결승·포스트시즌 라이브 중계 표시" : "Show Finals & Postseason Live Broadcast";
+    }
+    if (fDescEl) {
+      fDescEl.textContent = isKoModal
+        ? "ON: 결승·포스트시즌·국제대회 라이브 중계 표시 / OFF: 라이브 중계만 자동 스킵 (클러치·딜레마·멘토는 정상 발동)"
+        : "ON: Show live broadcast modal / OFF: Auto-skip live broadcast only (regular clutch, dilemma & mentor remain active)";
+    }
+  }
+  const syncFinalsBtn = () => {
+    const showLive = !getSetting("skipFinalsModal");
+    finalsBtn.textContent = showLive ? t("settingsModal.toggleOn") : t("settingsModal.toggleOff");
+    finalsBtn.className = showLive ? "primary" : "";
+  };
   finalsBtn.style.cssText = "padding:8px 14px; font-size:12px; font-weight:700; flex-shrink:0;";
+  syncFinalsBtn();
   finalsBtn.addEventListener("click", () => {
-    const next = !getSetting("skipFinalsModal");
-    setSetting("skipFinalsModal", next);
-    finalsBtn.textContent = next ? t("settingsModal.toggleOff") : t("settingsModal.toggleOn");
-    finalsBtn.className = next ? "" : "primary";
+    const nextSkip = !getSetting("skipFinalsModal");
+    setSetting("skipFinalsModal", nextSkip);
+    syncFinalsBtn();
   });
   finalsRow.appendChild(finalsBtn);
   finalsSection.appendChild(finalsRow);

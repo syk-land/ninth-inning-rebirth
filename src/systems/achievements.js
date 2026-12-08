@@ -247,7 +247,7 @@ export const META_ACHIEVEMENTS = [
     rewardValue: 250,
     rewardKo: "전생 포인트 +250 RP",
     rewardEn: "+250 Rebirth Points",
-    check: ({ meta }) => Object.values(meta?.nemesisLedger ?? {}).some((e) => Boolean(e?.avenged)),
+    check: ({ meta }) => Object.values(meta?.nemesisLedger ?? {}).some((e) => Boolean(e?.avenged) || (e?.avengedCount ?? 0) > 0),
   },
   {
     id: "ACH_HOF",

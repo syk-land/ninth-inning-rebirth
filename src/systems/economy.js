@@ -193,6 +193,22 @@ export function getItemPriceForStage(item, stage) {
 
 const TEMPORARY_SHOP_DURATIONS = new Set(["durability_season", "season_contract", "consumable_event"]);
 
+function hasRemainingGearDurability(player, itemId, lease = null) {
+  if (!player || !itemId) return false;
+  const durMap = player.gearDurability ?? player.shopGearDurability;
+  const entry = durMap && typeof durMap === "object" ? durMap[itemId] : undefined;
+  if (typeof entry === "number") return entry > 0;
+  if (entry && typeof entry === "object") {
+    const rem = entry.remainingUses ?? entry.remaining ?? entry.durability ?? entry.current ?? entry.uses;
+    if (typeof rem === "number") return rem > 0;
+  }
+  if (lease && typeof lease === "object") {
+    const leaseRem = lease.remainingUses ?? lease.remaining ?? lease.durability;
+    if (typeof leaseRem === "number") return leaseRem > 0;
+  }
+  return false;
+}
+
 export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) {
   if (!player || !Array.isArray(player.ownedShopItems)) return [];
   const curSeason = player.careerHistory?.length ?? 0;
@@ -212,6 +228,10 @@ export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) 
       nextLeases.push(lease);
       continue;
     }
+    if (lease.durationType === "durability_season" && hasRemainingGearDurability(player, lease.itemId, lease)) {
+      nextLeases.push(lease);
+      continue;
+    }
     expiredIds.push(lease.itemId);
     if (lease.durationType === "durability_season" || lease.durationType === "season_contract") {
       for (const [statKey, delta] of Object.entries(lease.appliedBatter ?? {})) {
@@ -228,10 +248,12 @@ export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) 
   }
 
   if (forceRoll) {
-    // 레거시 세이브 호환: lease 메타 없이 보유 중인 기간제/이벤트 아이템도 시즌 전환 시 만료 정리
+    // 레거시 세이브 호환: lease 메타 없이 보유 중인 기간제/이벤트 아이템도 시즌 전환 시 만료 정리 (잔여 내구도 장비는 유지)
     for (const id of player.ownedShopItems) {
       const it = shopById.get(id);
-      if (it && TEMPORARY_SHOP_DURATIONS.has(it.durationType) && !expiredIds.includes(id)) {
+      if (!it || !TEMPORARY_SHOP_DURATIONS.has(it.durationType)) continue;
+      if (it.durationType === "durability_season" && hasRemainingGearDurability(player, id)) continue;
+      if (!expiredIds.includes(id)) {
         expiredIds.push(id);
       }
     }
@@ -247,7 +269,10 @@ export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) 
         return false;
       }
       const it = shopById.get(id);
-      if (forceRoll && it && TEMPORARY_SHOP_DURATIONS.has(it.durationType)) return false;
+      if (forceRoll && it && TEMPORARY_SHOP_DURATIONS.has(it.durationType)) {
+        if (it.durationType === "durability_season" && hasRemainingGearDurability(player, id)) return true;
+        return false;
+      }
       return true;
     });
   }

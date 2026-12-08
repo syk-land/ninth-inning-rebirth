@@ -282,9 +282,24 @@ const STAT_SCALE_BY_STAGE = {
   npb2: 1.45, npb: 1.75,
   mlb_a: 1.3, mlb_aa: 1.5, mlb_aaa: 1.8, mlb: 2.0,
 };
-export function statScale(stage) {
+const PRO_STAGE_HISTORY_SET = new Set(["pro1", "pro2", "sangmu", "npb", "npb2", "mlb", "mlb_aaa", "mlb_aa", "mlb_a"]);
+function isFirstYearFirstRoundPro1Rookie(p) {
+  if (!p || typeof p !== "object") return false;
+  const round = Number(p.draftRound ?? p.draft?.round ?? 0);
+  if (round !== 1) return false;
+  if (p.stage && p.stage !== "pro1" && p.stage !== "pro1_final") return false;
+  const histProSeasons = Array.isArray(p.careerHistory)
+    ? p.careerHistory.filter((h) => h && PRO_STAGE_HISTORY_SET.has(h.stage)).length
+    : 0;
+  const proSeasons = Math.max(Number(p.kboSeasons ?? 0), Number(p.kboQualifiedSeasons ?? 0), histProSeasons);
+  return proSeasons === 0;
+}
+export function statScale(stage, player = null) {
   // 결승/국제전 임시 단계("pro1_final" 등)는 베이스 단계 스케일로 매핑.
   const base = typeof stage === "string" ? stage.replace(/_final$/, "") : stage;
+  if (base === "pro1" && isFirstYearFirstRoundPro1Rookie(player ?? state?.player)) {
+    return 1.45;
+  }
   return STAT_SCALE_BY_STAGE[base] ?? 1.0;
 }
 

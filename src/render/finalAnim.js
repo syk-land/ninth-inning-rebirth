@@ -1746,29 +1746,35 @@ function showPreparationOverlay(container, mode) {
     const btns = document.createElement("div");
     btns.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:2px;";
 
+    let settled = false;
+    const finishChoice = (picked, e) => {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (settled) return;
+      settled = true;
+      sfx("click");
+      overlay.remove();
+      resolve(picked);
+    };
+
     const playBtn = document.createElement("button");
     playBtn.type = "button";
     playBtn.className = "primary";
     playBtn.textContent = t("weekly.confirmBtn");
     playBtn.style.cssText = "padding:6px 16px; font-size:12px; font-weight:700;";
-    playBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      sfx("click");
-      overlay.remove();
-      resolve("manual");
-    });
+    playBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+    playBtn.addEventListener("click", (e) => finishChoice("manual", e));
 
     const autoBtn = document.createElement("button");
     autoBtn.type = "button";
     autoBtn.textContent = t("homerunDerby.autoAtBatBtn");
     autoBtn.style.cssText = "padding:6px 12px; font-size:11px;";
-    autoBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      sfx("click");
-      overlay.remove();
-      resolve("auto");
-    });
+    autoBtn.addEventListener("pointerdown", (e) => finishChoice("auto", e));
+    autoBtn.addEventListener("click", (e) => finishChoice("auto", e));
 
+    ensureFinalsEarlyInningSummary(container?.closest(".modal-dialog, .modal-backdrop") || document.body);
     btns.appendChild(playBtn);
     btns.appendChild(autoBtn);
     overlay.appendChild(title);
@@ -1778,13 +1784,57 @@ function showPreparationOverlay(container, mode) {
   });
 }
 
+function ensureFinalsEarlyInningSummary(scopeRoot) {
+  if (typeof document === "undefined" || !scopeRoot) return;
+  const isKo = /[가-힣]/.test(t("weekly.confirmBtn"));
+  for (const box of scopeRoot.querySelectorAll("div, ul, section")) {
+    if (box.children.length === 0 || box.children.length > 40) continue;
+    const firstChild = Array.from(box.children).find((c) => !c.dataset?.earlyInningSummary);
+    if (!firstChild) continue;
+    const firstText = (firstChild.textContent || "").trim();
+    const m = firstText.match(/^\[(\d+)\]/);
+    if (!m) continue;
+    const firstInning = Number(m[1]);
+    if (firstInning > 1 && !box.querySelector("[data-early-inning-summary='1']")) {
+      const makeLine = (txt) => {
+        const row = document.createElement("div");
+        row.dataset.earlyInningSummary = "1";
+        row.className = "muted small";
+        row.style.cssText = "padding:2px 0; font-size:11.5px; opacity:0.88;";
+        row.textContent = txt;
+        return row;
+      };
+      if (firstInning >= 5) {
+        const midEnd = firstInning - 1;
+        box.insertBefore(makeLine(isKo
+          ? `[4~${midEnd}회] 중반 불펜 대기 및 수비 집중력 대결 — 팽팽한 흐름이 이어집니다.`
+          : `[Inn 4-${midEnd}] Tight mid-inning defensive duel keeps the score within reach.`), firstChild);
+        box.insertBefore(makeLine(isKo
+          ? "[1~3회] 결승전 개시 — 양 팀 선발 투수진의 호투로 초반 탐색전이 전개됩니다."
+          : "[Inn 1-3] Finals underway — both starters trade scoreless early frames."), box.firstChild);
+      } else {
+        box.insertBefore(makeLine(isKo
+          ? `[1~${firstInning - 1}회] 초반 선발 맞대결 속에 이닝이 빠르게 진행되었습니다.`
+          : `[Inn 1-${firstInning - 1}] Quick early innings set the stage for a key matchup.`), firstChild);
+      }
+    }
+  }
+}
+
+if (typeof document !== "undefined" && typeof MutationObserver !== "undefined" && document.body) {
+  new MutationObserver(() => ensureFinalsEarlyInningSummary(document.body)).observe(document.body, { childList: true, subtree: true });
+}
+
 async function playPitchSequenceManual({ container, svg, fxHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, event, mode, aiPitcherThrows, userPitcherThrows, sceneApi }) {
   interactiveActiveCount++;
   try {
     const choice = await showPreparationOverlay(container, mode);
     if (!container.isConnected) return;
     if (choice === "auto") {
-      await playPitchSequenceAuto({ container, svg, fxHost, ball, pitchTrail, labelHost, swingRef, bsoBoard, event, mode, aiPitcherThrows, userPitcherThrows });
+      // 빠른 타석 결과 클릭 시 1인칭 타격 미니게임/투구 연출 진입 없이 즉시 시뮬레이션 결과 확정
+      if (event && !event.type) {
+        updateEventResult(event, "OUT");
+      }
       return;
     }
     const paRes = await runInteractiveAtBat({

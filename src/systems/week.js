@@ -194,8 +194,17 @@ export function endWeek() {
       detectMilestones(player, r, state.gameDate);
 
       if (state.masterDb) {
+        const metaWeek = state.regression ?? loadRegressionMeta();
+        if (player?.clubId) {
+          if (!Array.isArray(metaWeek.visitedClubs)) metaWeek.visitedClubs = [];
+          if (!metaWeek.visitedClubs.includes(player.clubId)) {
+            metaWeek.visitedClubs.push(player.clubId);
+            saveRegressionMeta();
+          }
+        }
+
         if (r.rivalEncounters?.length) {
-          const meta = state.regression ?? loadRegressionMeta();
+          const meta = metaWeek;
           if (!Array.isArray(meta.metRivalIds)) meta.metRivalIds = [];
           let metaDirty = false;
           for (const enc of r.rivalEncounters) {
@@ -233,27 +242,63 @@ export function endWeek() {
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
         const clutchCooldownOk = (season.weekIndex - (season.lastClutchWeek ?? -99)) >= 3;
         if (!state.pendingClutch && !state.settings?.skipFinalsModal && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
-          const oppRival = r.rivalEncounters?.[0] ?? null;
-          const metaForClutch = state.regression ?? loadRegressionMeta();
+          const mainClutchRole = r.mainPlayer.roles?.pitch ? "pitcher" : "batter";
+          const metaForClutch = metaWeek;
           const completedRuns = Number(metaForClutch?.runs ?? 0);
-          const crossRunOpp = oppRival && isCrossRunNemesisEntry(metaForClutch?.nemesisLedger?.[oppRival.rivalId], metaForClutch);
-          const allowPastLifeNemesis = completedRuns >= 1 && (Boolean(crossRunOpp) || countPendingNemeses(metaForClutch) > 0);
+          const rivalList = Array.isArray(state.masterDb?.rivals)
+            ? state.masterDb.rivals
+            : Array.isArray(state.masterDb?.characters?.rivals)
+              ? state.masterDb.characters.rivals
+              : [];
+          const matchNemesisStageAndRole = (entry) => {
+            if (!isCrossRunNemesisEntry(entry, metaForClutch)) return false;
+            const dbRv = rivalList.find((rv) => rv && (rv.id === entry.rivalId || rv.rivalId === entry.rivalId)) ?? null;
+            const entryStage = String(dbRv?.stage || entry?.stage || "");
+            const curStage = String(player?.stage || "high");
+            if (curStage === "high") {
+              if (entryStage !== "high") return false;
+            } else if (curStage === "univ") {
+              if (entryStage !== "univ") return false;
+            } else {
+              if (entryStage === "high" || entryStage === "univ") return false;
+              if (curStage.startsWith("mlb") && entryStage && !entryStage.startsWith("mlb")) return false;
+              if (curStage.startsWith("npb") && entryStage && !entryStage.startsWith("npb")) return false;
+              if (!curStage.startsWith("mlb") && !curStage.startsWith("npb") && (entryStage.startsWith("mlb") || entryStage.startsWith("npb"))) return false;
+            }
+            const rvRole = String(dbRv?.role || dbRv?.position || "").toLowerCase();
+            const rvIsPitcher = rvRole === "pitcher" || rvRole === "sp" || rvRole === "rp" || rvRole === "cp" || rvRole === "p";
+            const rvIsTwoWay = rvRole === "two_way" || rvRole === "twoway";
+            if (mainClutchRole === "batter") {
+              if (rvRole && !rvIsPitcher && !rvIsTwoWay) return false;
+              if (!rvRole && entry.streakBrokenType && entry.streakBrokenType !== "hitless_stop") return false;
+            } else {
+              if (rvIsPitcher && !rvIsTwoWay) return false;
+              if (!rvRole && entry.streakBrokenType && entry.streakBrokenType !== "scoreless_stop") return false;
+            }
+            return true;
+          };
+          const oppRival = r.rivalEncounters?.[0] ?? null;
+          const crossRunOpp = oppRival && matchNemesisStageAndRole(metaForClutch?.nemesisLedger?.[oppRival.rivalId]);
+          const validPendingEntries = Object.values(metaForClutch?.nemesisLedger ?? {}).filter(matchNemesisStageAndRole);
+          const allowPastLifeNemesis = completedRuns >= 1 && (Boolean(crossRunOpp) || validPendingEntries.length > 0);
           const scen = pickClutchScenario({
             stage: player.stage,
-            role: r.mainPlayer.roles?.pitch ? "pitcher" : "batter",
+            role: mainClutchRole,
             clubId: player.clubId ?? null,
             proSeasons: Math.max(Number(player.kboQualifiedSeasons ?? 0), Array.isArray(player.careerHistory) ? player.careerHistory.filter((h) => h && !["high", "univ"].includes(h.stage)).length : 0),
             allowPastLifeNemesis,
           });
           if (scen) {
+            const pastLifeScen = isPastLifeClutchScenario(scen);
             let clutchRivalId = oppRival?.rivalId ?? null;
-            if (isPastLifeClutchScenario(scen) && !crossRunOpp) {
-              const pendingEntry = Object.values(metaForClutch?.nemesisLedger ?? {}).find((e) => isCrossRunNemesisEntry(e, metaForClutch));
-              if (pendingEntry?.rivalId) clutchRivalId = pendingEntry.rivalId;
+            if (pastLifeScen && !crossRunOpp) {
+              clutchRivalId = validPendingEntries[0]?.rivalId ?? null;
             }
-            state.pendingClutch = { scenario: scen, rivalId: clutchRivalId };
-            season.clutchCount = (season.clutchCount ?? 0) + 1;
-            season.lastClutchWeek = season.weekIndex;
+            if (!pastLifeScen || crossRunOpp || clutchRivalId) {
+              state.pendingClutch = { scenario: scen, rivalId: clutchRivalId };
+              season.clutchCount = (season.clutchCount ?? 0) + 1;
+              season.lastClutchWeek = season.weekIndex;
+            }
           }
         }
 
@@ -261,10 +306,10 @@ export function endWeek() {
         const hitHR = (r.mainPlayer.batterBox?.hr ?? 0) > 0;
         const multiHit = (r.mainPlayer.batterBox?.h ?? 0) >= 2;
         if (hitHR || multiHit || Math.random() < 0.35) {
-          const cat = hitHR
-            ? "win_streak_drought_end"
-            : player.stage === "high"
-              ? "hs_monster"
+          const cat = player.stage === "high"
+            ? "hs_monster"
+            : player.stage === "univ"
+              ? (hitHR ? "milestone" : "draft_developmental")
               : player.stage === "sangmu"
                 ? "military_sangmu_exempt"
                 : String(player.stage || "").startsWith("mlb")
@@ -277,6 +322,52 @@ export function endWeek() {
             clubId: player.clubId,
             statValue: `${ss.h ?? 0}H ${ss.hr ?? 0}HR`,
           });
+          if (player.stage === "univ") {
+            const proOnlyNewsRe = /한국시리즈|2군\s*시설|\[KBO\]|\[왕조\s*선언\]|\[가을야구|\[스토브리그\]/;
+            const replacementKo = `[대학야구] ${player.teamName || "대학 리그"} ${player.name}, ${ss.h ?? 0}안타 ${ss.hr ?? 0}홈런 맹활약 — 프로 스카우트진 집중 조명!`;
+            for (const feedKey of ["mediaFeed", "newsFeed", "communityFeed", "logs"]) {
+              const feed = state[feedKey];
+              if (!Array.isArray(feed) || feed.length === 0) continue;
+              for (const idx of [0, feed.length - 1]) {
+                const item = feed[idx];
+                if (typeof item === "string" && proOnlyNewsRe.test(item)) {
+                  feed[idx] = replacementKo;
+                } else if (item && typeof item === "object") {
+                  for (const k of ["headline", "text", "title", "msg", "body"]) {
+                    if (typeof item[k] === "string" && proOnlyNewsRe.test(item[k])) item[k] = replacementKo;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if (player?.stage === "high") {
+      if (!player._hsCapNotified || typeof player._hsCapNotified !== "object") player._hsCapNotified = {};
+      const statCapsMeta = state?.regression?.permanentPurchases?.statCaps ?? {};
+      const achBonus = (state?.regression?.unlockedItems ?? []).includes("ACH_RUN_10") ? 5 : 0;
+      const statLabelsKo = {
+        contact: "컨택", power: "파워", eye: "선구안", speed: "주력", defense: "수비",
+        velocity: "구속", control: "제구", stuff: "변화구", stamina: "체력", mental: "멘탈",
+      };
+      const isKoLocale = /[가-힣]/.test(t("injury.minor"));
+      for (const groupKey of ["batter", "pitcher"]) {
+        const grp = player[groupKey];
+        if (!grp || typeof grp !== "object") continue;
+        for (const [statKey, rawVal] of Object.entries(grp)) {
+          if (!(statKey in statLabelsKo) || player._hsCapNotified[statKey]) continue;
+          const capVal = 150 + Math.max(0, Number(statCapsMeta[statKey] ?? 0)) * 5 + achBonus;
+          if (Number(rawVal) >= capVal) {
+            player._hsCapNotified[statKey] = true;
+            const alertMsg = isKoLocale
+              ? `${statLabelsKo[statKey]} 능력치가 고교 상한(${capVal})에 도달했습니다. 다른 훈련으로 전환해 효율을 높이세요!`
+              : `${statKey.toUpperCase()} reached the High School cap (${capVal}). Switch training focus to avoid wasted gains!`;
+            player.statCapReachedAlert = { stage: "high", stat: statKey, cap: capVal, week: season?.weekIndex ?? 0, message: alertMsg };
+            if (season) season.statCapAlert = player.statCapReachedAlert;
+            if (Array.isArray(state.logs)) state.logs.push({ msg: alertMsg, kind: "info" });
+            pushToast(alertMsg, "info");
+          }
         }
       }
     }

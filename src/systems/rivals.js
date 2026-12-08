@@ -61,7 +61,12 @@ export function recordNemesisEncounter({
     existing.stage = stage;
     existing.streakBrokenType = streakBrokenType || existing.streakBrokenType;
     existing.bestStreakBroken = Math.max(existing.bestStreakBroken || 0, Number(streakValue) || 0);
-    existing.pendingRevenge = true;
+    if (Boolean(existing.avenged) || (existing.avengedCount ?? 0) > 0) {
+      existing.avenged = true;
+      existing.pendingRevenge = false;
+    } else {
+      existing.pendingRevenge = true;
+    }
     if (playerId) existing.lastPlayerId = playerId;
     return existing;
   }
@@ -78,6 +83,7 @@ export function recordNemesisEncounter({
     lastEncounterYear: year,
     firstSeenRun: currentRun,
     lastEncounterRun: currentRun,
+    avenged: false,
     avengedCount: 0,
     pendingRevenge: true,
     lastPlayerId: playerId,
@@ -127,8 +133,10 @@ export function resolveNemesisAvenged({ meta, rivalId, locale = "en", applyToMet
   const nemesisLine = locale === "ko" ? koLine : enLine;
 
   if (!entry.pendingRevenge) {
+    const alreadyAvenged = Boolean(entry.avenged) || (entry.avengedCount ?? 0) > 0;
+    if (alreadyAvenged) entry.avenged = true;
     return {
-      avenged: entry.avengedCount > 0,
+      avenged: alreadyAvenged,
       bonusRebirthPts: 0,
       nemesisLine,
     };
@@ -136,6 +144,7 @@ export function resolveNemesisAvenged({ meta, rivalId, locale = "en", applyToMet
 
   const bonusRebirthPts = 35 + Math.min(25, Math.floor((entry.bestStreakBroken || 0) / 2));
   entry.avengedCount = (entry.avengedCount || 0) + 1;
+  entry.avenged = true;
   entry.pendingRevenge = false;
   if (applyToMeta) {
     if (typeof meta.balance === "number") {

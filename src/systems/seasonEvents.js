@@ -220,16 +220,119 @@ export function checkOffseasonEvents(player, year) {
   }
 }
 
+function hasActualRetiredNumberRecord(meta) {
+  const hor = meta?.hallOfRecords;
+  if (!hor || typeof hor !== "object") return false;
+  return Object.values(hor).some((rec) => Array.isArray(rec?.retiredNumbers) && rec.retiredNumbers.length > 0);
+}
+
+function syncPastLifeMentorPoolAndPending(player) {
+  const meta = state.regression;
+  const hasRetired = hasActualRetiredNumberRecord(meta);
+  const retiredRe = /영구결번|retired[_\s-]?number/i;
+  const hsGradeVariants = {
+    1: {
+      titleKo: "고교 은사로 서 있는 전생의 그림자",
+      bodyKo: "입부 첫날 불펜과 배팅 케이지 뒤편, 전생의 기억 속 스승이 조용히 자세를 교정해 준다. \"초반 하체 밸런스만 잡으면 이번 생의 고교 무대는 네 것이다.\"",
+      titleEn: "A Familiar Coach at Freshman Camp",
+      bodyEn: "On your first week of high school camp, a familiar veteran coach sharpens your lower-body balance.",
+    },
+    2: {
+      titleKo: "더그아웃 구석, 은사의 낡은 스톱워치",
+      bodyKo: "2학년 주전 도약을 앞둔 야간 훈련, 은사가 스톱워치를 건네며 말한다. \"힘으로만 밀어붙이던 전생의 버릇을 버려라. 타이밍 하나로 전국대회를 지배할 수 있다.\"",
+      titleEn: "The Veteran Coach's Worn Stopwatch",
+      bodyEn: "Ahead of your sophomore breakout, your mentor teaches you how to command timing rather than brute force.",
+    },
+    3: {
+      titleKo: "마지막 여름 전야, 은사가 건넨 스카우팅 노트",
+      bodyKo: "고3 전국대회와 드래프트를 앞둔 저녁, 은사가 빽빽한 노트를 펼쳐 보인다. \"스카우트들이 모두 네 손끝을 보고 있다. 프로에 가서도 통할 결정구를 지금 완성해라.\"",
+      titleEn: "Scouting Notes Before the Final Summer",
+      bodyEn: "With pro scouts lining the stands in your senior year, your mentor hands over a notebook for the next level.",
+    },
+    multi: {
+      titleKo: "수많은 회귀 끝에 마주한 은사의 미소",
+      bodyKo: "여러 번의 삶을 거쳐 단단해진 눈빛을 본 은사가 미소 짓는다. \"더 가르칠 기초는 없군. 고교 한계를 넘어 프로 1라운드의 문을 직접 부수고 가거라.\"",
+      titleEn: "A Knowing Smile Across Lives",
+      bodyEn: "Recognizing the poise forged across multiple regressions, your mentor pushes you toward first-round dominance.",
+    },
+  };
+  try {
+    const db = getMasterDb();
+    const containers = [db?.events, db].filter((c) => c && typeof c === "object");
+    for (const container of containers) {
+      for (const [k, val] of Object.entries(container)) {
+        if (k.startsWith("_all_") || !Array.isArray(val) || val.length === 0) continue;
+        const looksLikeMentorPool = val.some((item) => item && typeof item === "object" && (
+          /mentor|전생의 그림자|영구결번/.test(String(item.id || "") + " " + String(item.titleKo || item.title || "") + " " + String(item.bodyKo || item.descKo || ""))
+        ));
+        if (!looksLikeMentorPool || Object.isFrozen(container)) continue;
+        const backupKey = `_all_${k}`;
+        if (!Array.isArray(container[backupKey])) {
+          container[backupKey] = val.map((item) => structuredClone(item));
+        }
+        const grade = Math.min(3, Math.max(1, Number(player?.grade ?? 1)));
+        const runs = Number(meta?.runs ?? 0);
+        const variant = (runs >= 2 && grade === 2) ? hsGradeVariants.multi : (hsGradeVariants[grade] || hsGradeVariants[1]);
+        const filtered = [];
+        for (const rawItem of container[backupKey]) {
+          const blob = `${rawItem.id || ""} ${rawItem.titleKo || rawItem.title || ""} ${rawItem.bodyKo || rawItem.descKo || rawItem.textKo || ""}`;
+          if (!hasRetired && (Boolean(rawItem.requiresRetiredNumber) || retiredRe.test(blob))) {
+            continue;
+          }
+          const itemClone = structuredClone(rawItem);
+          if (player?.stage === "high" && /고교 은사|전생의 그림자|high/i.test(`${rawItem.id || ""} ${rawItem.titleKo || ""} ${(rawItem.stageScope || []).join(",")}`)) {
+            if ("titleKo" in itemClone) itemClone.titleKo = variant.titleKo;
+            if ("title" in itemClone && typeof itemClone.title === "string" && /[가-힣]/.test(itemClone.title)) itemClone.title = variant.titleKo;
+            if ("titleEn" in itemClone) itemClone.titleEn = variant.titleEn;
+            for (const bk of ["bodyKo", "descKo", "textKo", "promptKo"]) {
+              if (bk in itemClone && typeof itemClone[bk] === "string") itemClone[bk] = variant.bodyKo;
+            }
+            for (const ek of ["bodyEn", "descEn", "textEn", "promptEn"]) {
+              if (ek in itemClone && typeof itemClone[ek] === "string") itemClone[ek] = variant.bodyEn;
+            }
+          }
+          filtered.push(itemClone);
+        }
+        container[k] = filtered;
+      }
+    }
+  } catch (_) {}
+  if (!hasRetired && state.pendingMentor) {
+    const mBlob = JSON.stringify(state.pendingMentor);
+    if (retiredRe.test(mBlob)) state.pendingMentor = null;
+  }
+}
+
 // 매 endWeek 후 호출 — 발동 조건 만족하는 이벤트를 처리.
 // 같은 이벤트는 같은 연도에 한 번만 발동.
 export function checkScheduledEvents(player, gameDate) {
   if (!player || !gameDate) return;
   player.processedEvents = player.processedEvents ?? {};
   if (!state.pendingEvents) state.pendingEvents = [];
+  syncPastLifeMentorPoolAndPending(player);
 
+  if (player.stage === "univ") {
+    const proOnlyNewsRe = /한국시리즈|2군\s*시설|\[KBO\]|\[왕조\s*선언\]|\[가을야구|\[스토브리그\]/;
+    const univFallback = `[대학야구] ${player.teamName || "대학 리그"} ${player.name}, 대학 무대 맹활약으로 드래프트 상위 지명 청신호!`;
+    for (const fk of ["mediaFeed", "newsFeed", "communityFeed"]) {
+      const arr = state[fk];
+      if (!Array.isArray(arr)) continue;
+      for (let i = 0; i < arr.length; i++) {
+        if (typeof arr[i] === "string" && proOnlyNewsRe.test(arr[i])) arr[i] = univFallback;
+        else if (arr[i] && typeof arr[i] === "object") {
+          for (const tk of ["headline", "text", "title", "msg", "body"]) {
+            if (typeof arr[i][tk] === "string" && proOnlyNewsRe.test(arr[i][tk])) arr[i][tk] = univFallback;
+          }
+        }
+      }
+    }
+  }
+
+  const hasRetired = hasActualRetiredNumberRecord(state.regression);
   for (const ev of SEASON_EVENTS) {
     const seasonKey = `${gameDate.year}-${ev.key}`;
     if (player.processedEvents[seasonKey]) continue;
+    if (!hasRetired && /retired[_\s-]?number|영구결번/i.test(String(ev.key || ""))) continue;
     if (!ev.trigger(player, gameDate)) continue;
     player.processedEvents[seasonKey] = true;
 
@@ -541,7 +644,24 @@ export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
   }
   if (pool.length === 0) return null;
 
-  return pool[Math.floor(rng() * pool.length)];
+  const picked = structuredClone(pool[Math.floor(rng() * pool.length)]);
+  const replaceAgeText = (obj) => {
+    if (!obj || typeof obj !== "object") return;
+    for (const [k, v] of Object.entries(obj)) {
+      if (typeof v === "string") {
+        obj[k] = v
+          .replace(/만\s*26세/g, `만 ${age}세`)
+          .replace(/\b26-year-old\b/gi, `${age}-year-old`)
+          .replace(/\{(?:age|playerAge)\}/g, String(age));
+      } else if (Array.isArray(v)) {
+        for (const item of v) replaceAgeText(item);
+      } else if (v && typeof v === "object") {
+        replaceAgeText(v);
+      }
+    }
+  };
+  replaceAgeText(picked);
+  return picked;
 }
 
 function applySingleStatDelta(player, statKey, delta) {

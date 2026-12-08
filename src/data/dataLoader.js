@@ -276,6 +276,12 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
   const totalEarned = Math.max(balance, Number(src.totalEarned ?? src.totalEarnedPoints ?? balance));
   const runs = Math.max(0, Number(src.runs ?? src.runCount ?? src.rebirthCount ?? 0));
   const unlockedItems = Array.isArray(src.unlockedItems) ? [...src.unlockedItems] : [];
+  const trophyGear = Array.isArray(src.trophyGear) ? [...new Set(src.trophyGear.filter(Boolean))] : [];
+  const visitedSet = new Set(Array.isArray(src.visitedClubs) ? src.visitedClubs.filter(Boolean) : []);
+  for (const cid of Object.keys(hallOfRecords)) {
+    if (cid) visitedSet.add(cid);
+  }
+  const visitedClubs = [...visitedSet];
 
   let nemesisLedger = {};
   if (Array.isArray(src.nemesisLedger)) {
@@ -293,6 +299,8 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
     totalEarned,
     runs,
     unlockedItems,
+    trophyGear,
+    visitedClubs,
     favoriteClubId: resolveLegacyClubId(src.favoriteTeamName ?? src.favoriteClubId, src.favoriteClubId ?? "kbo_busan"),
     permanentPurchases: {
       talentSlots: Math.max(0, Math.min(2, Number(oldPerm.talentSlots ?? 0))),

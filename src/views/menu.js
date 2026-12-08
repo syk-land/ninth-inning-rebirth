@@ -925,6 +925,87 @@ function renderCreatePanel(route) {
     saveGame();
     route("weekly");
   });
+  // 2슬롯 이상 재능 드롭다운에서 1재능과 동일한 값 선택 비활성화 및 중복 자동 해소
+  const talentSelects = Array.from(formCol.querySelectorAll("select")).filter((sel) =>
+    sel.options.length >= 3 && Array.from(sel.options).some((o) => o.value === draft.talent)
+  );
+  if (getLocale() === "ko") {
+    const walker = document.createTreeWalker(formCol, NodeFilter.SHOW_TEXT);
+    let tn;
+    while ((tn = walker.nextNode())) {
+      if (tn.nodeValue && /\bboost\b/i.test(tn.nodeValue)) {
+        tn.nodeValue = tn.nodeValue.replace(/\bboost\s*가\b/gi, "성장 배율이").replace(/\bboost\b/gi, "성장 배율");
+      }
+    }
+  }
+  if (talentSelects.length > 1) {
+    const enforceDistinctTalents = (triggerRefresh = false) => {
+      const chosen = new Set();
+      let mutated = false;
+      talentSelects.forEach((sel, idx) => {
+        for (const opt of Array.from(sel.options)) {
+          if (!opt.value || opt.value === "none") continue;
+          opt.disabled = idx > 0 && chosen.has(opt.value);
+        }
+        if (idx > 0 && sel.value && chosen.has(sel.value)) {
+          const alt = Array.from(sel.options).find((o) => o.value && o.value !== "none" && !o.disabled);
+          if (alt) {
+            sel.value = alt.value;
+            if (Array.isArray(draft.talents)) draft.talents[idx] = alt.value;
+            mutated = true;
+          }
+        }
+        if (sel.value && sel.value !== "none") {
+          chosen.add(sel.value);
+          if (idx === 0) draft.talent = sel.value;
+          if (Array.isArray(draft.talents)) draft.talents[idx] = sel.value;
+        }
+      });
+      syncDraftTalents();
+      if (Array.isArray(draft.talents)) {
+        draft.talents = [...new Set(draft.talents.filter(Boolean))];
+      }
+      if (mutated && triggerRefresh && typeof refreshPreview === "function") refreshPreview();
+    };
+    enforceDistinctTalents(false);
+    for (const sel of talentSelects) {
+      sel.addEventListener("change", () => enforceDistinctTalents(true));
+    }
+  }
+
+  // 새 회차 시작 버튼 위쪽에 현재 장착된 회귀 특성·유물 요약 배지 표시
+  const regMeta = state.regression;
+  const eqTraits = Array.isArray(regMeta?.loadout?.traits) ? regMeta.loadout.traits : [];
+  const eqRelics = Array.isArray(regMeta?.loadout?.relics) ? regMeta.loadout.relics : [];
+  const eqStart = regMeta?.loadout?.startingStat ?? null;
+  if ((regMeta?.runs ?? 0) >= 1 || eqTraits.length > 0 || eqRelics.length > 0 || eqStart) {
+    const isKoBadge = getLocale() === "ko";
+    const traitNames = eqTraits.map((k) => {
+      const key = `trait.${k}.name`;
+      const tr = t(key);
+      return tr && tr !== key ? tr : k;
+    });
+    const relicNames = eqRelics.map((k) => {
+      const key = `relic.${k}.name`;
+      const rl = t(key);
+      const lvl = regMeta?.permanentPurchases?.relicLevels?.[k] ?? 1;
+      return `${rl && rl !== key ? rl : k} Lv.${lvl}`;
+    });
+    const badgeBox = document.createElement("div");
+    badgeBox.className = "loadout-summary-badge";
+    badgeBox.style.cssText = "padding:7px 10px; border-radius:8px; border:1.5px solid #4a3321; background:#fff4d6; font-size:11.5px; line-height:1.45; color:#2f1f14;";
+    const parts = [];
+    if (traitNames.length > 0) parts.push((isKoBadge ? "특성: " : "Traits: ") + traitNames.join(", "));
+    if (relicNames.length > 0) parts.push((isKoBadge ? "유물: " : "Relics: ") + relicNames.join(", "));
+    if (eqStart) parts.push((isKoBadge ? "시작보너스: " : "Start: ") + eqStart);
+    if (parts.length > 0) {
+      badgeBox.innerHTML = `<div style="font-weight:800; color:#1d522b; margin-bottom:2px;">${isKoBadge ? "⚡ 장착 중인 회귀 프리셋" : "⚡ Equipped Rebirth Loadout"}</div><div>${parts.join(" · ")}</div>`;
+    } else {
+      badgeBox.innerHTML = `<div style="font-weight:800; color:#b34700;">${isKoBadge ? "⚠️ 장착된 회귀 특성·유물 없음 (회귀 상점에서 장착 가능)" : "⚠️ No Rebirth Traits/Relics Equipped"}</div>`;
+    }
+    previewCol.appendChild(badgeBox);
+  }
+
   startBtn.id = "create-start-btn";
   startBtn.dataset.tutorialTarget = "create-start";
   startBtn.style.width = "100%";

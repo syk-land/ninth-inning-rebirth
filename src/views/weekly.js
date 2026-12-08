@@ -408,7 +408,136 @@ function renderCenterBottomStrip(container, isKo, sig) {
   }
 }
 
+const REGRESSION_TRAIT_FALLBACK = {
+  learner: { ko: "학습자", en: "Fast Learner" },
+  ironArm: { ko: "철완", en: "Iron Arm" },
+  lateBloomer: { ko: "대기만성", en: "Late Bloomer" },
+  extendedPrime: { ko: "전성기 연장", en: "Extended Prime" },
+  heirOfLegend: { ko: "전설의 후계자", en: "Heir of Legend" },
+  clutchGene: { ko: "강심장", en: "Clutch Gene" },
+  scoutFavorite: { ko: "스카우트의 총아", en: "Scout's Favorite" },
+};
+
+function resolveRegressionTraitLabel(id, isKo) {
+  const i18nKey = `trait.${id}.name`;
+  const translated = t(i18nKey);
+  if (translated && translated !== i18nKey) return translated;
+  const fb = REGRESSION_TRAIT_FALLBACK[id];
+  if (fb) return isKo ? fb.ko : fb.en;
+  return id;
+}
+
+function resolveTalentLabel(talentKey, isKo) {
+  if (!talentKey) return "";
+  for (const prefix of ["talent.", "menu.talent.", "player.talent."]) {
+    const k = prefix + talentKey;
+    const val = t(k);
+    if (val && val !== k) return String(val).split("—")[0].split("-")[0].trim();
+  }
+  const mapKo = {
+    all_round: "만능형", balanced: "만능형", contact: "교타형", power: "파워형",
+    speed: "준족형", defense: "수비형", pitcher: "투수형", fireballer: "강속구형",
+    control: "제구형", two_way: "이도류",
+  };
+  return isKo ? (mapKo[talentKey] || talentKey) : talentKey;
+}
+
+function installSkipFinalsScopeDescriptor() {
+  const s = state?.settings;
+  if (!s || typeof s !== "object") return;
+  const desc = Object.getOwnPropertyDescriptor(s, "skipFinalsModal");
+  if (desc && desc.get && desc.get._scopedForLiveOnly) return;
+  let rawVal = Boolean(s.skipFinalsModal);
+  const getter = function () {
+    if (!rawVal) return false;
+    try {
+      const st = String(new Error().stack || "");
+      const isRegularEventCaller = st.includes("systems/week.js") || /(?:Clutch|Dilemma|Mentor)/i.test(st);
+      const isLiveOrSettingsCaller = /(?:settingsModal|Final|Postseason|Playoff|AllStar|Intl)/i.test(st);
+      if (isRegularEventCaller && !isLiveOrSettingsCaller) return false;
+    } catch (_) {}
+    return rawVal;
+  };
+  getter._scopedForLiveOnly = true;
+  try {
+    Object.defineProperty(s, "skipFinalsModal", {
+      enumerable: true,
+      configurable: true,
+      get: getter,
+      set(v) { rawVal = Boolean(v); },
+    });
+  } catch (_) {}
+}
+
+let weeklyDomObserverInstalled = false;
+function normalizeWeeklyModalAndSummaryDom() {
+  if (typeof document === "undefined" || !document.body) return;
+  for (const backdrop of document.querySelectorAll(".modal-backdrop")) {
+    const dialog = backdrop.querySelector(":scope > .modal-dialog");
+    if (!dialog) continue;
+    if (!dialog.style.position) dialog.style.position = "relative";
+    const strayClose = backdrop.querySelector(":scope > .modal-close");
+    if (strayClose) dialog.insertBefore(strayClose, dialog.firstChild);
+
+    // 빈 이벤트 컷 / 미로드 이미지 프레임 자동 숨김
+    for (const img of dialog.querySelectorAll("img")) {
+      if (!img.dataset.emptyGuardBound) {
+        img.dataset.emptyGuardBound = "1";
+        const hideBroken = () => {
+          const box = img.parentElement;
+          img.style.display = "none";
+          if (box && box !== dialog && box.children.length === 1 && !(box.textContent || "").trim()) {
+            box.style.display = "none";
+          }
+        };
+        if (!img.getAttribute("src") || (img.complete && img.naturalWidth === 0)) hideBroken();
+        else img.addEventListener("error", hideBroken, { once: true });
+      }
+    }
+    for (const el of dialog.querySelectorAll(".event-cut, .offseason-cut, .draft-cut, div")) {
+      if (el === dialog || el.dataset.emptyBoxChecked === "1") continue;
+      if (el.children.length === 0 && !(el.textContent || "").trim()) {
+        const cs = window.getComputedStyle(el);
+        const h = parseFloat(cs.height) || 0;
+        if (h >= 48 && (cs.borderStyle !== "none" || cs.backgroundColor !== "rgba(0, 0, 0, 0)")) {
+          el.dataset.emptyBoxChecked = "1";
+          el.style.display = "none";
+        }
+      }
+    }
+
+    // 시즌 결산 전적 표기에 무승부(승·패·무) 누락 없이 보강
+    const myTeam = state.league?.teams?.find((tm) => tm?.isPlayerTeam || tm?.name === state.player?.teamName);
+    const lastHist = Array.isArray(state.player?.careerHistory) && state.player.careerHistory.length > 0
+      ? state.player.careerHistory[state.player.careerHistory.length - 1]
+      : null;
+    const rec = myTeam?.record ?? lastHist?.teamRecord ?? null;
+    if (rec && typeof rec.w === "number" && typeof rec.l === "number") {
+      const ties = Number(rec.t ?? 0);
+      const walker = document.createTreeWalker(dialog, NodeFilter.SHOW_TEXT);
+      let tn;
+      while ((tn = walker.nextNode())) {
+        const val = tn.nodeValue || "";
+        if (/\d+\s*승\s*\d+\s*패/.test(val) && !/\d+\s*무/.test(val)) {
+          tn.nodeValue = val.replace(/(\d+\s*승\s*\d+\s*패)/, `$1 ${ties}무`);
+        } else if (/\b\d+W\s*[-·]?\s*\d+L\b/.test(val) && !/\b\d+T\b/.test(val)) {
+          tn.nodeValue = val.replace(/(\b\d+W\s*[-·]?\s*\d+L)\b/, `$1 ${ties}T`);
+        }
+      }
+    }
+  }
+}
+
+function ensureWeeklyUiGuards() {
+  installSkipFinalsScopeDescriptor();
+  if (!weeklyDomObserverInstalled && typeof document !== "undefined" && typeof MutationObserver !== "undefined" && document.body) {
+    weeklyDomObserverInstalled = true;
+    new MutationObserver(() => normalizeWeeklyModalAndSummaryDom()).observe(document.body, { childList: true, subtree: true });
+  }
+}
+
 function renderTraitsPanel(player, isKo) {
+  ensureWeeklyUiGuards();
   const panel = document.createElement("section");
   panel.className = "panel traits-panel";
   panel.style.padding = "10px";
@@ -445,7 +574,10 @@ function renderTraitsPanel(player, isKo) {
       badge.style.verticalAlign = "middle";
       badge.style.marginRight = "4px";
       pill.appendChild(badge);
-      pill.appendChild(document.createTextNode(def ? localizedField(def, "name", isKo ? "ko" : "en") : id));
+      const labelStr = def
+        ? localizedField(def, "name", isKo ? "ko" : "en")
+        : resolveRegressionTraitLabel(id, isKo);
+      pill.appendChild(document.createTextNode(labelStr));
       row.appendChild(pill);
     }
     if (ids.length > 3) {
@@ -468,6 +600,30 @@ function renderTraitsPanel(player, isKo) {
     }
   }
   panel.appendChild(row);
+
+  // 좌측 선수 카드 재능 칸에 보조 재능(talent2 / talents[1])이 있으면 '만능형 · 파워형' 형태로 병기
+  const primaryTalent = player?.talents?.[0] || player?.talent || null;
+  const secondTalent = player?.talent2 || (Array.isArray(player?.talents) && player.talents.length > 1 ? player.talents[1] : null);
+  if (primaryTalent && secondTalent && secondTalent !== primaryTalent) {
+    queueMicrotask(() => {
+      const col = panel.parentElement;
+      if (!col) return;
+      const t1Label = resolveTalentLabel(primaryTalent, isKo);
+      const t2Label = resolveTalentLabel(secondTalent, isKo);
+      if (!t1Label || !t2Label) return;
+      const combined = `${t1Label} · ${t2Label}`;
+      const walker = document.createTreeWalker(col, NodeFilter.SHOW_TEXT);
+      let tn;
+      while ((tn = walker.nextNode())) {
+        const txt = (tn.nodeValue || "").trim();
+        if (txt === t1Label) {
+          tn.nodeValue = tn.nodeValue.replace(t1Label, combined);
+          break;
+        }
+      }
+    });
+  }
+
   return panel;
 }
 
@@ -5171,6 +5327,31 @@ function openDraftLiveModal(player, onClose) {
     linesContainer.scrollTop = linesContainer.scrollHeight;
   }
 
+  function patchDraftResultVisual() {
+    dialog.style.position = "relative";
+    const targetClubId = draft.picked ? draft.clubId : draft.developmentalOffer?.clubId;
+    for (const img of dialog.querySelectorAll("img")) {
+      const handleBroken = () => {
+        if (targetClubId && typeof hasClubEmblemAsset === "function" && hasClubEmblemAsset(targetClubId)) {
+          img.src = getClubEmblemAsset(targetClubId);
+          img.style.width = "64px";
+          img.style.height = "64px";
+          img.style.objectFit = "contain";
+          img.style.margin = "8px auto";
+          img.style.display = "block";
+        } else {
+          img.style.display = "none";
+          if (img.parentElement && img.parentElement !== dialog && img.parentElement.children.length === 1) {
+            img.parentElement.style.display = "none";
+          }
+        }
+      };
+      if (!img.getAttribute("src") || (img.complete && img.naturalWidth === 0)) handleBroken();
+      else img.addEventListener("error", handleBroken, { once: true });
+    }
+    normalizeWeeklyModalAndSummaryDom();
+  }
+
   function startPicking() {
     const maxRound = draft.picked ? draft.round : 10;
     let r = 1;
@@ -5178,6 +5359,7 @@ function openDraftLiveModal(player, onClose) {
       if (r > maxRound) {
         status = "result";
         rerender();
+        patchDraftResultVisual();
         return;
       }
       const isMyRound = (r === maxRound && draft.picked);

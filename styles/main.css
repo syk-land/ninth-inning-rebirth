@@ -106,6 +106,7 @@ html, body {
   animation: fadeIn 160ms ease-out;
 }
 .modal-dialog {
+  position: relative;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -122,20 +123,30 @@ html, body {
 }
 .modal-dialog h2 {
   margin: 0 0 8px;
+  padding-right: 28px;
   color: var(--accent-2);
   font-size: 17px;
 }
 .modal-close {
   position: absolute;
-  top: 12px;
-  right: 14px;
-  background: transparent;
-  border: none;
-  color: var(--muted);
+  top: 10px;
+  right: 12px;
+  z-index: 10;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--muted) !important;
   font-size: 20px;
   cursor: pointer;
   padding: 4px 8px;
   line-height: 1;
+}
+.codex-rival-card.is-locked img,
+.codex-rival-card.is-locked canvas,
+.codex-rival-card.is-locked svg,
+.codex-rival-card.is-locked .pixel-canvas {
+  filter: brightness(0) !important;
+  opacity: 0.72;
 }
 .modal-close:hover {
   color: var(--text);
@@ -656,6 +667,26 @@ button {
 }
 button:hover:not(:disabled) {
   background: #ffe8ad !important;
+  color: #2f1f14 !important;
+}
+button.club-chip[aria-pressed="true"],
+button[data-region][aria-pressed="true"] {
+  background: #ff9f1c !important;
+  color: #1f1209 !important;
+  border: 2.5px solid #1d522b !important;
+  box-shadow: 0 0 0 2px rgba(255, 159, 28, 0.38), 0 2px 0 #1d522b !important;
+  font-weight: 800 !important;
+}
+button.club-chip[aria-pressed="true"]:hover:not(:disabled),
+button[data-region][aria-pressed="true"]:hover:not(:disabled) {
+  background: #ffb03a !important;
+  color: #1f1209 !important;
+}
+button.preset-cat-pill.is-active:hover:not(:disabled),
+button.is-active:hover:not(:disabled),
+button[role="tab"][aria-selected="true"]:hover:not(:disabled) {
+  background: #246636 !important;
+  color: #ffffff !important;
 }
 button:active:not(:disabled) {
   transform: translateY(2px);
