@@ -79,10 +79,11 @@ export function renderShop(root, route, opts = {}) {
 
 function renderHeader() {
   const panel = document.createElement("section");
-  panel.className = "panel";
+  panel.className = "panel shop-header-panel";
   panel.style.padding = "10px";
 
   const top = document.createElement("div");
+  top.className = "shop-header-top";
   top.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;";
 
   const title = document.createElement("h2");
@@ -138,6 +139,7 @@ function renderHeader() {
   // 잔액 / 누적 / 회귀 횟수
   const m = state.regression;
   const stats = document.createElement("div");
+  stats.className = "shop-stats-strip";
   stats.style.cssText = "display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:11px;";
   for (const [labelKey, val, color] of [
     ["shop.balance",     m.balance,     "var(--accent)"],
@@ -145,9 +147,10 @@ function renderHeader() {
     ["shop.runs",        m.runs,        "var(--muted)"],
   ]) {
     const cell = document.createElement("div");
+    cell.className = "shop-stat-cell";
     cell.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:6px; text-align:center;";
     cell.innerHTML = `<div class="muted" style="font-size:10px;">${t(labelKey)}</div>
-      <div style="font-weight:700; font-size:14px; color:${color};">${val}</div>`;
+      <div class="shop-stat-val" style="font-weight:700; font-size:14px; color:${color};">${val}</div>`;
     stats.appendChild(cell);
   }
   panel.appendChild(stats);
@@ -157,7 +160,7 @@ function renderHeader() {
 
 function renderTabBar() {
   const panel = document.createElement("section");
-  panel.className = "panel";
+  panel.className = "panel shop-tabbar-panel";
   panel.style.padding = "6px";
 
   const row = document.createElement("div");

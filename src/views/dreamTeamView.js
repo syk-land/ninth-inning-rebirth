@@ -56,10 +56,11 @@ export function renderDreamTeam(root, route) {
 
   // Header
   const header = document.createElement("section");
-  header.className = "panel";
+  header.className = "panel dream-header-panel";
   header.style.padding = "10px 12px";
 
   const topRow = document.createElement("div");
+  topRow.className = "dream-header-top";
   topRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;";
 
   const title = document.createElement("h2");
@@ -85,6 +86,7 @@ export function renderDreamTeam(root, route) {
     : (isKo ? "동일 구단 3명+ 시너지" : "3+ Same Club Synergy");
 
   const statsStrip = document.createElement("div");
+  statsStrip.className = "dream-stats-strip";
   statsStrip.style.cssText = "display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; font-size:11px;";
   for (const [lbl, val, col] of [
     [isKo ? "팀 평균 OVR" : "Team OVR", String(summary.teamOvr), "var(--accent)"],

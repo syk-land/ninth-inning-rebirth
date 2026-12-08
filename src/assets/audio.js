@@ -47,6 +47,30 @@ function isAmateurStage() {
   return st === "high" || st === "univ";
 }
 
+const BREAKING_PITCHES = new Set(["slider", "curve", "changeup", "splitter", "forkball"]);
+function isBreakingPitch(pitchType) {
+  return BREAKING_PITCHES.has(String(pitchType || "").toLowerCase());
+}
+
+let bgmFadeTimer = null;
+function fadeAudioVolume(el, targetVol, ms = 280, onDone = null) {
+  if (!el) { if (onDone) onDone(); return; }
+  if (bgmFadeTimer) { clearInterval(bgmFadeTimer); bgmFadeTimer = null; }
+  const startVol = Number.isFinite(el.volume) ? el.volume : 0;
+  const steps = Math.max(1, Math.round(ms / 25));
+  let step = 0;
+  bgmFadeTimer = setInterval(() => {
+    step++;
+    const u = Math.min(1, step / steps);
+    try { el.volume = clamp01(startVol + (targetVol - startVol) * u); } catch (_) {}
+    if (u >= 1) {
+      clearInterval(bgmFadeTimer);
+      bgmFadeTimer = null;
+      if (onDone) onDone();
+    }
+  }, 25);
+}
+
 let ctx = null;
 let unlocked = false;
 let currentBgm = null;        // { key, el } — el 은 실제 재생 준비 시 생성
@@ -111,7 +135,45 @@ function startPendingBgmIfReady() {
   const vol = bgmVol(), pa = getProceduralAudio();
   pa.setMuted(false);
   pa.setBgmVolume(vol);
-  if (vol <= 0.001) { pa.stopBgm(); return; }
+  if (vol <= 0.001) {
+    pa.stopBgm();
+    if (currentBgm.el) { try { currentBgm.el.pause(); } catch (_) {} }
+    return;
+  }
+
+  // Prefer mastered multi-instrument OGG BGM files first with smooth fade-in
+  if (BGM[currentBgm.key] && typeof Audio !== "undefined") {
+    pa.stopBgm();
+    if (!currentBgm.el) currentBgm.el = ensureBgmElement(currentBgm.key);
+    if (currentBgm.el) {
+      const el = currentBgm.el;
+      if (el.paused) {
+        el.volume = 0.01;
+        const p = el.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (currentBgm?.el === el && !isMuted() && !adPaused) {
+              fadeAudioVolume(el, vol, 300);
+            }
+          }).catch(() => {
+            // Fallback to procedural chiptune only if file playback fails
+            const c = audioCtx();
+            if (c) {
+              if (unlocked) pa.markUserGestureUnlocked();
+              pa.ctx = c;
+              pa.startBgm(currentBgm.key, vol);
+            }
+          });
+        } else {
+          fadeAudioVolume(el, vol, 300);
+        }
+      } else {
+        fadeAudioVolume(el, vol, 180);
+      }
+      return;
+    }
+  }
+
   const c = audioCtx();
   if (c) {
     if (unlocked) pa.markUserGestureUnlocked();
@@ -125,10 +187,6 @@ function startPendingBgmIfReady() {
     }
     if (pa.startBgm(currentBgm.key, vol)) return;
   }
-  if (!currentBgm.el) currentBgm.el = ensureBgmElement(currentBgm.key);
-  if (!currentBgm.el) return;
-  currentBgm.el.volume = vol;
-  currentBgm.el.play().catch(() => {});
 }
 
 // 첫 사용자 제스처에 오디오 unlock (모바일/브라우저 자동재생 정책 우회 + BGM 지연 로드 트리거).
@@ -231,35 +289,45 @@ export function sfx(name, opts = {}) {
   }
 
   if (unlocked) pa.markUserGestureUnlocked();
+  const mat = isAmateurStage() ? "metal" : "wood";
   const batKey = isAmateurStage() ? "bat_metal" : "bat_crack";
+  const breaking = isBreakingPitch(opts.pitchType);
   switch (name) {
     case "bat_single":
-      if (playDecodedSfx(c, batKey, vol, 0.95)) return;
+      if (playDecodedSfx(c, `bat_${mat}_1b`, vol, 0.95) || playDecodedSfx(c, batKey, vol, 0.92)) return;
       pa.playBatSingle(opts.exitVeloKmh ?? 152);
       return;
     case "bat_double":
-      if (playDecodedSfx(c, batKey, vol, 1.05)) return;
+      if (playDecodedSfx(c, `bat_${mat}_2b`, vol, 1.0) || playDecodedSfx(c, batKey, vol, 1.0)) return;
       pa.playBatDouble(opts.exitVeloKmh ?? 164);
       return;
     case "bat_triple":
-      if (playDecodedSfx(c, batKey, vol, 1.1)) return;
+      if (playDecodedSfx(c, `bat_${mat}_3b`, vol, 1.05) || playDecodedSfx(c, batKey, vol, 1.08)) return;
       pa.playBatTriple(opts.exitVeloKmh ?? 172);
       return;
     case "bat_homerun":
-      if (playDecodedSfx(c, batKey, vol, 1.15)) {
+    case "homerun":
+      if (playDecodedSfx(c, `bat_${mat}_hr`, vol, 1.08)) return;
+      if (playDecodedSfx(c, batKey, vol, 1.12)) {
         playDecodedSfx(c, "hr_cheer", vol, 0.85);
         return;
       }
       pa.playBatHomerun(opts.exitVeloKmh ?? 180);
       return;
+    case "pitch":
+      if (playDecodedSfx(c, breaking ? "pitch_breaking" : "pitch_fastball", vol, 0.88)) return;
+      break;
     case "swing_miss":
+      if (playDecodedSfx(c, "swing_miss", vol, 0.92)) return;
       pa.playSwingMiss();
       return;
     case "mitt_pop":
-      if (playDecodedSfx(c, "mitt_pop", vol, 0.95)) return;
+    case "mittPop":
+      if (playDecodedSfx(c, breaking ? "mitt_breaking" : "mitt_fastball", vol, 0.96) || playDecodedSfx(c, "mitt_pop", vol, 0.95)) return;
       pa.playMittPop(opts.velocityKmh ?? 152);
       return;
     case "foul_tick":
+      if (playDecodedSfx(c, "foul_tick", vol, 0.90)) return;
       pa.playFoulTick();
       return;
     case "absBeep":
@@ -271,10 +339,6 @@ export function sfx(name, opts = {}) {
     case "brokenBat":
       pa.playBrokenBat();
       return;
-    case "mittPop":
-      if (playDecodedSfx(c, "mitt_pop", vol, 0.95)) return;
-      pa.playMittPop(opts.velocityKmh ?? 152);
-      return;
     case "clutchHeartbeatStart":
       pa.startClutchHeartbeat(opts.bpm ?? 96);
       return;
@@ -285,17 +349,21 @@ export function sfx(name, opts = {}) {
       pa.playCardTierUpgrade();
       return;
     case "crowdCheer":
-      if (playDecodedSfx(c, "hr_cheer", vol, 0.8)) return;
+    case "crowd":
+      if (playDecodedSfx(c, "hr_cheer", vol, 0.85)) return;
       pa.playCrowdCheer(opts.durationSec ?? 0.8);
       return;
     case "batCrack":
-      if (playDecodedSfx(c, batKey, vol, 1.0)) return;
+      if (playDecodedSfx(c, `bat_${mat}_2b`, vol, 1.0) || playDecodedSfx(c, batKey, vol, 1.0)) return;
       pa.playBatCrack(opts.exitVeloKmh ?? 165);
       return;
+    case "strikeout":
     case "strikeoutSiren":
+      if (playDecodedSfx(c, "strikeout_cheer", vol, 0.98)) return;
       pa.playStrikeoutSiren();
       return;
     case "hrFanfare":
+      if (playDecodedSfx(c, `bat_${mat}_hr`, vol, 0.95)) return;
       pa.playHomeRunFanfare();
       return;
   }

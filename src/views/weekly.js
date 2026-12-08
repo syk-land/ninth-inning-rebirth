@@ -23,7 +23,7 @@ import { createKairoStage, updateKairoStage } from "./kairoStage.js";
 import { getActiveTournaments } from "../data/tournaments.js";
 import { simulateFinal, applyFinalReward } from "../systems/finals.js";
 import { createPOVScene, runInteractiveAtBat, pulseDiamondHome } from "../render/finalAnim.js";
-import { sfx } from "../assets/audio.js";
+import { sfx, playBgm } from "../assets/audio.js";
 import { createImage } from "../assets/images.js";
 
 // 이벤트 컷 삽입 헬퍼 — 에셋 있으면 일러스트, 없으면(파일 X) 아무것도 안 그림.
@@ -704,6 +704,7 @@ function showClutchModalIfNeeded(route) {
       state.paused = restorePaused;
       if (dialog.open && typeof dialog.close === "function") dialog.close("done");
       dialog.remove();
+      playBgm("game");
       saveGame();
       route("weekly");
     });
@@ -812,6 +813,7 @@ function showClutchModalIfNeeded(route) {
   dialog.appendChild(resultBox);
   dialog.addEventListener("cancel", () => {
     sfx("clutchHeartbeatStop");
+    playBgm("game");
     const restorePaused = pending._wasPaused ?? true;
     state.pendingClutch = null;
     state.paused = restorePaused;
@@ -820,6 +822,7 @@ function showClutchModalIfNeeded(route) {
   if (typeof dialog.showModal === "function") {
     dialog.showModal();
   }
+  playBgm("clutch");
   sfx("clutchHeartbeatStart");
 }
 

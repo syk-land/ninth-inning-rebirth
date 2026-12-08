@@ -1011,17 +1011,17 @@ export function buildHitFlightProfile(hitType, origin = null, ratings = {}, forc
   };
 }
 
-function playNonHitOutcomeSfx(callType, didSwing = false, velocityKmh = 148) {
+function playNonHitOutcomeSfx(callType, didSwing = false, velocityKmh = 148, pitchType = "fastball") {
   if (callType === "FOUL") { sfx("foul_tick"); return; }
   if (callType === "OUT" || callType === "E" || callType === "DP" || callType === "SF") { sfx("out"); return; }
   if (callType === "K") {
-    sfx(didSwing ? "swing_miss" : "mitt_pop", { velocityKmh });
+    sfx(didSwing ? "swing_miss" : "mitt_pop", { velocityKmh, pitchType });
     setTimeout(() => sfx("strikeoutSiren"), 80);
     return;
   }
-  if (callType === "STRIKE") { sfx(didSwing ? "swing_miss" : "mitt_pop", { velocityKmh }); return; }
+  if (callType === "STRIKE") { sfx(didSwing ? "swing_miss" : "mitt_pop", { velocityKmh, pitchType }); return; }
   if (callType === "BALL" || callType === "BB") {
-    sfx("mitt_pop", { velocityKmh });
+    sfx("mitt_pop", { velocityKmh, pitchType });
     if (callType === "BB") setTimeout(() => sfx("good"), 90);
   }
 }
@@ -1407,7 +1407,7 @@ function runSinglePitchInteractive({
         ? `${t(outcome.labelKey)} (${outcome.balls}B-${outcome.strikes}S)`
         : t(outcome.labelKey);
       showLabel(labelHost, bannerText, outcome.color);
-      playNonHitOutcomeSfx(outcome.callType, action === "swing", kmh);
+      playNonHitOutcomeSfx(outcome.callType, action === "swing", kmh, pitKey);
 
       const spec = PLAYBOOK[outcome.callType] ?? PLAYBOOK.OUT;
       const { final } = pickEndPoint(spec, { x: curX, y: curY });
@@ -1455,7 +1455,7 @@ function runSinglePitchInteractive({
         pitchText: `${t("pitch." + livePit)} ${effectiveKmh}km (${Math.round(powerMult * 100)}%)`,
       });
 
-      sfx("pitch");
+      sfx("pitch", { pitchType: livePit });
       if (swingRef.fg) throwPush(swingRef);
 
       animatePitchFlightWithTrail(ball, pitchTrail, livePit, start, { x: liveSpot.x, y: liveSpot.y }, userPitcherThrows, 360)
@@ -1469,7 +1469,7 @@ function runSinglePitchInteractive({
             });
           }
           showLabel(labelHost, t(outcome.labelKey), outcome.color);
-          playNonHitOutcomeSfx(outcome.callType, Boolean(outcome.batterSwung), kmh);
+          playNonHitOutcomeSfx(outcome.callType, Boolean(outcome.batterSwung), kmh, livePit);
           if (outcome.callType === "BALL" || outcome.callType === "BB" || outcome.callType === "STRIKE" || outcome.callType === "K") {
             return new Promise((r) => setTimeout(r, 280));
           }
@@ -1582,7 +1582,7 @@ function runSinglePitchInteractive({
           pitchReleased = true;
           hideLabel(labelHost);
           ball.style.opacity = "1";
-          sfx("pitch");
+          sfx("pitch", { pitchType: pitKey });
         } else {
           rafId = requestAnimationFrame(frame);
           return;
@@ -1704,7 +1704,7 @@ function playPitchSequenceAuto({ container, svg, fxHost, ball, pitchTrail, label
   const kmh = Math.round(pitSpec.speedBase + (Math.random() * 6 - 3));
 
   bsoBoard.update({ balls: 0, strikes: 0, outs: 0, pitchText: `${t("pitch." + pitchKey)} ${kmh}km`, pillColor: pitSpec.trailColor });
-  sfx("pitch");
+  sfx("pitch", { pitchType: pitchKey });
   if (mode === "pit" && swingRef.fg) throwPush(swingRef);
 
   return animatePitchFlightWithTrail(ball, pitchTrail, pitchKey, start, contact, throwsHand, 400)
@@ -1717,7 +1717,7 @@ function playPitchSequenceAuto({ container, svg, fxHost, ball, pitchTrail, label
           hitType: event.type, origin: contact, ratings: getPlayerRatings(state.player),
         });
       }
-      playNonHitOutcomeSfx(event.type, Boolean(spec.swing), kmh);
+      playNonHitOutcomeSfx(event.type, Boolean(spec.swing), kmh, pitchKey);
       showLabel(labelHost, t("event." + event.type), spec.accent);
       return animateBall(ball, { x: contact.x, y: contact.y, r: 5 }, final, 520).then(() => waitMs(220));
     })

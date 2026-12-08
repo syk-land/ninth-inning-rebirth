@@ -41,16 +41,38 @@ export const IMAGES = {
 };
 
 export const BGM = {
-  menu:   { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },   // 타이틀/메뉴 (177KB OGG)
-  game:   { src: "assets/audio/bgm-game.ogg",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },   // 경기(weekly) (186KB OGG)
-  clutch: { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },   // 9회말 클러치·결승 전용 긴장 BGM
+  menu:         { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  title:        { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  start:        { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  shop:         { src: "assets/audio/bgm-menu.ogg",   fallbackSrc: "assets/audio/bgm-menu.wav", loop: true },
+  game:         { src: "assets/audio/bgm-game.ogg",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  weekly:       { src: "assets/audio/bgm-game.ogg",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  homerunderby: { src: "assets/audio/bgm-game.ogg",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  clutch:       { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  final:        { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  finals:       { src: "assets/audio/bgm-clutch.ogg", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
 };
 
 export const SFX_FILES = {
-  bat_crack: "assets/audio/sfx-bat-crack.ogg",
-  bat_metal: "assets/audio/sfx-bat-metal.ogg",
-  mitt_pop:  "assets/audio/sfx-mitt-pop.ogg",
-  hr_cheer:  "assets/audio/sfx-hr-cheer.ogg",
+  bat_wood_1b:     "assets/audio/sfx-bat-wood-1b.ogg",
+  bat_wood_2b:     "assets/audio/sfx-bat-wood-2b.ogg",
+  bat_wood_3b:     "assets/audio/sfx-bat-wood-3b.ogg",
+  bat_wood_hr:     "assets/audio/sfx-bat-wood-hr.ogg",
+  bat_metal_1b:    "assets/audio/sfx-bat-metal-1b.ogg",
+  bat_metal_2b:    "assets/audio/sfx-bat-metal-2b.ogg",
+  bat_metal_3b:    "assets/audio/sfx-bat-metal-3b.ogg",
+  bat_metal_hr:    "assets/audio/sfx-bat-metal-hr.ogg",
+  pitch_fastball:  "assets/audio/sfx-pitch-fastball.ogg",
+  pitch_breaking:  "assets/audio/sfx-pitch-breaking.ogg",
+  mitt_fastball:   "assets/audio/sfx-mitt-fastball.ogg",
+  mitt_breaking:   "assets/audio/sfx-mitt-breaking.ogg",
+  strikeout_cheer: "assets/audio/sfx-strikeout-cheer.ogg",
+  foul_tick:       "assets/audio/sfx-foul-tick.ogg",
+  swing_miss:      "assets/audio/sfx-swing-miss.ogg",
+  hr_cheer:        "assets/audio/sfx-hr-cheer.ogg",
+  bat_crack:       "assets/audio/sfx-bat-crack.ogg",
+  bat_metal:       "assets/audio/sfx-bat-metal.ogg",
+  mitt_pop:        "assets/audio/sfx-mitt-pop.ogg",
 };
 
 export function getClubEmblemAsset(clubId = "kbo_gwangju") {

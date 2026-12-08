@@ -30,7 +30,7 @@ export function openSettingsModal(route) {
   backdrop.className = "modal-backdrop";
 
   const dialog = document.createElement("div");
-  dialog.className = "modal-dialog";
+  dialog.className = "modal-dialog settings-dialog";
   dialog.style.position = "relative";
   dialog.style.maxWidth = "340px";
 
