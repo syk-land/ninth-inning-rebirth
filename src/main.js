@@ -100,6 +100,7 @@ function updateChrome() {
   document.title = t("app.title");
   // 현재 locale 을 <html lang> 에 반영 (접근성/SEO — 한·영 병행 게임).
   document.documentElement.lang = getLocale();
+  syncOrientToggleLabel();
   syncLandscapePromptVisibility();
 }
 
@@ -261,7 +262,7 @@ function runTick() {
     scheduleTick();
     return;
   }
-  if (state.paused || window.__tutorialActive || document.querySelector("dialog[open]")) {
+  if (state.paused || window.__tutorialActive || document.querySelector("dialog[open], body > .modal-backdrop")) {
     scheduleTick();
     return;
   }
@@ -366,50 +367,56 @@ function requestNativeExit() {
   return false;
 }
 
+function syncOrientToggleLabel() {
+  const btn = document.getElementById("orient-fs-toggle");
+  if (!btn) return;
+  const isLand = window.innerWidth >= window.innerHeight;
+  const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const isNativeAndroid = Boolean(getNativeAppControl()?.setOrientation || window.AndroidOrientation?.setOrientation);
+  const isKo = getLocale() === "ko";
+  if (isNativeAndroid) {
+    btn.textContent = isLand ? (isKo ? "세로" : "Port") : (isKo ? "가로" : "Land");
+  } else {
+    btn.textContent = isLand ? (isFs ? (isKo ? "창모드" : "Exit FS") : "⛶") : (isKo ? "가로" : "Land");
+  }
+  btn.title = isKo
+    ? (isLand ? (isFs ? "전체화면 해제" : "가로 전체화면") : "가로 전체화면 (주소창 숨김)")
+    : (isLand ? (isFs ? "Exit Fullscreen" : "Fullscreen") : "Landscape Fullscreen");
+}
+
 function wireOrientFullscreenButton() {
   const btn = document.getElementById("orient-fs-toggle");
   if (!btn) return;
-  const syncLabel = () => {
-    const isLand = window.innerWidth >= window.innerHeight;
-    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    const isNativeAndroid = Boolean(getNativeAppControl()?.setOrientation || window.AndroidOrientation?.setOrientation);
-    const isKo = getLocale() === "ko";
-    if (isNativeAndroid) {
-      btn.textContent = isLand ? (isKo ? "세로" : "Port") : (isKo ? "가로" : "Land");
-    } else {
-      btn.textContent = isLand ? (isFs ? (isKo ? "세로" : "Port") : "⛶") : (isKo ? "가로" : "Land");
-    }
-    btn.title = isKo
-      ? (isLand ? "세로 전환 / 전체화면 토글" : "가로 전체화면 (주소창 숨김)")
-      : (isLand ? "Switch to Portrait / Fullscreen" : "Landscape Fullscreen");
-  };
-  syncLabel();
-  window.addEventListener("resize", syncLabel);
-  document.addEventListener("fullscreenchange", syncLabel);
+  syncOrientToggleLabel();
+  window.addEventListener("resize", syncOrientToggleLabel);
+  document.addEventListener("fullscreenchange", syncOrientToggleLabel);
   btn.addEventListener("click", async () => {
     const isLand = window.innerWidth >= window.innerHeight;
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     if (await requestNativeOrientation(isLand ? "portrait" : "landscape")) {
-      setTimeout(syncLabel, 250);
+      setTimeout(syncOrientToggleLabel, 250);
       return;
     }
     try {
-      if (!isFs) {
-        const el = document.documentElement;
-        if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      }
-      if (screen.orientation?.lock) {
-        const target = isLand && isFs ? "portrait" : "landscape";
-        await screen.orientation.lock(target).catch(() => {});
-      } else if (isFs) {
+      if (isLand && isFs) {
+        try { screen.orientation?.unlock?.(); } catch (_) {}
         if (document.exitFullscreen) await document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        if (!isFs) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        }
+        if (screen.orientation?.lock) {
+          await screen.orientation.lock("landscape").catch(() => {});
+        }
       }
     } catch (_) {
       // iOS Safari 등 미지원 브라우저 폴백: 주소창 축소 유도
       try { window.scrollTo(0, 1); } catch (__) {}
     }
-    syncLabel();
+    syncOrientToggleLabel();
   });
 }
 
@@ -622,7 +629,7 @@ function setupModalManager() {
     x.type = "button";
     x.setAttribute("aria-label", "Close");
     x.textContent = "×";
-    x.style.cssText = "position:absolute; top:14px; right:16px; z-index:2;";
+    x.style.cssText = "position:absolute; top:max(14px, env(safe-area-inset-top, 0px)); right:max(16px, env(safe-area-inset-right, 0px)); z-index:2;";
     x.addEventListener("click", () => backdrop.remove());
     backdrop.appendChild(x);
   }
@@ -707,6 +714,7 @@ function setupModalManager() {
       if (act === "resume") {
         closeExitGuardModal();
       } else if (act === "main") {
+        state.paused = true;
         if (state.player && state.season) {
           try { saveGame(); } catch (_) {}
         }
@@ -721,6 +729,11 @@ function setupModalManager() {
         if (!requestNativeExit()) {
           try { window.close(); } catch (_) {}
           try { history.go(-history.length); } catch (_) {}
+          setTimeout(() => {
+            isExitingApp = false;
+            guardArmed = false;
+            armBackGuard();
+          }, 250);
         }
       }
     });
@@ -735,6 +748,14 @@ function setupModalManager() {
   }
 
   function handleBackAction() {
+    if (window.__tutorialActive) {
+      if (typeof window.__closeTutorial === "function") {
+        window.__closeTutorial();
+      } else {
+        document.querySelector("#kairo-tut-backdrop .kairo-tut-skipall")?.click();
+      }
+      return;
+    }
     if (document.getElementById("app-exit-guard-modal")) {
       closeExitGuardModal();
       return;

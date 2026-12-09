@@ -271,7 +271,12 @@ export function purchaseRelic(key) {
 
 export function resetLoadout() {
   const m = ensureMeta();
-  m.loadout = { startingStat: null, traits: [], relics: [] };
+  m.loadout = {
+    startingStat: null,
+    traits: [],
+    relics: [],
+    carryoverGear: m.loadout?.carryoverGear ?? null,
+  };
   saveRegressionMeta();
 }
 

@@ -914,13 +914,15 @@ function renderCreatePanel(route) {
       }
     }
     ensureRunRivals(state);
-    const heirPlaque = checkSameNumberSuccession(state.player, state.regression);
-    if (heirPlaque) {
-      applySameNumberSuccession(state.player, heirPlaque);
-      captureSeasonStartSnapshot();
-      pushToast(t("v2.successHeir", { num: state.player.jerseyNumber }), "good");
-    }
-    state.autoMode = "two_way";
+    const ARCHETYPE_TO_AUTOMODE = {
+      two_way: "two_way",
+      slugger: "slugger",
+      technician: "contact",
+      speedster: "speedster",
+      fireballer: "fireballer",
+      finesse_pit: "finesse",
+    };
+    state.autoMode = ARCHETYPE_TO_AUTOMODE[draft.archetype] || "two_way";
     state.paused = true;
     resetWeeklyCarousel();
     saveGame();
@@ -1166,17 +1168,39 @@ function renderCustomRow() {
     o.textContent = lbl;
     archSel.appendChild(o);
   }
+  const ARCHETYPE_TO_TALENT = {
+    two_way: "all_round",
+    slugger: "power",
+    technician: "contact",
+    speedster: "speedster",
+    fireballer: "fireball",
+    finesse_pit: "finesse",
+  };
   archSel.value = draft.archetype;
-  archSel.addEventListener("change", (e) => {
-    draft.archetype = e.target.value;
-    refreshPreview();
-  });
   archBox.appendChild(archSel);
 
   // Primary Talent Type (slot 0)
   const talentBox = document.createElement("div");
   talentBox.appendChild(label(t("menu.fieldTalent")));
-  talentBox.appendChild(makeTalentSelect(0));
+  const primaryTalentSel = makeTalentSelect(0);
+  talentBox.appendChild(primaryTalentSel);
+
+  archSel.addEventListener("change", (e) => {
+    draft.archetype = e.target.value;
+    const mappedTalent = ARCHETYPE_TO_TALENT[draft.archetype];
+    if (mappedTalent) {
+      draft.talent = mappedTalent;
+      if (Array.isArray(draft.talents) && draft.talents.length > 0) {
+        draft.talents[0] = mappedTalent;
+      } else {
+        draft.talents = [mappedTalent];
+      }
+      if (primaryTalentSel && Array.from(primaryTalentSel.options).some((o) => o.value === mappedTalent)) {
+        primaryTalentSel.value = mappedTalent;
+      }
+    }
+    refreshPreview();
+  });
 
   wrap.appendChild(numBox);
   wrap.appendChild(archBox);

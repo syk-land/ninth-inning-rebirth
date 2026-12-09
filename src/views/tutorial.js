@@ -98,7 +98,7 @@
       {
         id: "create_club",
         view: "menu",
-        target: "[data-tutorial-target='dream-club-grid']",
+        target: "[data-region], .create-form-col",
         preferPlacement: "bottom",
         avoidSelector: ".nir-player-card, .create-preview-col",
         allowPageInteraction: true,
@@ -155,7 +155,7 @@
       .kairo-tut-seg{position:fixed;background:rgba(6,14,9,0.62);pointer-events:auto;transition:all 160ms ease-out}
       .kairo-tut-ring{position:fixed;border-radius:10px;border:3px solid #ffe259;box-shadow:0 0 0 2px #1d522b,0 0 22px rgba(56,163,255,0.85);pointer-events:none;z-index:9992;animation:kTutPulse 1.2s ease-in-out infinite}
       .kairo-tut-arrow{position:fixed;z-index:9994;font-size:18px;font-weight:900;color:#ffe259;text-shadow:0 2px 0 #1d522b,0 0 8px rgba(0,0,0,0.6);pointer-events:none;animation:kTutBounce 0.85s ease-in-out infinite}
-      .kairo-tut-skipall{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:10px;z-index:9995;pointer-events:auto;padding:5px 10px;border-radius:6px;border:2px solid #4a3321;background:#fff9ea;color:#4a3321;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 #4a3321}
+      .kairo-tut-skipall{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));z-index:9995;pointer-events:auto;padding:5px 10px;border-radius:6px;border:2px solid #4a3321;background:#fff9ea;color:#4a3321;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 #4a3321}
       .kairo-tut-card{position:fixed;z-index:9994;pointer-events:auto;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff9ea;border:3px solid #4a3321;border-radius:10px;padding:12px;color:#2f1f14;box-shadow:0 5px 0 #4a3321,0 14px 32px rgba(0,0,0,0.48)}
       .kairo-tut-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;border-bottom:2px dashed #d6c39c;padding-bottom:6px}
       .kairo-tut-avatar{width:28px;height:28px;border-radius:6px;border:2px solid #4a3321;background:#f4e6c6;image-rendering:pixelated;flex-shrink:0}
@@ -520,6 +520,7 @@
     document.body.appendChild(rootEl);
 
     window.__tutorialActive = true;
+    window.__closeTutorial = () => closeTutorial(false);
     notifyTutorialState();
     lastTriggerTs = Date.now();
     requestAnimationFrame(renderStep);

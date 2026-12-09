@@ -305,6 +305,46 @@ export function endWeek() {
         const ss = player.seasonStats ?? {};
         const hitHR = (r.mainPlayer.batterBox?.hr ?? 0) > 0;
         const multiHit = (r.mainPlayer.batterBox?.h ?? 0) >= 2;
+        const pitBox = r.mainPlayer.pitcherBox;
+        const greatPitch = Boolean(pitBox && (pitBox.w > 0 || (pitBox.ip >= 5 && (pitBox.er ?? 99) === 0)));
+
+        // 2군(퓨처스) 주간 우수 성적 인센티브 (+300~500만원, 주당 최대 1회)
+        if (player.stage === "pro2" && (hitHR || multiHit || greatPitch) && season._lastPro2BonusWeek !== season.weekIndex) {
+          season._lastPro2BonusWeek = season.weekIndex;
+          const bonus = (hitHR || greatPitch) ? 500 : 300;
+          player.money = (player.money ?? 0) + bonus;
+          const isKo = state.locale === "ko";
+          pushLog({
+            msg: isKo
+              ? `[퓨처스 수당] 주간 맹활약 인센티브 +${bonus.toLocaleString()}만원`
+              : `[Futures Bonus] Weekly standout incentive +${bonus.toLocaleString()}`,
+            kind: "good",
+          });
+        }
+
+        // 2군→1군 첫 승격 루키 마일스톤 (첫 안타 / 첫 승)
+        if (player.stage === "pro1") {
+          const hist = Array.isArray(player.careerHistory) ? player.careerHistory : [];
+          const isFirstPro1AfterPro2 = hist.some((h) => h && h.stage === "pro2") && !hist.some((h) => h && h.stage === "pro1");
+          if (isFirstPro1AfterPro2) {
+            const isKo = state.locale === "ko";
+            if (!player._pro1FirstHitLogged && (ss.h ?? 0) > 0) {
+              player._pro1FirstHitLogged = true;
+              pushLog({
+                msg: isKo ? "[1군 첫 안타] 퓨처스 승격 후 감격의 1군 첫 안타 달성!" : "[1st Pro Hit] Recorded your first KBO 1st-team hit after call-up!",
+                kind: "good",
+              });
+            }
+            if (!player._pro1FirstWinLogged && (ss.w ?? 0) > 0) {
+              player._pro1FirstWinLogged = true;
+              pushLog({
+                msg: isKo ? "[1군 첫 승] 퓨처스 승격 후 감격의 1군 첫 승 달성!" : "[1st Pro Win] Earned your first KBO 1st-team victory after call-up!",
+                kind: "good",
+              });
+            }
+          }
+        }
+
         if (hitHR || multiHit || Math.random() < 0.35) {
           const cat = player.stage === "high"
             ? "hs_monster"

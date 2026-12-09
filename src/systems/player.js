@@ -143,7 +143,7 @@ export function createPlayer({
     batter,
     pitcher,
     pitches: assignPitches(pitcher),    // 메인 투수 stat 기반 구종 풀
-    position: decideMainPosition(talentList[0], batter, pitcher, randFn),
+    position: decideMainPosition(talentList[0], batter, pitcher, randFn, archetype),
     stamina: 100,
     maxStamina: 100,
     condition: 50,
@@ -201,7 +201,11 @@ export function addFame(player, amount) {
 
 // 메인 캐릭터 수비 포지션 자동 결정 — 재능 + 시작 stat 기반.
 // 한 번 결정되면 player.position 에 고정. 게임 흐름에 영향 X (단순 표시 + 미래 확장 hook).
-function decideMainPosition(talentKey, batter, pitcher, rng = Math.random) {
+function decideMainPosition(talentKey, batter, pitcher, rng = Math.random, archetype = null) {
+  if (archetype === "fireballer" || archetype === "finesse_pit") return "P";
+  if (archetype === "slugger") return rng() < 0.5 ? "1B" : "RF";
+  if (archetype === "technician") return rng() < 0.5 ? "2B" : "3B";
+  if (archetype === "speedster") return rng() < 0.5 ? "CF" : "SS";
   switch (talentKey) {
     case "speedster": return rng() < 0.5 ? "CF" : "SS";
     case "power":     return rng() < 0.5 ? "1B" : "RF";
@@ -209,7 +213,7 @@ function decideMainPosition(talentKey, batter, pitcher, rng = Math.random) {
     case "contact":   return rng() < 0.5 ? "2B" : "3B";
     case "fireball":
     case "finesse":
-    case "breakerz":  return "DH";   // 투수형 — 타석 설 일 적음
+    case "breakerz":  return "P";
     case "all_round":
     default:          return rng() < 0.5 ? "LF" : "3B";
   }
@@ -297,11 +301,25 @@ function isFirstYearFirstRoundPro1Rookie(p) {
   const proSeasons = Math.max(Number(p.kboSeasons ?? 0), Number(p.kboQualifiedSeasons ?? 0), histProSeasons);
   return proSeasons === 0;
 }
+function isFirstPromotedPro1EarlySeason(p) {
+  if (!p || typeof p !== "object") return false;
+  if (p.stage && p.stage !== "pro1" && p.stage !== "pro1_final") return false;
+  const hist = Array.isArray(p.careerHistory) ? p.careerHistory : [];
+  const hadPro2 = hist.some((h) => h && h.stage === "pro2");
+  const hadPro1 = hist.some((h) => h && h.stage === "pro1");
+  if (!hadPro2 || hadPro1) return false;
+  const wk = Number(state?.season?.weekIndex ?? 0);
+  return wk < 8;
+}
 export function statScale(stage, player = null) {
   // 결승/국제전 임시 단계("pro1_final" 등)는 베이스 단계 스케일로 매핑.
   const base = typeof stage === "string" ? stage.replace(/_final$/, "") : stage;
-  if (base === "pro1" && isFirstYearFirstRoundPro1Rookie(player ?? state?.player)) {
+  const p = player ?? state?.player;
+  if (base === "pro1" && isFirstYearFirstRoundPro1Rookie(p)) {
     return 1.45;
+  }
+  if (base === "pro1" && isFirstPromotedPro1EarlySeason(p)) {
+    return 1.50;
   }
   return STAT_SCALE_BY_STAGE[base] ?? 1.0;
 }
@@ -362,9 +380,13 @@ export function applyTraining(player, trainingKey, forcedStat = null, coachHint 
   const firstSeasonBoost = isFirstSeason(player)
     ? effectMultiplier(player, "firstSeasonTrainBoost")
     : 1;
-  // 훈련 효율 배수 — mentor_letter (멘토의 편지). 모든 훈련 획득량에 곱연산.
+  // 훈련 효율 배수 — mentor_letter (멘토의 편지) + 2군 2년차+ 실전 적응 보정(+15%).
   const shopBonuses = getEquippedShopBonuses(player);
-  const trainEff = effectMultiplier(player, "trainEfficiency") * (1 + (shopBonuses.trainEfficiencyPct ?? 0) / 100);
+  const pro2Seasons = Array.isArray(player.careerHistory)
+    ? player.careerHistory.filter((h) => h && h.stage === "pro2").length
+    : 0;
+  const pro2AdaptMult = (player.stage === "pro2" && pro2Seasons >= 1) ? 1.15 : 1.0;
+  const trainEff = effectMultiplier(player, "trainEfficiency") * (1 + (shopBonuses.trainEfficiencyPct ?? 0) / 100) * pro2AdaptMult;
   const coachMult = Number(coachHint?.mult ?? 1);
   const gained = {};
   const trainStats = forcedStat ? [forcedStat] : tr.stats;

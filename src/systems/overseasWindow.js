@@ -297,7 +297,7 @@ function bumpAllOffersPct(session, pct) {
   }
 }
 
-export function stepOverseasWindowDay(session, player, rng = Math.random) {
+export function stepOverseasWindowDay(session, player, rng = Math.random, { autoResolveChoices = false } = {}) {
   if (!session || session.finished) {
     return { paused: true, reason: session?.pausedReason ?? "dday" };
   }
@@ -307,26 +307,34 @@ export function stepOverseasWindowDay(session, player, rng = Math.random) {
 
   // 1. 주요 분기 선택 (D-20 언론 플레이, D-11 쇼케이스)
   if (session.dayLeft === 20 && !session.mediaPlayDone) {
-    session.pendingChoice = "media_d20";
-    session.pausedReason = "choice";
-    appendSessionLog(
-      session,
-      isKo
-        ? "[D-20 분기] 현지 미디어와 에이전트발 언론 플레이 전략을 선택하세요."
-        : "[D-20 Choice] Choose your winter media & negotiation stance."
-    );
-    return { paused: true, reason: "media_d20" };
+    if (autoResolveChoices) {
+      resolveOverseasChoice(session, player, "media_d20", "quiet_focus", rng);
+    } else {
+      session.pendingChoice = "media_d20";
+      session.pausedReason = "choice";
+      appendSessionLog(
+        session,
+        isKo
+          ? "[D-20 분기] 현지 미디어와 에이전트발 언론 플레이 전략을 선택하세요."
+          : "[D-20 Choice] Choose your winter media & negotiation stance."
+      );
+      return { paused: true, reason: "media_d20" };
+    }
   }
   if (session.dayLeft === 11 && !session.showcaseDone) {
-    session.pendingChoice = "showcase_d11";
-    session.pausedReason = "choice";
-    appendSessionLog(
-      session,
-      isKo
-        ? "[D-11 쇼케이스] 스카우트 합동 워크아웃·메디컬 쇼케이스 초청장이 도착했습니다."
-        : "[D-11 Showcase] Scouts invited you to the winter workout showcase."
-    );
-    return { paused: true, reason: "showcase_d11" };
+    if (autoResolveChoices) {
+      resolveOverseasChoice(session, player, "showcase_d11", "medical_check", rng);
+    } else {
+      session.pendingChoice = "showcase_d11";
+      session.pausedReason = "choice";
+      appendSessionLog(
+        session,
+        isKo
+          ? "[D-11 쇼케이스] 스카우트 합동 워크아웃·메디컬 쇼케이스 초청장이 도착했습니다."
+          : "[D-11 Showcase] Scouts invited you to the winter workout showcase."
+      );
+      return { paused: true, reason: "showcase_d11" };
+    }
   }
 
   // 2. 예정 오퍼 도착

@@ -13,6 +13,7 @@ const items = [
   'favicon.ico',
   'apple-touch-icon.png',
   'sw.js',
+  'syk-pulse.js',
   'src',
   'styles',
   'assets',

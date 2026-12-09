@@ -2,7 +2,7 @@
 // Respects prefers-reduced-motion before enabling 3D pointer tilt.
 
 import { getMasterDb, localizedField } from "../data/dataLoader.js";
-import { overallScore } from "../systems/player.js";
+import { overallScore, roleOVRs } from "../systems/player.js";
 import { compositePlayerSpriteCanvas } from "./uniformCompositor.js";
 import {
   hasClubEmblemAsset,
@@ -106,12 +106,9 @@ const DEFAULT_TIERS = [
 
 function computeCardOvr(player) {
   if (!player) return 50;
-  const bVals = player.batter ? Object.values(player.batter).map(Number).filter(Number.isFinite) : [];
-  const pVals = player.pitcher ? Object.values(player.pitcher).map(Number).filter(Number.isFinite) : [];
-  const avgB = bVals.length ? bVals.reduce((a, b) => a + b, 0) / bVals.length : 0;
-  const avgP = pVals.length ? pVals.reduce((a, b) => a + b, 0) / pVals.length : 0;
-  const rawMax = Math.max(avgB, avgP);
-  return Math.round(rawMax || overallScore(player));
+  const { bat, pit } = roleOVRs(player);
+  const effectiveMax = Math.max(Number(bat) || 0, Number(pit) || 0);
+  return Math.round(effectiveMax || overallScore(player));
 }
 
 export function getCardTierSpec(player, db = null) {

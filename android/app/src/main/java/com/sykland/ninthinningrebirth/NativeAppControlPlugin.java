@@ -2,6 +2,8 @@ package com.sykland.ninthinningrebirth;
 
 import android.app.Activity;
 import android.content.pm.ActivityInfo;
+import android.os.Build;
+import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -16,6 +18,12 @@ public class NativeAppControlPlugin extends Plugin {
 
     private static void applyImmersive(Activity activity, boolean immersive) {
         if (activity == null || activity.getWindow() == null) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = activity.getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            activity.getWindow().setAttributes(lp);
+        }
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
         if (controller == null) return;

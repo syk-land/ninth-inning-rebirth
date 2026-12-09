@@ -6,8 +6,10 @@
 import { state, saveGame, deleteSave, hasSave, pushToast } from "../state.js";
 import {
   BATTER_STATS, PITCHER_STATS, TALENTS, overallScore, nationalTeamRating, getStatLabels, getPlayerStatCap, getPlayerMaxStatCap, applyGameExperience, addFame,
+  getEffectiveBatter, getEffectivePitcher,
   canUndoInjuryWithAd, undoInjuryWithAftereffect, MAX_AD_INJURY_UNDO_PER_CAREER,
 } from "../systems/player.js";
+import { showConfirmModal } from "./menu.js";
 import { advanceToNextSeason, mergeSeasonStats, mergeLiveGameStatsOnce, applyManualPlateAppearanceToSeasonStats } from "../systems/week.js";
 import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME, canReplaySeasonWithAd, replaySeasonFromSnapshot, getNextStageGoal } from "../systems/career.js";
 import { getPlayerTeam, standings } from "../systems/league.js";
@@ -746,6 +748,7 @@ function showClutchModalIfNeeded(route) {
   const dialog = document.createElement("dialog");
   dialog.className = isPastNemesis ? "nir-modal is-nemesis-duel" : "nir-modal";
   dialog.dataset.modal = "clutch";
+  dialog.dataset.noDismiss = "1";
   dialog.setAttribute("aria-labelledby", "clutch-modal-title");
 
   const ctxChip = createModalContextChip(isKo);
@@ -997,13 +1000,22 @@ function showClutchModalIfNeeded(route) {
   dialog.appendChild(optsWrap);
   dialog.appendChild(liveStageWrap);
   dialog.appendChild(resultBox);
-  dialog.addEventListener("cancel", () => {
+  let clutchCleaned = false;
+  const cleanupClutch = () => {
+    if (clutchCleaned) return;
+    clutchCleaned = true;
     sfx("clutchHeartbeatStop");
     playBgm("game");
-    const restorePaused = pending._wasPaused ?? true;
-    state.pendingClutch = null;
-    state.paused = restorePaused;
+    if (state.pendingClutch) {
+      const restorePaused = pending._wasPaused ?? true;
+      state.pendingClutch = null;
+      state.paused = restorePaused;
+    }
+  };
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
   });
+  dialog.addEventListener("close", cleanupClutch);
   document.body.appendChild(dialog);
   if (typeof dialog.showModal === "function") {
     dialog.showModal();
@@ -1025,6 +1037,7 @@ function showDilemmaModalIfNeeded(route) {
   const dialog = document.createElement("dialog");
   dialog.className = "nir-modal";
   dialog.dataset.modal = "dilemma";
+  dialog.dataset.noDismiss = "1";
   dialog.setAttribute("aria-labelledby", "dilemma-modal-title");
 
   const ctxChip = createModalContextChip(isKo);
@@ -1114,10 +1127,15 @@ function showDilemmaModalIfNeeded(route) {
 
   dialog.appendChild(optsWrap);
   dialog.appendChild(resultBox);
-  dialog.addEventListener("cancel", () => {
-    const restorePaused = pending._wasPaused ?? true;
-    state.pendingDilemma = null;
-    state.paused = restorePaused;
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+  });
+  dialog.addEventListener("close", () => {
+    if (state.pendingDilemma) {
+      const restorePaused = pending._wasPaused ?? true;
+      state.pendingDilemma = null;
+      state.paused = restorePaused;
+    }
   });
   document.body.appendChild(dialog);
   if (typeof dialog.showModal === "function") dialog.showModal();
@@ -1145,6 +1163,7 @@ function showGearRebuyModalIfNeeded(route) {
 
   const dialog = document.createElement("dialog");
   dialog.dataset.modal = "gear-rebuy";
+  dialog.dataset.noDismiss = "1";
   dialog.className = "modal-dialog";
   dialog.style.maxWidth = "360px";
 
@@ -1226,6 +1245,7 @@ function showMentorModalIfNeeded(route) {
   const dialog = document.createElement("dialog");
   dialog.className = "nir-modal";
   dialog.dataset.modal = "mentor";
+  dialog.dataset.noDismiss = "1";
 
   const h = document.createElement("h2");
   h.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
@@ -1266,10 +1286,15 @@ function showMentorModalIfNeeded(route) {
   });
   dialog.appendChild(acceptBtn);
 
-  dialog.addEventListener("cancel", () => {
-    const restorePaused = pending._wasPaused ?? true;
-    state.pendingMentor = null;
-    state.paused = restorePaused;
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+  });
+  dialog.addEventListener("close", () => {
+    if (state.pendingMentor) {
+      const restorePaused = pending._wasPaused ?? true;
+      state.pendingMentor = null;
+      state.paused = restorePaused;
+    }
   });
   document.body.appendChild(dialog);
   if (typeof dialog.showModal === "function") dialog.showModal();
@@ -3177,11 +3202,17 @@ function renderAttributesBody(player) {
   barsCol.style.display = "flex";
   barsCol.style.flexDirection = "column";
   barsCol.style.gap = "3px";
+  const effBat = getEffectiveBatter(player);
+  const effPit = getEffectivePitcher(player);
   for (const s of BATTER_STATS) {
-    barsCol.appendChild(statBarRow(statLabels[s], player.batter[s], "var(--accent)", getPlayerStatCap(player, s)));
+    const baseVal = Number(player.batter[s] ?? 0);
+    const bonusVal = Math.max(0, +(Number(effBat[s] ?? baseVal) - baseVal).toFixed(1));
+    barsCol.appendChild(statBarRow(statLabels[s], baseVal, "var(--accent)", getPlayerStatCap(player, s), bonusVal));
   }
   for (const s of PITCHER_STATS) {
-    barsCol.appendChild(statBarRow(statLabels[s], player.pitcher[s], "var(--accent-2)", getPlayerStatCap(player, s)));
+    const baseVal = Number(player.pitcher[s] ?? 0);
+    const bonusVal = Math.max(0, +(Number(effPit[s] ?? baseVal) - baseVal).toFixed(1));
+    barsCol.appendChild(statBarRow(statLabels[s], baseVal, "var(--accent-2)", getPlayerStatCap(player, s), bonusVal));
   }
   row.appendChild(barsCol);
   wrap.appendChild(row);
@@ -3496,7 +3527,7 @@ function drainPendingToasts() {
 function showCriticalToast(msg) { showToast(msg, "good"); }
 
 // 능력치 1개 행 — 라벨 + 막대 그래프 + 수치. STAT_CAP(150) 기준.
-function statBarRow(label, value, color, max = 150) {
+function statBarRow(label, value, color, max = 150, gearBonus = 0) {
   const row = document.createElement("div");
   row.className = "stat-row";
 
@@ -3509,7 +3540,7 @@ function statBarRow(label, value, color, max = 150) {
   const fill = document.createElement("div");
   fill.className = "stat-fill";
   fill.style.background = color;
-  fill.style.width = `${Math.min(100, (value / max) * 100)}%`;
+  fill.style.width = `${Math.min(100, ((value + gearBonus) / max) * 100)}%`;
   bar.appendChild(fill);
 
   const v = document.createElement("div");
@@ -3517,7 +3548,14 @@ function statBarRow(label, value, color, max = 150) {
   v.style.color = color;
   v.style.fontWeight = "600";
   // 소수 1자리 — 훈련 1회 +0.2 같은 작은 증가도 보이게 (정수 반올림은 누적돼야 변함).
-  v.textContent = (Math.round(value * 10) / 10).toFixed(1);
+  const baseTxt = (Math.round(value * 10) / 10).toFixed(1);
+  if (gearBonus >= 0.1) {
+    const bTxt = Number.isInteger(gearBonus) ? String(gearBonus) : gearBonus.toFixed(1);
+    v.textContent = `${baseTxt} (+${bTxt}🏆)`;
+    v.title = `${baseTxt} + ${bTxt} (Gear)`;
+  } else {
+    v.textContent = baseTxt;
+  }
 
   row.appendChild(n);
   row.appendChild(bar);
@@ -4022,15 +4060,6 @@ function renderSeasonEnd(root, route) {
           const sal = evaluateAnnualSalary(state.player);
           if (!state.season.salaryResolved && sal.recommendedSalary > 0) {
             state.season.salaryResolved = true;
-            if (state.settings?.skipFinalsModal) {
-              const neg = resolveSalaryNegotiation(state.player, "humble_accept", sal.recommendedSalary);
-              pushToast(
-                isKo ? `연봉 협상 타결: ${neg.agreedSalary.toLocaleString()}` : `Salary Agreed: ${neg.agreedSalary.toLocaleString()}`,
-                "good"
-              );
-              continueAfterSalary();
-              return;
-            }
             showSalaryNegotiationModal(sal, route, continueAfterSalary);
             return;
           }
@@ -4039,7 +4068,7 @@ function renderSeasonEnd(root, route) {
         if (!state.season.preFaChecked) {
           state.season.preFaChecked = true;
           const ext = offerPreFaMultiYearExtension(state.player, getClubById(state.player.clubId));
-          if (ext && !state.settings?.skipFinalsModal) {
+          if (ext) {
             showPreFaExtensionModal(ext, route, runSalaryStep);
             return;
           }
@@ -4049,23 +4078,6 @@ function renderSeasonEnd(root, route) {
       const overseasElig = checkOverseasWindowEligibility(state.player);
       const kboReturnElig = checkKboReturnFaEligibility(state.player);
       if (overseasElig?.eligible || kboReturnElig?.eligible) {
-        if (state.settings?.skipFinalsModal) {
-          if (overseasElig?.eligible && nationalTeamRating(state.player) >= 195) {
-            const simSess = createOverseasWindowSession(state.player, overseasElig);
-            let guard = 32;
-            while (!simSess.finished && guard-- > 0) stepOverseasWindowDay(simSess, state.player);
-            if (simSess.activeOffers.length > 0) {
-              const best = [...simSess.activeOffers].sort((a, b) => (b.league === "mlb" ? 1 : 0) - (a.league === "mlb" ? 1 : 0))[0];
-              acceptOverseasOffer(state.player, best);
-              state.paused = true;
-              saveGame();
-              route("weekly");
-              return;
-            }
-          }
-          continueOffseason();
-          return;
-        }
         showOverseasAndReturnModal({
           overseasElig,
           kboReturnElig,
@@ -4084,10 +4096,16 @@ function renderSeasonEnd(root, route) {
     retireBtn.textContent = t("careerPath.retireLabel");
     retireBtn.style.cssText = "width:100%; padding:10px; margin-top:8px; font-size:12px; opacity:0.7;";
     retireBtn.addEventListener("click", () => {
-      if (!confirm(t("careerPath.confirmRetire"))) return;
-      transitionToStage("retire");
-      route("weekly");
-      showInterstitialAd();   // 은퇴 시점 전면 광고
+      showConfirmModal({
+        title: t("careerPath.retireLabel"),
+        message: t("careerPath.confirmRetire"),
+        danger: true,
+        onConfirm: () => {
+          transitionToStage("retire");
+          route("weekly");
+          showInterstitialAd();   // 은퇴 시점 전면 광고
+        },
+      });
     });
     btnPanel.appendChild(retireBtn);
 
@@ -4107,6 +4125,8 @@ function showPreFaExtensionModal(offer, route, onDone) {
   const dialog = document.createElement("dialog");
   dialog.className = "nir-modal";
   dialog.dataset.modal = "preFa";
+  dialog.dataset.noDismiss = "1";
+  dialog.addEventListener("cancel", (e) => e.preventDefault());
 
   const h = document.createElement("h2");
   h.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
@@ -4161,6 +4181,8 @@ function showSalaryNegotiationModal(sal, route, onDone) {
   const dialog = document.createElement("dialog");
   dialog.className = "nir-modal";
   dialog.dataset.modal = "salary";
+  dialog.dataset.noDismiss = "1";
+  dialog.addEventListener("cancel", (e) => e.preventDefault());
 
   const h = document.createElement("h2");
   h.style.cssText = "margin:0 0 6px; color:var(--accent-2); font-size:16px;";
@@ -4283,10 +4305,15 @@ function showFreeAgencyModal(fa, route, onClose) {
   stayBtn.textContent = t("fa.btnStay", { team: state.player.teamName });
   stayBtn.addEventListener("click", e => {
     e.preventDefault();
-    if (!confirm(t("fa.confirmStay", { team: state.player.teamName }))) return;
-    applyFreeAgencyDecision(state.player, "stay");
-    pushToast(t("fa.stayResult", { team: state.player.teamName }), "good");
-    finish();
+    showConfirmModal({
+      title: t("fa.title"),
+      message: t("fa.confirmStay", { team: state.player.teamName }),
+      onConfirm: () => {
+        applyFreeAgencyDecision(state.player, "stay");
+        pushToast(t("fa.stayResult", { team: state.player.teamName }), "good");
+        finish();
+      },
+    });
   });
   dialog.appendChild(stayBtn);
 
@@ -4320,10 +4347,15 @@ function showFreeAgencyModal(fa, route, onClose) {
       btn.textContent = t("fa.btnLeave", { team: offer.name });
       btn.addEventListener("click", e => {
         e.preventDefault();
-        if (!confirm(t("fa.confirmLeave", { team: offer.name }))) return;
-        const res = applyFreeAgencyDecision(state.player, "leave", offer.name);
-        pushToast(t("fa.leaveResult", { team: res.teamName }), "good");
-        finish();
+        showConfirmModal({
+          title: t("fa.title"),
+          message: t("fa.confirmLeave", { team: offer.name }),
+          onConfirm: () => {
+            const res = applyFreeAgencyDecision(state.player, "leave", offer.name);
+            pushToast(t("fa.leaveResult", { team: res.teamName }), "good");
+            finish();
+          },
+        });
       });
       dialog.appendChild(btn);
     }
@@ -4380,10 +4412,15 @@ function showTradeModal(trade, route, onClose) {
   acceptBtn.textContent = t("trade.btnAccept", { team: trade.fromTeam });
   acceptBtn.addEventListener("click", e => {
     e.preventDefault();
-    if (!confirm(t("trade.confirmAccept", { team: trade.fromTeam }))) return;
-    applyTradeAccept(state.player, trade.fromTeam);
-    pushToast(t("trade.acceptResult", { team: trade.fromTeam }), "good");
-    finish();
+    showConfirmModal({
+      title: t("trade.title"),
+      message: t("trade.confirmAccept", { team: trade.fromTeam }),
+      onConfirm: () => {
+        applyTradeAccept(state.player, trade.fromTeam);
+        pushToast(t("trade.acceptResult", { team: trade.fromTeam }), "good");
+        finish();
+      },
+    });
   });
   dialog.appendChild(acceptBtn);
 
@@ -4481,12 +4518,18 @@ function showDemotionModal(fromStage, toStage, route) {
   retireBtn.textContent = t("demotion.btnRetire");
   retireBtn.addEventListener("click", e => {
     e.preventDefault();
-    if (!confirm(t("careerPath.confirmRetire"))) return;
-    transitionToStage("retire");
-    deleteSave();
-    backdrop.remove();
-    route("weekly");
-    showInterstitialAd();   // 은퇴 시점 전면 광고
+    showConfirmModal({
+      title: t("demotion.btnRetire"),
+      message: t("careerPath.confirmRetire"),
+      danger: true,
+      onConfirm: () => {
+        transitionToStage("retire");
+        deleteSave();
+        backdrop.remove();
+        route("weekly");
+        showInterstitialAd();   // 은퇴 시점 전면 광고
+      },
+    });
   });
   dialog.appendChild(retireBtn);
 
@@ -5452,16 +5495,21 @@ function showMLBChallengeModal(challenge, route, onDecline) {
     btn.innerHTML = `<div style="font-weight:700; color:var(--accent); font-size:13px">${team.name}</div><div style="font-size:10px; color:var(--muted); margin-top:2px">${t("careerPath.teamAvgOvr", { ovr: teamAvgOvr(team.strength, "mlb") })}</div>`;
     btn.addEventListener("click", e => {
       e.preventDefault();
-      if (!confirm(t("mlbChallenge.confirm", { team: team.name }))) return;
-      backdrop.remove();
-      // 진로선택과 동일: advanceToNextSeason() 후 MLB stage 로 전이.
-      advanceToNextSeason();
-      const startStage = determineMLBStartStage(nationalTeamRating(state.player));
-      transitionToStage(startStage, team.name);
-      state.offseason = null;
-      state.paused = true;
-      saveGame();
-      route("weekly");
+      showConfirmModal({
+        title: t("mlbChallenge.title"),
+        message: t("mlbChallenge.confirm", { team: team.name }),
+        onConfirm: () => {
+          backdrop.remove();
+          // 진로선택과 동일: advanceToNextSeason() 후 MLB stage 로 전이.
+          advanceToNextSeason();
+          const startStage = determineMLBStartStage(nationalTeamRating(state.player));
+          transitionToStage(startStage, team.name);
+          state.offseason = null;
+          state.paused = true;
+          saveGame();
+          route("weekly");
+        },
+      });
     });
     dialog.appendChild(btn);
   }
@@ -5558,8 +5606,11 @@ function openMLBOfferModal(offers, onChoose) {
     btn.innerHTML = `<div style="font-weight:700; color:var(--accent); font-size:13px">${team.name}</div><div style="font-size:10px; color:var(--muted); margin-top:2px">${t("careerPath.teamAvgOvr", { ovr: teamAvgOvr(team.strength, "mlb") })}</div>`;
     btn.addEventListener("click", e => {
       e.preventDefault();
-      if (!confirm(t("careerPath.confirmMlb", { team: team.name }))) return;
-      pick(team);
+      showConfirmModal({
+        title: t("careerPath.mlbOfferTitle"),
+        message: t("careerPath.confirmMlb", { team: team.name }),
+        onConfirm: () => pick(team),
+      });
     });
     dialog.appendChild(btn);
   }

@@ -2447,7 +2447,7 @@ dialog.nir-modal::backdrop {
   }
   .topbar {
     flex-wrap: nowrap !important;
-    padding: 2px 8px !important;
+    padding: 2px max(8px, env(safe-area-inset-right, 0px)) 2px max(8px, env(safe-area-inset-left, 0px)) !important;
     gap: 4px !important;
     min-height: 30px;
   }
@@ -2488,6 +2488,13 @@ dialog.nir-modal::backdrop {
     padding: 1px 4px !important;
     min-width: 22px !important;
     font-size: 9px !important;
+  }
+  .dashboard-col-left .info-block .val {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.18 !important;
+    font-size: 10px !important;
   }
   #view-root {
     padding: 4px 0 !important;
@@ -3688,4 +3695,58 @@ button,
     transparent 1px 3px
   );
   border-radius: inherit;
+}
+
+/* Exit Guard Modal — override global button and mobile dialog padding rules */
+#app-exit-guard-modal,
+#app-exit-guard-modal[open] {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  max-width: min(340px, 92vw) !important;
+  width: min(340px, 92vw) !important;
+  overflow: visible !important;
+}
+#app-exit-guard-modal button[data-act="resume"] {
+  background: #2e7d32 !important;
+  color: #ffffff !important;
+  border: 2px solid #1b5e20 !important;
+  box-shadow: 0 3px 0 #144318 !important;
+}
+#app-exit-guard-modal button[data-act="resume"]:hover:not(:disabled) {
+  background: #388e3c !important;
+  color: #ffffff !important;
+}
+#app-exit-guard-modal button[data-act="main"] {
+  background: #243528 !important;
+  color: #f4f7f2 !important;
+  border: 2px solid #5c7a62 !important;
+  box-shadow: 0 3px 0 #162219 !important;
+}
+#app-exit-guard-modal button[data-act="main"]:hover:not(:disabled) {
+  background: #2f4634 !important;
+  color: #ffffff !important;
+}
+#app-exit-guard-modal button[data-act="exit"] {
+  background: #c62828 !important;
+  color: #ffffff !important;
+  border: 2px solid #8e0000 !important;
+  box-shadow: 0 3px 0 #6a0000 !important;
+}
+#app-exit-guard-modal button[data-act="exit"]:hover:not(:disabled) {
+  background: #d32f2f !important;
+  color: #ffffff !important;
+}
+
+@media (orientation: landscape) and (min-width: 780px) and (min-height: 360px) and (max-height: 500px) {
+  .topbar {
+    min-height: 34px !important;
+  }
+  .locale-toggle,
+  .sim-play-btn,
+  .speed-pill {
+    min-height: 28px !important;
+    min-width: 28px !important;
+  }
 }

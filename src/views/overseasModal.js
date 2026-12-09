@@ -33,7 +33,15 @@ export function showOverseasAndReturnModal({
   const dialog = document.createElement("dialog");
   dialog.className = "nir-modal overseas-d30-modal";
   dialog.dataset.modal = "overseasD30";
+  dialog.dataset.noDismiss = "1";
   dialog.setAttribute("aria-labelledby", "overseas-modal-title");
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+  });
+  dialog.addEventListener("close", () => {
+    clearWindowTimer(timerRef);
+    playing = false;
+  });
 
   let viewMode = "gate"; // "gate" | "d30" | "kbo_return"
   let session = null;
