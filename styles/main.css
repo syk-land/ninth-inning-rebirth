@@ -2489,13 +2489,6 @@ dialog.nir-modal::backdrop {
     min-width: 22px !important;
     font-size: 9px !important;
   }
-  .dashboard-col-left .info-block .val {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    line-height: 1.18 !important;
-    font-size: 10px !important;
-  }
   #view-root {
     padding: 4px 0 !important;
   }
@@ -2750,10 +2743,12 @@ dialog.nir-modal::backdrop {
     font-size: 8.5px !important;
   }
   .player-vitals-panel > div:first-child > div > div:nth-child(2) {
-    font-size: 10px !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: keep-all;
   }
   .player-vitals-panel .stat-gauge-row {
     margin-top: 2px;

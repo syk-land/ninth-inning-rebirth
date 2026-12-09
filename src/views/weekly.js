@@ -44,7 +44,7 @@ import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "..
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
 import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
-import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem } from "../systems/economy.js";
+import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem, getEquippedShopBonuses } from "../systems/economy.js";
 import {
   formatDualOfferValue,
   checkOverseasWindowEligibility,
@@ -3202,16 +3202,26 @@ function renderAttributesBody(player) {
   barsCol.style.display = "flex";
   barsCol.style.flexDirection = "column";
   barsCol.style.gap = "3px";
-  const effBat = getEffectiveBatter(player);
-  const effPit = getEffectivePitcher(player);
+  const gb = getEquippedShopBonuses(player) ?? {};
+  const STAT_GEAR_BONUS_KEY = {
+    contact: "contactBonus",
+    power: "powerBonus",
+    eye: "eyeBonus",
+    speed: "speedBonus",
+    defense: "defenseBonus",
+    velocity: "velocityBonus",
+    control: "controlBonus",
+    breaking: "breakingBonus",
+    mental: "mentalBonus",
+  };
   for (const s of BATTER_STATS) {
     const baseVal = Number(player.batter[s] ?? 0);
-    const bonusVal = Math.max(0, +(Number(effBat[s] ?? baseVal) - baseVal).toFixed(1));
+    const bonusVal = Math.max(0, +(Number(gb[STAT_GEAR_BONUS_KEY[s]] ?? 0)).toFixed(1));
     barsCol.appendChild(statBarRow(statLabels[s], baseVal, "var(--accent)", getPlayerStatCap(player, s), bonusVal));
   }
   for (const s of PITCHER_STATS) {
     const baseVal = Number(player.pitcher[s] ?? 0);
-    const bonusVal = Math.max(0, +(Number(effPit[s] ?? baseVal) - baseVal).toFixed(1));
+    const bonusVal = Math.max(0, +(Number(gb[STAT_GEAR_BONUS_KEY[s]] ?? 0)).toFixed(1));
     barsCol.appendChild(statBarRow(statLabels[s], baseVal, "var(--accent-2)", getPlayerStatCap(player, s), bonusVal));
   }
   row.appendChild(barsCol);

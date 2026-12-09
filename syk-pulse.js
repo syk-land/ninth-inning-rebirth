@@ -120,6 +120,10 @@
             return res.json();
           })
           .then(function (data) {
+            var lastSeen = Number(data && data.last_seen || 0);
+            if (lastSeen > 0 && (Date.now() - lastSeen) > 3600 * 1000) {
+              return "";
+            }
             var base = data && typeof data.url === "string" ? data.url.replace(/\/+$/, "") : "";
             if (base) {
               try {
