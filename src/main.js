@@ -322,13 +322,57 @@ function wireSpeedButton() {
   }
 }
 
+function getNativeAppControl() {
+  return window.Capacitor?.Plugins?.NativeAppControl || null;
+}
+
+async function requestNativeOrientation(mode) {
+  const plugin = getNativeAppControl();
+  if (plugin?.setOrientation) {
+    try {
+      await plugin.setOrientation({ mode });
+      return true;
+    } catch (_) {}
+  }
+  if (window.AndroidOrientation?.setOrientation) {
+    try {
+      window.AndroidOrientation.setOrientation(mode);
+      return true;
+    } catch (_) {}
+  }
+  return false;
+}
+
+function requestNativeExit() {
+  const plugin = getNativeAppControl();
+  if (plugin?.exitApp) {
+    try {
+      plugin.exitApp();
+      return true;
+    } catch (_) {}
+  }
+  if (window.Capacitor?.Plugins?.App?.exitApp) {
+    try {
+      window.Capacitor.Plugins.App.exitApp();
+      return true;
+    } catch (_) {}
+  }
+  if (window.AndroidBridge?.exitApp) {
+    try {
+      window.AndroidBridge.exitApp();
+      return true;
+    } catch (_) {}
+  }
+  return false;
+}
+
 function wireOrientFullscreenButton() {
   const btn = document.getElementById("orient-fs-toggle");
   if (!btn) return;
   const syncLabel = () => {
     const isLand = window.innerWidth >= window.innerHeight;
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    const isNativeAndroid = Boolean(window.AndroidOrientation?.setOrientation);
+    const isNativeAndroid = Boolean(getNativeAppControl()?.setOrientation || window.AndroidOrientation?.setOrientation);
     const isKo = getLocale() === "ko";
     if (isNativeAndroid) {
       btn.textContent = isLand ? (isKo ? "세로" : "Port") : (isKo ? "가로" : "Land");
@@ -345,12 +389,9 @@ function wireOrientFullscreenButton() {
   btn.addEventListener("click", async () => {
     const isLand = window.innerWidth >= window.innerHeight;
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    if (window.AndroidOrientation?.setOrientation) {
-      try {
-        window.AndroidOrientation.setOrientation(isLand ? "portrait" : "landscape");
-        setTimeout(syncLabel, 250);
-        return;
-      } catch (_) {}
+    if (await requestNativeOrientation(isLand ? "portrait" : "landscape")) {
+      setTimeout(syncLabel, 250);
+      return;
     }
     try {
       if (!isFs) {
@@ -449,16 +490,13 @@ function setupLandscapePrompt() {
   app.prepend(banner);
 
   banner.querySelector("#try-landscape-fullscreen-btn")?.addEventListener("click", async () => {
-    if (window.AndroidOrientation?.setOrientation) {
-      try {
-        window.AndroidOrientation.setOrientation("landscape");
-        setTimeout(syncLandscapePromptVisibility, 250);
-        return;
-      } catch (_) {}
+    if (await requestNativeOrientation("landscape")) {
+      setTimeout(syncLandscapePromptVisibility, 250);
+      return;
     }
     try {
       if (navigator.userActivation && !navigator.userActivation.isActive) return;
-      await document.documentElement.requestFullscreen?.();
+      await document.documentElement.requestFullscreen?.({ navigationUI: "hide" });
       await screen.orientation?.lock?.("landscape")?.catch?.(() => {});
     } catch (_) {}
     syncLandscapePromptVisibility();
@@ -589,20 +627,19 @@ function setupModalManager() {
     backdrop.appendChild(x);
   }
 
-  let trapped = false;       // 열린 모달이 있을 때 history 트랩 1개를 유지
-  let ignorePop = false;     // 버튼/외부클릭으로 닫혀 우리가 history.back() 한 경우 무시
-  function syncTrap() {
-    const open = openModals().length > 0;
-    if (open && !trapped) {
-      history.pushState({ nirModal: true }, "");
-      trapped = true;
-    } else if (!open && trapped) {
-      // 모달이 (뒤로가기 외) 다른 방법으로 모두 닫힘 → 쌓아둔 트랩 소비(페이지 이탈 방지).
-      trapped = false;
-      ignorePop = true;
-      history.back();
-    }
-  }
+  let guardArmed = false;
+  let isExitingApp = false;
+
+  const armBackGuard = () => {
+    if (guardArmed) return;
+    try {
+      history.pushState({ nirBackGuard: true }, "", location.href);
+      guardArmed = true;
+    } catch (_) {}
+  };
+
+  armBackGuard();
+  window.addEventListener("pointerdown", armBackGuard, { once: true, passive: true });
 
   new MutationObserver(mutations => {
     for (const m of mutations) {
@@ -612,22 +649,116 @@ function setupModalManager() {
         }
       }
     }
-    syncTrap();
-  }).observe(document.body, { childList: true, attributes: true, attributeFilter: ["open"], subtree: true });
+  }).observe(document.body, { childList: true });
 
-  window.addEventListener("popstate", () => {
-    if (ignorePop) { ignorePop = false; return; }
-    const m = topModal();
-    if (!m) return;                                   // 모달 없으면 정상 뒤로가기(앱 종료 등)
-    if (m.dataset.noDismiss != null) {                // 닫기 금지 모달 — 재트랩만(탈출 차단)
-      history.pushState({ nirModal: true }, "");
+  function closeExitGuardModal() {
+    const dlg = document.getElementById("app-exit-guard-modal");
+    if (!dlg) return;
+    try { if (dlg.open && typeof dlg.close === "function") dlg.close("cancel"); } catch (_) {}
+    dlg.remove();
+  }
+
+  function openExitGuardModal() {
+    if (document.getElementById("app-exit-guard-modal")) return;
+    const isKo = getLocale() === "ko";
+    const onTitle = state.view === "start";
+    const dlg = document.createElement("dialog");
+    dlg.id = "app-exit-guard-modal";
+    dlg.className = "nir-modal";
+    dlg.dataset.noDismiss = "1";
+    dlg.style.cssText = [
+      "padding:0",
+      "border:none",
+      "background:transparent",
+      "max-width:min(340px,92vw)",
+      "width:min(340px,92vw)",
+      "overflow:visible",
+    ].join(";");
+
+    const titleText = isKo ? "게임을 종료할까요?" : "Exit Game?";
+    const descText = isKo ? "현재 진행 데이터는 자동 저장됩니다." : "Your current progress is saved automatically.";
+    const resumeText = isKo ? "계속하기" : "Continue";
+    const mainText = isKo ? "메인화면 가기" : "Main Menu";
+    const exitText = isKo ? "게임 끄기" : "Exit Game";
+
+    dlg.innerHTML = `
+      <div style="background:#18241b; border:3px solid #4c7a53; border-radius:12px; padding:20px 18px; color:#f4f7f2; text-align:center; box-shadow:0 14px 36px rgba(0,0,0,.62);">
+        <div style="font-size:17px; font-weight:700; margin-bottom:8px;">${titleText}</div>
+        <div style="font-size:13px; color:#bfd0c2; margin-bottom:18px; line-height:1.45;">${descText}</div>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <button type="button" data-act="resume" style="padding:11px 14px; border-radius:8px; border:none; background:#2e7d32; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">${resumeText}</button>
+          ${onTitle ? "" : `<button type="button" data-act="main" style="padding:11px 14px; border-radius:8px; border:1px solid #5c7a62; background:#243528; color:#fff; font-size:14px; font-weight:600; cursor:pointer;">${mainText}</button>`}
+          <button type="button" data-act="exit" style="padding:11px 14px; border-radius:8px; border:none; background:#c62828; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">${exitText}</button>
+        </div>
+      </div>
+    `;
+
+    dlg.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeExitGuardModal();
+    });
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) {
+        closeExitGuardModal();
+        return;
+      }
+      const act = e.target.closest("button")?.dataset?.act;
+      if (!act) return;
+      if (act === "resume") {
+        closeExitGuardModal();
+      } else if (act === "main") {
+        if (state.player && state.season) {
+          try { saveGame(); } catch (_) {}
+        }
+        closeExitGuardModal();
+        route("start");
+      } else if (act === "exit") {
+        if (state.player && state.season) {
+          try { saveGame(); } catch (_) {}
+        }
+        isExitingApp = true;
+        closeExitGuardModal();
+        if (!requestNativeExit()) {
+          try { window.close(); } catch (_) {}
+          try { history.go(-history.length); } catch (_) {}
+        }
+      }
+    });
+
+    document.body.appendChild(dlg);
+    try {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    } catch (_) {
+      dlg.setAttribute("open", "");
+    }
+  }
+
+  function handleBackAction() {
+    if (document.getElementById("app-exit-guard-modal")) {
+      closeExitGuardModal();
       return;
     }
-    trapped = false;                                  // 이 뒤로가기로 트랩 엔트리 소비됨
-    if (m.tagName === "DIALOG") {
-      try { if (typeof m.close === "function") m.close("popstate"); } catch (_) {}
+    const m = topModal();
+    if (m) {
+      if (m.dataset.noDismiss != null) return;
+      if (m.tagName === "DIALOG") {
+        try { if (typeof m.close === "function") m.close("popstate"); } catch (_) {}
+      }
+      m.remove();
+      return;
     }
-    m.remove();                                       // 최상단 모달 닫기 (남은 모달 있으면 syncTrap 이 재트랩)
+    openExitGuardModal();
+  }
+
+  window.addEventListener("nir:native-back", () => {
+    handleBackAction();
+  });
+
+  window.addEventListener("popstate", () => {
+    if (isExitingApp) return;
+    try { history.pushState({ nirBackGuard: true }, "", location.href); } catch (_) {}
+    handleBackAction();
   });
 }
 
