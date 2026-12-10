@@ -36,6 +36,24 @@ export const REGION_SCHOOL_MAP = {
   gangwon:          { labelKo: "강원",      labelEn: "Gangwon",               schoolIds: ["hs_gangwon_01"], proTeamIds: ["kbo_seoul_jamsil_red", "kbo_seoul_jamsil_navy", "kbo_gocheok"] },
 };
 
+export function regionForClub(clubId) {
+  for (const [key, info] of Object.entries(REGION_SCHOOL_MAP)) {
+    if (info.proTeamIds?.includes(clubId)) return key;
+  }
+  return "seoul";
+}
+
+export function pickWeeklyChallengeSchool(cityKo, region, schoolPool, rng) {
+  const schoolIds = REGION_SCHOOL_MAP[region]?.schoolIds;
+  if (!cityKo || !schoolIds) return null;
+
+  // The Korean team pool exposes each school's cityKo as region.
+  const localSchools = schoolPool.filter((school) => school.region === cityKo && schoolIds.includes(school.clubId));
+  if (localSchools.length === 0) return null;
+
+  return localSchools[Math.floor(rng() * localSchools.length)].clubId;
+}
+
 const REGION_KEY_ALIASES = {
   busan: "busan_gyeongnam",
   gyeongnam: "busan_gyeongnam",

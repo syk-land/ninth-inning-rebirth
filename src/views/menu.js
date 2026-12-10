@@ -5,7 +5,7 @@
 
 import { state, hasSave, loadGame, deleteSave, saveGame, resetState, getLocalSavedAt, pushToast } from "../state.js";
 import { createPlayer, TALENTS } from "../systems/player.js";
-import { startHighSchoolCareer, captureSeasonStartSnapshot, REGION_SCHOOL_MAP } from "../systems/career.js";
+import { startHighSchoolCareer, captureSeasonStartSnapshot, REGION_SCHOOL_MAP, regionForClub, pickWeeklyChallengeSchool } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
 import { getAchievementBonusTalentSlots, getTrophyGearById } from "../systems/achievements.js";
 import { saveToCloud, loadFromCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
@@ -16,13 +16,15 @@ import { randomName } from "../data/names.js";
 import { createImage } from "../assets/images.js";
 import { sfx } from "../assets/audio.js";
 import { resetWeeklyCarousel } from "./weekly.js";
-import { getKboFanClubs, getClubById, syncStateLocaleNames } from "../data/teams.js";
+import { getKboFanClubs, getClubById, getTeamPool, syncStateLocaleNames } from "../data/teams.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
 import { ensureRunRivals } from "../systems/rivals.js";
 import { getWeeklyChallengeConfig, createSeededRng } from "../systems/shareAndChallenge.js";
 import { checkSameNumberSuccession, applySameNumberSuccession } from "../systems/hallOfFame.js";
 import { hasClubEmblemAsset, getClubEmblemAsset } from "../assets/manifest.js";
 import { createNpcPortrait } from "../render/pixelPortrait.js";
+
+export { regionForClub };
 
 // 신규 게임 입력 상태 (라이브 갱신용)
 // talents: 회귀 talentSlots 확장 시 추가 슬롯 키 — 첫번째는 draft.talent, 그 외는 talents[1..N].
@@ -336,12 +338,13 @@ function renderStartButtons(route) {
     sfx("good");
     const rng = createSeededRng(wkCfg.seed);
     const name = randomName(getLocale(), rng);
+    const region = regionForClub(wkCfg.clubId);
     resetState();
     state.player = createPlayer({
       name,
       talent: wkCfg.role === "pitcher" ? "fireball" : wkCfg.role === "batter" ? "power" : "all_round",
       favoriteClubId: wkCfg.clubId,
-      region: regionForClub(wkCfg.clubId),
+      region,
       jerseyNumber: wkCfg.jersey,
       archetype: wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way",
       rng,
@@ -353,7 +356,8 @@ function renderStartButtons(route) {
     state.player.challengeStartStatus = wkCfg.startStatus ?? null;
     state.player.isDevelopmental = wkCfg.startStatus === "developmental";
     state.gameDate = createGameDate();
-    startHighSchoolCareer(name, state.player.talent, null, rng);
+    const schoolId = pickWeeklyChallengeSchool(challengeClub?.cityKo, region, getTeamPool("high", "ko"), rng);
+    startHighSchoolCareer(name, state.player.talent, schoolId, rng);
     ensureRunRivals(state, rng);
     state.autoMode = wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way";
     state.paused = true;
@@ -1087,13 +1091,6 @@ function renderCreatePanel(route) {
   panel.appendChild(grid);
   renderStoryStep();
   return panel;
-}
-
-export function regionForClub(clubId) {
-  for (const [key, info] of Object.entries(REGION_SCHOOL_MAP)) {
-    if (info.proTeamIds?.includes(clubId)) return key;
-  }
-  return "seoul";
 }
 
 function renderRegionSelector() {
