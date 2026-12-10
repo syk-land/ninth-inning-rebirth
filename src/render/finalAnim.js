@@ -1276,21 +1276,22 @@ function renderInlinePitchControls({
 // Mound pitcher windup: the single action sprite is posed per frame so the batter
 // can read the release point. Poses: lift (lean back, rise), stride (toward the
 // plate, grow), release (snap forward). Quick pitches from the stretch skip the lift.
+const RELEASE_HOLD_MS = 60;
 const FOLLOW_THROUGH_MS = 280;
 const POSE_SET = { y: 0, rot: 0, s: 1, sx: 1, sy: 1 };
 const WINDUP_FULL = [
   [0, POSE_SET],
-  [0.18, { y: 0, rot: 0, s: 1, sx: 1.02, sy: 0.98 }],
-  [0.5, { y: -6, rot: -7, s: 1, sx: 0.95, sy: 1.05 }],
-  [0.62, { y: -5, rot: -8, s: 1.01, sx: 0.95, sy: 1.05 }],
-  [0.86, { y: 2, rot: 3, s: 1.08, sx: 1.03, sy: 0.97 }],
-  [1, { y: 3, rot: 9, s: 1.12, sx: 1.06, sy: 0.94 }],
+  [0.1, { y: 0, rot: 0, s: 1, sx: 1.03, sy: 0.97 }],
+  [0.48, { y: -11, rot: -11, s: 1, sx: 0.93, sy: 1.07 }],
+  [0.62, { y: -10, rot: -13, s: 1.01, sx: 0.93, sy: 1.07 }],
+  [0.86, { y: 3, rot: 5, s: 1.11, sx: 1.03, sy: 0.97 }],
+  [1, { y: 5, rot: 13, s: 1.16, sx: 1.06, sy: 0.94 }],
 ];
 const WINDUP_QUICK = [
   [0, POSE_SET],
-  [0.3, { y: -2, rot: -4, s: 1, sx: 0.98, sy: 1.02 }],
-  [0.75, { y: 2, rot: 3, s: 1.07, sx: 1.03, sy: 0.97 }],
-  [1, { y: 3, rot: 9, s: 1.12, sx: 1.06, sy: 0.94 }],
+  [0.32, { y: -5, rot: -8, s: 1, sx: 0.96, sy: 1.04 }],
+  [0.75, { y: 3, rot: 5, s: 1.1, sx: 1.03, sy: 0.97 }],
+  [1, { y: 5, rot: 13, s: 1.16, sx: 1.06, sy: 0.94 }],
 ];
 
 function prefersReducedMotion() {
@@ -1415,7 +1416,7 @@ function runSinglePitchInteractive({
     ball.setAttribute("cx", start.x.toFixed(1));
     ball.setAttribute("cy", start.y.toFixed(1));
     ball.setAttribute("r", start.r.toFixed(1));
-    if (mode === "bat") {
+    if (mode === "bat" && !animPitcher) {
       showLabel(labelHost, waitingText, "#38bdf8");
     }
 
@@ -1682,8 +1683,8 @@ function runSinglePitchInteractive({
         }
       }
       elapsedMs += dt;
-      if (animPitcher && elapsedMs <= FOLLOW_THROUGH_MS + 50) {
-        setPitcherPose(followThroughPose(elapsedMs / FOLLOW_THROUGH_MS));
+      if (animPitcher && elapsedMs <= RELEASE_HOLD_MS + FOLLOW_THROUGH_MS + 50) {
+        setPitcherPose(followThroughPose((elapsedMs - RELEASE_HOLD_MS) / FOLLOW_THROUGH_MS));
       }
       const rawP = elapsedMs / duration;
       const p = mode === "pit" ? (rawP % TAIL_MAX_P) : rawP;
