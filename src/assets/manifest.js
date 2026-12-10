@@ -50,9 +50,9 @@ export const BGM = {
   weekly:       { src: "assets/audio/bgm-game.ogg?v=3",   fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
   derby:        { src: "assets/audio/bgm-derby.ogg?v=3",  fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
   homerunderby: { src: "assets/audio/bgm-derby.ogg?v=3",  fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  clutch:       { src: "assets/audio/bgm-clutch.ogg?v=3", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  final:        { src: "assets/audio/bgm-clutch.ogg?v=3", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
-  finals:       { src: "assets/audio/bgm-clutch.ogg?v=3", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  clutch:       { src: "assets/audio/bgm-clutch.ogg?v=4", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  final:        { src: "assets/audio/bgm-clutch.ogg?v=4", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
+  finals:       { src: "assets/audio/bgm-clutch.ogg?v=4", fallbackSrc: "assets/audio/bgm-game.wav", loop: true },
 };
 
 export const SFX_FILES = {
