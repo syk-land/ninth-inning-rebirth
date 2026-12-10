@@ -500,7 +500,7 @@ export function sfx(name, opts = {}) {
 // ── 긴장감 북소리 레이어 ─────────────────────────────────────────
 // 결승·포스트시즌·올스타/국제대회 모달이 열려 있는 동안 기존 BGM 은 유지하고 북소리만 겹친다.
 // 파일 BGM 템포(측정값)에 맞춰 재생 위치 기준으로 박자를 동기화한다.
-const TENSION_MODAL_SELECTOR = "[data-modal='final'], [data-modal='postseason'], [data-modal='seasonEvent']";
+const TENSION_MODAL_SELECTOR = "[data-modal='final'], [data-modal='postseason'], [data-modal='seasonEvent'], [data-tension='1']";
 const BGM_TEMPO = { "assets/audio/bgm-game.ogg": 134 };   // 32마디 = 57.31s 루프, 첫 박 0ms
 const BGM_BEAT_OFFSET_SEC = 0.03;   // 청취 QA: 실제 박이 파일 시작보다 ~30ms 뒤
 let tensionWatcherWired = false;
@@ -533,7 +533,16 @@ export function syncTensionLayer() {
 function wireTensionLayerWatcher() {
   if (tensionWatcherWired || typeof MutationObserver === "undefined" || !document.body) return;
   tensionWatcherWired = true;
-  new MutationObserver(() => syncTensionLayer()).observe(document.body, { childList: true });
+  new MutationObserver(records => {
+    if (records.some(record => record.type === "attributes" || record.target === document.body)) {
+      syncTensionLayer();
+    }
+  }).observe(document.body, {
+    childList: true,
+    attributes: true,
+    attributeFilter: ["data-tension"],
+    subtree: true,
+  });
   syncTensionLayer();
 }
 

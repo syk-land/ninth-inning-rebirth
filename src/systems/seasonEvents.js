@@ -58,11 +58,42 @@ function isProStage(stage) {
   return stage === "pro1" || stage === "npb" || stage === "mlb";
 }
 
+export function allStarSelection(player) {
+  const stats = player?.seasonStats;
+  if (!stats) return null;
+
+  const { pa = 0, ab = 0, h = 0, hr = 0, bb = 0, hbp = 0, sf = 0, tb = 0 } = stats;
+  const obpPa = ab + bb + hbp + sf;
+  const obp = obpPa > 0 ? (h + bb + hbp) / obpPa : 0;
+  const ops = obp + (ab > 0 ? tb / ab : 0);
+  if (hr >= 15 || (pa >= 120 && ops + Number.EPSILON >= 0.850)) {
+    const avg = ab > 0 ? (h / ab).toFixed(3).replace(/^0/, "") : "—";
+    const opsText = ops.toFixed(3).replace(/^0/, "");
+    return {
+      reasonKo: `타율 ${avg} · ${hr}홈런 · OPS ${opsText}`,
+      reasonEn: `AVG ${avg} · ${hr} HR · OPS ${opsText}`,
+    };
+  }
+
+  const ip = stats.ipOuts == null ? stats.ip ?? 0 : stats.ipOuts / 3;
+  const era = ip > 0 ? (stats.er ?? 0) * 9 / ip : Infinity;
+  const { w = 0, sv = 0 } = stats;
+  if (ip >= 45 && era <= 3.30) {
+    return {
+      reasonKo: `평균자책 ${era.toFixed(2)} · ${w}승`,
+      reasonEn: `ERA ${era.toFixed(2)} · ${w} W`,
+    };
+  }
+  if (sv >= 15) return { reasonKo: `${sv}세이브`, reasonEn: `${sv} SV` };
+  if (w >= 9) return { reasonKo: `${w}승`, reasonEn: `${w} W` };
+  return null;
+}
+
 // 등록된 이벤트 카탈로그.
 // type="toast" 는 apply 즉시 실행 + 토스트.
 // type="modal" 은 큐에 적재 → UI 가 별도 모달 처리.
 export const SEASON_EVENTS = [
-  // 올스타전 — KBO/NPB/MLB, 7월 중순. 명성 50+. 휴식기 대체 X (단발 출전).
+  // 올스타전 — KBO/NPB/MLB, 7월 중순. 명성·기량·시즌 성적 기준.
   // 라이브 모달 — 보상은 모달 종료 후 UI 가 applyAllStarReward 호출.
   {
     key: "all_star",
@@ -74,8 +105,10 @@ export const SEASON_EVENTS = [
         && gameDate.month === 7
         && gameDate.dayOfMonth >= 8 && gameDate.dayOfMonth <= 18
         && (player.fame ?? 0) >= ALLSTAR_FAME_MIN
-        && nationalTeamRating(player) >= ALLSTAR_RATING_MIN;
+        && nationalTeamRating(player) >= ALLSTAR_RATING_MIN
+        && allStarSelection(player) !== null;
     },
+    payload: allStarSelection,
   },
 
   // NPB 스플리터/포크볼 클리닉 (5월, 일본 무대 특화 기술 습득)
@@ -119,7 +152,7 @@ export const SEASON_EVENTS = [
   // 올스타전 보상 — UI 가 라이브 모달 종료 후 호출.
   // (apply 가 SEASON_EVENTS 의 일부가 아니라 별도 export 함수로 빼서 모달 종료 시점에 부여)
 
-  // WBC — 4년 주기, 3월 초. KBO/NPB/MLB. 명성 60+. 라이브 모달.
+  // WBC — 4년 주기, 3월 초. KBO/NPB/MLB. 대표팀 참가 선택.
   {
     key: "wbc",
     type: "modal",
@@ -132,7 +165,7 @@ export const SEASON_EVENTS = [
         && gameDate.year % 4 === 2
         && nationalTeamRating(player) >= SELECT_RATING.wbc;
     },
-    // 시즌 중 라이브 경기는 "출전 경험"(명성)만 — 능력치·메달·병역면제는 휴식기 브래킷 결과로 일원화(이중보상 방지).
+    // 참가 시 명성 지급. 능력치·메달·병역 면제는 휴식기 브래킷 결과로 결정.
     apply(player) {
       fameUp(player, 8);
     },
@@ -431,6 +464,7 @@ export function checkScheduledEvents(player, gameDate) {
         type: ev.type,
         handlerKey: ev.handlerKey,
         year: gameDate.year,
+        ...ev.payload?.(player),
       });
     }
   }
@@ -456,7 +490,7 @@ export function applyAllStarReward(player) {
 }
 
 // 국제대회 (WBC/올림픽/아시안게임/프리미어12) 보상 부여 + 휴식기 대체 효과.
-// 라이브 모달 종료 시 UI 가 호출.
+// 대표팀 참가를 수락할 때 UI 가 호출.
 export function applyIntlTournamentReward(player, eventKey, year) {
   const ev = SEASON_EVENTS.find(e => e.key === eventKey);
   if (!ev) return;
@@ -467,97 +501,72 @@ export function applyIntlTournamentReward(player, eventKey, year) {
   }
 }
 
-// 국제대회 단판 라이브 시뮬레이션 — 대표팀 vs 상대국 대표팀.
-// 양 팀 모두 stage cap 의 95% 강도 (국대급).
-export function simulateIntlTournamentGame(player, league) {
-  const baseStage = player.stage === "mlb" ? "mlb" : player.stage === "npb" ? "npb" : "pro1";
-  const ageRange = [22, 36];
-  const myTeam = getPlayerTeam(league);
-  if (!myTeam) return null;
-
-  const eliteStrength = 95;
-  const myNational = {
-    id: -400,
-    name: t("seasonEvent.intlMyTeamName"),
-    strength: eliteStrength,
-    roster: createRoster(eliteStrength, ageRange, { stage: baseStage }),
-    record: { w: 0, l: 0, t: 0 },
-    isPlayerTeam: true,
-  };
-  const oppNational = {
-    id: -401,
-    name: t("seasonEvent.intlOppTeamName"),
-    strength: eliteStrength,
-    roster: createRoster(eliteStrength, ageRange, { stage: baseStage }),
-    record: { w: 0, l: 0, t: 0 },
-    isPlayerTeam: false,
-  };
-  const tempLeague = {
-    stage: baseStage === "mlb" ? "mlb_final" : baseStage === "npb" ? "npb_final" : "pro1_final",
-    teams: [myNational, oppNational],
-    schedule: [],
-    weeksPerSeason: 1,
-    gamesPerWeek: 1,
-  };
-  const gameDef = { home: myNational.id, away: oppNational.id };
-  return simulateGame(tempLeague, gameDef, player);
-}
-
 // ─── 국제대회 브래킷 시뮬레이션 (실제 경기 결과로 메달 결정) ──────────
 // 대표팀(본인+NPC) vs 상대국을 8강→4강→결승(+동메달전)으로 자동 시뮬.
 // 상대 강도는 라운드별 상승. 본인 능력치가 라인업/마운드에 반영돼 강한 선수일수록 메달 확률↑.
 // 반환: { placement: "gold|silver|bronze|none", rounds: [{round, my, opp, won}], outcomeKind }
 //   outcomeKind 는 기존 보상 매핑용 — 금→great / 은·동→ok / 노메달→bad.
 
-// 한 국제경기 시뮬 → { my, opp, won } (점수 + 승패). 실패 시 null.
-function simIntlGameOnce(player, baseStage, ageRange, myStrength, oppStrength, oppName) {
+// 대표팀 NPC 기본 강도 — 본인이 이 위에 얹혀 라인업/마운드를 강화. 상대는 라운드별로 강해진다.
+const INTL_MY_STRENGTH = 93;
+const INTL_OPP_STRENGTH = { qf: 76, sf: 86, final: 94, bronze: 84 };
+
+function simulateIntlRound(player, round) {
+  const baseStage = ["mlb", "npb", "high", "univ"].includes(player.stage) ? player.stage : "pro1";
+  const ageRange = baseStage === "high" ? [16, 18]
+                 : baseStage === "univ" ? [19, 22]
+                 : baseStage === "mlb" ? [22, 38]
+                 : [22, 36];
   const mk = (id, name, strength, isPlayer) => ({
     id, name, strength,
     roster: createRoster(strength, ageRange, { stage: baseStage }),
     record: { w: 0, l: 0, t: 0 },
     isPlayerTeam: isPlayer,
   });
-  const myNational  = mk(-400, t("seasonEvent.intlMyTeamName"), myStrength, true);
-  const oppNational = mk(-401, oppName, oppStrength, false);
+  const myNational  = mk(-400, t("seasonEvent.intlMyTeamName"), INTL_MY_STRENGTH, true);
+  const oppNational = mk(-401, t("seasonEvent.intlOpp." + round), INTL_OPP_STRENGTH[round], false);
   const tempLeague = {
     stage: baseStage === "mlb" ? "mlb_final" : "pro1_final",
     teams: [myNational, oppNational],
     schedule: [], weeksPerSeason: 1, gamesPerWeek: 1,
   };
-  const r = simulateGame(tempLeague, { home: myNational.id, away: oppNational.id }, player);
-  if (!r) return null;
-  const myEntry  = r.home.team.isPlayerTeam ? r.home : r.away;
-  const oppEntry = myEntry === r.home ? r.away : r.home;
-  return { my: myEntry.score, opp: oppEntry.score, won: r.winner === myEntry.team.name };
+  return simulateGame(tempLeague, { home: myNational.id, away: oppNational.id }, player);
 }
 
-// 대표팀 NPC 기본 강도 — 본인이 이 위에 얹혀 라인업/마운드를 강화. 상대는 라운드별로 강해진다.
-// 선발 기준(SELECT_RATING) 자체가 엘리트라 대표팀을 강하게 잡아, 8강·4강은 우세하고 결승은 박빙이 되도록.
-const INTL_MY_STRENGTH = 93;
-const INTL_OPP_STRENGTH = { qf: 76, sf: 86, final: 94, bronze: 84 };
+function summarizeIntlGame(r) {
+  const myEntry  = r.home.team.isPlayerTeam ? r.home : r.away;
+  const oppEntry = myEntry === r.home ? r.away : r.home;
+  const won = myEntry.score === oppEntry.score ? r.winner === myEntry.team.name : myEntry.score > oppEntry.score;
+  return { my: myEntry.score, opp: oppEntry.score, won };
+}
 
-// 시즌 중 라이브 국제대회 경기 결과를 저장 → 휴식기 브래킷의 본인 첫 경기(8강)로 재사용해
-// 라이브 스코어와 요약 스코어가 어긋나지 않게 한다. (simulateIntlTournamentGame 결과 r 입력)
+// 기존 시즌 중 라이브 경기 기록은 구버전 저장의 8강 결과로 소비한다.
 export function recordIntlLiveGame(player, r) {
   if (!player || !r?.home?.team || !r?.away?.team) return null;
-  const myEntry = r.home.team.isPlayerTeam ? r.home : r.away;
-  const oppEntry = myEntry === r.home ? r.away : r.home;
-  const live = { my: myEntry.score, opp: oppEntry.score, won: myEntry.score !== oppEntry.score ? myEntry.score > oppEntry.score : r.winner === myEntry.team.name, age: player.age };
+  const live = { ...summarizeIntlGame(r), age: player.age };
   player.pendingTournamentGame = live;
   return live;
 }
 
-export function simulateIntlBracket(player) {
-  // 청소년월드컵(고교)·대학은 해당 단계 cap 으로, 프로/MLB 는 각 단계로 대표팀 구성.
-  const baseStage = player.stage === "mlb" ? "mlb"
-                  : player.stage === "npb" ? "npb"
-                  : (player.stage === "high" || player.stage === "univ") ? player.stage
-                  : "pro1";
-  const ageRange = baseStage === "high" ? [16, 18]
-                 : baseStage === "univ" ? [19, 22]
-                 : baseStage === "mlb" ? [22, 38]
-                 : [22, 36];
-  if (!getPlayerTeam(state.league)) return null;
+export function simulateIntlFinal(player) {
+  let result;
+  do {
+    result = simulateIntlRound(player, "final");
+  } while (result && result.home.score === result.away.score);
+  return result;
+}
+
+export function finishIntlBracket(partial, finalGame) {
+  const final = finalGame ? summarizeIntlGame(finalGame) : null;
+  return {
+    placement: final?.won ? "gold" : "silver",
+    rounds: final ? [...partial.rounds, { round: "final", ...final }] : partial.rounds,
+    outcomeKind: final?.won ? "great" : "ok",
+  };
+}
+
+export function simulateIntlBracket(player, { stopBeforeFinal = false } = {}) {
+  if (!state.league || !getPlayerTeam(state.league)) return null;
 
   const rounds = [];
   // 라이브 경기를 이미 치렀다면 그 결과를 본인의 첫 경기(8강)로 사용 (1회 소비).
@@ -572,7 +581,8 @@ export function simulateIntlBracket(player) {
       rounds.push({ round: roundKey, ...g });
       return g;
     }
-    const g = simIntlGameOnce(player, baseStage, ageRange, INTL_MY_STRENGTH, INTL_OPP_STRENGTH[roundKey], t("seasonEvent.intlOpp." + roundKey));
+    const result = simulateIntlRound(player, roundKey);
+    const g = result ? summarizeIntlGame(result) : null;
     if (g) rounds.push({ round: roundKey, ...g });
     return g;
   };
@@ -583,14 +593,14 @@ export function simulateIntlBracket(player) {
   if (g.won) {
     g = play("sf");
     if (g && g.won) {
-      g = play("final");
-      placement = g && g.won ? "gold" : "silver";
+      const partial = { awaitingFinal: true, rounds };
+      return stopBeforeFinal ? partial : finishIntlBracket(partial, simulateIntlRound(player, "final"));
     } else if (g) {
       g = play("bronze");
       placement = g && g.won ? "bronze" : "none";   // 동메달전 패 = 4위
     }
   }
-  const outcomeKind = placement === "gold" ? "great" : placement === "none" ? "bad" : "ok";
+  const outcomeKind = placement === "bronze" ? "ok" : "bad";
   return { placement, rounds, outcomeKind };
 }
 

@@ -343,8 +343,8 @@ export const en = {
       wbc_run: {
         label: "World Baseball Classic",
         desc:  "Competing at the WBC against the world's best.",
-        great: "Semifinals! Made a global statement.",
-        ok:    "Advanced to the main round.",
+        great: "Champions! Made a global statement.",
+        ok:    "Won a medal.",
         bad:   "Eliminated in round one…",
       },
       premier12_run: {
@@ -724,14 +724,17 @@ export const en = {
     // All-Star live modal
     allStarTitle:        "All-Star Game",
     allStarAnnounceDesc: "The league's top players gather for an exhibition.",
+    allStarSelectedDesc: "You made the All-Star team! (Selected for: {reason})",
     allStarBtnPlay:      "Play Ball",
     allStarBtnEnd:       "Done",
     allStarMyTeamName:   "League All-Stars",
     allStarOppTeamName:  "Opposing All-Stars",
     allStarReward:       "Reward — Fame +8, Mental +2, Eye +1",
     // International tournament common
-    intlBtnPlay:         "Play Ball",
-    intlBtnEnd:          "Done",
+    intlParticipationPrompt: "You've been called up for {tournament}! Will you play?",
+    intlAccept:          "Participate",
+    intlDecline:         "Decline",
+    intlFinalReplay:    "The game ended in a tie. Replay the final.",
     intlMyTeamName:      "National Team",
     intlOppTeamName:     "Opposing National Team",
     // Bracket sim — medal / round / opponents

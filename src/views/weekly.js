@@ -17,7 +17,7 @@ import { createFaceSVG } from "../render/avatars.js";
 import { AUTO_PRESETS, autoFillWeek, topWeightStat, isTrainDirectionMaxed, getActiveCoachHintForPreset } from "../systems/autoTrain.js";
 import { teamAvgOvr } from "../systems/npc.js";
 import { showInterstitialAd, showRewardedAd } from "../systems/ads.js";
-import { CATEGORY_KEYS, applyCategoryAndPickEvent, applyEventChoice, getAvailableCategories, isTournamentEvent } from "../systems/offseason.js";
+import { CATEGORY_KEYS, applyCategoryAndPickEvent, applyEventChoice, getAvailableCategories, getIntlTournamentKey, isTournamentEvent } from "../systems/offseason.js";
 import { appearanceChance, batterOVR, pitcherOVR, decideRolesForGame } from "../systems/simulator.js";
 import { createRadarSVG } from "../render/radar.js";
 import { formatGameDate, t, getLocale } from "../i18n/index.js";
@@ -42,7 +42,7 @@ import { randomName } from "../data/names.js";
 import { findClubByTeamName, getClubById, getTeamPool, opponentUniformColors } from "../data/teams.js";
 import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "../systems/military.js";
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
-import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, recordIntlLiveGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
+import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, applyIntlTournamentReward, simulateIntlBracket, simulateIntlFinal, finishIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
 import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem, getEquippedShopBonuses } from "../systems/economy.js";
 import {
@@ -101,6 +101,9 @@ function renderWeeklyView(root, route, opts) {
     // 여기서 비워야 다음 시즌 첫 렌더로 밀리지 않는다.
     drainPendingToasts();
     showSeasonEventModalIfNeeded(route);
+    if (state.offseason?.selectedCategory === "intl_tournament" && !nextPendingEvent()) {
+      showOffseasonModal(route);
+    }
     showGearRebuyModalIfNeeded(route);
     return;
   }
@@ -4230,6 +4233,10 @@ function renderSeasonEnd(root, route) {
     btn.textContent = t("common.confirm");
     btn.addEventListener("click", () => {
       clearActiveToasts();
+      if (state.offseason?.selectedCategory === "intl_tournament") {
+        showOffseasonModal(route);
+        return;
+      }
       const continueAfterSalary = () => {
         const fa = checkFreeAgency(state.player);
         if (fa) {
@@ -4752,6 +4759,7 @@ function showDemotionModal(fromStage, toStage, route) {
 // 시즌 종료 후 "확인" 클릭 시 띄움. 내부에서 카테고리 → 이벤트 → 결과 phase 진행.
 // "다음 연차 진행하기" 클릭 시 모달 닫고 다음 시즌으로.
 function showOffseasonModal(route) {
+  if (document.querySelector("[data-modal='offseason']")) return;
   try { const im = new Image(); im.src = "assets/img/event-training.webp"; } catch (_) {}
   if (!state.offseason) {
     state.offseason = {
@@ -4764,9 +4772,13 @@ function showOffseasonModal(route) {
     };
     saveGame();
   }
+  if (state.offseason.selectedCategory == null && state.player.pendingTournament) {
+    selectOffseasonCategory("intl_tournament");
+  }
 
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
+  backdrop.dataset.modal = "offseason";
 
   const dialog = document.createElement("div");
   dialog.className = "modal-dialog";
@@ -4774,7 +4786,7 @@ function showOffseasonModal(route) {
   dialog.style.maxWidth = "360px";
 
   function rerender() {
-    dialog.innerHTML = "";
+    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
     const off = state.offseason;
     if (off.selectedCategory == null) {
       buildOffseasonPickPhase(dialog, rerender);
@@ -4808,9 +4820,15 @@ function showOffseasonModal(route) {
     }
   }
 
-  rerender();
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
+  rerender();
+}
+
+function selectOffseasonCategory(key) {
+  const { baseChanges, eventKey } = applyCategoryAndPickEvent(state.player, key);
+  Object.assign(state.offseason, { selectedCategory: key, baseChanges, eventKey, decided: false });
+  saveGame();
 }
 
 function buildOffseasonPickPhase(dialog, rerender) {
@@ -4864,34 +4882,74 @@ function buildOffseasonPickPhase(dialog, rerender) {
     card.appendChild(desc);
 
     card.addEventListener("click", () => {
-      const { baseChanges, eventKey } = applyCategoryAndPickEvent(state.player, key);
-      state.offseason.selectedCategory = key;
-      state.offseason.baseChanges = baseChanges;
-      state.offseason.eventKey = eventKey;
-      state.offseason.decided = false;
-      saveGame();
+      selectOffseasonCategory(key);
       rerender();
     });
     dialog.appendChild(card);
   }
 }
 
+function completeOffseasonEvent(off, bracket) {
+  const { outcomeKind, changes } = applyEventChoice(state.player, off.eventKey, bracket?.outcomeKind ?? null);
+  Object.assign(off, { decided: true, outcomeKind, eventChanges: changes, bracket });
+  saveGame();
+}
+
+function playOffseasonTournament(dialog, rerender, off) {
+  const bracket = off.bracket ?? simulateIntlBracket(state.player, { stopBeforeFinal: true });
+  if (!bracket?.awaitingFinal) {
+    completeOffseasonEvent(off, bracket);
+    rerender();
+    return;
+  }
+
+  const backdrop = dialog.parentElement;
+  const finalGame = off.finalGame ?? simulateIntlFinal(state.player);
+  function finish(result) {
+    if (state.offseason !== off || off.decided) return;
+    if (result && result.home.score === result.away.score) {
+      off.finalReplay = true;
+      saveGame();
+      rerender();
+      return;
+    }
+    mergeLiveGameStatsOnce(state.player, result);
+    delete off.finalGame;
+    delete off.finalReplay;
+    delete backdrop.dataset.tension;
+    completeOffseasonEvent(off, finishIntlBracket(bracket, result));
+    rerender();
+  }
+
+  if (!finalGame || state.settings?.skipFinalsModal) {
+    finish(finalGame);
+    return;
+  }
+  if (!off.finalGame) {
+    // 결승 진행 중 다시 열어도 같은 라운드와 경기 데이터로 재생한다.
+    off.bracket = bracket;
+    off.finalGame = finalGame;
+    saveGame();
+  }
+  if (off.finalReplay) {
+    const note = document.createElement("p");
+    note.className = "muted small";
+    note.textContent = t("seasonEvent.intlFinalReplay");
+    dialog.appendChild(note);
+  }
+  const tournament = t("seasonEvent." + getIntlTournamentKey(off.eventKey) + "Title");
+  backdrop.dataset.tension = "1";
+  playLiveGame(dialog, finalGame, {
+    titleText: t("weekly.finalLiveTitle", { tournament }),
+    onComplete: finish,
+  });
+}
+
 function buildOffseasonProposalPhase(dialog, rerender) {
   const off = state.offseason;
   const evKey = off.eventKey;
-
-  // 국제대회 자동 진행 — 시즌 중 라이브 모달에서 이미 참가 결정.
-  // yes/no 선택 단계를 건너뛰고 바로 실제 브래킷 시뮬 → 메달 등수로 결과(great/ok/bad) 결정.
   if (off.selectedCategory === "intl_tournament") {
-    const bracket = simulateIntlBracket(state.player);  // 실패 시 null → 난수 폴백
-    const { outcomeKind, changes } = applyEventChoice(state.player, evKey, bracket?.outcomeKind ?? null);
-    off.decided = true;
-    off.outcomeKind = outcomeKind;
-    off.eventChanges = changes;
-    off.bracket = bracket;   // 라운드별 스코어/메달 — result phase 에서 표시
-    saveGame();
-    // rerender 즉시 호출 — result phase 로 이동.
-    rerender();
+    playOffseasonTournament(dialog, rerender, off);
     return;
   }
 
@@ -4933,12 +4991,7 @@ function buildOffseasonProposalPhase(dialog, rerender) {
   yesBtn.addEventListener("click", () => {
     // 청소년 세계대회 등 토너먼트 이벤트는 실제 브래킷 시뮬로 결과 결정.
     const bracket = isTournamentEvent(evKey) ? simulateIntlBracket(state.player) : null;
-    const { outcomeKind, changes } = applyEventChoice(state.player, evKey, bracket?.outcomeKind ?? null);
-    state.offseason.decided = true;
-    state.offseason.outcomeKind = outcomeKind;
-    state.offseason.eventChanges = changes;
-    state.offseason.bracket = bracket;
-    saveGame();
+    completeOffseasonEvent(off, bracket);
     rerender();
   });
 
@@ -6161,8 +6214,8 @@ function showPostseasonModalIfNeeded(route) {
 
 function commitSeasonEvent(ev) {
   if (ev.rewardGranted) return;
-  mergeLiveGameStatsOnce(state.player, ev.result);
   if (ev.handlerKey === "allStarLive") {
+    mergeLiveGameStatsOnce(state.player, ev.result);
     applyAllStarReward(state.player);
   } else {
     applyIntlTournamentReward(state.player, ev.key, ev.year ?? state.gameDate?.year);
@@ -6181,7 +6234,13 @@ function showSeasonEventModalIfNeeded(route) {
     return;
   }
 
-  if (state.settings?.skipFinalsModal) {
+  if (!allStar && ev.status === "playing" && !ev.rewardGranted) {
+    // 구버전의 미완료 국제대회 라이브 경기는 참가 선택으로 돌아간다.
+    ev.status = "announce";
+    delete ev.result;
+    delete state.player.pendingTournamentGame;
+  }
+  if (state.settings?.skipFinalsModal || (!allStar && ev.rewardGranted)) {
     const alreadyGranted = ev.rewardGranted;
     commitSeasonEvent(ev);
     clearPendingEvent();
@@ -6192,6 +6251,7 @@ function showSeasonEventModalIfNeeded(route) {
         ? t("weekly.allStarAutoDone")
         : t("weekly.intlTournamentAutoDone", { tournament: t("seasonEvent." + ev.key) }), "good");
     }
+    if (nextPendingEvent()) showSeasonEventModalIfNeeded(route);
     return;
   }
 
@@ -6203,6 +6263,7 @@ function showSeasonEventModalIfNeeded(route) {
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
   backdrop.dataset.modal = "seasonEvent";
+  if (!allStar) backdrop.dataset.noDismiss = "1";
   const dialog = document.createElement("div");
   dialog.className = "modal-dialog";
   dialog.style.position = "relative";
@@ -6210,7 +6271,6 @@ function showSeasonEventModalIfNeeded(route) {
   const eventPrefix = allStar ? "seasonEvent.allStar" : `seasonEvent.${ev.key}`;
   const titleKey = eventPrefix + "Title";
   const descKey = eventPrefix + "AnnounceDesc";
-  const buttonPrefix = allStar ? "seasonEvent.allStar" : "seasonEvent.intl";
 
   function dequeue() {
     if (nextPendingEvent() !== ev) return;
@@ -6225,11 +6285,11 @@ function showSeasonEventModalIfNeeded(route) {
     route("weekly");
   }
 
-  backdrop.addEventListener("nir:modal-close", dequeue, { once: true });
+  if (allStar) backdrop.addEventListener("nir:modal-close", dequeue, { once: true });
 
   function rerender() {
     dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
-    if (ev.status === "playing") {
+    if (allStar && ev.status === "playing") {
       playLiveGame(dialog, ev.result, {
         titleText: t(titleKey),
         onComplete: result => {
@@ -6243,24 +6303,43 @@ function showSeasonEventModalIfNeeded(route) {
     }
 
     const h = document.createElement("h2");
-    h.textContent = t(titleKey);
+    h.textContent = allStar ? t(titleKey) : t("seasonEvent.intlParticipationPrompt", { tournament: t(titleKey) });
     dialog.appendChild(h);
 
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.className = "primary";
     btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
-    if (ev.status === "announce") {
+    if (!allStar || ev.status === "announce") {
       const desc = document.createElement("p");
       desc.className = "muted small";
       desc.style.cssText = "margin:0 0 12px; line-height:1.5;";
-      desc.textContent = t(descKey);
+      const reason = getLocale() === "ko" ? ev.reasonKo : ev.reasonEn;
+      desc.textContent = allStar && reason ? t("seasonEvent.allStarSelectedDesc", { reason }) : t(descKey);
       dialog.appendChild(desc);
-      btn.textContent = t(buttonPrefix + "BtnPlay");
+    }
+
+    if (!allStar) {
+      btn.textContent = t("seasonEvent.intlAccept");
+      btn.addEventListener("click", () => {
+        if (nextPendingEvent() !== ev) return;
+        commitSeasonEvent(ev);
+        closeAndContinue();
+      });
+      const decline = document.createElement("button");
+      decline.type = "button";
+      decline.textContent = t("seasonEvent.intlDecline");
+      decline.style.cssText = "width:100%; margin-top:6px; padding:12px;";
+      decline.addEventListener("click", closeAndContinue);
+      dialog.append(btn, decline);
+      return;
+    }
+
+    if (ev.status === "announce") {
+      btn.textContent = t("seasonEvent.allStarBtnPlay");
       btn.addEventListener("click", () => {
         if (ev.status !== "announce" || nextPendingEvent() !== ev) return;
-        const simulate = allStar ? simulateAllStarGame : simulateIntlTournamentGame;
-        ev.result = simulate(state.player, state.league);
-        if (!allStar && ev.result) recordIntlLiveGame(state.player, ev.result);
+        ev.result = simulateAllStarGame(state.player, state.league);
         if (!ev.result) {
           commitSeasonEvent(ev);
           closeAndContinue();
@@ -6274,8 +6353,8 @@ function showSeasonEventModalIfNeeded(route) {
       const r = ev.result;
       const myEntry = r.home.team.isPlayerTeam ? r.home : r.away;
       const oppEntry = myEntry === r.home ? r.away : r.home;
-      const tone = allStar ? (r.winner === myEntry.team.name ? "good" : "muted") : "accent-2";
-      dialog.appendChild(eventCut(allStar ? "eventAllstar" : "eventIntl"));
+      const tone = r.winner === myEntry.team.name ? "good" : "muted";
+      dialog.appendChild(eventCut("eventAllstar"));
 
       const resCard = document.createElement("div");
       resCard.style.cssText = `background:var(--panel-2); border:1px solid var(--${tone}); border-radius:8px; padding:14px; margin-bottom:12px; text-align:center;`;
@@ -6290,7 +6369,7 @@ function showSeasonEventModalIfNeeded(route) {
       reward.textContent = t(eventPrefix + "Reward");
       dialog.appendChild(reward);
 
-      btn.textContent = t(buttonPrefix + "BtnEnd");
+      btn.textContent = t("seasonEvent.allStarBtnEnd");
       btn.addEventListener("click", closeAndContinue);
     }
     dialog.appendChild(btn);

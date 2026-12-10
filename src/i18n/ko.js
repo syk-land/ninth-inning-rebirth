@@ -334,7 +334,7 @@ export const ko = {
         label: "올림픽 야구 출전",
         desc:  "국가대표팀에 차출되어 올림픽 무대에 선다. 동메달 이상은 병역 면제로 이어진다.",
         great: "금메달! 시상대 가장 높은 곳에 올랐다. 병역 면제 자격 획득!",
-        ok:    "동메달! 시상대에 올라 병역 면제 자격을 얻었다.",
+        ok:    "메달을 획득해 병역 면제 자격을 얻었다.",
         bad:   "메달권 진입에 실패했다…",
       },
       asian_games_run: {
@@ -347,8 +347,8 @@ export const ko = {
       wbc_run: {
         label: "월드 베이스볼 클래식 출전",
         desc:  "WBC 본선에 출전. 세계 정상급과 겨룬다.",
-        great: "4강 진출! 세계 무대에서 위상을 알렸다.",
-        ok:    "본선까지 진출했다.",
+        great: "우승! 세계 무대에서 위상을 알렸다.",
+        ok:    "메달을 획득했다.",
         bad:   "1라운드 탈락…",
       },
       premier12_run: {
@@ -728,14 +728,17 @@ export const ko = {
     // 올스타 라이브 모달
     allStarTitle:        "올스타전",
     allStarAnnounceDesc: "리그를 대표하는 선수들이 모이는 화려한 경기.",
+    allStarSelectedDesc: "올스타에 선정되었다! (선정 사유: {reason})",
     allStarBtnPlay:      "올스타전 시작",
     allStarBtnEnd:       "마치기",
     allStarMyTeamName:   "리그 올스타",
     allStarOppTeamName:  "상대 올스타",
     allStarReward:       "출전 보상 — 명성 +8, 멘탈 +2, 선구안 +1",
     // 국제대회 공용
-    intlBtnPlay:         "경기 시작",
-    intlBtnEnd:          "마치기",
+    intlParticipationPrompt: "{tournament} 국가대표 차출! 참가하시겠습니까?",
+    intlAccept:          "참가",
+    intlDecline:         "불참",
+    intlFinalReplay:    "무승부로 결승전을 다시 치릅니다.",
     intlMyTeamName:      "국가대표팀",
     intlOppTeamName:     "상대국 대표팀",
     // 브래킷 시뮬 — 메달/라운드/상대국

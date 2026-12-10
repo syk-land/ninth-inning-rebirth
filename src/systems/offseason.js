@@ -399,6 +399,10 @@ const TOURNAMENT_EVENT_MAP = {
   premier12:   "premier12_run",
 };
 
+export function getIntlTournamentKey(eventKey) {
+  return Object.keys(TOURNAMENT_EVENT_MAP).find(key => TOURNAMENT_EVENT_MAP[key] === eventKey);
+}
+
 // ─── 굴림 + 적용 ─────────────────────────────────────────────────
 // 카테고리 base 효과 적용 → eventKey 추출만 (yes/no 결정 전)
 export function applyCategoryAndPickEvent(player, categoryKey) {

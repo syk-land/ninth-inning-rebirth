@@ -156,9 +156,20 @@ assert.equal(state.player.seasonStats.pa, beforePa + ps.result.mainPlayer.batter
 assert.equal(state.player.seasonStats.games, beforeGames + 1);
 dismiss(modal("postseason"));
 
+// 국제대회: 라이브 경기 없이 참가 여부부터 묻는다 → 참가 시 휴식기 대회 예약.
+{
+  startCareer();
+  state.pendingEvents = [{ key: "wbc", handlerKey: "intlTournamentLive", year: state.gameDate.year }];
+  const fame = state.player.fame;
+  render();
+  button("seasonEvent.intlAccept", modal("seasonEvent")).click();
+  assert.ok(state.player.fame > fame);
+  assert.equal(state.player.pendingTournament?.key, "wbc");
+  assert.equal(state.pendingEvents.length, 0);
+}
+
 for (const [key, handlerKey, prefix] of [
   ["all_star", "allStarLive", "allStar"],
-  ["wbc", "intlTournamentLive", "intl"],
 ]) {
   startCareer();
   state.pendingEvents = [{ key, handlerKey, year: state.gameDate.year }];
