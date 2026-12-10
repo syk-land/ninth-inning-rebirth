@@ -474,11 +474,11 @@ label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px
   border-color: #b45309 !important;
   color: #78350f !important;
 }
-.daycell .label { color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 1px; font-weight: 800; }
+.daycell .label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 1px; font-weight: 800; }
 .daycell.weekend .label { color: #92400e !important; }
 .daycell .val {
   font-weight: 700;
-  font-size: 9.5px;
+  font-size: 10px;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
@@ -1279,7 +1279,7 @@ canvas, img, svg {
   border: 1.5px solid #4a3321;
   border-radius: 999px;
   padding: 0 5px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   line-height: 1.35;
   box-shadow: 0 1px 0 #4a3321;
@@ -1504,7 +1504,7 @@ canvas, img, svg {
   }
   .player-vitals-panel strong,
   .player-vitals-panel .val {
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     white-space: nowrap;
   }
   .scout-goal-bar {
@@ -1544,7 +1544,7 @@ canvas, img, svg {
   .schedule-panel .day-cell,
   .schedule-panel .sched-day {
     padding: 2px 1px !important;
-    font-size: 9.5px !important;
+    font-size: 10px !important;
   }
   .kairo-dock-panel {
     padding: 5px 6px !important;
@@ -2468,7 +2468,7 @@ dialog.nir-modal::backdrop {
   }
   .hud-chip {
     padding: 1px 4px;
-    font-size: 9px;
+    font-size: 10px;
   }
   .hud-bar-track {
     width: 24px;
@@ -2487,7 +2487,7 @@ dialog.nir-modal::backdrop {
   .speed-pill {
     padding: 1px 4px !important;
     min-width: 22px !important;
-    font-size: 9px !important;
+    font-size: 10px !important;
   }
   #view-root {
     padding: 4px 0 !important;
@@ -2608,7 +2608,7 @@ dialog.nir-modal::backdrop {
   }
   .create-form-col label {
     margin-bottom: 1px;
-    font-size: 9px;
+    font-size: 10px;
   }
   .create-form-col input,
   .create-form-col select {
@@ -2618,7 +2618,7 @@ dialog.nir-modal::backdrop {
   }
   .create-form-col button {
     padding: 2px 3px !important;
-    font-size: 9.5px !important;
+    font-size: 10px !important;
   }
   .club-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2626,7 +2626,7 @@ dialog.nir-modal::backdrop {
   }
   .club-chip {
     padding: 1px 3px;
-    font-size: 8.5px;
+    font-size: 10px;
     gap: 2px;
   }
   .club-chip img {
@@ -2642,7 +2642,7 @@ dialog.nir-modal::backdrop {
     height: 18px;
   }
   .create-face-lbl {
-    font-size: 8.5px !important;
+    font-size: 10px !important;
     margin-top: 0 !important;
   }
   .create-preview-col {
@@ -2661,7 +2661,7 @@ dialog.nir-modal::backdrop {
   }
   .create-preview-col .nir-card-header {
     grid-area: hdr;
-    font-size: 9.5px;
+    font-size: 10px;
   }
   .create-preview-col .nir-card-portrait {
     grid-area: img;
@@ -2706,7 +2706,7 @@ dialog.nir-modal::backdrop {
   }
   .dash-col-left .nir-card-header {
     grid-area: hdr;
-    font-size: 9.5px;
+    font-size: 10px;
   }
   .dash-col-left .nir-card-ovr {
     font-size: 10.5px;
@@ -2728,7 +2728,7 @@ dialog.nir-modal::backdrop {
     text-overflow: ellipsis;
   }
   .dash-col-left .nir-card-sub {
-    font-size: 9.5px;
+    font-size: 10px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2740,10 +2740,10 @@ dialog.nir-modal::backdrop {
     gap: 2px 4px !important;
   }
   .player-vitals-panel > div:first-child > div > div:first-child {
-    font-size: 8.5px !important;
+    font-size: 10px !important;
   }
   .player-vitals-panel > div:first-child > div > div:nth-child(2) {
-    font-size: 9.5px !important;
+    font-size: 10px !important;
     line-height: 1.15 !important;
     white-space: normal !important;
     overflow: visible !important;
@@ -2816,10 +2816,10 @@ dialog.nir-modal::backdrop {
     padding: 2px 1px;
   }
   .daycell .label {
-    font-size: 8px;
+    font-size: 10px;
   }
   .daycell .val {
-    font-size: 8.5px;
+    font-size: 10px;
   }
   .kairo-paused-banner {
     display: none !important;
@@ -2844,7 +2844,7 @@ dialog.nir-modal::backdrop {
   }
   .kairo-dock-tab {
     padding: 2px 1px !important;
-    font-size: 9px !important;
+    font-size: 10px !important;
     gap: 1px;
   }
   .kairo-dock-tab img {
@@ -2852,7 +2852,7 @@ dialog.nir-modal::backdrop {
     height: 13px;
   }
   .kairo-active-preset-hint {
-    font-size: 9px;
+    font-size: 10px;
     margin-bottom: 3px;
     padding-bottom: 1px;
   }
@@ -2864,7 +2864,7 @@ dialog.nir-modal::backdrop {
     min-height: 19px;
   }
   .kairo-preset-head {
-    font-size: 9.5px;
+    font-size: 10px;
     gap: 3px;
   }
   .kairo-preset-head img {
@@ -3743,5 +3743,140 @@ button,
   .speed-pill {
     min-height: 28px !important;
     min-width: 28px !important;
+  }
+}
+
+/* ── Small-landscape dock compaction (740x330 / 612x280 / 844x275): keep .kairo-dock-content scroll-free ── */
+@media (orientation: landscape) and (max-height: 340px) {
+  .kairo-dock-content .kairo-camp-btn {
+    margin-top: 2px;
+    padding: 2px 6px !important;
+    line-height: 1.15 !important;
+  }
+  .kairo-dock-content .paid-train-box {
+    margin-top: 3px;
+    gap: 3px;
+  }
+  .kairo-dock-content .paid-train-toggle {
+    padding: 2px 6px !important;
+    line-height: 1.15 !important;
+  }
+  .kairo-dock-content .preset-cat-bar {
+    margin-bottom: 3px !important;
+  }
+  .kairo-dock-content .preset-cat-pill {
+    padding: 2px 4px !important;
+    line-height: 1.15;
+  }
+  .kairo-dock-content .coach-cat-jump {
+    margin-bottom: 2px;
+    padding: 1px 6px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .kairo-active-preset-hint {
+    margin-bottom: 2px;
+    padding-bottom: 1px;
+    line-height: 1.15;
+  }
+  .kairo-preset-card {
+    padding: 1px 4px !important;
+  }
+}
+
+/* Ultra-short landscape (<= 300px tall, e.g. 844x275 / 612x280): squeeze the dock rows further */
+@media (orientation: landscape) and (max-height: 300px) {
+  .kairo-dock-content .preset-cat-pill {
+    padding: 0 4px !important;
+    line-height: 1.15;
+  }
+  .kairo-dock-content .coach-cat-jump {
+    margin-bottom: 1px;
+    padding: 0 6px;
+    line-height: 1.1;
+    border-width: 1px;
+  }
+  .kairo-dock-content .kairo-preset-card {
+    min-height: 0;
+    padding: 0 4px !important;
+  }
+  .kairo-dock-content .kairo-camp-btn {
+    margin-top: 1px;
+    padding: 1px 6px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis !important;
+  }
+  .kairo-dock-content .paid-train-box {
+    margin-top: 2px;
+  }
+  .kairo-dock-content .preset-cat-bar {
+    margin-bottom: 2px !important;
+  }
+  .kairo-dock-content .kairo-preset-grid {
+    gap: 1px;
+  }
+  .kairo-dock-content .coach-cat-jump {
+    line-height: 1 !important;
+    font-size: 10px !important;
+  }
+  .kairo-dock-content .paid-train-toggle {
+    padding: 1px 6px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis !important;
+  }
+}
+
+/* ── Touch targets (coarse pointers): >= 40px hit area ── */
+@media (pointer: coarse) {
+  :where(button, [role="tab"], .kairo-dock-tab, .preset-cat-pill, .kairo-preset-card, .kairo-camp-btn, .paid-train-toggle):not(.kairo-coach-hint-badge) {
+    min-block-size: 40px;
+  }
+  .modal-dialog button,
+  .modal-backdrop button {
+    min-block-size: 40px;
+  }
+}
+
+/* Short landscape + touch: keep layouts tight, expand the hit area with ::after instead of height */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 460px) {
+  .topbar button,
+  .kairo-dock-tab,
+  .preset-cat-pill,
+  .kairo-preset-card,
+  .kairo-camp-btn,
+  .paid-train-toggle,
+  .shop-tabbar-panel button {
+    min-block-size: 0;
+    position: relative;
+  }
+  .topbar button::after,
+  .kairo-dock-tab::after,
+  .preset-cat-pill::after,
+  .kairo-preset-card::after,
+  .kairo-camp-btn::after,
+  .paid-train-toggle::after,
+  .shop-tabbar-panel button::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: max(100%, 40px);
+    transform: translateY(-50%);
+  }
+  /* Last dock row must not extend the scrollable area of .kairo-dock-content */
+  .kairo-dock-content .kairo-preset-card:nth-last-child(-n+2)::after,
+  .kairo-dock-content .kairo-camp-btn:last-child::after,
+  .kairo-dock-content .paid-train-toggle:last-child::after {
+    inset-block-start: 0;
+    block-size: 100%;
+    transform: none;
+  }
+  .modal-dialog button,
+  .modal-backdrop button {
+    min-block-size: 40px;
   }
 }
