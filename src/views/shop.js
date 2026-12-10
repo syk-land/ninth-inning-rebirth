@@ -202,6 +202,7 @@ function renderTabBar() {
     return panel;
   }
 
+  row.className = "shop-tabbar-rebirth";
   row.style.cssText = "display:grid; grid-template-columns:repeat(6, 1fr); gap:3px;";
 
   const tabs = [

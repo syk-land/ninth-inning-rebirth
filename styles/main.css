@@ -3976,3 +3976,10 @@ button,
     overflow-y: auto;
   }
 }
+
+/* Rebirth shop tabs: six columns truncate labels ("🎒 계...") on narrow portrait phones. */
+@media (max-width: 560px) {
+  .shop-tabbar-rebirth {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
