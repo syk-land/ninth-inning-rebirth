@@ -764,6 +764,8 @@ export function createPOVScene(mode = "bat", options = {}) {
 
   let moundDirtEl = null;
   let moundPitcherImg = null;
+  let moundPitcherBase = "translateX(-50%)";
+  let bgImgLoaded = false;
   if (mode === "bat") {
     moundDirtEl = document.createElement("div");
     moundDirtEl.className = "pov-mound-dirt";
@@ -772,13 +774,15 @@ export function createPOVScene(mode = "bat", options = {}) {
     rubber.style.cssText = "width:28%; height:22%; background:#f8fafc; border:1px solid #475569; margin:16% auto 0; border-radius:1px;";
     moundDirtEl.appendChild(rubber);
 
+    moundPitcherBase = `translateX(-50%)${aiPitcherThrows === "L" ? " scaleX(-1)" : ""}`;
     moundPitcherImg = document.createElement("img");
     moundPitcherImg.alt = "";
     moundPitcherImg.decoding = "async";
     moundPitcherImg.className = "pixel-canvas pov-mound-pitcher";
-    moundPitcherImg.style.cssText = `position:absolute; left:50%; top:46%; height:21.5%; width:auto; transform:translateX(-50%)${aiPitcherThrows === "L" ? " scaleX(-1)" : ""}; z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));`;
+    moundPitcherImg.style.cssText = `position:absolute; left:50%; top:39%; height:26%; width:auto; transform:${moundPitcherBase}; transform-origin:50% 100%; z-index:1; will-change:transform; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));`;
     moundPitcherImg.addEventListener("load", () => {
-      moundDirtEl.style.display = "block";
+      // The batting background already paints the mound; keep the CSS mound only as a no-image fallback.
+      if (!bgImgLoaded) moundDirtEl.style.display = "block";
       moundPitcherImg.style.display = "block";
       opponentGroup.style.display = "none";
     });
@@ -794,6 +798,8 @@ export function createPOVScene(mode = "bat", options = {}) {
     style: "position:absolute; inset:0; z-index:0;",
     imgStyle: "width:100%; height:100%; object-fit:cover;",
     onload: () => {
+      bgImgLoaded = true;
+      if (moundDirtEl) moundDirtEl.style.display = "none";
       bgGroup.style.display = "none";
       if (mode !== "bat") opponentGroup.style.display = "none";
     },
@@ -885,6 +891,7 @@ export function createPOVScene(mode = "bat", options = {}) {
         strikes: pitchOpts.strikes ?? 0,
         outs: pitchOpts.outs ?? 0,
         pitchIndex: pitchOpts.pitchIndex ?? 0,
+        pitcherEl: moundPitcherImg ? { img: moundPitcherImg, base: moundPitcherBase } : null,
         showInlineControls: pitchOpts.showInlineControls ?? (options.showInlineControls === true),
         getPitchChoice: () => pitchOpts.pitchChoice || currentPitchChoice,
         setPitchChoice: (p) => { currentPitchChoice = p; },
@@ -1266,6 +1273,61 @@ function renderInlinePitchControls({
   inlineDock.appendChild(actRow);
 }
 
+// Mound pitcher windup: the single action sprite is posed per frame so the batter
+// can read the release point. Poses: lift (lean back, rise), stride (toward the
+// plate, grow), release (snap forward). Quick pitches from the stretch skip the lift.
+const RELEASE_HOLD_MS = 60;
+const FOLLOW_THROUGH_MS = 280;
+const POSE_SET = { y: 0, rot: 0, s: 1, sx: 1, sy: 1 };
+const WINDUP_FULL = [
+  [0, POSE_SET],
+  [0.1, { y: 0, rot: 0, s: 1, sx: 1.03, sy: 0.97 }],
+  [0.48, { y: -11, rot: -11, s: 1, sx: 0.93, sy: 1.07 }],
+  [0.62, { y: -10, rot: -13, s: 1.01, sx: 0.93, sy: 1.07 }],
+  [0.86, { y: 3, rot: 5, s: 1.11, sx: 1.03, sy: 0.97 }],
+  [1, { y: 5, rot: 13, s: 1.16, sx: 1.06, sy: 0.94 }],
+];
+const WINDUP_QUICK = [
+  [0, POSE_SET],
+  [0.32, { y: -5, rot: -8, s: 1, sx: 0.96, sy: 1.04 }],
+  [0.75, { y: 3, rot: 5, s: 1.1, sx: 1.03, sy: 0.97 }],
+  [1, { y: 5, rot: 13, s: 1.16, sx: 1.06, sy: 0.94 }],
+];
+
+function prefersReducedMotion() {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function lerpPose(a, b, t) {
+  const e = t * t * (3 - 2 * t);
+  const out = {};
+  for (const k of Object.keys(a)) out[k] = a[k] + (b[k] - a[k]) * e;
+  return out;
+}
+
+function windupPose(progress, quick) {
+  const keys = quick ? WINDUP_QUICK : WINDUP_FULL;
+  const p = Math.min(Math.max(progress, 0), 1);
+  for (let i = 1; i < keys.length; i++) {
+    if (p <= keys[i][0]) {
+      const [p0, a] = keys[i - 1];
+      const [p1, b] = keys[i];
+      return lerpPose(a, b, (p - p0) / (p1 - p0));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+
+function followThroughPose(progress) {
+  const release = WINDUP_FULL[WINDUP_FULL.length - 1][1];
+  return lerpPose(release, POSE_SET, Math.min(Math.max(progress, 0), 1));
+}
+
+function pitcherPoseTransform(base, pose) {
+  if (!pose) return base;
+  return `${base} translateY(${pose.y.toFixed(2)}%) rotate(${pose.rot.toFixed(2)}deg) scale(${(pose.s * pose.sx).toFixed(3)}, ${(pose.s * pose.sy).toFixed(3)})`;
+}
+
 function runSinglePitchInteractive({
   container,
   svg,
@@ -1285,6 +1347,7 @@ function runSinglePitchInteractive({
   strikes,
   outs,
   pitchIndex = 0,
+  pitcherEl = null,
   showInlineControls,
   getPitchChoice,
   setPitchChoice,
@@ -1295,7 +1358,11 @@ function runSinglePitchInteractive({
   isDestroyed,
 }) {
   const ratings = getPlayerRatings(player);
-  const start = { x: 160, y: mode === "bat" ? 112 : 58, r: 3.2 };
+  // Batting: the ball leaves the pitcher's throwing hand (catcher view, so a
+  // right-hander's hand is on the viewer's left), not the centre of the chest.
+  const start = mode === "bat"
+    ? { x: aiPitcherThrows === "L" ? 166 : 154, y: 108, r: 3.2 }
+    : { x: 160, y: 58, r: 3.2 };
 
   return new Promise((resolve) => {
     let resolved = false;
@@ -1336,6 +1403,11 @@ function runSinglePitchInteractive({
     const windupMs = mode === "bat" ? (pitchIndex === 0 ? 720 : 420) : 0;
     let windupElapsed = 0;
     let pitchReleased = mode !== "bat";
+    const quickPitch = pitchIndex !== 0;
+    const animPitcher = mode === "bat" && pitcherEl?.img && !prefersReducedMotion();
+    const setPitcherPose = (pose) => {
+      if (animPitcher) pitcherEl.img.style.transform = pitcherPoseTransform(pitcherEl.base, pose);
+    };
     const duelArena = mode === "bat" ? container.closest("#minigame-arena") : null;
     const duelLog = duelArena?.querySelector("#minigame-last-call");
     const waitingText = getLocale() === "ko" ? "투구 대기 중…" : "Ready for pitch…";
@@ -1348,7 +1420,7 @@ function runSinglePitchInteractive({
     ball.setAttribute("cx", start.x.toFixed(1));
     ball.setAttribute("cy", start.y.toFixed(1));
     ball.setAttribute("r", start.r.toFixed(1));
-    if (mode === "bat") {
+    if (mode === "bat" && !animPitcher) {
       showLabel(labelHost, waitingText, "#38bdf8");
     }
 
@@ -1364,6 +1436,7 @@ function runSinglePitchInteractive({
 
     const cleanup = () => {
       interactiveActiveCount = Math.max(0, interactiveActiveCount - 1);
+      setPitcherPose(null);
       pitchTrail.clear();
       if (rafId != null) cancelAnimationFrame(rafId);
       rafId = null;
@@ -1598,6 +1671,7 @@ function runSinglePitchInteractive({
       lastNow = now;
       if (!pitchReleased) {
         windupElapsed += dt;
+        setPitcherPose(windupPose(windupElapsed / windupMs, quickPitch));
         if (windupElapsed >= windupMs) {
           pitchReleased = true;
           setBatActionsReady(true);
@@ -1613,6 +1687,9 @@ function runSinglePitchInteractive({
         }
       }
       elapsedMs += dt;
+      if (animPitcher && elapsedMs <= RELEASE_HOLD_MS + FOLLOW_THROUGH_MS + 50) {
+        setPitcherPose(followThroughPose((elapsedMs - RELEASE_HOLD_MS) / FOLLOW_THROUGH_MS));
+      }
       const rawP = elapsedMs / duration;
       const p = mode === "pit" ? (rawP % TAIL_MAX_P) : rawP;
 
@@ -2038,7 +2115,8 @@ function showLabel(host, text, color, tier = null) {
   while (host.firstChild) host.removeChild(host.firstChild);
   const isHr = tier === "HR";
   const boxW = isHr ? 250 : 236, boxH = isHr ? 36 : 34;
-  const boxY = tier ? 38 : 92;
+  // Keep banners over the stands so they never hide the pitcher or the strike zone.
+  const boxY = 40;
   const g = svgEl("g", { class: isHr ? "pov-hit-banner is-hr" : "pov-hit-banner" });
   g.appendChild(svgEl("rect", {
     x: (W - boxW) / 2, y: boxY, width: boxW, height: boxH, rx: 6,

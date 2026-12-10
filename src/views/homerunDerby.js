@@ -49,10 +49,19 @@ function cleanupActive() {
 function renderDiamondIndicator(bases) {
   const wrap = document.createElement("div");
   wrap.className = "minigame-diamond";
+  wrap.setAttribute("role", "img");
+  const on = (i) => (bases[i] ? "on" : "");
+  const label = ["1B", "2B", "3B"].filter((_, i) => bases[i]).join(" ") || "-";
+  wrap.setAttribute("aria-label", `Runners: ${label}`);
+  // Mini infield: base paths, three bases (lit when occupied) and home plate.
   wrap.innerHTML = `
-    <span class="mg-base b2 ${bases[1] ? "on" : ""}" title="2B"></span>
-    <span class="mg-base b3 ${bases[2] ? "on" : ""}" title="3B"></span>
-    <span class="mg-base b1 ${bases[0] ? "on" : ""}" title="1B"></span>
+    <svg viewBox="0 -3 44 44" width="44" height="44" aria-hidden="true">
+      <path class="mg-infield" d="M22 35 L38 19 L22 4 L6 19 Z" />
+      <rect class="mg-base b1 ${on(0)}" x="33" y="14" width="10" height="10" transform="rotate(45 38 19)" />
+      <rect class="mg-base b2 ${on(1)}" x="17" y="-1" width="10" height="10" transform="rotate(45 22 4)" />
+      <rect class="mg-base b3 ${on(2)}" x="1" y="14" width="10" height="10" transform="rotate(45 6 19)" />
+      <path class="mg-home" d="M18 33 h8 v3 l-4 3 l-4 -3 Z" />
+    </svg>
   `;
   return wrap;
 }

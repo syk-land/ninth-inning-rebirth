@@ -36,7 +36,7 @@ export const IMAGES = {
   eventTrade:    { src: "assets/img/event-trade.webp",    width: 960, height: 540 },               // 트레이드
 
   // 결승 POV — 배경(앞=상대) + 전경 소품(투명 누끼, 내 방망이/던지는팔). 모션은 CSS 리깅.
-  povBgBat:  { src: "assets/img/pov-bg-bat.webp",  width: 960, height: 540 },    povBgPitch:  { src: "assets/img/pov-bg-pitch.webp", width: 960, height: 540 },
+  povBgBat:  { src: "assets/img/pov-bg-bat.webp?v=2",  width: 960, height: 540 },    povBgPitch:  { src: "assets/img/pov-bg-pitch.webp", width: 960, height: 540 },
   povFgBat:  { src: "assets/img/pov-fg-bat.webp" },    povFgPitch:  { src: "assets/img/pov-fg-pitch.webp" },
 };
 
