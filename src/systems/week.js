@@ -7,8 +7,8 @@ import {
   applyTraining, applyWork, applyRest, tickConditionWeekly, ageUp, overallScore, applyGameExperience, applyInjury,
   BATTER_STATS, PITCHER_STATS, getPlayerStatCap,
 } from "./player.js";
-import { simulateGame } from "./simulator.js";
-import { getPlayerTeam, standings } from "./league.js";
+import { completeClutchGame, simulateGame } from "./simulator.js";
+import { getPlayerTeam, getTeamById, standings } from "./league.js";
 import { t, getLocale } from "../i18n/index.js";
 import { checkFinalAdvance } from "./finals.js";
 import { evaluateAndApplySeasonAwards } from "./awards.js";
@@ -19,7 +19,7 @@ import { directionTargets, clampStatsToDirection, rollWeeklyCoachHints, getActiv
 import { maybeShowSeasonAd } from "./ads.js";
 import { updateClubStrengthByContribution, captureSeasonStartSnapshot } from "./career.js";
 import { ensureRunRivals, recordNemesisEncounter, resolveNemesisAvenged, isCrossRunNemesisEntry, countPendingNemeses } from "./rivals.js";
-import { pickClutchScenario, isPastLifeClutchScenario } from "./clutchAtBat.js";
+import { normalizeClutchOutcome, pickClutchScenario, isPastLifeClutchScenario, rollClutchFallback } from "./clutchAtBat.js";
 import { generateMediaReaction, pickDilemmaEvent } from "./seasonEvents.js";
 import { evaluateSeasonTraitProgression } from "./traitEffects.js";
 import { updateFaRegistrationDays } from "./faAndPosting.js";
@@ -45,14 +45,22 @@ export function createSeason(stage) {
 // renderLastWeekBody 가 사용하는 필드: team.name/isPlayerTeam, score, mainPlayer.{roles,batterBox,pitcherBox,events,lineupSlot}.
 function slimGameResult(r) {
   return {
-    home: { team: { clubId: r.home?.team?.clubId ?? null, name: r.home?.team?.name, isPlayerTeam: !!r.home?.team?.isPlayerTeam }, score: r.home?.score ?? 0 },
-    away: { team: { clubId: r.away?.team?.clubId ?? null, name: r.away?.team?.name, isPlayerTeam: !!r.away?.team?.isPlayerTeam }, score: r.away?.score ?? 0 },
+    ...(r.pending ? {
+      pending: true,
+      clutch: r.clutch,
+      lastPitchTelemetry: r.lastPitchTelemetry,
+      rivalEncounters: r.rivalEncounters,
+    } : {}),
+    ...(r.winner ? { winner: r.winner } : {}),
+    home: { innings: r.home?.innings, team: { clubId: r.home?.team?.clubId ?? null, name: r.home?.team?.name, isPlayerTeam: !!r.home?.team?.isPlayerTeam }, score: r.home?.score ?? 0 },
+    away: { innings: r.away?.innings, team: { clubId: r.away?.team?.clubId ?? null, name: r.away?.team?.name, isPlayerTeam: !!r.away?.team?.isPlayerTeam }, score: r.away?.score ?? 0 },
     mainPlayer: r.mainPlayer ? {
       roles: r.mainPlayer.roles,
       batterBox: r.mainPlayer.batterBox,
       pitcherBox: r.mainPlayer.pitcherBox,
       events: r.mainPlayer.events,
       lineupSlot: r.mainPlayer.lineupSlot,
+      hbpInjury: r.mainPlayer.hbpInjury,
     } : null,
   };
 }
@@ -87,6 +95,7 @@ function handleDepletedGear(depleted) {
 export function doDailyAction(action, detail, opts = {}) {
   const { player, season } = state;
   if (!season || season.finished) return { ok: false, reason: "noSeason" };
+  if (state.pendingClutch?.game) return { ok: false, reason: "clutchPending" };
   if (season.dayIndex >= 5) return { ok: false, reason: "weekendPending" };
 
   // 첫 주 첫 날 스냅샷 보정 (new game 직후 gameDate 가 세팅되는 경로 포함)
@@ -148,6 +157,7 @@ export function doDailyAction(action, detail, opts = {}) {
 // 한 주가 끝나면 주말 경기 진행
 export function endWeek() {
   const { player, league, season } = state;
+  if (state.pendingClutch?.game) return { ok: false, reason: "clutchPending" };
   if (season.dayIndex < 5) return { ok: false, reason: "midweek" };
 
   // 주말 컨디션/부상 갱신 + 체력 회복 (상점 스태프/숙면 및 NPB 6선발 로테이션 여유 보정 포함)
@@ -178,246 +188,30 @@ export function endWeek() {
   if (state.masterDb) ensureRunRivals(state);
   // 경기 경험치 클램프용 — 현재 훈련 방향의 능력치 목표 맵 (자동모드 없으면 null).
   const expTargets = directionTargets(player, state.autoMode);
-  for (const g of games) {
-    const r = simulateGame(league, g, player);
+  const teamId = getPlayerTeam(league)?.id;
+  // Keep the unresolved game after any other player appearances this week.
+  const lastPlayerGame = games.reduce((last, game, index) =>
+    game.home === teamId || game.away === teamId ? index : last, -1);
+  const canOfferClutch = state.masterDb && !isLastWeek && !state.pendingClutch
+    && season.weekIndex >= 2 && season.weekIndex - (season.lastClutchWeek ?? -99) >= 3
+    && (season.clutchCount ?? 0) < 3;
+  for (const [gameIndex, g] of games.entries()) {
+    const selectClutch = canOfferClutch && gameIndex === lastPlayerGame ? selectWeeklyClutch : null;
+    const r = simulateGame(league, g, player, { selectClutch });
     results.push(r);
-    if (r.mainPlayer && (r.mainPlayer.roles?.bat || r.mainPlayer.roles?.pitch)) {
-      if (r.lastPitchTelemetry) state.lastPitchTelemetry = r.lastPitchTelemetry;
-      if (r.mainPlayer.roles?.pitch) {
-        player.gamesSinceLastPitch = 0;
-      } else {
-        player.gamesSinceLastPitch = (player.gamesSinceLastPitch ?? 99) + 1;
-      }
-      mergeSeasonStats(player, r.mainPlayer);
-      applyGameExperience(player, r.mainPlayer, expTargets);
-      player.seasonStats.games++;
-
-      detectMilestones(player, r, state.gameDate);
-
-      if (state.masterDb) {
-        const metaWeek = state.regression ?? loadRegressionMeta();
-        if (player?.clubId) {
-          if (!Array.isArray(metaWeek.visitedClubs)) metaWeek.visitedClubs = [];
-          if (!metaWeek.visitedClubs.includes(player.clubId)) {
-            metaWeek.visitedClubs.push(player.clubId);
-            saveRegressionMeta();
-          }
-        }
-
-        if (r.rivalEncounters?.length) {
-          const meta = metaWeek;
-          if (!Array.isArray(meta.metRivalIds)) meta.metRivalIds = [];
-          let metaDirty = false;
-          for (const enc of r.rivalEncounters) {
-            if (enc.rivalId && !meta.metRivalIds.includes(enc.rivalId)) {
-              meta.metRivalIds.push(enc.rivalId);
-              metaDirty = true;
-            }
-            const isGrudgeBreak = (enc.mainRole === "batter" && (enc.outcomeType === "K" || enc.outcomeType === "DP") && (r.mainPlayer.batterBox?.h ?? 0) === 0)
-              || (enc.mainRole === "pitcher" && enc.outcomeType === "HR");
-            const isRevengeWin = (enc.mainRole === "batter" && (enc.outcomeType === "HR" || enc.outcomeType === "2B"))
-              || (enc.mainRole === "pitcher" && enc.outcomeType === "K");
-            if (isRevengeWin && isCrossRunNemesisEntry(meta.nemesisLedger?.[enc.rivalId], meta)) {
-              const av = resolveNemesisAvenged({ meta, rivalId: enc.rivalId, applyToMeta: false });
-              if (av.bonusRebirthPts > 0) {
-                addBalance(av.bonusRebirthPts);
-                metaDirty = true;
-              }
-            } else if (isGrudgeBreak) {
-              recordNemesisEncounter({
-                meta,
-                rivalId: enc.rivalId,
-                rivalName: enc.rivalName,
-                streakBrokenType: enc.mainRole === "batter" ? "hitless_stop" : "scoreless_stop",
-                streakValue: 1,
-                stage: player.stage,
-                year: state.gameDate?.year ?? 2026,
-              });
-              metaDirty = true;
-            }
-          }
-          if (metaDirty) saveRegressionMeta();
-        }
-
-        // 상점 장비 제거(업적 장비 내구도 무제한 전환)로 경기 내구도 소모 비활성화
-        const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
-        const clutchCooldownOk = (season.weekIndex - (season.lastClutchWeek ?? -99)) >= 3;
-        if (!isLastWeek && !state.pendingClutch && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
-          const mainClutchRole = r.mainPlayer.roles?.pitch ? "pitcher" : "batter";
-          const metaForClutch = metaWeek;
-          const completedRuns = Number(metaForClutch?.runs ?? 0);
-          const rivalList = Array.isArray(state.masterDb?.rivals)
-            ? state.masterDb.rivals
-            : Array.isArray(state.masterDb?.characters?.rivals)
-              ? state.masterDb.characters.rivals
-              : [];
-          const matchNemesisStageAndRole = (entry) => {
-            if (!isCrossRunNemesisEntry(entry, metaForClutch)) return false;
-            const dbRv = rivalList.find((rv) => rv && (rv.id === entry.rivalId || rv.rivalId === entry.rivalId)) ?? null;
-            const entryStage = String(dbRv?.stage || entry?.stage || "");
-            const curStage = String(player?.stage || "high");
-            if (curStage === "high") {
-              if (entryStage !== "high") return false;
-            } else if (curStage === "univ") {
-              if (entryStage !== "univ") return false;
-            } else {
-              if (entryStage === "high" || entryStage === "univ") return false;
-              if (curStage.startsWith("mlb") && entryStage && !entryStage.startsWith("mlb")) return false;
-              if (curStage.startsWith("npb") && entryStage && !entryStage.startsWith("npb")) return false;
-              if (!curStage.startsWith("mlb") && !curStage.startsWith("npb") && (entryStage.startsWith("mlb") || entryStage.startsWith("npb"))) return false;
-            }
-            const rvRole = String(dbRv?.role || dbRv?.position || "").toLowerCase();
-            const rvIsPitcher = rvRole === "pitcher" || rvRole === "sp" || rvRole === "rp" || rvRole === "cp" || rvRole === "p";
-            const rvIsTwoWay = rvRole === "two_way" || rvRole === "twoway";
-            if (mainClutchRole === "batter") {
-              if (rvRole && !rvIsPitcher && !rvIsTwoWay) return false;
-              if (!rvRole && entry.streakBrokenType && entry.streakBrokenType !== "hitless_stop") return false;
-            } else {
-              if (rvIsPitcher && !rvIsTwoWay) return false;
-              if (!rvRole && entry.streakBrokenType && entry.streakBrokenType !== "scoreless_stop") return false;
-            }
-            return true;
-          };
-          const oppRival = r.rivalEncounters?.[0] ?? null;
-          const crossRunOpp = oppRival && matchNemesisStageAndRole(metaForClutch?.nemesisLedger?.[oppRival.rivalId]);
-          const validPendingEntries = Object.values(metaForClutch?.nemesisLedger ?? {}).filter(matchNemesisStageAndRole);
-          const allowPastLifeNemesis = completedRuns >= 1 && (Boolean(crossRunOpp) || validPendingEntries.length > 0);
-          const scen = pickClutchScenario({
-            stage: player.stage,
-            role: mainClutchRole,
-            clubId: player.clubId ?? null,
-            proSeasons: Math.max(Number(player.kboQualifiedSeasons ?? 0), Array.isArray(player.careerHistory) ? player.careerHistory.filter((h) => h && !["high", "univ"].includes(h.stage)).length : 0),
-            allowPastLifeNemesis,
-          });
-          if (scen) {
-            const pastLifeScen = isPastLifeClutchScenario(scen);
-            let clutchRivalId = oppRival?.rivalId ?? null;
-            if (pastLifeScen && !crossRunOpp) {
-              clutchRivalId = validPendingEntries[0]?.rivalId ?? null;
-            }
-            if (!pastLifeScen || crossRunOpp || clutchRivalId) {
-              state.pendingClutch = { scenario: scen, rivalId: clutchRivalId };
-              season.clutchCount = (season.clutchCount ?? 0) + 1;
-              season.lastClutchWeek = season.weekIndex;
-            }
-          }
-        }
-
-        const ss = player.seasonStats ?? {};
-        const hitHR = (r.mainPlayer.batterBox?.hr ?? 0) > 0;
-        const multiHit = (r.mainPlayer.batterBox?.h ?? 0) >= 2;
-        const pitBox = r.mainPlayer.pitcherBox;
-        const greatPitch = Boolean(pitBox && (pitBox.w > 0 || (pitBox.ip >= 5 && (pitBox.er ?? 99) === 0)));
-
-        // 2군(퓨처스) 주간 우수 성적 인센티브 (+300~500만원, 주당 최대 1회)
-        if (player.stage === "pro2" && (hitHR || multiHit || greatPitch) && season._lastPro2BonusWeek !== season.weekIndex) {
-          season._lastPro2BonusWeek = season.weekIndex;
-          const bonus = (hitHR || greatPitch) ? 500 : 300;
-          player.money = (player.money ?? 0) + bonus;
-          const isKo = state.locale === "ko";
-          pushLog({
-            msg: isKo
-              ? `[퓨처스 수당] 주간 맹활약 인센티브 +${bonus.toLocaleString()}만원`
-              : `[Futures Bonus] Weekly standout incentive +${bonus.toLocaleString()}`,
-            kind: "good",
-          });
-        }
-
-        // 2군→1군 첫 승격 루키 마일스톤 (첫 안타 / 첫 승)
-        if (player.stage === "pro1") {
-          const hist = Array.isArray(player.careerHistory) ? player.careerHistory : [];
-          const isFirstPro1AfterPro2 = hist.some((h) => h && h.stage === "pro2") && !hist.some((h) => h && h.stage === "pro1");
-          if (isFirstPro1AfterPro2) {
-            const isKo = state.locale === "ko";
-            if (!player._pro1FirstHitLogged && (ss.h ?? 0) > 0) {
-              player._pro1FirstHitLogged = true;
-              pushLog({
-                msg: isKo ? "[1군 첫 안타] 퓨처스 승격 후 감격의 1군 첫 안타 달성!" : "[1st Pro Hit] Recorded your first KBO 1st-team hit after call-up!",
-                kind: "good",
-              });
-            }
-            if (!player._pro1FirstWinLogged && (ss.w ?? 0) > 0) {
-              player._pro1FirstWinLogged = true;
-              pushLog({
-                msg: isKo ? "[1군 첫 승] 퓨처스 승격 후 감격의 1군 첫 승 달성!" : "[1st Pro Win] Earned your first KBO 1st-team victory after call-up!",
-                kind: "good",
-              });
-            }
-          }
-        }
-
-        if (hitHR || multiHit || Math.random() < 0.35) {
-          const cat = player.stage === "high"
-            ? "hs_monster"
-            : player.stage === "univ"
-              ? (hitHR ? "milestone" : "draft_developmental")
-              : player.stage === "sangmu"
-                ? "military_sangmu_exempt"
-                : String(player.stage || "").startsWith("mlb")
-                  ? "mlb_posting_callup"
-                  : player.stage === "pro2"
-                    ? "draft_developmental"
-                    : "win_streak_drought_end";
-          generateMediaReaction(cat, {
-            playerName: player.name,
-            clubId: player.clubId,
-            statValue: `${ss.h ?? 0}H ${ss.hr ?? 0}HR`,
-          });
-          if (player.stage === "univ") {
-            const proOnlyNewsRe = /한국시리즈|2군\s*시설|\[KBO\]|\[왕조\s*선언\]|\[가을야구|\[스토브리그\]/;
-            const replacementKo = `[대학야구] ${player.teamName || "대학 리그"} ${player.name}, ${ss.h ?? 0}안타 ${ss.hr ?? 0}홈런 맹활약 — 프로 스카우트진 집중 조명!`;
-            for (const feedKey of ["mediaFeed", "newsFeed", "communityFeed", "logs"]) {
-              const feed = state[feedKey];
-              if (!Array.isArray(feed) || feed.length === 0) continue;
-              for (const idx of [0, feed.length - 1]) {
-                const item = feed[idx];
-                if (typeof item === "string" && proOnlyNewsRe.test(item)) {
-                  feed[idx] = replacementKo;
-                } else if (item && typeof item === "object") {
-                  for (const k of ["headline", "text", "title", "msg", "body"]) {
-                    if (typeof item[k] === "string" && proOnlyNewsRe.test(item[k])) item[k] = replacementKo;
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    if (player?.stage === "high") {
-      if (!player._hsCapNotified || typeof player._hsCapNotified !== "object") player._hsCapNotified = {};
-      const statCapsMeta = state?.regression?.permanentPurchases?.statCaps ?? {};
-      const achBonus = (state?.regression?.unlockedItems ?? []).includes("ACH_RUN_10") ? 5 : 0;
-      const statLabelsKo = {
-        contact: "컨택", power: "파워", eye: "선구안", speed: "주력", defense: "수비",
-        velocity: "구속", control: "제구", breaking: "변화구", stamina: "체력", mental: "멘탈",
+    if (r.pending) {
+      notifyHighSchoolStatCaps(player, season, season.weekIndex);
+      const { scenario, rivalId, ...clutch } = r.clutch;
+      r.clutch = clutch;
+      state.pendingClutch = {
+        scenario, rivalId,
+        game: { weekIndex: season.weekIndex, gameIndex, home: g.home, away: g.away },
+        gameDate: state.gameDate ? { ...state.gameDate } : null,
       };
-      const isKoLocale = /[가-힣]/.test(t("injury.minor"));
-      for (const groupKey of ["batter", "pitcher"]) {
-        const grp = player[groupKey];
-        if (!grp || typeof grp !== "object") continue;
-        for (const [statKey, rawVal] of Object.entries(grp)) {
-          if (!(statKey in statLabelsKo) || player._hsCapNotified[statKey]) continue;
-          const capVal = 150 + Math.max(0, Number(statCapsMeta[statKey] ?? 0)) * 5 + achBonus;
-          if (Number(rawVal) >= capVal) {
-            player._hsCapNotified[statKey] = true;
-            const alertMsg = isKoLocale
-              ? `${statLabelsKo[statKey]} 능력치가 고교 상한(${capVal})에 도달했습니다. 다른 훈련으로 전환해 효율을 높이세요!`
-              : `${statKey.toUpperCase()} reached the High School cap (${capVal}). Switch training focus to avoid wasted gains!`;
-            player.statCapReachedAlert = { stage: "high", stat: statKey, cap: capVal, week: season?.weekIndex ?? 0, message: alertMsg };
-            if (season) season.statCapAlert = player.statCapReachedAlert;
-            if (Array.isArray(state.logs)) state.logs.push({ msg: alertMsg, kind: "info" });
-            pushToast(alertMsg, "info");
-          }
-        }
-      }
-    }
-    // HBP 부상 후처리 — simulator 가 메인의 hbpInjury 만 부착, NPC 는 직접 적용 완료.
-    // v0.4 의 부위/후유증/토미존 로직은 applyInjury 내부에서 자동 처리됨.
-    if (r.mainPlayer?.hbpInjury && !player.injury) {
-      const sev = r.mainPlayer.hbpInjury.severity;
-      applyInjury(player, sev);
-      pushToast(t("toast.hbpInjury", { type: t("injury." + sev) }), "bad");
+      season.clutchCount = (season.clutchCount ?? 0) + 1;
+      season.lastClutchWeek = season.weekIndex;
+    } else {
+      applyWeeklyGameResult(r, expTargets, season.weekIndex, state.gameDate);
     }
     // 메인 강판 표시는 결승 라이브 모달의 PIT_CHANGE 이벤트로만 노출 — 일반 시즌은 토스트 없음.
     // 등판한 NPC pitcher 휴식 카운터 0 으로 reset.
@@ -438,14 +232,7 @@ export function endWeek() {
   season.weekActions = [];
   season.weeklyHints = rollWeeklyCoachHints(player, state.regression);
 
-  // 토너먼트 결승 진출 체크 — 이미 pendingFinal 이 있으면 그대로
-  if (!state.pendingFinal) {
-    const adv = checkFinalAdvance(player, league, season, state.gameDate);
-    if (adv) state.pendingFinal = adv;
-  }
-
-  // 시즌 중 이벤트 (올스타/올림픽/WBC 등 — 현재는 카탈로그 비어있음, 인프라만)
-  checkScheduledEvents(player, state.gameDate);
+  if (!state.pendingClutch?.game) checkWeeklyEvents(player, league, season, state.gameDate);
 
   // 시즌 중 딜레마(60종) & 2회차+ 전생 멘토(20종) 이벤트 트리거
   if (state.masterDb && season.weekIndex < league.weeksPerSeason) {
@@ -492,6 +279,324 @@ export function endWeek() {
     evaluateMetaAchievements(state.regression, player, season);
   }
   return { ok: true, results };
+}
+
+function selectWeeklyClutch(context) {
+  if (context.outs < 2 && Math.random() >= 0.35) return null;
+  const { player } = state;
+  const mainClutchRole = context.role;
+  const metaForClutch = state.regression ?? loadRegressionMeta();
+  const completedRuns = Number(metaForClutch?.runs ?? 0);
+  const rivalList = Array.isArray(state.masterDb?.rivals)
+    ? state.masterDb.rivals
+    : Array.isArray(state.masterDb?.characters?.rivals)
+      ? state.masterDb.characters.rivals
+      : [];
+  const matchNemesisStageAndRole = (entry) => {
+    if (!isCrossRunNemesisEntry(entry, metaForClutch)) return false;
+    const dbRv = rivalList.find((rv) => rv && (rv.id === entry.rivalId || rv.rivalId === entry.rivalId)) ?? null;
+    const entryStage = String(dbRv?.stage || entry?.stage || "");
+    const curStage = String(player?.stage || "high");
+    if (curStage === "high") {
+      if (entryStage !== "high") return false;
+    } else if (curStage === "univ") {
+      if (entryStage !== "univ") return false;
+    } else {
+      if (entryStage === "high" || entryStage === "univ") return false;
+      if (curStage.startsWith("mlb") && entryStage && !entryStage.startsWith("mlb")) return false;
+      if (curStage.startsWith("npb") && entryStage && !entryStage.startsWith("npb")) return false;
+      if (!curStage.startsWith("mlb") && !curStage.startsWith("npb") && (entryStage.startsWith("mlb") || entryStage.startsWith("npb"))) return false;
+    }
+    const rvRole = String(dbRv?.role || dbRv?.position || "").toLowerCase();
+    const rvIsPitcher = rvRole === "pitcher" || rvRole === "sp" || rvRole === "rp" || rvRole === "cp" || rvRole === "p";
+    const rvIsTwoWay = rvRole === "two_way" || rvRole === "twoway";
+    if (mainClutchRole === "batter") {
+      if (rvRole && !rvIsPitcher && !rvIsTwoWay) return false;
+      if (!rvRole && entry.streakBrokenType && entry.streakBrokenType !== "hitless_stop") return false;
+    } else {
+      if (rvIsPitcher && !rvIsTwoWay) return false;
+      if (!rvRole && entry.streakBrokenType && entry.streakBrokenType !== "scoreless_stop") return false;
+    }
+    return true;
+  };
+  const rivalId = context.rivalId;
+  const crossRunOpp = rivalId && matchNemesisStageAndRole(metaForClutch?.nemesisLedger?.[rivalId]);
+  const validPendingEntries = Object.values(metaForClutch?.nemesisLedger ?? {}).filter(matchNemesisStageAndRole);
+  const allowPastLifeNemesis = completedRuns >= 1 && (Boolean(crossRunOpp) || validPendingEntries.length > 0);
+  const picked = pickClutchScenario({
+    stage: player.stage,
+    role: mainClutchRole,
+    clubId: player.clubId ?? null,
+    proSeasons: Math.max(Number(player.kboQualifiedSeasons ?? 0), Array.isArray(player.careerHistory) ? player.careerHistory.filter((h) => h && !["high", "univ"].includes(h.stage)).length : 0),
+    allowPastLifeNemesis,
+  });
+  if (!picked || picked.role !== mainClutchRole) return null;
+  const opponentId = isPastLifeClutchScenario(picked) && !crossRunOpp
+    ? validPendingEntries[0]?.rivalId ?? null
+    : rivalId;
+  if (isPastLifeClutchScenario(picked) && !opponentId) return null;
+  const { inning, outs, runners, scoreDiff } = context;
+  return { scenario: { ...picked, inning, outs, runners, scoreDiff }, rivalId: opponentId };
+}
+
+function applyWeeklyGameResult(r, expTargets, weekIndex, gameDate) {
+  const { player, season } = state;
+  if (r.mainPlayer && (r.mainPlayer.roles?.bat || r.mainPlayer.roles?.pitch)) {
+    if (r.lastPitchTelemetry) state.lastPitchTelemetry = r.lastPitchTelemetry;
+    if (r.mainPlayer.roles?.pitch) {
+      player.gamesSinceLastPitch = 0;
+    } else {
+      player.gamesSinceLastPitch = (player.gamesSinceLastPitch ?? 99) + 1;
+    }
+    mergeSeasonStats(player, r.mainPlayer);
+    applyGameExperience(player, r.mainPlayer, expTargets);
+    player.seasonStats.games++;
+
+    detectMilestones(player, r, gameDate);
+
+    if (state.masterDb) {
+      const metaWeek = state.regression ?? loadRegressionMeta();
+      if (player?.clubId) {
+        if (!Array.isArray(metaWeek.visitedClubs)) metaWeek.visitedClubs = [];
+        if (!metaWeek.visitedClubs.includes(player.clubId)) {
+          metaWeek.visitedClubs.push(player.clubId);
+          saveRegressionMeta();
+        }
+      }
+
+      if (r.rivalEncounters?.length) {
+        const meta = metaWeek;
+        if (!Array.isArray(meta.metRivalIds)) meta.metRivalIds = [];
+        let metaDirty = false;
+        for (const enc of r.rivalEncounters) {
+          if (enc.rivalId && !meta.metRivalIds.includes(enc.rivalId)) {
+            meta.metRivalIds.push(enc.rivalId);
+            metaDirty = true;
+          }
+          const isGrudgeBreak = (enc.mainRole === "batter" && (enc.outcomeType === "K" || enc.outcomeType === "DP") && (r.mainPlayer.batterBox?.h ?? 0) === 0)
+            || (enc.mainRole === "pitcher" && enc.outcomeType === "HR");
+          const isRevengeWin = (enc.mainRole === "batter" && (enc.outcomeType === "HR" || enc.outcomeType === "2B"))
+            || (enc.mainRole === "pitcher" && enc.outcomeType === "K");
+          if (isRevengeWin && isCrossRunNemesisEntry(meta.nemesisLedger?.[enc.rivalId], meta)) {
+            const av = resolveNemesisAvenged({ meta, rivalId: enc.rivalId, applyToMeta: false });
+            if (av.bonusRebirthPts > 0) {
+              addBalance(av.bonusRebirthPts);
+              metaDirty = true;
+            }
+          } else if (isGrudgeBreak) {
+            recordNemesisEncounter({
+              meta,
+              rivalId: enc.rivalId,
+              rivalName: enc.rivalName,
+              streakBrokenType: enc.mainRole === "batter" ? "hitless_stop" : "scoreless_stop",
+              streakValue: 1,
+              stage: player.stage,
+              year: gameDate?.year ?? 2026,
+            });
+            metaDirty = true;
+          }
+        }
+        if (metaDirty) saveRegressionMeta();
+      }
+
+      const ss = player.seasonStats ?? {};
+      const hitHR = (r.mainPlayer.batterBox?.hr ?? 0) > 0;
+      const multiHit = (r.mainPlayer.batterBox?.h ?? 0) >= 2;
+      const pitBox = r.mainPlayer.pitcherBox;
+      const greatPitch = Boolean(pitBox && (pitBox.w > 0 || (pitBox.ip >= 5 && (pitBox.er ?? 99) === 0)));
+
+      // 2군(퓨처스) 주간 우수 성적 인센티브 (+300~500만원, 주당 최대 1회)
+      if (player.stage === "pro2" && (hitHR || multiHit || greatPitch) && season._lastPro2BonusWeek !== weekIndex) {
+        season._lastPro2BonusWeek = weekIndex;
+        const bonus = (hitHR || greatPitch) ? 500 : 300;
+        player.money = (player.money ?? 0) + bonus;
+        const isKo = state.locale === "ko";
+        pushLog({
+          msg: isKo
+            ? `[퓨처스 수당] 주간 맹활약 인센티브 +${bonus.toLocaleString()}만원`
+            : `[Futures Bonus] Weekly standout incentive +${bonus.toLocaleString()}`,
+          kind: "good",
+        });
+      }
+
+      // 2군→1군 첫 승격 루키 마일스톤 (첫 안타 / 첫 승)
+      if (player.stage === "pro1") {
+        const hist = Array.isArray(player.careerHistory) ? player.careerHistory : [];
+        const isFirstPro1AfterPro2 = hist.some((h) => h && h.stage === "pro2") && !hist.some((h) => h && h.stage === "pro1");
+        if (isFirstPro1AfterPro2) {
+          const isKo = state.locale === "ko";
+          if (!player._pro1FirstHitLogged && (ss.h ?? 0) > 0) {
+            player._pro1FirstHitLogged = true;
+            pushLog({
+              msg: isKo ? "[1군 첫 안타] 퓨처스 승격 후 감격의 1군 첫 안타 달성!" : "[1st Pro Hit] Recorded your first KBO 1st-team hit after call-up!",
+              kind: "good",
+            });
+          }
+          if (!player._pro1FirstWinLogged && (ss.w ?? 0) > 0) {
+            player._pro1FirstWinLogged = true;
+            pushLog({
+              msg: isKo ? "[1군 첫 승] 퓨처스 승격 후 감격의 1군 첫 승 달성!" : "[1st Pro Win] Earned your first KBO 1st-team victory after call-up!",
+              kind: "good",
+            });
+          }
+        }
+      }
+
+      if (hitHR || multiHit || Math.random() < 0.35) {
+        const cat = player.stage === "high"
+          ? "hs_monster"
+          : player.stage === "univ"
+            ? (hitHR ? "milestone" : "draft_developmental")
+            : player.stage === "sangmu"
+              ? "military_sangmu_exempt"
+              : String(player.stage || "").startsWith("mlb")
+                ? "mlb_posting_callup"
+                : player.stage === "pro2"
+                  ? "draft_developmental"
+                  : "win_streak_drought_end";
+        generateMediaReaction(cat, {
+          playerName: player.name,
+          clubId: player.clubId,
+          statValue: `${ss.h ?? 0}H ${ss.hr ?? 0}HR`,
+        });
+        if (player.stage === "univ") {
+          const proOnlyNewsRe = /한국시리즈|2군\s*시설|\[KBO\]|\[왕조\s*선언\]|\[가을야구|\[스토브리그\]/;
+          const replacementKo = `[대학야구] ${player.teamName || "대학 리그"} ${player.name}, ${ss.h ?? 0}안타 ${ss.hr ?? 0}홈런 맹활약 — 프로 스카우트진 집중 조명!`;
+          for (const feedKey of ["mediaFeed", "newsFeed", "communityFeed", "logs"]) {
+            const feed = state[feedKey];
+            if (!Array.isArray(feed) || feed.length === 0) continue;
+            for (const idx of [0, feed.length - 1]) {
+              const item = feed[idx];
+              if (typeof item === "string" && proOnlyNewsRe.test(item)) {
+                feed[idx] = replacementKo;
+              } else if (item && typeof item === "object") {
+                for (const k of ["headline", "text", "title", "msg", "body"]) {
+                  if (typeof item[k] === "string" && proOnlyNewsRe.test(item[k])) item[k] = replacementKo;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  notifyHighSchoolStatCaps(player, season, weekIndex);
+  // HBP 부상 후처리 — simulator 가 메인의 hbpInjury 만 부착, NPC 는 직접 적용 완료.
+  // v0.4 의 부위/후유증/토미존 로직은 applyInjury 내부에서 자동 처리됨.
+  if (r.mainPlayer?.hbpInjury && !player.injury) {
+    const sev = r.mainPlayer.hbpInjury.severity;
+    applyInjury(player, sev);
+    pushToast(t("toast.hbpInjury", { type: t("injury." + sev) }), "bad");
+  }
+}
+
+function notifyHighSchoolStatCaps(player, season, weekIndex) {
+  if (player?.stage !== "high") return;
+  if (!player._hsCapNotified || typeof player._hsCapNotified !== "object") player._hsCapNotified = {};
+  const statCapsMeta = state?.regression?.permanentPurchases?.statCaps ?? {};
+  const achBonus = (state?.regression?.unlockedItems ?? []).includes("ACH_RUN_10") ? 5 : 0;
+  const statLabelsKo = {
+    contact: "컨택", power: "파워", eye: "선구안", speed: "주력", defense: "수비",
+    velocity: "구속", control: "제구", breaking: "변화구", stamina: "체력", mental: "멘탈",
+  };
+  const isKoLocale = /[가-힣]/.test(t("injury.minor"));
+  for (const groupKey of ["batter", "pitcher"]) {
+    const grp = player[groupKey];
+    if (!grp || typeof grp !== "object") continue;
+    for (const [statKey, rawVal] of Object.entries(grp)) {
+      if (!(statKey in statLabelsKo) || player._hsCapNotified[statKey]) continue;
+      const capVal = 150 + Math.max(0, Number(statCapsMeta[statKey] ?? 0)) * 5 + achBonus;
+      if (Number(rawVal) >= capVal) {
+        player._hsCapNotified[statKey] = true;
+        const alertMsg = isKoLocale
+          ? `${statLabelsKo[statKey]} 능력치가 고교 상한(${capVal})에 도달했습니다. 다른 훈련으로 전환해 효율을 높이세요!`
+          : `${statKey.toUpperCase()} reached the High School cap (${capVal}). Switch training focus to avoid wasted gains!`;
+        player.statCapReachedAlert = { stage: "high", stat: statKey, cap: capVal, week: weekIndex, message: alertMsg };
+        if (season) season.statCapAlert = player.statCapReachedAlert;
+        if (Array.isArray(state.logs)) state.logs.push({ msg: alertMsg, kind: "info" });
+        pushToast(alertMsg, "info");
+      }
+    }
+  }
+}
+
+function checkWeeklyEvents(player, league, season, gameDate) {
+  if (!state.pendingFinal) {
+    const adv = checkFinalAdvance(player, league, season, gameDate);
+    if (adv) state.pendingFinal = adv;
+  }
+  checkScheduledEvents(player, gameDate);
+}
+
+export function resolvePendingClutch(outcomeType, { skipped = false, live = false, rng = Math.random } = {}) {
+  const { pendingClutch: pending, season, league, player } = state;
+  if (!pending?.scenario) return null;
+  const { role, runners } = pending.scenario;
+  const rolled = skipped ? rollClutchFallback(player, role, rng) : outcomeType;
+  const type = normalizeClutchOutcome(rolled);
+  const game = pending.game;
+  if (!game) {
+    // Older saves have a bonus scenario attached to an already settled game.
+    if (live) {
+      applyManualPlateAppearanceToSeasonStats(player, {
+        role,
+        outcomeType: type,
+        basesOccupied: pending.scenario.basesOccupied ?? runners?.filter(Boolean).length ?? 1,
+      });
+    }
+    state.pendingClutch = null;
+    return { outcomeType: type };
+  }
+
+  const scheduled = league.schedule[game.weekIndex]?.[game.gameIndex];
+  const boxscore = season.weekResults[game.gameIndex];
+  if (season.weekIndex !== game.weekIndex + 1 || !boxscore?.pending
+      || scheduled?.home !== game.home || scheduled?.away !== game.away) return null;
+  const home = getTeamById(league, game.home);
+  const away = getTeamById(league, game.away);
+  if (!home || !away) return null;
+  const result = {
+    ...boxscore,
+    home: { ...boxscore.home, team: home },
+    away: { ...boxscore.away, team: away },
+  };
+  const resolution = completeClutchGame(result, type);
+  season.weekResults[game.gameIndex] = slimGameResult(result);
+  state.pendingClutch = null;
+  const expTargets = directionTargets(player, state.autoMode);
+  applyWeeklyGameResult(result, expTargets, game.weekIndex, pending.gameDate);
+  clampStatsToDirection(player, state.autoMode);
+  checkWeeklyEvents(player, league, season, pending.gameDate);
+  if (state.regression) evaluateMetaAchievements(state.regression, player, season);
+
+  const [myScore, theirScore] = home.isPlayerTeam
+    ? [result.home.score, result.away.score]
+    : [result.away.score, result.home.score];
+  const score = `${myScore}-${theirScore}`;
+  const { won, walkoff } = resolution;
+  const play = t("event." + resolution.outcomeType);
+  const isKo = getLocale() === "ko";
+  const decisive = isKo
+    ? walkoff ? `${won ? "끝내기 " : "끝내기 허용 · "}${play}` : play
+    : walkoff ? `${won ? "Walk-off" : "Walk-off allowed"} · ${play}` : play;
+  const summary = isKo
+    ? `${decisive}${won ? "! 팀 승리" : `… ${theirScore - myScore}점 차 패배`} (${score})`
+    : `${decisive} · Team ${won ? "wins" : "loses"} (${score})`;
+  const kind = won ? "good" : "bad";
+  pushLog({ msg: summary, kind });
+  pushToast(summary, kind);
+  state.mediaFeed ??= [];
+  state.mediaFeed.unshift({
+    id: `clutch_${pending.gameDate?.year ?? player.age}_${game.weekIndex}_${game.gameIndex}`,
+    category: "clutch",
+    headline: summary,
+    subhead: `${player.name} · ${home.isPlayerTeam ? home.name : away.name}`,
+    comments: [],
+    year: pending.gameDate?.year,
+    week: game.weekIndex + 1,
+  });
+  if (state.mediaFeed.length > 20) state.mediaFeed.length = 20;
+  return { ...resolution, summary };
 }
 
 export function mergeSeasonStats(player, mainPlayer) {

@@ -116,6 +116,25 @@ export function pickClutchScenario(context = {}, rng = Math.random) {
   return picked;
 }
 
+export function normalizeClutchOutcome(outcomeType) {
+  if (outcomeType === "SV_K") return "K";
+  if (outcomeType === "BS_HR") return "HR";
+  return ["K", "OUT", "DP", "SF", "E", "BB", "HBP", "1B", "2B", "3B", "HR"].includes(outcomeType)
+    ? outcomeType
+    : "OUT";
+}
+
+export function rollClutchFallback(player, role, rng = Math.random) {
+  const pitcher = role === "pitcher";
+  const ratings = pitcher ? player.pitcher : player.batter;
+  const skill = pitcher
+    ? (ratings.velocity + ratings.control + ratings.breaking) / 3
+    : ratings.contact * 0.5 + ratings.power * 0.25 + ratings.eye * 0.25;
+  const progress = clamp((skill - 40) / 160, 0, 1);
+  const chance = (pitcher ? 0.35 : 0.30) + progress * 0.15;
+  return rng() < chance ? (pitcher ? "K" : "1B") : (pitcher ? "1B" : "OUT");
+}
+
 function readStatValue(player, key) {
   if (!player || !key) return 50;
   if (player.batter && player.batter[key] != null) return Number(player.batter[key]);
