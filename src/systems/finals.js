@@ -148,7 +148,7 @@ export function simulateFinal(player, league, opponent, forcedRoles = null) {
   // 임시 league-like 객체로 simulateGame 호출
   const finalLeague = {
     stage: finalStage,
-    teams: [myTeam, opponent],
+    teams: [myTeam, opponent].map(team => ({ ...team, record: { ...team.record } })),
     schedule: [],
     weeksPerSeason: 1,
     gamesPerWeek: 1,

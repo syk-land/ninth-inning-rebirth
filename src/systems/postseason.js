@@ -170,7 +170,7 @@ export function simulatePostseasonGame(player, league, opponent, stage, forcedRo
   const seriesStage = stage === "pro1" ? "pro1_final" : stage === "npb" ? "npb_final" : "mlb_final";
   const tempLeague = {
     stage: seriesStage,
-    teams: [myTeam, opponent],
+    teams: [myTeam, opponent].map(team => ({ ...team, record: { ...team.record } })),
     schedule: [],
     weeksPerSeason: 1,
     gamesPerWeek: 1,

@@ -5,8 +5,9 @@
 import { state, pushLog, pushToast } from "../state.js";
 import { t, getLocale } from "../i18n/index.js";
 import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame, nationalTeamRating } from "./player.js";
+import { captureSeasonStartSnapshot } from "./career.js";
 import { createLeague } from "./league.js";
-import { createSeason } from "./week.js";
+import { createSeason, captureSeasonClubRecord, settleSeasonRecord } from "./week.js";
 import { resetGameDateForNewSeason } from "./tick.js";
 import { getClubById } from "../data/teams.js";
 import { localizedField } from "../data/dataLoader.js";
@@ -114,6 +115,12 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
     }
   }
 
+  player.careerHistory ??= [];
+  const playableSangmu = optionKey === "sangmu" && state.player === player && Boolean(state.season && state.league);
+  if (playableSangmu && opts.midSeason) {
+    settleSeasonRecord(player, captureSeasonClubRecord(player, state.league));
+  }
+
   const STAT_MIN = 20;
   for (const s of BATTER_STATS) {
     if (player.batter[s] === undefined) continue;
@@ -137,9 +144,7 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
 
   addFame(player, opt.fameDelta);
 
-  player.careerHistory = player.careerHistory ?? [];
   const seasonsSkipped = 1; // 18개월 복무: 익년 풀시즌 + 내후년 7월 후반기 복귀
-  const playableSangmu = optionKey === "sangmu" && Boolean(state.season && state.league);
   if (optionKey === "sangmu") {
     player.preMilitaryClubId = player.clubId ?? player.favoriteClubId ?? null;
     player.preMilitaryTeamName = player.teamName ?? null;
@@ -163,7 +168,7 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
   player.militaryDone = true;
   player.militaryBranch = optionKey;
   player.militaryReturnMonth = opt.returnMonth;
-  if (opts.midSeason) {
+  if (opts.midSeason && !playableSangmu) {
     player._skipEndOfSeasonCredit = true;
   }
   player.militaryRecord = {
@@ -187,6 +192,8 @@ export function applyMilitaryService(player, optionKey, opts = {}) {
       state.league = createLeague("sangmu", player.teamName, { player });
       state.season = createSeason("sangmu");
       state.offseason = null;
+      state.pendingClutch = null;
+      captureSeasonStartSnapshot();
     } else {
       player._enteringSangmuSeason = true;
     }

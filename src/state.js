@@ -49,8 +49,9 @@ export function pushToast(msg, kind = "good") {
 }
 
 export function saveGame() {
+  let payload;
   try {
-    const payload = {
+    payload = {
       saveVersion: SAVE_VERSION,
       lastSaved: Date.now(),   // 클라우드와의 timestamp 비교용 (Phase C)
       player: state.player,
@@ -75,6 +76,7 @@ export function saveGame() {
       pendingDilemma: state.pendingDilemma ?? null,
       pendingMentor: state.pendingMentor ?? null,
       lastPitchTelemetry: state.lastPitchTelemetry ?? null,
+      pendingGearRebuy: state.pendingGearRebuy ?? [],
       seasonStartSnapshot: state.seasonStartSnapshot ?? null,
     };
     const serialized = JSON.stringify(payload);
@@ -103,21 +105,14 @@ export function saveGame() {
     return true;
   } catch (e) {
     console.error("save failed", e);
-    if (e.name === "QuotaExceededError" || e.code === 22) {
+    if (payload && (e.name === "QuotaExceededError" || e.code === 22)) {
       // 응급 — 가장 큰 휘발성 필드 비우고 재시도
       try {
-        state.log = state.log.slice(0, 10);
-        if (state.player?.tournamentHistory?.length > 30) {
-          state.player.tournamentHistory = state.player.tournamentHistory.slice(-30);
-        }
         const retry = JSON.stringify({
-          saveVersion: SAVE_VERSION, lastSaved: Date.now(),
-          player: state.player, league: state.league, season: state.season,
-          career: state.career, log: state.log, autoMode: state.autoMode,
-          trainSwitchAcked: state.trainSwitchAcked,
-          paused: state.paused, tickSpeed: state.tickSpeed, gameDate: state.gameDate,
-          offseason: state.offseason, pendingFinal: state.pendingFinal,
-          pendingPostseason: state.pendingPostseason, pendingEvents: state.pendingEvents,
+          ...payload,
+          log: [],
+          mediaFeed: [],
+          lastPitchTelemetry: null,
         });
         localStorage.setItem(SAVE_KEY, retry);
         console.warn(`[save] quota 응급 슬림화 후 재저장 OK — ${(retry.length / 1024).toFixed(0)} KB`);
@@ -187,7 +182,7 @@ export function loadGame() {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return false;
     const data = migrateSave(parsed);
-    Object.assign(state, data);
+    Object.assign(state, { pendingGearRebuy: [] }, data);
     if (Number.isFinite(state.settings?.tickSpeed) && state.settings.tickSpeed >= 50) {
       state.tickSpeed = state.settings.tickSpeed;
     }

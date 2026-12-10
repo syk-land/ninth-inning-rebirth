@@ -2,8 +2,8 @@
 // Phase 3에서 드래프트/콜업/해외진출 확장
 
 import { state, pushLog, pushToast } from "../state.js";
-import { createLeague, ageUpLeague } from "./league.js";
-import { createSeason } from "./week.js";
+import { createLeague, ageUpLeague, getPlayerTeam } from "./league.js";
+import { createSeason, captureSeasonClubRecord, creditKboSeasonRegistration } from "./week.js";
 import { getTeamPool, getClubById, findClubByTeamName } from "../data/teams.js";
 import { localizedField } from "../data/dataLoader.js";
 import { t, getLocale } from "../i18n/index.js";
@@ -550,8 +550,7 @@ function pickTeamForStage(pool, player) {
   return sorted[Math.floor(Math.random() * sorted.length)];
 }
 
-// FA 자격 — 프로 진입 후 계약 4년 만료. yearsLeft === 0 일 때 발동.
-// 휴식기 직전 weekly.js 가 호출해 state.pendingFA 세팅.
+// 휴식기 진입 시 계약 만료와 KBO 등록 요건을 함께 확인한다.
 export function checkFreeAgency(player) {
   if (!player.contract) return null;
   if ((player.stage === "pro2" || player.stage === "npb2") && !player.isFaSigned) return null;
@@ -559,6 +558,8 @@ export function checkFreeAgency(player) {
   // 계약 마지막 해(yearsLeft===1)면 이번 휴식기에 FA. (예전 ===0 은 +1시즌 늦게 발동하던 버그.)
   if (player.contract.yearsLeft > 1) return null;
   if (player.stage === "high" || player.stage === "univ" || player.stage === "sangmu" || player.stage === "retire") return null;
+  if (player.stage === "pro1" && (player.faCount ?? 0) === 0
+      && !creditKboSeasonRegistration({ ...player }).isFaEligible) return null;
   const score = compositeScore(player);
   // FA 오퍼: compositeScore + fame 으로 결정. 점수 낮으면 잔류 권장 (오퍼 없음).
   const pool = getTeamPool(player.stage, getLocale());
@@ -616,6 +617,12 @@ export function checkFreeAgency(player) {
   return { offers, canStay: true, score, faGrade, preFaExtension };
 }
 
+function preserveSeasonClubBeforeTransfer(player) {
+  if (state.player === player && state.season && state.league) {
+    state.season.completedClubRecord ??= captureSeasonClubRecord(player, state.league);
+  }
+}
+
 // FA 결정 적용 — stay: 같은 팀 4년 재계약 / leave: 새 팀 4년 계약.
 // 새 팀은 같은 stage 의 다른 팀. 명성/계약금 보너스도 같이 부여.
 export function applyFreeAgencyDecision(player, decision, newTeamName = null) {
@@ -632,8 +639,9 @@ export function applyFreeAgencyDecision(player, decision, newTeamName = null) {
   const targetName = newTeamName ?? player.teamName;
   const pool = getTeamPool(player.stage, getLocale());
   const matched = pool.find((tm) => tm.name === targetName) ?? findClubByTeamName(targetName);
+  preserveSeasonClubBeforeTransfer(player);
   player.teamName = targetName;
-  player.clubId = matched?.clubId ?? matched?.id ?? player.clubId;
+  player.clubId = matched?.parentClubId ?? matched?.clubId ?? matched?.id ?? player.clubId;
   tryApplySameNumberSuccession(player);
   player.contract = { yearsLeft: 4 };
   player._faJustResolved = true;
@@ -670,8 +678,9 @@ export function maybeTradeOffer(player) {
 export function applyTradeAccept(player, newTeamName) {
   const pool = getTeamPool(player.stage, getLocale());
   const matched = pool.find((tm) => tm.name === newTeamName) ?? findClubByTeamName(newTeamName);
+  preserveSeasonClubBeforeTransfer(player);
   player.teamName = newTeamName;
-  player.clubId = matched?.clubId ?? matched?.id ?? player.clubId;
+  player.clubId = matched?.parentClubId ?? matched?.clubId ?? matched?.id ?? player.clubId;
   tryApplySameNumberSuccession(player);
   // contract.yearsLeft 그대로 유지 — 계약 인수
   state.league = createLeague(player.stage, player.teamName, { player });
@@ -869,6 +878,11 @@ export function replaySeasonFromSnapshot() {
   state.paused = true;
 
   state.league = createLeague(restoredPlayer.stage, restoredPlayer.teamName, { player: restoredPlayer });
+  const restoredTeam = getPlayerTeam(state.league);
+  if (restoredTeam) {
+    restoredPlayer.teamName = restoredTeam.name;
+    restoredPlayer.clubId = restoredTeam.clubId;
+  }
   state.season = createSeason(restoredPlayer.stage);
   captureSeasonStartSnapshot();
   pushLog({

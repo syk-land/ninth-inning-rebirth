@@ -6,7 +6,7 @@ installTestGlobals();
 const { ensureMasterDb } = await import("../src/data/dataLoader.js");
 const { getClubById } = await import("../src/data/teams.js");
 const { state, resetState, resetAllData, saveGame, loadGame, hasSave } = await import("../src/state.js");
-const { createPlayer, getPlayerStatCap, BATTER_STATS, PITCHER_STATS } = await import("../src/systems/player.js");
+const { createPlayer, getPlayerStatCap, getEffectiveBatter, BATTER_STATS, PITCHER_STATS } = await import("../src/systems/player.js");
 const { createGameDate, advanceOneDay } = await import("../src/systems/tick.js");
 const { advanceToNextSeason } = await import("../src/systems/week.js");
 const {
@@ -158,7 +158,7 @@ if (state.player.stage === "pro2") {
   assert.equal(state.player.militaryDone, true);
   assert.equal(state.player.militaryBranch, "sangmu");
   assert.equal(state.player.militaryReturnMonth, 7);
-  assert.equal(state.player._skipEndOfSeasonCredit, true);
+  assert.notEqual(state.player._skipEndOfSeasonCredit, true, "playable mid-season Sangmu must age/advance normally at season end");
   assert.equal(state.player.careerHistory.at(-1)?.stage, "sangmu");
   runOneFullSeasonTicks({ skipClutch: true });
   advanceToNextSeason();
@@ -180,9 +180,11 @@ const negRes = resolveSalaryNegotiation(state.player, "gentle_smile", salEval.re
 assert.ok(negRes.agreedSalary > 0);
 state.player.money = 100000;
 const contactBeforeBuy = state.player.batter.contact;
+const effContactBeforeBuy = getEffectiveBatter(state.player).contact;
 const buyRes = purchaseCareerShopItem(state.player, "gear_01_ash_bat");
 assert.equal(buyRes.ok, true);
-assert.equal(state.player.batter.contact, +(contactBeforeBuy + 2).toFixed(1), "gear_01_ash_bat must directly raise batter.contact by +2");
+assert.equal(state.player.batter.contact, contactBeforeBuy, "gear_01_ash_bat must not mutate raw batter.contact");
+assert.ok(getEffectiveBatter(state.player).contact - effContactBeforeBuy >= 1.9, "gear_01_ash_bat +2 contact must apply once via effective stats");
 const philRes = purchaseCareerShopItem(state.player, "phil_07_youth_baseball_scholarship");
 assert.equal(philRes.ok, true);
 
@@ -217,6 +219,7 @@ assertAllStatsFinite(state.player, "Pro1 Postseason");
 
 // Free Agency
 state.player.contract.yearsLeft = 0;
+state.player.kboQualifiedSeasons = Math.max(8, Number(state.player.kboQualifiedSeasons ?? 0)); // first KBO FA requires registration seasons
 const fa = checkFreeAgency(state.player);
 assert.ok(fa && Array.isArray(fa.offers));
 applyFreeAgencyDecision(state.player, "stay");

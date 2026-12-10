@@ -24,7 +24,7 @@ import { generateMediaReaction, pickDilemmaEvent } from "./seasonEvents.js";
 import { evaluateSeasonTraitProgression } from "./traitEffects.js";
 import { updateFaRegistrationDays } from "./faAndPosting.js";
 import { loadRegressionMeta, saveRegressionMeta, addBalance } from "./regression.js";
-import { getEquippedShopBonuses, applyGearDurabilityWear } from "./economy.js";
+import { getEquippedShopBonuses, applyGearDurabilityWear, expireCareerShopItems } from "./economy.js";
 import { pickLegacyMentorEvent } from "./hallOfFame.js";
 import { evaluateMetaAchievements } from "./achievements.js";
 
@@ -159,7 +159,7 @@ export function endWeek() {
   // NPC 부상 카운터 감소 — 게임 시뮬레이션 *전에* 처리해서, 이번 주에 새로
   // 발생한 부상은 다음 주 endWeek 부터 깎이도록.
   // NPC pitcher 휴식 카운터도 같이 ++ (이전 게임에 던졌으면 이번 주 휴식 1회).
-  for (const team of league?.teams ?? []) {
+  for (const team of league.teams) {
     for (const np of team.roster ?? []) {
       if (np.injury) {
         np.injury.weeksLeft = Math.max(0, np.injury.weeksLeft - 1);
@@ -173,6 +173,7 @@ export function endWeek() {
 
   // 이번 주 일정
   const games = league.schedule[season.weekIndex] ?? [];
+  const isLastWeek = season.weekIndex + 1 >= league.weeksPerSeason;
   const results = [];
   if (state.masterDb) ensureRunRivals(state);
   // 경기 경험치 클램프용 — 현재 훈련 방향의 능력치 목표 맵 (자동모드 없으면 null).
@@ -241,7 +242,7 @@ export function endWeek() {
         // 상점 장비 제거(업적 장비 내구도 무제한 전환)로 경기 내구도 소모 비활성화
         const margin = Math.abs((r.home?.score ?? 0) - (r.away?.score ?? 0));
         const clutchCooldownOk = (season.weekIndex - (season.lastClutchWeek ?? -99)) >= 3;
-        if (!state.pendingClutch && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
+        if (!isLastWeek && !state.pendingClutch && season.weekIndex >= 2 && clutchCooldownOk && (season.clutchCount ?? 0) < 3 && margin <= 2 && Math.random() < 0.16) {
           const mainClutchRole = r.mainPlayer.roles?.pitch ? "pitcher" : "batter";
           const metaForClutch = metaWeek;
           const completedRuns = Number(metaForClutch?.runs ?? 0);
@@ -389,7 +390,7 @@ export function endWeek() {
       const achBonus = (state?.regression?.unlockedItems ?? []).includes("ACH_RUN_10") ? 5 : 0;
       const statLabelsKo = {
         contact: "컨택", power: "파워", eye: "선구안", speed: "주력", defense: "수비",
-        velocity: "구속", control: "제구", stuff: "변화구", stamina: "체력", mental: "멘탈",
+        velocity: "구속", control: "제구", breaking: "변화구", stamina: "체력", mental: "멘탈",
       };
       const isKoLocale = /[가-힣]/.test(t("injury.minor"));
       for (const groupKey of ["batter", "pitcher"]) {
@@ -420,14 +421,10 @@ export function endWeek() {
     }
     // 메인 강판 표시는 결승 라이브 모달의 PIT_CHANGE 이벤트로만 노출 — 일반 시즌은 토스트 없음.
     // 등판한 NPC pitcher 휴식 카운터 0 으로 reset.
-    if (r.usedNpcPitcherIds) {
-      const usedSet = new Set(r.usedNpcPitcherIds);
-      for (const team of league?.teams ?? []) {
-        for (const np of team.roster ?? []) {
-          if (np.role === "pitcher" && usedSet.has(np.id)) {
-            np.gamesSinceLastPitch = 0;
-          }
-        }
+    const usedPitchers = new Set(r.usedNpcPitcherIds);
+    for (const team of [r.home.team, r.away.team]) {
+      for (const npc of team.roster) {
+        if (npc.role === "pitcher" && usedPitchers.has(npc.id)) npc.gamesSinceLastPitch = 0;
       }
     }
   }
@@ -471,7 +468,7 @@ export function endWeek() {
   }
 
   // 시즌 종료 체크
-  if (season.weekIndex >= league.weeksPerSeason) {
+  if (isLastWeek) {
     season.finished = true;
     // 시즌 수상 판정 — player.awards 에 누적, season.awardsThisSeason 에 키 배열 저장
     const wonKeys = evaluateAndApplySeasonAwards(player, league, state.gameDate);
@@ -607,12 +604,22 @@ export function applyManualPlateAppearanceToSeasonStats(player, { role = "bat", 
   return { role: "bat", outcomeType: out, delta: d };
 }
 
-// 시즌 → 다음 시즌으로 진급 (Phase 1: 단순히 학년/나이만 증가, 같은 팀 유지)
-export function advanceToNextSeason() {
-  const { player, league } = state;
-  // 밸런스 방향이면, 이 시즌의 모든 보상(포스트시즌/결승/휴식기/군복무/마일스톤)이 적용된 뒤
-  // 마지막으로 능력치를 floor+band 로 재정렬 — 보상발 멘탈 등 과누적 차단(같은 수치 유지).
-  clampStatsToDirection(player, state.autoMode);
+export function captureSeasonClubRecord(player, league) {
+  const team = getPlayerTeam(league);
+  return {
+    stage: league.stage,
+    clubId: team?.clubId ?? player.clubId ?? null,
+    teamName: team?.name ?? player.teamName,
+    teamRecord: team?.record ? { ...team.record } : null,
+    standings: standings(league).slice(0, 5).map(t => ({ name: t.name, w: t.record.w, l: t.record.l })),
+  };
+}
+
+export function creditKboSeasonRegistration(player) {
+  return updateFaRegistrationDays(player, Math.min(160, (player.seasonStats?.games ?? 0) * 6));
+}
+
+export function settleSeasonRecord(player, clubRecord, { creditRegistration = true } = {}) {
   // 누적 통계로 합산
   Object.keys(player.seasonStats).forEach(k => {
     player.careerStats[k] = (player.careerStats[k] ?? 0) + (player.seasonStats[k] ?? 0);
@@ -621,28 +628,21 @@ export function advanceToNextSeason() {
   player.careerHistory.push({
     age: player.age,
     grade: player.grade,
-    stage: player.stage,
-    clubId: player.clubId ?? null,
-    teamName: player.teamName,
+    ...clubRecord,
     overall: overallScore(player),
     stats: { ...player.seasonStats },
-    teamRecord: getPlayerTeam(league)?.record ? { ...getPlayerTeam(league).record } : null,
-    standings: standings(league).slice(0, 5).map(t => ({ name: t.name, w: t.record.w, l: t.record.l })),
   });
-  const servedMidSeasonMilitary = Boolean(player._skipEndOfSeasonCredit);
-  delete player._skipEndOfSeasonCredit;
-  delete player.militaryAttemptedThisSeason;
   // 약팀 동반 성장: 1군/MLB 활약에 비례해 소속 구단 strength 가산 + 시즌 특능 진화 + FA 등록일수 누적
   const ss = player.seasonStats ?? {};
   const ab = Math.max(1, ss.ab ?? 0);
   const ip = (ss.ipOuts ?? 0) / 3;
   const avg = (ss.h ?? 0) / ab;
   const era = ip > 0 ? ((ss.er ?? 0) * 9) / ip : 5.0;
-  if ((player.stage === "pro1" || player.stage === "npb" || player.stage === "mlb") && player.clubId) {
+  if ((clubRecord.stage === "pro1" || clubRecord.stage === "npb" || clubRecord.stage === "mlb") && clubRecord.clubId) {
     const ops = ((ss.h ?? 0) + (ss.bb ?? 0) + (ss.hbp ?? 0)) / Math.max(1, ss.pa ?? ab) + ((ss.tb ?? 0) / ab);
     const batWar = (ss.pa ?? 0) > 20 ? ((ops - 0.68) * 0.28 * (ss.pa ?? 0)) / 10 : 0;
     const pitWar = ip > 10 ? (((5.0 - era) / 9) * ip) / 10 : 0;
-    updateClubStrengthByContribution(player.clubId, Math.max(0, batWar + pitWar), player);
+    updateClubStrengthByContribution(clubRecord.clubId, Math.max(0, batWar + pitWar), player);
   }
   evaluateSeasonTraitProgression(player, {
     pa: ss.pa ?? 0,
@@ -658,14 +658,35 @@ export function advanceToNextSeason() {
     kRate: (ss.pa ?? 0) > 0 ? (ss.k ?? 0) / ss.pa : 0.2,
     walkRate: (ss.pa ?? 0) > 0 ? (ss.bb ?? 0) / ss.pa : 0.08,
   });
-  let faSeasonsAdded = 0;
-  if (!servedMidSeasonMilitary && player.stage === "pro1") {
+  if (creditRegistration && clubRecord.stage === "pro1") {
     const beforeQ = Number(player.kboQualifiedSeasons ?? 0);
-    const faRes = updateFaRegistrationDays(player, Math.min(160, (ss.games ?? 0) * 6), 0, 0);
-    faSeasonsAdded = Math.max(0, (faRes?.kboQualifiedSeasons ?? beforeQ) - beforeQ);
+    const faRes = creditKboSeasonRegistration(player);
+    const faSeasonsAdded = Math.max(0, faRes.kboQualifiedSeasons - beforeQ);
+    if (faSeasonsAdded > 0 && player.contract?.isRookieReserve && !player.isFaSigned) {
+      player.contract.yearsLeft = Math.max(1, player.contract.yearsLeft - faSeasonsAdded);
+    }
+    if (player._faJustResolved) {
+      player.kboQualifiedSeasonsSinceLastFa = 0;
+      player.isFaEligible = false;
+    }
   }
   // 리셋
   player.seasonStats = emptyStatsLike(player.seasonStats);
+  expireCareerShopItems(player, { forceSeasonRoll: true });
+}
+
+// 시즌 → 다음 시즌으로 진급
+export function advanceToNextSeason() {
+  const { player, league, season } = state;
+  clampStatsToDirection(player, state.autoMode);
+  const servedMidSeasonMilitary = Boolean(player._skipEndOfSeasonCredit) && player.stage !== "sangmu";
+  delete player._skipEndOfSeasonCredit;
+  delete player.militaryAttemptedThisSeason;
+  const clubRecord = season?.completedClubRecord ?? captureSeasonClubRecord(player, league);
+  settleSeasonRecord(player, clubRecord, { creditRegistration: !servedMidSeasonMilitary });
+  if (season) delete season.completedClubRecord;
+  // 구버전 세이브에서 시즌 마지막 주에 남은 클러치도 제거.
+  state.pendingClutch = null;
   // KBO 서비스 연수 — 포스팅(7시즌)/해외FA(8시즌) 자격용. KBO(1군/2군) 시즌만 누적.
   if (!servedMidSeasonMilitary && (player.stage === "pro1" || player.stage === "pro2")) {
     player.kboSeasons = (player.kboSeasons ?? 0) + 1;
@@ -685,14 +706,9 @@ export function advanceToNextSeason() {
   // 계약 연차 감소 (프로/MLB 단계만). 상무 복무 중 및 미등록 KBO 보류 연수는 동결.
   if (player._faJustResolved) {
     delete player._faJustResolved;
-  } else if (player.stage !== "sangmu" && player.contract && player.contract.yearsLeft > 0) {
-    if (player.contract.isRookieReserve && !player.isFaSigned) {
-      if (player.stage === "pro1" && faSeasonsAdded > 0) {
-        player.contract.yearsLeft = Math.max(1, player.contract.yearsLeft - faSeasonsAdded);
-      }
-    } else {
-      player.contract.yearsLeft -= 1;
-    }
+  } else if (player.stage !== "sangmu" && player.contract?.yearsLeft > 0
+      && (!player.contract.isRookieReserve || player.isFaSigned)) {
+    player.contract.yearsLeft -= 1;
   }
   maybeShowSeasonAd(player.careerHistory.length);
   return { stage: player.stage, grade: player.grade };
