@@ -3183,32 +3183,39 @@ button.pov-bat-action:disabled {
 }
 
 .minigame-diamond {
-  position: relative;
-  width: 34px;
-  height: 34px;
   flex-shrink: 0;
-  transform: rotate(45deg);
-  margin: 4px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 46px;
+  border-radius: 8px;
+  background: #1f3b24;
+  border: 2px solid #4a3321;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-.mg-base {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border: 1.5px solid #4a3321;
-  background: rgba(255, 255, 255, 0.35);
-  border-radius: 2px;
+.minigame-diamond svg { display: block; }
+
+.minigame-diamond .mg-infield {
+  fill: #b36a3a;
+  stroke: #f8fafc;
+  stroke-width: 1.2;
+  stroke-opacity: 0.7;
 }
 
-.mg-base.b2 { top: 0; left: 0; }
-.mg-base.b3 { bottom: 0; left: 0; }
-.mg-base.b1 { top: 0; right: 0; }
-
-.mg-base.on {
-  background: #f59e0b;
-  border-color: #78350f;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.8);
+.minigame-diamond .mg-base {
+  fill: #f8fafc;
+  stroke: #1f2937;
+  stroke-width: 1;
 }
+
+.minigame-diamond .mg-base.on {
+  fill: #f59e0b;
+  stroke: #78350f;
+  filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.9));
+}
+
+.minigame-diamond .mg-home { fill: #f8fafc; }
 
 .minigame-hud-strip {
   display: flex;
