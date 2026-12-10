@@ -169,6 +169,14 @@ export const ko = {
       ok:    "그래도 도움이 됐다.",
       bad:   "잘못된 선택이었나 보다…",
     },
+    intlOutcome: {
+      gold: "금메달! 정상에 올랐다!",
+      silver: "은메달 — 결승에서 아쉽게 졌다.",
+      bronze: "동메달 — 메달권에 들었다.",
+      none: "{round}에서 탈락… 메달 획득 실패",
+      noneUnknown: "메달 획득 실패",
+      medal: "메달을 획득했다!",
+    },
 
     // 이벤트 — label, desc, great/ok/bad 결과 텍스트
     event: {
@@ -341,7 +349,9 @@ export const ko = {
         label: "아시안게임 출전",
         desc:  "아시안게임 대표팀에 차출. 금메달이면 병역 면제.",
         great: "금메달! 병역 면제 자격을 획득했다!",
-        ok:    "은/동메달 — 메달은 땄지만 면제 기준엔 미치지 못했다.",
+        ok:    "메달은 땄지만 병역 면제 기준에는 미치지 못했다.",
+        silver:"은메달을 땄지만 병역 면제 기준에는 미치지 못했다.",
+        bronze:"동메달을 땄지만 병역 면제 기준에는 미치지 못했다.",
         bad:   "메달권 진입 실패…",
       },
       wbc_run: {
@@ -349,14 +359,14 @@ export const ko = {
         desc:  "WBC 본선에 출전. 세계 정상급과 겨룬다.",
         great: "우승! 세계 무대에서 위상을 알렸다.",
         ok:    "메달을 획득했다.",
-        bad:   "1라운드 탈락…",
+        bad:   "아쉽게 메달을 놓쳤다.",
       },
       premier12_run: {
         label: "프리미어12 출전",
         desc:  "WBSC 프리미어12 대표 차출.",
         great: "우승을 차지했다!",
         ok:    "본선까지 진출, 좋은 경험.",
-        bad:   "조기 탈락…",
+        bad:   "아쉽게 메달을 놓쳤다.",
       },
     },
   },
@@ -735,7 +745,7 @@ export const ko = {
     allStarOppTeamName:  "상대 올스타",
     allStarReward:       "출전 보상 — 명성 +8, 멘탈 +2, 선구안 +1",
     // 국제대회 공용
-    intlParticipationPrompt: "{tournament} 국가대표 차출! 참가하시겠습니까?",
+    intlParticipationPrompt: "{tournament} 국가대표 차출!",
     intlAccept:          "참가",
     intlDecline:         "불참",
     intlFinalReplay:    "무승부로 결승전을 다시 치릅니다.",
@@ -747,16 +757,16 @@ export const ko = {
     intlOpp: { qf: "8강 상대국", sf: "4강 상대국", final: "결승 상대국", bronze: "동메달전 상대국" },
     // 국제대회별 (modal title / desc / reward)
     wbcTitle:            "월드 베이스볼 클래식",
-    wbcAnnounceDesc:     "월드 베이스볼 클래식 대표 차출! 세계 최강과 맞붙는다.",
+    wbcAnnounceDesc:     "세계 정상급 팀과 겨루고 출전 보상으로 명성을 얻습니다. 대표팀에 합류하시겠습니까?",
     wbcReward:           "출전 보상 — 명성 +15, 전 능력치 +1, 멘탈 +3",
     olympicsTitle:       "올림픽 야구",
-    olympicsAnnounceDesc:"올림픽 대표 차출! 동메달 이상이면 병역이 면제된다.",
+    olympicsAnnounceDesc:"동메달 이상을 따면 병역이 면제된다. 대표팀에 합류하시겠습니까?",
     olympicsReward:      "출전 보상 — 명성 +20, 전 능력치 +2, 멘탈 +4 (메달 시 병역 면제)",
     asian_gamesTitle:    "아시안게임 야구",
-    asian_gamesAnnounceDesc: "아시안게임 대표 차출! 금메달이면 병역이 면제된다.",
+    asian_gamesAnnounceDesc: "금메달을 따면 병역이 면제된다. 대표팀에 합류하시겠습니까?",
     asian_gamesReward:   "출전 보상 — 명성 +12, 전 능력치 +1, 멘탈 +3 (금메달 시 병역 면제)",
     premier12Title:      "프리미어12",
-    premier12AnnounceDesc: "프리미어12 대표 차출! 세계 12개국 최강 매치.",
+    premier12AnnounceDesc: "세계 12개국이 겨루며, 출전 보상으로 명성을 얻습니다. 대표팀에 합류하시겠습니까?",
     premier12Reward:     "출전 보상 — 명성 +10, 전 능력치 +1",
   },
 

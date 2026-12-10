@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { register } from "node:module";
+import { body, MockElement } from "./_weekly_test_env.mjs";
 import { installTestGlobals, nodeFetchJson } from "./_test_env.mjs";
 
 installTestGlobals();
@@ -11,91 +11,10 @@ const { createGameDate } = await import("../src/systems/tick.js");
 const { createPlayer } = await import("../src/systems/player.js");
 const { checkPostseasonAdvance } = await import("../src/systems/postseason.js");
 const { checkOverseasWindowEligibility } = await import("../src/systems/overseasWindow.js");
-// Weekly and its menu dependency import cloud features that this offline test never calls.
-const offlineCloudHook = `
-  export function resolve(specifier, context, nextResolve) {
-    const exports = {
-      "../cloud/auth.js": "isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud",
-      "../cloud/cloudSave.js": "saveToCloud, loadFromCloud, getCloudSaveMeta, deleteFromCloud",
-    }[specifier];
-    if (!exports) return nextResolve(specifier, context);
-    const source = "export const " + exports.split(", ").map(name => name + " = () => false").join(", ");
-    return { url: "data:text/javascript," + encodeURIComponent(source), shortCircuit: true };
-  }
-`;
-register("data:text/javascript," + encodeURIComponent(offlineCloudHook));
 const { renderWeekly, rollClutchFallback } = await import("../src/views/weekly.js");
 const { showOverseasAndReturnModal } = await import("../src/views/overseasModal.js");
 const { showRewardedAd } = await import("../src/systems/ads.js");
 const { t } = await import("../src/i18n/index.js");
-
-class MockElement extends EventTarget {
-  constructor(tag, dataset = {}) {
-    super();
-    this.tagName = tag.toUpperCase();
-    this.dataset = dataset;
-    this.children = [];
-    this.style = {};
-    this.classList = { add() {}, remove() {} };
-    this.open = false;
-  }
-  get firstChild() { return this.children[0]; }
-  get lastElementChild() { return this.children.at(-1); }
-  get isConnected() { return this === body || Boolean(this.parentElement?.isConnected); }
-  set innerHTML(value) { this.replaceChildren(); this.html = value; }
-  setAttribute() {}
-  appendChild(node) {
-    node.remove();
-    node.parentElement = this;
-    this.children.push(node);
-    return node;
-  }
-  append(...nodes) { nodes.forEach(node => this.appendChild(node)); }
-  removeChild(node) { node.remove(); }
-  replaceChildren(...nodes) {
-    for (const child of [...this.children]) child.remove();
-    this.append(...nodes);
-  }
-  remove() {
-    if (!this.parentElement) return;
-    const siblings = this.parentElement.children;
-    siblings.splice(siblings.indexOf(this), 1);
-    this.parentElement = null;
-  }
-  showModal() { this.open = true; }
-  close() { this.open = false; this.dispatchEvent(new Event("close")); }
-  click() { this.dispatchEvent(new Event("click", { cancelable: true })); }
-  querySelectorAll(selector) {
-    const direct = selector.startsWith(":scope > ");
-    if (direct) selector = selector.slice(9);
-    const matches = node => {
-      if (selector.startsWith("#")) return node.id === selector.slice(1);
-      if (selector.startsWith(".")) return (node.className ?? "").split(" ").includes(selector.slice(1));
-      if (selector === "dialog[open]") return node.tagName === "DIALOG" && node.open;
-      const data = selector.match(/^\[data-([\w-]+)(?:=['"]([^'"]+)['"])?\]$/);
-      if (data) {
-        const key = data[1].replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-        return data[2] === undefined ? key in node.dataset : data[2] === node.dataset[key];
-      }
-      return node.tagName === selector.toUpperCase();
-    };
-    if (direct) return this.children.filter(matches);
-    return this.children.flatMap(node => [
-      ...(matches(node) ? [node] : []),
-      ...node.querySelectorAll(selector),
-    ]);
-  }
-  querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
-}
-
-const body = new MockElement("body");
-globalThis.document = {
-  body,
-  createElement: tag => new MockElement(tag),
-  createElementNS: (_, tag) => new MockElement(tag),
-  querySelector: selector => body.querySelector(selector),
-};
-globalThis.window = new EventTarget();
 
 Math.random = createSeededRng("M13_UI_FIXES");
 const db = await ensureMasterDb({ fetchJsonFn: nodeFetchJson });

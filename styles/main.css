@@ -151,6 +151,55 @@ html, body {
 .modal-close:hover {
   color: var(--text);
 }
+.live-game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.modal-backdrop:not([data-no-dismiss]) .live-game-header {
+  padding-right: calc(40px + env(safe-area-inset-right, 0px));
+}
+.live-game-header > h2 {
+  min-width: 0;
+  margin: 0;
+  padding-right: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.live-line-score {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--muted);
+}
+.live-line-score :is(th, td) {
+  padding: 2px 3px;
+  text-align: center;
+}
+.live-line-score :is(th, td):first-child {
+  padding: 3px 4px;
+  text-align: left;
+  white-space: nowrap;
+  min-width: 86px;
+}
+.live-line-score :is(th, td):last-child {
+  padding: 2px 6px;
+  border-left: 1px solid var(--border);
+  font-weight: 700;
+}
+.live-line-score th:last-child {
+  color: var(--accent-2);
+}
+.live-line-score td:first-child {
+  font-weight: 700;
+}
+.live-line-score [data-side="my"] :is(td:first-child, td:last-child) {
+  color: var(--accent);
+}
 @keyframes fadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -3977,6 +4026,24 @@ button,
   }
 }
 
+.rebirth-gear-tab {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.gear-bonus-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.gear-bonus-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 6px;
+  background: var(--panel);
+  white-space: nowrap;
+}
 /* Rebirth shop tabs: six columns truncate labels ("🎒 계...") on narrow portrait phones. */
 @media (max-width: 560px) {
   .shop-tabbar-rebirth {

@@ -143,6 +143,11 @@ function renderHeader() {
     return panel;
   }
 
+  if (activeTab === "gear") {
+    top.style.marginBottom = "0";
+    return panel;
+  }
+
   // 잔액 / 누적 / 회귀 횟수
   const m = state.regression;
   const stats = document.createElement("div");
@@ -624,7 +629,7 @@ function renderGearSummary(equipped, bonuses, locale) {
   slots.style.cssText = "display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:6px 0 8px;";
   for (const slot of GEAR_SLOTS) {
     const cell = document.createElement("div");
-    cell.style.cssText = "border:1px solid var(--border); border-radius:6px; padding:4px 6px; overflow-wrap:anywhere;";
+    cell.style.cssText = "border:1px solid var(--border); border-radius:6px; padding:4px 6px;";
     const label = document.createElement("dt");
     label.className = "muted";
     label.textContent = GEAR_SLOT_LABELS[slot][locale];
@@ -643,11 +648,18 @@ function renderGearSummary(equipped, bonuses, locale) {
     const label = isPercent ? t("shop.gearBonus." + key) : t("stat." + key.replace(/Bonus$/, ""));
     return `${label} ${value >= 0 ? "+" : ""}${value}${isPercent ? "%" : ""}`;
   });
-  const total = document.createElement("div");
   const heading = document.createElement("strong");
   heading.textContent = t("shop.gearBonusTotal");
-  total.append(heading, " · ", totals.length ? totals.join(" · ") : t("shop.gearNoBonus"));
-  summary.appendChild(total);
+  const total = document.createElement("div");
+  total.className = "gear-bonus-list";
+  for (const bonus of totals) {
+    const chip = document.createElement("span");
+    chip.className = "gear-bonus-chip";
+    chip.textContent = bonus;
+    total.appendChild(chip);
+  }
+  if (totals.length === 0) total.textContent = t("shop.gearNoBonus");
+  summary.append(heading, total);
   return summary;
 }
 
@@ -668,7 +680,7 @@ function renderGearCard(ach, { slot, locale, owned, equipped, onEquip }) {
   card.appendChild(icon);
 
   const body = document.createElement("div");
-  body.style.cssText = "min-width:0; flex:1; overflow-wrap:anywhere;";
+  body.style.cssText = "min-width:0; flex:1;";
   const title = document.createElement("h4");
   title.style.cssText = `margin:0; font-size:12px; color:${owned ? "#1d522b" : "#675944"};`;
   title.textContent = name;
@@ -702,7 +714,7 @@ function renderGearCard(ach, { slot, locale, owned, equipped, onEquip }) {
 
 function renderGearTab() {
   const panel = document.createElement("section");
-  panel.className = "panel";
+  panel.className = "panel rebirth-gear-tab";
   panel.style.cssText = "padding:10px; min-width:0;";
 
   const locale = getLocale();

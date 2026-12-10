@@ -1658,9 +1658,8 @@ function playLiveGame(dialog, simulatedResult, opts) {
 
   // 1) 제목 + 우측 [스킵] 버튼 & [직접 조작] 토글.
   const titleRow = document.createElement("div");
-  titleRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 8px;";
+  titleRow.className = "live-game-header";
   const h = document.createElement("h2");
-  h.style.cssText = "margin:0; font-size:15px;";
   h.textContent = opts.titleText;
   titleRow.appendChild(h);
 
@@ -1762,7 +1761,10 @@ function playLiveGame(dialog, simulatedResult, opts) {
   // 4) 라인 스코어 — 1~9이닝 + R
   const lineScore = renderLineScoreTable(my, opp);
   lineScore.dataset.live = "lineScore";
-  dialog.appendChild(lineScore);
+  const lineScoreWrap = document.createElement("div");
+  lineScoreWrap.style.overflowX = "auto";
+  lineScoreWrap.appendChild(lineScore);
+  dialog.appendChild(lineScoreWrap);
 
   // 5) 메인 캐릭터 이벤트 로그 — 5줄 고정 (그 이상은 스크롤).
   //    line-height 18px × 5줄 + padding(8+8) + border(1+1) = 106px.
@@ -2125,6 +2127,7 @@ function playLiveGame(dialog, simulatedResult, opts) {
   (async function runGame() {
     for (let i = 0; i < totalInnings; i++) {
       if (cancelled) break;
+      if (i >= 9) addLineScoreInning(lineScore, i);
       await playHalf(i, "top");
       if (cancelled) break;
       const skipBottom = i === totalInnings - 1 && (myInns[i] === null || oppInns[i] === null);
@@ -2259,23 +2262,13 @@ function animateBallTrajectory(svg, type) {
 
 // 라인 스코어 테이블 — 정규 9칸 + 연장 칸 동적 추가 + R
 function renderLineScoreTable(my, opp) {
-  const totalCols = Math.max((my.innings ?? []).length, (opp.innings ?? []).length, 9);
-
   const table = document.createElement("table");
-  table.style.width = "100%";
-  table.style.borderCollapse = "collapse";
-  table.style.fontSize = "10px";
-  table.style.fontVariantNumeric = "tabular-nums";
-  table.style.textAlign = "center";
+  table.className = "live-line-score";
 
   const headRow = document.createElement("tr");
-  const headCells = [`<th style="text-align:left; padding:2px 4px;"></th>`];
-  for (let i = 0; i < totalCols; i++) {
-    const extra = i >= 9;
-    headCells.push(`<th style="padding:2px 3px; color:${extra ? "var(--accent-2)" : "var(--muted)"}">${i + 1}</th>`);
-  }
-  headCells.push(`<th style="padding:2px 6px; color:var(--accent-2); border-left:1px solid var(--border)">R</th>`);
-  headRow.innerHTML = headCells.join("");
+  const runHeader = document.createElement("th");
+  runHeader.textContent = "R";
+  headRow.append(document.createElement("th"), runHeader);
   const thead = document.createElement("thead");
   thead.appendChild(headRow);
   table.appendChild(thead);
@@ -2284,18 +2277,31 @@ function renderLineScoreTable(my, opp) {
   for (const side of ["opp", "my"]) {  // 원정 위, 홈 아래 — UI 단순화: opp 먼저
     const tr = document.createElement("tr");
     tr.dataset.side = side;
-    const teamName = side === "my" ? my.team.name : opp.team.name;
-    const teamColor = side === "my" ? "var(--accent)" : "var(--muted)";
-    let row = `<td style="text-align:left; padding:3px 4px; color:${teamColor}; font-weight:700; white-space:nowrap; min-width:86px">${truncate(teamName, 10)}</td>`;
-    for (let i = 0; i < totalCols; i++) {
-      row += `<td data-cell="${side}-${i}" style="padding:2px 3px; color:var(--muted)">-</td>`;
-    }
-    row += `<td data-cell="${side}-R" style="padding:2px 6px; color:${teamColor}; font-weight:700; border-left:1px solid var(--border)">0</td>`;
-    tr.innerHTML = row;
+    const team = document.createElement("td");
+    team.textContent = truncate((side === "my" ? my : opp).team.name, 10);
+    const runs = document.createElement("td");
+    runs.dataset.cell = `${side}-R`;
+    runs.textContent = "0";
+    tr.append(team, runs);
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
+  for (let i = 0; i < 9; i++) addLineScoreInning(table, i);
   return table;
+}
+
+function addLineScoreInning(table, inning) {
+  const [head, ...teams] = table.rows;
+  const label = document.createElement("th");
+  label.textContent = String(inning + 1);
+  if (inning >= 9) label.style.color = "var(--accent-2)";
+  head.insertBefore(label, head.lastElementChild);
+  for (const row of teams) {
+    const cell = document.createElement("td");
+    cell.dataset.cell = `${row.dataset.side}-${inning}`;
+    cell.textContent = "-";
+    row.insertBefore(cell, row.lastElementChild);
+  }
 }
 
 function updateLineScoreCell(table, side, inningIdx, runs) {
@@ -5048,14 +5054,27 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
     outLine.style.fontWeight = "700";
     outLine.style.fontSize = "13px";
     outLine.style.color = color;
-    outLine.textContent = t("offseason.outcome." + out);
+    const placement = off.selectedCategory === "intl_tournament"
+      ? off.bracket?.placement ?? { great: "gold", ok: "medal", bad: "none" }[out]
+      : null;
+    if (placement === "none") {
+      const round = off.bracket?.rounds?.at(-1)?.round;
+      outLine.textContent = round
+        ? t("offseason.intlOutcome.none", { round: t("seasonEvent.round." + round) })
+        : t("offseason.intlOutcome.noneUnknown");
+    } else {
+      outLine.textContent = placement ? t("offseason.intlOutcome." + placement) : t("offseason.outcome." + out);
+    }
     evBox.appendChild(outLine);
 
     const flavorLine = document.createElement("div");
     flavorLine.style.marginTop = "4px";
     flavorLine.style.fontSize = "12px";
     flavorLine.style.lineHeight = "1.4";
-    flavorLine.textContent = t("offseason.event." + off.eventKey + "." + out);
+    const flavor = off.eventKey === "asian_games_run" && (placement === "silver" || placement === "bronze")
+      ? placement
+      : out;
+    flavorLine.textContent = t("offseason.event." + off.eventKey + "." + flavor);
     evBox.appendChild(flavorLine);
 
     dialog.appendChild(evBox);
@@ -5071,7 +5090,7 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
   // 국제대회 브래킷 결과 — 라운드별 스코어 + 메달.
   if (off.bracket && Array.isArray(off.bracket.rounds)) {
     const b = off.bracket;
-    const medalColor = { gold: "var(--accent-2)", silver: "#c0c0c0", bronze: "#cd7f32", none: "var(--muted)" }[b.placement] ?? "var(--muted)";
+    const medalColor = { gold: "#854d0e", silver: "#475569", bronze: "#92400e" }[b.placement] ?? "var(--muted)";
     const card = document.createElement("div");
     card.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin-bottom:10px;";
     const medal = document.createElement("div");
@@ -5094,7 +5113,15 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
     dialog.appendChild(card);
   }
 
-  const allChanges = [...(off.baseChanges ?? []), ...(off.eventChanges ?? [])];
+  // Sum the applied changes at their stored precision to avoid floating-point display artifacts.
+  const byStat = new Map();
+  for (const { group, stat, delta } of [...(off.baseChanges ?? []), ...(off.eventChanges ?? [])]) {
+    const key = `${group}:${stat}`;
+    const change = byStat.get(key) ?? { group, stat, hundredths: 0 };
+    change.hundredths += Math.round(delta * 100);
+    byStat.set(key, change);
+  }
+  const allChanges = [...byStat.values()].filter(change => change.hundredths !== 0);
   if (allChanges.length === 0) {
     const none = document.createElement("div");
     none.className = "muted small";
@@ -5105,7 +5132,9 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
     const changesWrap = document.createElement("div");
     changesWrap.style.maxHeight = "180px";
     changesWrap.style.overflowY = "auto";
-    for (const c of allChanges) changesWrap.appendChild(renderChangeRow(c));
+    for (const { group, stat, hundredths } of allChanges) {
+      changesWrap.appendChild(renderChangeRow({ group, stat, delta: hundredths / 100 }));
+    }
     dialog.appendChild(changesWrap);
   }
 
@@ -6315,7 +6344,12 @@ function showSeasonEventModalIfNeeded(route) {
       desc.className = "muted small";
       desc.style.cssText = "margin:0 0 12px; line-height:1.5;";
       const reason = getLocale() === "ko" ? ev.reasonKo : ev.reasonEn;
-      desc.textContent = allStar && reason ? t("seasonEvent.allStarSelectedDesc", { reason }) : t(descKey);
+      if (allStar && reason) {
+        const unbrokenReason = reason.split(" · ").map(part => part.replaceAll(" ", "\u00a0")).join(" · ");
+        desc.textContent = t("seasonEvent.allStarSelectedDesc", { reason: unbrokenReason });
+      } else {
+        desc.textContent = t(descKey);
+      }
       dialog.appendChild(desc);
     }
 

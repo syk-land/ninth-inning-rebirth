@@ -166,6 +166,14 @@ export const en = {
       ok:    "It still helped a bit.",
       bad:   "Maybe a bad call…",
     },
+    intlOutcome: {
+      gold: "Gold medal! You took the title!",
+      silver: "Silver medal — a tough loss in the final.",
+      bronze: "Bronze medal — you made the podium.",
+      none: "Eliminated in the {round}… No medal.",
+      noneUnknown: "No medal this time.",
+      medal: "You won a medal!",
+    },
 
     event: {
       // ── Intense ──
@@ -337,7 +345,9 @@ export const en = {
         label: "Asian Games",
         desc:  "Selected for the Asian Games team. Gold medal earns military exemption.",
         great: "Gold medal! Military service exempted!",
-        ok:    "Silver/Bronze — a medal, but not enough for exemption.",
+        ok:    "Only gold earns a military service exemption.",
+        silver:"You won silver. Only gold earns a military service exemption.",
+        bronze:"You won bronze. Only gold earns a military service exemption.",
         bad:   "No medal…",
       },
       wbc_run: {
@@ -345,14 +355,14 @@ export const en = {
         desc:  "Competing at the WBC against the world's best.",
         great: "Champions! Made a global statement.",
         ok:    "Won a medal.",
-        bad:   "Eliminated in round one…",
+        bad:   "You missed out on a medal.",
       },
       premier12_run: {
         label: "WBSC Premier12",
         desc:  "Called up for the Premier12.",
         great: "Won the tournament!",
         ok:    "Strong showing in the main round.",
-        bad:   "Early exit…",
+        bad:   "You missed out on a medal.",
       },
     },
   },
@@ -731,7 +741,7 @@ export const en = {
     allStarOppTeamName:  "Opposing All-Stars",
     allStarReward:       "Reward — Fame +8, Mental +2, Eye +1",
     // International tournament common
-    intlParticipationPrompt: "You've been called up for {tournament}! Will you play?",
+    intlParticipationPrompt: "{tournament} — national team call-up!",
     intlAccept:          "Participate",
     intlDecline:         "Decline",
     intlFinalReplay:    "The game ended in a tie. Replay the final.",
@@ -743,16 +753,16 @@ export const en = {
     intlOpp: { qf: "QF opponent", sf: "SF opponent", final: "Final opponent", bronze: "Bronze opponent" },
     // International tournament titles / desc / reward
     wbcTitle:            "World Baseball Classic",
-    wbcAnnounceDesc:     "Selected for the WBC! Facing the world's best.",
+    wbcAnnounceDesc:     "Face the world's best teams and earn fame for playing. Will you join the national team?",
     wbcReward:           "Reward — Fame +15, all stats +1, Mental +3",
     olympicsTitle:       "Olympic Baseball",
-    olympicsAnnounceDesc:"Olympic team call-up! Compete for a medal on the world stage.",
+    olympicsAnnounceDesc:"Winning bronze or better earns a military service exemption. Will you join the national team?",
     olympicsReward:      "Reward — appearance fame (medal decided at season's end).",
     asian_gamesTitle:    "Asian Games Baseball",
-    asian_gamesAnnounceDesc: "Asian Games call-up! Gold medal grants military exemption.",
+    asian_gamesAnnounceDesc: "Winning gold earns a military service exemption. Will you join the national team?",
     asian_gamesReward:   "Reward — Fame +12, all stats +1, Mental +3 (gold exempts service)",
     premier12Title:      "Premier12",
-    premier12AnnounceDesc: "Premier12 call-up! Top 12 nations square off.",
+    premier12AnnounceDesc: "Twelve nations compete, and playing earns you fame. Will you join the national team?",
     premier12Reward:     "Reward — Fame +10, all stats +1",
   },
 
