@@ -11,6 +11,7 @@ import { addBalance, saveRegressionMeta } from "./regression.js";
 import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
 import { getLocale } from "../i18n/index.js";
 import { TOURNAMENT_GEAR_ACHIEVEMENTS } from "../data/tournamentGear.js";
+import { enqueueGearAcquired } from "./gearAcquired.js";
 
 const POSTSEASON_KEYS = new Set([
   "kbo_wc", "kbo_spo", "kbo_po", "kbo_ks",
@@ -434,6 +435,7 @@ export function evaluateMetaAchievements(meta = state.regression, player = state
       if (meta.loadout && !meta.loadout.carryoverGear) {
         meta.loadout.carryoverGear = ach.trophy.id;
       }
+      if (!opts.silent) enqueueGearAcquired(ach.trophy);
     }
     newlyUnlocked.push(ach);
 

@@ -983,6 +983,10 @@ export const ko = {
     autoModeIndicator: "현재 훈련: {label}",
     noGamesYet: "아직 경기가 없습니다",
     activeTournament: "대회: {labels}",
+    gearAcquiredTitle: "장비 획득!",
+    gearAcquiredPrompt: "획득한 장비는 이번 회차에 이미 장착되어 있습니다. 지금 장비 화면으로 이동할까요?",
+    gearAcquiredGo: "장비 화면으로",
+    gearAcquiredLater: "나중에",
 
     finalAdvance: "{tournament} 결승 진출!",
     finalAdvanceDesc: "상대팀: {opponent}. 경기를 진행할까요?",

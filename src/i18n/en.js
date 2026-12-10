@@ -979,6 +979,10 @@ export const en = {
     autoModeIndicator: "Training: {label}",
     noGamesYet: "No games yet",
     activeTournament: "In progress: {labels}",
+    gearAcquiredTitle: "Gear acquired!",
+    gearAcquiredPrompt: "Your new gear is already equipped for this run. Go to the gear screen now?",
+    gearAcquiredGo: "Go to gear",
+    gearAcquiredLater: "Later",
 
     finalAdvance: "Made the {tournament} Final!",
     finalAdvanceDesc: "Opponent: {opponent}. Start the game?",

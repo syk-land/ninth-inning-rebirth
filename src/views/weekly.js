@@ -70,8 +70,14 @@ import { resolveClutchDecision } from "../systems/clutchAtBat.js";
 import { getIconAsset, getClubEmblemAsset, hasClubEmblemAsset } from "../assets/manifest.js";
 import { createNamedPlayerPortrait, createNpcPortrait } from "../render/pixelPortrait.js";
 import { PAID_TRAININGS, getPaidTrainingCost, executePaidTraining, evaluateMetaAchievements } from "../systems/achievements.js";
+import { peekGearAcquired, drainGearAcquired } from "../systems/gearAcquired.js";
 
 export function renderWeekly(root, route, opts = {}) {
+  renderWeeklyView(root, route, opts);
+  if (state.view === "weekly") watchGearAcquired(route);
+}
+
+function renderWeeklyView(root, route, opts) {
   const { player, league, season } = state;
   if (!player || !league || !season) {
     route("menu"); return;
@@ -1160,6 +1166,98 @@ function showDilemmaModalIfNeeded(route) {
   if (typeof dialog.showModal === "function") dialog.showModal();
 }
 
+
+let gearAcquiredObserver = null;
+
+function watchGearAcquired(route) {
+  if (!gearAcquiredObserver) {
+    gearAcquiredObserver = new MutationObserver(() => {
+      if (state.view !== "weekly") {
+        gearAcquiredObserver.disconnect();
+        gearAcquiredObserver = null;
+        return;
+      }
+      showGearAcquiredModalIfNeeded(route);
+    });
+    // Native dialogs drop the open attribute; legacy overlays are removed.
+    gearAcquiredObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["open"],
+    });
+  }
+  if (peekGearAcquired().length) {
+    queueMicrotask(() => showGearAcquiredModalIfNeeded(route));
+  }
+}
+
+function showGearAcquiredModalIfNeeded(route) {
+  if (state.view !== "weekly") return;
+  const trophies = peekGearAcquired();
+  if (!trophies.length) return;
+  // Weekly live at-bats are hosted by the clutch dialog or a match backdrop.
+  if (document.querySelector("dialog[open], dialog[data-modal='gear-acquired'], body > .modal-backdrop")) return;
+
+  const dialog = document.createElement("dialog");
+  dialog.dataset.modal = "gear-acquired";
+  dialog.className = "nir-modal modal-dialog";
+  dialog.setAttribute("aria-labelledby", "gear-acquired-title");
+  dialog.setAttribute("aria-describedby", "gear-acquired-prompt");
+
+  const heading = document.createElement("h2");
+  heading.id = "gear-acquired-title";
+  heading.textContent = t("weekly.gearAcquiredTitle");
+
+  const list = document.createElement("ul");
+  list.style.cssText = "margin:0 0 12px; padding:0; list-style:none;";
+  const locale = getLocale();
+  for (const trophy of trophies) {
+    const row = document.createElement("li");
+    row.style.cssText = "display:flex; align-items:center; gap:8px; padding:4px 0;";
+    const icon = document.createElement("img");
+    icon.src = trophy.icon;
+    icon.alt = "";
+    icon.width = icon.height = 32;
+    const details = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = localizedField(trophy, "name", locale);
+    const effect = document.createElement("div");
+    effect.className = "small muted";
+    effect.textContent = localizedField(trophy, "desc", locale);
+    details.append(name, effect);
+    row.append(icon, details);
+    list.appendChild(row);
+  }
+
+  const prompt = document.createElement("p");
+  prompt.id = "gear-acquired-prompt";
+  prompt.className = "small";
+  prompt.textContent = t("weekly.gearAcquiredPrompt");
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:grid; grid-template-columns:1fr 1fr; gap:8px;";
+  const go = document.createElement("button");
+  go.type = "button";
+  go.className = "primary";
+  go.autofocus = true;
+  go.textContent = t("weekly.gearAcquiredGo");
+  go.addEventListener("click", () => {
+    dialog.close();
+    route("shop", { mode: "rebirth", tab: "gear" });
+  });
+
+  const later = document.createElement("button");
+  later.type = "button";
+  later.textContent = t("weekly.gearAcquiredLater");
+  later.addEventListener("click", () => dialog.close());
+
+  actions.append(go, later);
+  dialog.append(heading, list, prompt, actions);
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  document.body.appendChild(dialog);
+  dialog.showModal();
+  drainGearAcquired();
+}
 
 function showGearRebuyModalIfNeeded(route) {
   if (!Array.isArray(state.pendingGearRebuy) || state.pendingGearRebuy.length === 0) return;
