@@ -2,65 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script>
-    (function () {
-      var host = (location && location.hostname) || "";
-      if (!/(?:web\.app|firebaseapp\.com)$/i.test(host)) return;
-      var qs = new URLSearchParams(location.search || "");
-      var isQa = qs.get("qa") === "1" || qs.get("qa") === "true";
-      try {
-        if (isQa) sessionStorage.setItem("syk_qa_mode", "1");
-        else if (sessionStorage.getItem("syk_qa_mode") === "1") isQa = true;
-      } catch (_) {}
-      if (isQa) { window.__SYK_QA_MODE__ = true; return; }
-      var ua = (navigator && navigator.userAgent) || "";
-      if ((navigator && navigator.webdriver) || /HeadlessChrome|Playwright|Puppeteer|bot|crawler|spider/i.test(ua)) return;
-      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return;
-      document.documentElement.style.visibility = "hidden";
-      var ITCH = "https://syk4441.itch.io/9th-inning-rebirth";
-      var GAME = "baseball";
-      var src = (qs.get("src") || qs.get("utm_source") || "").trim().toLowerCase().slice(0, 32);
-      var cid = (qs.get("cid") || qs.get("utm_campaign") || "").trim().slice(0, 48);
-      if (!src) {
-        var r = (document.referrer || "").toLowerCase();
-        if (r.indexOf("threads.") >= 0) src = "threads_kr";
-        else if (r.indexOf("t.co/") >= 0 || r.indexOf("x.com") >= 0 || r.indexOf("twitter.com") >= 0) src = "x";
-        else if (r.indexOf("youtube.com") >= 0 || r.indexOf("youtu.be") >= 0) src = "yt_shorts";
-        else if (r.indexOf("ruliweb.com") >= 0) src = "ruliweb";
-        else if (r.indexOf("inditor.co.kr") >= 0) src = "inditor";
-        else if (r.indexOf("disquiet.io") >= 0) src = "disquiet";
-        else if (r.indexOf("reddit.com") >= 0) src = "reddit";
-        else if (r.indexOf("naver.com") >= 0) src = "naver_cafe";
-        else if (r.indexOf("gamejolt.com") >= 0) src = "gamejolt";
-        else if (r.indexOf("dcinside.com") >= 0) src = "dcinside";
-        else if (r) src = "referral";
-        else src = "direct";
-      }
-      var done = false;
-      var go = function () { if (done) return; done = true; location.replace(ITCH); };
-      setTimeout(go, 450);
-      var payload = JSON.stringify({ ev: "redirect", game: GAME, src: src, cid: cid, platform: "web", uid: "redir", lang: (navigator.language || "").slice(0, 8), returning: false, is_bot: false });
-      var send = function (base) {
-        if (!base) { go(); return; }
-        fetch(base.replace(/\/+$/, "") + "/public-pulse", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).then(go, go);
-      };
-      var cached = "";
-      try {
-        var c = JSON.parse(localStorage.getItem("syk_oracle_tunnel_v1") || "null");
-        if (c && c.url && Date.now() - Number(c.ts || 0) < 6 * 3600 * 1000) cached = String(c.url);
-      } catch (_) {}
-      if (cached) { send(cached); }
-      else {
-        fetch("https://tty-syk-354a6-default-rtdb.firebaseio.com/novel_studio/node.json", { cache: "no-store" })
-          .then(function (res) { return res.ok ? res.json() : null; })
-          .then(function (d) {
-            var u = d && typeof d.url === "string" ? d.url.replace(/\/+$/, "") : "";
-            if (u) { try { localStorage.setItem("syk_oracle_tunnel_v1", JSON.stringify({ url: u, ts: Date.now() })); } catch (_) {} }
-            send(u);
-          }, go);
-      }
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
