@@ -477,24 +477,9 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     const homeRuns = playHalfInning(homeLS, awayMound, myBoxBatter, myBoxPitcher, events,
        inning, [...initialBases], awayDefense, "away", () => ({ home: homeScore, away: awayScore }),
        mainTeamSide, mainPlayer, rule, simMeta);
-    const homeScoreBeforeBottom = homeScore;
     homeScore += homeRuns;
     homeInnings.push(homeRuns);
     recordLead(leadHistory, inning, homeScore, awayScore, homeMound, awayMound);
-
-    // 끝내기(walkoff) 검출 — 정규 이닝 이상 bottom 에서 홈팀이 동점/뒤짐을 깨고 리드.
-    // 메인이 홈팀 + 이번 half 마지막 메인 PA 가 결승점이면 walkoff 플래그.
-    if (inning >= rule.regulation && homeScoreBeforeBottom <= awayScore && homeScore > awayScore && home.isPlayerTeam) {
-      // 이번 half 마지막 메인 batter 이벤트를 찾아 walkoff 표시
-      for (let i = events.length - 1; i >= 0; i--) {
-        const ev = events[i];
-        if (ev.inning !== inning) break;
-        if (ev.role === "batter" && (ev.runsScored ?? 0) > 0) {
-          ev.walkoff = true;
-          break;
-        }
-      }
-    }
 
     // 콜드게임 — 이닝 종료 시 점수차 임계. 결승전(mercyRule=null)에는 미적용.
     if (isMercyTriggered(rule.mercyRule, inning, homeScore, awayScore)) {
@@ -917,6 +902,8 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
   let runs = 0;
   let bases = initialBases ? [...initialBases] : [null, null, null];
   const regulation = rule?.regulation ?? 9;
+  const score = getScores();
+  const runsToWin = defSide === "away" && inning >= regulation ? score.away - score.home + 1 : Infinity;
   // 공격팀 리드 (양수=리드, 음수=뒤짐) — 대타/대주자 발동 판단용.
   function battingLeadDiff() {
     const sc = getScores();
@@ -1061,12 +1048,18 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
     }
 
     const ab = applyResult(resolvedType, bases, batter);
+    const walkoff = runs + ab.runs >= runsToWin;
+    if (walkoff && resolvedType !== "HR") {
+      ab.runs = runsToWin - runs;
+      ab.scoredRunners.length = ab.runs;
+      ab.rbi = Math.min(ab.rbi, ab.runs);
+    }
     runs += ab.runs;
     bases = ab.bases;
     outs += ab.outsAdded;
 
     // ─ 대주자 굴림 ─ 출루 직후, 느린 주자를 빠른 벤치 주자로 교체 (후반 접전).
-    maybePinchRun(ls, bases, { inning, leadDiff: battingLeadDiff(), events });
+    if (!walkoff) maybePinchRun(ls, bases, { inning, leadDiff: battingLeadDiff(), events });
 
     // 메인 outs 누적 (강판 후 NPC 던지면 안 누적)
     if (isMainPit) myPbox.ipOuts = (myPbox.ipOuts ?? 0) + ab.outsAdded;
@@ -1100,7 +1093,7 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
         else myBox.tb += 1;
       }
       myBox.rbi = (myBox.rbi ?? 0) + (ab.rbi ?? 0);
-      events.push({ inning, type: resolvedType, role: "batter", runsScored: ab.runs, pitchType });
+      events.push({ inning, type: resolvedType, role: "batter", runsScored: ab.runs, pitchType, ...(walkoff ? { walkoff: true } : {}) });
     }
     // R 추적 — 베이스 isMain 주자 + HR 시 본인.
     if (ab.scoredRunners) {
@@ -1122,6 +1115,8 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
       myPbox.er = (myPbox.er ?? 0) + earned;
       events.push({ inning, type: resolvedType, role: "pitcher", runsScored: ab.runs, pitchType });
     }
+
+    if (walkoff) break;
 
     // PA 직후 위기 강판 굴림 — 같은 이닝 안에 NPC 들어와서 다음 타자부터 던지게.
     if (outs < 3) {

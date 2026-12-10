@@ -2,7 +2,6 @@
 
 import { getMasterDb } from "../data/dataLoader.js";
 import { getClubById } from "../data/teams.js";
-import { getPlayerStatCap } from "./player.js";
 import { getTrophyGearBonuses } from "./achievements.js";
 
 const STAGE_ORDER = {
@@ -211,6 +210,19 @@ function hasRemainingGearDurability(player, itemId, lease = null) {
   return false;
 }
 
+function removeLegacyShopStatGrant(player, lease) {
+  // Only reverse the actual capped deltas recorded by legacy purchases.
+  for (const [group, key] of [["batter", "appliedBatter"], ["pitcher", "appliedPitcher"]]) {
+    if (!lease[key]) continue;
+    for (const [stat, delta] of Object.entries(lease[key])) {
+      if (player[group]?.[stat] != null && delta) {
+        player[group][stat] = +Math.max(20, player[group][stat] - delta).toFixed(1);
+      }
+    }
+    delete lease[key];
+  }
+}
+
 export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) {
   if (!player || !Array.isArray(player.ownedShopItems)) return [];
   const curSeason = player.careerHistory?.length ?? 0;
@@ -225,6 +237,7 @@ export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) 
   const nextLeases = [];
 
   for (const lease of leases) {
+    removeLegacyShopStatGrant(player, lease);
     const shouldExpire = forceRoll || curSeason > (lease.boughtSeason ?? curSeason);
     if (!shouldExpire) {
       nextLeases.push(lease);
@@ -235,18 +248,6 @@ export function expireCareerShopItems(player, { forceSeasonRoll = false } = {}) 
       continue;
     }
     expiredIds.push(lease.itemId);
-    if (lease.durationType === "durability_season" || lease.durationType === "season_contract") {
-      for (const [statKey, delta] of Object.entries(lease.appliedBatter ?? {})) {
-        if (player.batter?.[statKey] != null && delta) {
-          player.batter[statKey] = +Math.max(20, player.batter[statKey] - delta).toFixed(1);
-        }
-      }
-      for (const [statKey, delta] of Object.entries(lease.appliedPitcher ?? {})) {
-        if (player.pitcher?.[statKey] != null && delta) {
-          player.pitcher[statKey] = +Math.max(20, player.pitcher[statKey] - delta).toFixed(1);
-        }
-      }
-    }
   }
 
   if (forceRoll) {
@@ -287,36 +288,12 @@ function applyGrantedShopItem(player, item) {
   player.ownedShopItems.push(item.id);
 
   const eff = item.effect ?? {};
-  const appliedBatter = {};
-  const appliedPitcher = {};
-  const batStatMap = { contactBonus: "contact", powerBonus: "power", eyeBonus: "eye", speedBonus: "speed", defenseBonus: "defense" };
-  const pitStatMap = { velocityBonus: "velocity", controlBonus: "control", breakingBonus: "breaking", mentalBonus: "mental" };
-  for (const [bKey, statKey] of Object.entries(batStatMap)) {
-    if (typeof eff[bKey] === "number" && player.batter?.[statKey] != null) {
-      const cap = getPlayerStatCap(player, statKey);
-      const prev = player.batter[statKey];
-      const next = +Math.min(cap, Math.max(20, prev + eff[bKey])).toFixed(1);
-      player.batter[statKey] = next;
-      if (next !== prev) appliedBatter[statKey] = +(next - prev).toFixed(1);
-    }
-  }
-  for (const [bKey, statKey] of Object.entries(pitStatMap)) {
-    if (typeof eff[bKey] === "number" && player.pitcher?.[statKey] != null) {
-      const cap = getPlayerStatCap(player, statKey);
-      const prev = player.pitcher[statKey];
-      const next = +Math.min(cap, Math.max(20, prev + eff[bKey])).toFixed(1);
-      player.pitcher[statKey] = next;
-      if (next !== prev) appliedPitcher[statKey] = +(next - prev).toFixed(1);
-    }
-  }
   if (TEMPORARY_SHOP_DURATIONS.has(item.durationType)) {
     player.shopItemLeases = Array.isArray(player.shopItemLeases) ? player.shopItemLeases : [];
     player.shopItemLeases.push({
       itemId: item.id,
       durationType: item.durationType,
       boughtSeason: player.careerHistory?.length ?? 0,
-      appliedBatter,
-      appliedPitcher,
     });
   }
   if (item.category === "gear" && item.durationType === "durability_season") {
@@ -543,16 +520,7 @@ function revertSingleGearLease(player, itemId) {
   for (const lease of player.shopItemLeases) {
     if (!reverted && lease.itemId === itemId) {
       reverted = true;
-      for (const [statKey, delta] of Object.entries(lease.appliedBatter ?? {})) {
-        if (player.batter?.[statKey] != null && delta) {
-          player.batter[statKey] = +Math.max(20, player.batter[statKey] - delta).toFixed(1);
-        }
-      }
-      for (const [statKey, delta] of Object.entries(lease.appliedPitcher ?? {})) {
-        if (player.pitcher?.[statKey] != null && delta) {
-          player.pitcher[statKey] = +Math.max(20, player.pitcher[statKey] - delta).toFixed(1);
-        }
-      }
+      removeLegacyShopStatGrant(player, lease);
       continue;
     }
     remaining.push(lease);

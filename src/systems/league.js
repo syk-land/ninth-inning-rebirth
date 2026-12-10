@@ -1,6 +1,6 @@
 // 리그/시즌/일정 생성
 import { state } from "../state.js";
-import { getStageInfo } from "../data/teams.js";
+import { getStageInfo, resolveLocalizedTeamName } from "../data/teams.js";
 import { createRoster, ageUpRoster, stageAgeRange } from "./npc.js";
 import { getLocale } from "../i18n/index.js";
 
@@ -23,7 +23,8 @@ function pickNamedInjectionsForTeam(rivalsPool, clubId, stage) {
 // 주인공 stage에 맞는 리그 구성. 현재 locale 의 팀 풀로 생성.
 // league.stage 만 보존 — 표시용 라벨은 UI 에서 t('stage.' + league.stage).
 export function createLeague(stage, playerTeamName, opts = {}) {
-  const info = getStageInfo(stage, getLocale());
+  const locale = getLocale();
+  const info = getStageInfo(stage, locale);
   if (!info) throw new Error(`unknown stage ${stage}`);
   const teamTemplates = info.teams.length > 0 ? info.teams : [];
   if (teamTemplates.length === 0) throw new Error(`no teams for stage ${stage}`);
@@ -32,12 +33,17 @@ export function createLeague(stage, playerTeamName, opts = {}) {
   const rivalsPool = opts.rivals ?? state.rivals ?? [];
   const boosts = playerRef?.clubStrengthBoosts ?? {};
 
+  let playerTemplate = playerRef?.clubId
+    ? teamTemplates.find(t => t.clubId === playerRef.clubId || t.parentClubId === playerRef.clubId)
+    : null;
+  if (!playerTemplate && playerTeamName) {
+    const displayName = resolveLocalizedTeamName(playerTeamName, stage, locale);
+    playerTemplate = teamTemplates.find(t => t.name === playerTeamName || t.name === displayName);
+  }
   const teams = teamTemplates.map((t) => {
     const effClubId = t.parentClubId ?? t.clubId ?? null;
     const effStrength = Math.round((t.strength ?? 70) + Number(boosts[effClubId] ?? 0));
     const namedInjections = pickNamedInjectionsForTeam(rivalsPool, effClubId, stage);
-    const isMine = (playerRef?.clubId && effClubId === playerRef.clubId && t.name === playerTeamName)
-      || t.name === playerTeamName;
     return {
       id: _teamIdCounter++,
       clubId: effClubId,
@@ -49,7 +55,7 @@ export function createLeague(stage, playerTeamName, opts = {}) {
       clubTrait: t.clubTrait ?? null,
       roster: createRoster(effStrength, ageRange, { stage, teamName: t.name, clubId: effClubId, namedInjections }),
       record: { w: 0, l: 0, t: 0 },
-      isPlayerTeam: isMine,
+      isPlayerTeam: t === playerTemplate,
     };
   });
   return {

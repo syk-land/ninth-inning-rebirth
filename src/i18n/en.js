@@ -75,6 +75,7 @@ export const en = {
     univ:    "College",
     pro2:    "Minor League",
     pro1:    "Domestic League",
+    sangmu:  "Sangmu",
     npb2:    "NPB Farm",
     npb:     "NPB",
     mlb:     "MLB",
@@ -88,6 +89,7 @@ export const en = {
   stageShort: {
     pro2:    "Minors",
     pro1:    "Pro",
+    sangmu:  "SNG",
     npb2:    "NPB2",
     npb:     "NPB",
     mlb:     "Majors",

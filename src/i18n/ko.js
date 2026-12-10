@@ -75,6 +75,7 @@ export const ko = {
     univ:    "대학야구",
     pro2:    "KBO 2군",
     pro1:    "KBO 1군",
+    sangmu:  "상무",
     npb2:    "NPB 2군",
     npb:     "NPB 1군",
     mlb:     "MLB",
@@ -88,6 +89,7 @@ export const ko = {
   stageShort: {
     pro2:    "2군",
     pro1:    "1군",
+    sangmu:  "상무",
     npb2:    "NPB2",
     npb:     "NPB",
     mlb:     "메이저",
