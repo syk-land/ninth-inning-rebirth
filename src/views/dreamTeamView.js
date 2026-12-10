@@ -552,6 +552,7 @@ function renderClutchPanel(match, meta, isKo, root, route) {
     const scene = createPOVScene(duelMode, {
       player: fakePlayer,
       opponentColors: opponentUniformColors(match.stageDef),
+      sceneBgm: "final",
       showOuts: true,
       showInlineControls: true,
     });

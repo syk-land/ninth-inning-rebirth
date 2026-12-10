@@ -851,13 +851,16 @@ export function createPOVScene(mode = "bat", options = {}) {
   let currentIntent = "zone";
   let prevBgmBeforeFinal = null;
 
+  // 장면 BGM 은 결승전 등 모달 승부에서만 opt-in (options.sceneBgm). 일반 재생·더비는 현재 BGM 유지.
+  const sceneBgm = options.sceneBgm || null;
   const enterFinalBgm = () => {
+    if (!sceneBgm) return;
     const cur = getCurrentBgmKey();
-    if (cur && cur !== "final") { prevBgmBeforeFinal = cur; playBgm("final"); }
-    else if (!cur && state.view === "weekly") { prevBgmBeforeFinal = "game"; playBgm("final"); }
+    if (cur && cur !== sceneBgm) { prevBgmBeforeFinal = cur; playBgm(sceneBgm); }
+    else if (!cur && state.view === "weekly") { prevBgmBeforeFinal = "game"; playBgm(sceneBgm); }
   };
   const restorePrevBgm = () => {
-    if (prevBgmBeforeFinal && getCurrentBgmKey() === "final") {
+    if (prevBgmBeforeFinal && getCurrentBgmKey() === sceneBgm) {
       const k = prevBgmBeforeFinal; prevBgmBeforeFinal = null; playBgm(k);
     }
   };
