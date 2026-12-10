@@ -42,7 +42,7 @@ import { randomName } from "../data/names.js";
 import { getTeamPool } from "../data/teams.js";
 import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "../systems/military.js";
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
-import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
+import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, recordIntlLiveGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
 import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem, getEquippedShopBonuses } from "../systems/economy.js";
 import {
@@ -3464,9 +3464,14 @@ function showToast(msg, kind = "good") {
   const el = document.createElement("div");
   el.className = `kairo-toast kairo-toast-${kind}`;
   el.textContent = msg;
+  // 모달(.modal-backdrop, z-index 동일)이 열려 있으면 상단 토스트가 제목/× 를 가리므로 화면 하단에 배치.
+  const modalOpen = Boolean(document.querySelector(".modal-backdrop"));
+  const posStyle = modalOpen
+    ? { bottom: `calc(${24 + slotIdx * 46}px + env(safe-area-inset-bottom, 0px))` }
+    : { top: `calc(${64 + slotIdx * 46}px + env(safe-area-inset-top, 0px))` };
   Object.assign(el.style, {
     position: "fixed",
-    top: `calc(${64 + slotIdx * 46}px + env(safe-area-inset-top, 0px))`,
+    ...posStyle,
     left: "50%",
     transform: "translateX(-50%)",
     background: c.bg,
@@ -3484,7 +3489,7 @@ function showToast(msg, kind = "good") {
   });
   document.body.appendChild(el);
   requestAnimationFrame(() => {
-    el.style.transform = "translateX(-50%) translateY(6px)";
+    el.style.transform = modalOpen ? "translateX(-50%) translateY(-6px)" : "translateX(-50%) translateY(6px)";
   });
   setTimeout(() => {
     el.style.opacity = "0";
@@ -3713,6 +3718,7 @@ function renderCareerHighGrid(player) {
     { stats: player.seasonStats ?? {}, stage: player.stage },
   ];
 
+  const formatOutsAsIp = o => `${Math.floor(o / 3)}.${o % 3}`;
   // higher-better: value × weight 최대인 시즌 채택. valid(s) 로 자격 거른다.
   function bestHigh(getValue, valid = () => true) {
     let bestScore = -Infinity, bestVal = 0, bestStage = null;
@@ -3745,7 +3751,8 @@ function renderCareerHighGrid(player) {
   const h   = bestHigh(s => s.h ?? 0);
   const era = bestLow(s => (s.ip > 0 ? (s.er / s.ip) * 9 : null), s => s.ip > 0);
   const kk  = bestHigh(s => s.pK ?? 0);
-  const ip  = bestHigh(s => s.ip ?? 0);
+  // 이닝은 float 가 아닌 아웃 수로 비교/표시 (59.33 → "59.3" 오표기 방지).
+  const ip  = bestHigh(s => s.ipOuts ?? Math.round((s.ip ?? 0) * 3));
   const pa  = bestHigh(s => s.pa ?? 0);
   const g   = bestHigh(s => s.games ?? 0);
 
@@ -3763,7 +3770,7 @@ function renderCareerHighGrid(player) {
   grid.appendChild(infoBlock(t("weekly.statH"),  h.val,  null, "sm", h.val > 0 ? stageLabel(h.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statEra"), eraStr, null, "sm", era.val != null ? stageLabel(era.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statKK"),  kk.val, null, "sm", kk.val > 0 ? stageLabel(kk.stage) : null));
-  grid.appendChild(infoBlock(t("weekly.statIp"),  ip.val.toFixed(1), null, "sm", ip.val > 0 ? stageLabel(ip.stage) : null));
+  grid.appendChild(infoBlock(t("weekly.statIp"),  formatOutsAsIp(ip.val), null, "sm", ip.val > 0 ? stageLabel(ip.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statPa"),  pa.val, null, "sm", pa.val > 0 ? stageLabel(pa.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statG"),   g.val,  null, "sm", g.val > 0 ? stageLabel(g.stage) : null));
 
@@ -4176,6 +4183,9 @@ function renderSeasonEnd(root, route) {
     retireBtn.type = "button";
     retireBtn.textContent = t("careerPath.retireLabel");
     retireBtn.style.opacity = "0.7";
+    // 고교/대학에서는 은퇴 불가(프로 전용) — 회차·업적 파밍 방지.
+    const canRetireHere = state.player?.stage !== "high" && state.player?.stage !== "univ";
+    if (!canRetireHere) retireBtn.style.display = "none";
     retireBtn.addEventListener("click", () => {
       showConfirmModal({
         title: t("careerPath.retireLabel"),
@@ -4188,7 +4198,7 @@ function renderSeasonEnd(root, route) {
         },
       });
     });
-    btnPanel.appendChild(retireBtn);
+    if (canRetireHere) btnPanel.appendChild(retireBtn);
 
     endLeft.insertBefore(btnPanel, careerPanel);
   }
@@ -5285,8 +5295,12 @@ function renderCareerPathPanel(route) {
 //   kbo    → 드래프트 → 1군/2군/미지명 분기. 미지명이면 은퇴 toast + retire.
 //   mlb    → 오퍼 팀 선택 모달 → 수락 시 시작 stage 결정 (마이너 단계)
 //   retire → 은퇴
+let careerPathInFlight = false;
 function chooseCareerPath(key, eligible, route) {
+  if (careerPathInFlight) return;   // 더블클릭 → 드래프트/전환 중복 실행 방지
+  careerPathInFlight = true;
   const proceed = (stage, teamOverride = null, extraOpts = {}) => {
+    careerPathInFlight = false;
     advanceToNextSeason();
     transitionToStage(stage, teamOverride, extraOpts);
     state.offseason = null;
@@ -5335,6 +5349,13 @@ function chooseCareerPath(key, eligible, route) {
 // KBO 드래프트 라이브 모달 — 라운드별 픽 라인 누적 → 본인 호명 → 결과 카드.
 // onClose 콜백에 { picked, stage, round, signingBonus, teamName, clubId, isDevelopmental, jerseyNumber } 전달.
 function openDraftLiveModal(player, onClose) {
+  const rawOnClose = onClose;
+  let closedOnce = false;
+  onClose = (res) => {
+    if (closedOnce) return;
+    closedOnce = true;
+    rawOnClose(res);
+  };
   const isDevChallenge = Boolean(
     player?.challengeThemeId
     && (player?.challengeStartStatus === "developmental" || player?.isDevelopmental)
@@ -5352,6 +5373,8 @@ function openDraftLiveModal(player, onClose) {
 
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
+  // 외부 정리(뒤로가기 등)로 모달이 취소되면 잠금 해제.
+  backdrop.addEventListener("nir:modal-close", () => { if (!closedOnce) careerPathInFlight = false; }, { once: true });
   const dialog = document.createElement("div");
   dialog.className = "modal-dialog";
   dialog.style.position = "relative";
@@ -5381,6 +5404,7 @@ function openDraftLiveModal(player, onClose) {
       btn.textContent = t("careerPath.draftStartBtn");
       btn.addEventListener("click", e => {
         e.preventDefault();
+        if (status !== "announce") return;
         status = "picking";
         rerender();
         startPicking();
@@ -5661,6 +5685,7 @@ function openTrainSwitchModal(route) {
 function openMLBOfferModal(offers, onChoose) {
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
+  backdrop.addEventListener("nir:modal-close", () => { careerPathInFlight = false; }, { once: true });
   const dialog = document.createElement("div");
   dialog.className = "modal-dialog";
   dialog.style.position = "relative";
@@ -6115,6 +6140,7 @@ function showSeasonEventModalIfNeeded(route) {
         if (ev.status !== "announce" || nextPendingEvent() !== ev) return;
         const simulate = allStar ? simulateAllStarGame : simulateIntlTournamentGame;
         ev.result = simulate(state.player, state.league);
+        if (!allStar && ev.result) recordIntlLiveGame(state.player, ev.result);
         if (!ev.result) {
           commitSeasonEvent(ev);
           closeAndContinue();

@@ -466,6 +466,13 @@ export function transitionToStage(targetStage, teamNameOverride = null, opts = {
     pushLog({ msg: t("log.retired"), kind: "info" });
     return;
   }
+  // 모든 시즌 전환 경로(해외/FA/트레이드/드래프트 직행 포함)에서 강제 은퇴(만 41세 한계 등) 적용.
+  // transitionAfterSeason 을 거치지 않는 경로가 이 체크를 건너뛰던 버그 방지.
+  if (targetStage !== "univ" && checkForcedRetirement(player)) {
+    state.career = { ended: true, reason: "forcedRetire" };
+    pushLog({ msg: t("log.forcedRetire"), kind: "bad" });
+    return;
+  }
 
   const pool = getTeamPool(targetStage, getLocale());
   let picked = null;

@@ -341,6 +341,7 @@ function renderStartButtons(route) {
       name,
       talent: wkCfg.role === "pitcher" ? "fireball" : wkCfg.role === "batter" ? "power" : "all_round",
       favoriteClubId: wkCfg.clubId,
+      region: regionForClub(wkCfg.clubId),
       jerseyNumber: wkCfg.jersey,
       archetype: wkCfg.role === "pitcher" ? "fireballer" : wkCfg.role === "batter" ? "slugger" : "two_way",
       rng,
@@ -1088,12 +1089,19 @@ function renderCreatePanel(route) {
   return panel;
 }
 
+export function regionForClub(clubId) {
+  for (const [key, info] of Object.entries(REGION_SCHOOL_MAP)) {
+    if (info.proTeamIds?.includes(clubId)) return key;
+  }
+  return "seoul";
+}
+
 function renderRegionSelector() {
   const wrap = document.createElement("div");
   wrap.dataset.tutorialTarget = "dream-club-grid";
   wrap.dataset.regionSelector = "true";
   const isKo = getLocale() === "ko";
-  wrap.appendChild(label(isKo ? "거주지 (출신 지역 · 지역 고교 배정)" : "Hometown Region (Local High School)"));
+  wrap.appendChild(label(isKo ? "출신 지역 (지역 고교 배정)" : "Hometown Region (Local High School)"));
   const grid = document.createElement("div");
   grid.className = "club-grid";
   grid.setAttribute("role", "radiogroup");
@@ -1195,8 +1203,9 @@ function renderCustomRow() {
       } else {
         draft.talents = [mappedTalent];
       }
-      if (primaryTalentSel && Array.from(primaryTalentSel.options).some((o) => o.value === mappedTalent)) {
-        primaryTalentSel.value = mappedTalent;
+      if (primaryTalentSel && Array.from(primaryTalentSel.select.options).some((o) => o.value === mappedTalent)) {
+        primaryTalentSel.select.value = mappedTalent;
+        primaryTalentSel.syncDetail();
       }
     }
     refreshPreview();
@@ -1324,28 +1333,45 @@ function renderTalentField({ extraOnly = false } = {}) {
 }
 
 function makeTalentSelect(slotIdx) {
+  const box = document.createElement("div");
   const select = document.createElement("select");
   select.style.cssText = "width:100%; margin-top:" + (slotIdx === 0 ? "0" : "4px") + ";";
   for (const [key, talent] of Object.entries(TALENTS)) {
     const opt = document.createElement("option");
     opt.value = key;
-    opt.textContent = `${t("talent." + key)} — ${describeBoost(talent.boost)}`;
+    opt.textContent = `${t("talent." + key)} — ${describeBoost(talent.boost, 3)}`;
     select.appendChild(opt);
   }
   select.value = draft.talents[slotIdx] ?? draft.talent;
+  const detail = document.createElement("div");
+  detail.style.cssText = "font-size:11px; opacity:0.75; margin-top:2px; line-height:1.3;";
+  const syncDetail = () => {
+    detail.textContent = describeBoost(TALENTS[select.value]?.boost ?? {}, Infinity);
+  };
+  syncDetail();
   select.addEventListener("change", e => {
     draft.talents[slotIdx] = e.target.value;
     if (slotIdx === 0) draft.talent = e.target.value;
+    syncDetail();
     refreshPreview();
   });
-  return select;
+  box.appendChild(select);
+  box.appendChild(detail);
+  box.select = select;
+  box.syncDetail = syncDetail;
+  return box;
 }
 
-function describeBoost(boost) {
-  return Object.entries(boost)
-    .filter(([, v]) => v > 1.0)
-    .map(([k, v]) => `${t("stat." + k)} ×${v}`)
-    .join(", ");
+function describeBoost(boost, limit = Infinity) {
+  const entries = Object.entries(boost).filter(([, v]) => v > 1.0);
+  if (entries.length === 0) return "";
+  const isKo = getLocale() === "ko";
+  if (entries.length > 3 && entries.every(([, v]) => v === entries[0][1])) {
+    return isKo ? `전 능력치 ×${entries[0][1]}` : `All stats ×${entries[0][1]}`;
+  }
+  const sorted = entries.slice().sort((a, b) => b[1] - a[1]).slice(0, limit);
+  const text = sorted.map(([k, v]) => `${t("stat." + k)} ×${v}`).join(", ");
+  return text;
 }
 
 // ─────── 헬퍼 ───────

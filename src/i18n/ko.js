@@ -380,6 +380,10 @@ export const ko = {
     kbo_spo: "준플레이오프",
     kbo_po:  "플레이오프",
     kbo_ks:  "한국시리즈",
+    // NPB 포스트시즌
+    npb_cs1: "클라이맥스 시리즈 퍼스트 스테이지",
+    npb_cs2: "클라이맥스 시리즈 파이널 스테이지",
+    npb_js:  "일본시리즈",
     // MLB 포스트시즌
     mlb_wc: "와일드카드 시리즈",
     mlb_ds: "디비전 시리즈",
@@ -464,7 +468,7 @@ export const ko = {
   // 트레이드 — career.js + weekly.js. 계약 잔여 1년+ 일 때 휴식기 진입 시 8% 확률.
   trade: {
     title:         "트레이드 제안",
-    desc:          "{fromTeam} 이(가) 당신을 영입하고 싶다는 트레이드 제안을 보냈다. 잔여 계약 {years}년을 그대로 가져갈 수 있다.",
+    desc:          "{fromTeam|이} 당신을 영입하고 싶다는 트레이드 제안을 보냈다. 잔여 계약 {years}년을 그대로 가져갈 수 있다.",
     btnAccept:     "수락 ({team} 으로 이적)",
     btnDecline:    "거절 (잔류)",
     confirmAccept: "{team} 의 트레이드를 수락하시겠습니까?",
@@ -485,7 +489,7 @@ export const ko = {
   // 훈련 방향 점검 — weekly.js (최고비중 스탯 cap 도달)
   trainSwitch: {
     title:     "훈련 방향 점검",
-    desc:      "{label} 훈련의 주력 능력치 '{stat}' 이(가) 최대치에 도달했습니다. 더 효율적인 성장을 위해 훈련 방향을 바꾸시겠습니까?",
+    desc:      "{label} 훈련의 주력 능력치 {stat|이} 최대치에 도달했습니다. 더 효율적인 성장을 위해 훈련 방향을 바꾸시겠습니까?",
     btnChange: "훈련 방향 바꾸기",
     btnKeep:   "그대로 두기",
   },
@@ -496,7 +500,7 @@ export const ko = {
     desc:         "{team} 와의 4년 계약이 만료됐다. 잔류하거나 다른 팀의 오퍼를 받아 이적할 수 있다.",
     btnStay:      "{team} 와 4년 재계약 (잔류)",
     btnLeave:     "{team} (4년 계약)",
-    confirmStay:  "{team} 와(과) 4년 재계약하시겠습니까?",
+    confirmStay:  "{team|와} 4년 재계약하시겠습니까?",
     confirmLeave: "{team} (으)로 이적(4년 계약)하시겠습니까?",
     offersTitle:  "오퍼 받은 팀",
     noOffers:     "다른 팀의 오퍼가 없어 잔류 권장.",
@@ -652,7 +656,7 @@ export const ko = {
   // 명예의 전당 (hallOfFame.js / 은퇴 엔딩)
   hof: {
     hofTitle:           "🏛 명예의 전당 헌액",
-    hofDesc:            "{name} 은(는) 역사에 길이 남을 전설이 되었다. 통산 점수 {score} — 명예의 전당 헌액.",
+    hofDesc:            "{name|은} 역사에 길이 남을 전설이 되었다. 통산 점수 {score} — 명예의 전당 헌액.",
     retiredJerseyTitle: "🎖 영구결번",
     retiredJerseyDesc:  "{name} 의 등번호는 영구결번. 한 시대를 지배한 선수로 기억된다 (점수 {score}).",
     regularTitle:       "은퇴",

@@ -10,14 +10,14 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
     "tier": 1,
     "nameKo": "봄의 서막을 열다",
     "nameEn": "Herald of Spring",
-    "condKo": "이마트배 전국고교야구대회 우승",
-    "condEn": "Win the E-Mart Cup National High School Baseball Tournament",
+    "condKo": "현무기 전국고교야구대회 우승",
+    "condEn": "Win the Black Tortoise Cup National High School Baseball Tournament",
     "trophy": {
       "id": "TROPHY_HS_EMART",
       "icon": "assets/img/icons/trophy_hs_emart.webp",
       "tier": 1,
-      "nameKo": "이마트배 메이플 배트",
-      "nameEn": "E-Mart Cup Maple Bat",
+      "nameKo": "현무기 메이플 배트",
+      "nameEn": "Black Tortoise Cup Maple Bat",
       "descKo": "컨택 +2, 선구안 +1",
       "descEn": "Contact +2, Eye +1",
       "effect": {
@@ -26,8 +26,8 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
       },
       "gearType": "bat"
     },
-    "rewardKo": "부상 장비: 이마트배 메이플 배트 (컨택 +2, 선구안 +1)",
-    "rewardEn": "Prize Gear: E-Mart Cup Maple Bat (Contact +2, Eye +1)"
+    "rewardKo": "부상 장비: 현무기 메이플 배트 (컨택 +2, 선구안 +1)",
+    "rewardEn": "Prize Gear: Black Tortoise Cup Maple Bat (Contact +2, Eye +1)"
   },
   {
     "id": "ACH_TOUR_GOLD_LION",
@@ -36,14 +36,14 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
     "tier": 1,
     "nameKo": "황금사자의 포효",
     "nameEn": "Roar of the Golden Lion",
-    "condKo": "황금사자기 전국고교야구대회 우승",
-    "condEn": "Win the Golden Lion National High School Baseball Tournament",
+    "condKo": "백호기 전국고교야구대회 우승",
+    "condEn": "Win the White Tiger Cup National High School Baseball Tournament",
     "trophy": {
       "id": "TROPHY_HS_GOLD_LION",
       "icon": "assets/img/icons/trophy_hs_goldlion.webp",
       "tier": 1,
-      "nameKo": "황금사자기 사자 각인 글러브",
-      "nameEn": "Golden Lion Leather Glove",
+      "nameKo": "백호기 사자 각인 글러브",
+      "nameEn": "White Tiger Leather Glove",
       "descKo": "파워 +2, 멘탈 +2",
       "descEn": "Power +2, Mental +2",
       "effect": {
@@ -52,8 +52,8 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
       },
       "gearType": "glove"
     },
-    "rewardKo": "부상 장비: 황금사자기 사자 각인 글러브 (파워 +2, 멘탈 +2)",
-    "rewardEn": "Prize Gear: Golden Lion Leather Glove (Power +2, Mental +2)"
+    "rewardKo": "부상 장비: 백호기 사자 각인 글러브 (파워 +2, 멘탈 +2)",
+    "rewardEn": "Prize Gear: White Tiger Leather Glove (Power +2, Mental +2)"
   },
   {
     "id": "ACH_TOUR_BLUE_DRAGON",
@@ -63,7 +63,7 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
     "nameKo": "푸른 용의 승천",
     "nameEn": "Ascension of the Blue Dragon",
     "condKo": "청룡기 전국고교야구선수권 우승",
-    "condEn": "Win the Blue Dragon National High School Baseball Championship",
+    "condEn": "Win the Azure Dragon Cup National High School Baseball Championship",
     "trophy": {
       "id": "TROPHY_HS_BLUE_DRAGON",
       "icon": "assets/img/icons/trophy_hs_bluedragon.webp",
@@ -114,14 +114,14 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
     "tier": 1,
     "nameKo": "불멸의 봉황",
     "nameEn": "Immortal Phoenix",
-    "condKo": "봉황대기 전국고교야구대회 우승",
-    "condEn": "Win the Phoenix Flag National High School Baseball Tournament",
+    "condKo": "주작기 전국고교야구대회 우승",
+    "condEn": "Win the Vermilion Bird Cup National High School Baseball Tournament",
     "trophy": {
       "id": "TROPHY_HS_PHOENIX",
       "icon": "assets/img/icons/trophy_hs_phoenix.webp",
       "tier": 1,
-      "nameKo": "봉황대기 불사조 유니폼",
-      "nameEn": "Phoenix Flag Crimson Jersey",
+      "nameKo": "주작기 불사조 유니폼",
+      "nameEn": "Vermilion Bird Cup Crimson Jersey",
       "descKo": "주력 +2, 멘탈 +2",
       "descEn": "Speed +2, Mental +2",
       "effect": {
@@ -130,8 +130,8 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
       },
       "gearType": "uniform"
     },
-    "rewardKo": "부상 장비: 봉황대기 불사조 유니폼 (주력 +2, 멘탈 +2)",
-    "rewardEn": "Prize Gear: Phoenix Flag Crimson Jersey (Speed +2, Mental +2)"
+    "rewardKo": "부상 장비: 주작기 불사조 유니폼 (주력 +2, 멘탈 +2)",
+    "rewardEn": "Prize Gear: Vermilion Bird Cup Crimson Jersey (Speed +2, Mental +2)"
   },
   {
     "id": "ACH_TOUR_PRESIDENT_CUP_UNIV",

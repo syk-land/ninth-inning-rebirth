@@ -376,6 +376,10 @@ export const en = {
     kbo_spo: "Semi-Playoff",
     kbo_po:  "Playoffs",
     kbo_ks:  "Championship Series",
+    // NPB postseason
+    npb_cs1: "Climax Series First Stage",
+    npb_cs2: "Climax Series Final Stage",
+    npb_js:  "Japan Series",
     // MLB postseason
     mlb_wc: "Wild Card Series",
     mlb_ds: "Division Series",

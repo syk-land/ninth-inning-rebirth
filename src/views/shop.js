@@ -135,7 +135,7 @@ function renderHeader() {
       ? `${rawMoney.toLocaleString()}${isMlb ? "만$" : "만원"}`
       : (isMlb ? `$${(rawMoney * 10).toLocaleString()}K` : `${(rawMoney * 10).toLocaleString()}K KRW`);
     const cashBar = document.createElement("div");
-    cashBar.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px; display:flex; justify-content:space-between; font-size:12px;";
+    cashBar.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px;";
     cashBar.innerHTML = `<span>${isKo ? "보유 자산" : "Cash"}: <strong>${moneyText}</strong></span><span>${isKo ? "구단 신뢰도" : "Club Trust"}: <strong>${state.player.clubTrust ?? 50}</strong></span>`;
     panel.appendChild(cashBar);
     return panel;
