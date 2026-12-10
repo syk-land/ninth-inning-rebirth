@@ -19,19 +19,20 @@ const MOUND = 18.44;
 const FOUL_ANGLE = Math.PI / 4;
 const DIRT_RADIUS = 29;
 const WALL_HEIGHT = 3;
-const CAMERA_DISTANCE = 41;
-const CAMERA_HEIGHT = 30;
+const CAMERA_DISTANCE = 43;
+const CAMERA_HEIGHT = 29;
 const CAMERA_PITCH = 0.54;
-const FOCAL_LENGTH = 222;
+const FOCAL_LENGTH = 214;
+const HOME_SCREEN_Y = 128;
 const SIN_PITCH = Math.sin(CAMERA_PITCH);
 const COS_PITCH = Math.cos(CAMERA_PITCH);
 const HOME_DEPTH = CAMERA_DISTANCE * COS_PITCH + CAMERA_HEIGHT * SIN_PITCH;
-const SCREEN_CENTER_Y = 136 - FOCAL_LENGTH * (CAMERA_HEIGHT * COS_PITCH - CAMERA_DISTANCE * SIN_PITCH) / HOME_DEPTH;
+const SCREEN_CENTER_Y = HOME_SCREEN_Y - FOCAL_LENGTH * (CAMERA_HEIGHT * COS_PITCH - CAMERA_DISTANCE * SIN_PITCH) / HOME_DEPTH;
 
 const HOME = [0, 0];
 const BASES = [HOME, [CORNER, CORNER], [0, CORNER * 2], [-CORNER, CORNER], HOME];
 export const FIELD_POSITIONS = Object.freeze({
-  P: Object.freeze([0, MOUND]), C: Object.freeze([0, -2.1]),
+  P: Object.freeze([0, MOUND]), C: Object.freeze([0, -3.4]),
   '1B': Object.freeze([17, 23]), '2B': Object.freeze([10.5, 35]),
   SS: Object.freeze([-11.5, 35]), '3B': Object.freeze([-17, 24]),
   LF: Object.freeze([-43, 68]), CF: Object.freeze([0, 84]), RF: Object.freeze([43, 67]),
@@ -104,8 +105,10 @@ const THEMES = {
 };
 const CLUB_DEFAULT = { primary: "#1e6bd6", secondary: "#0f172a", accent: "#f5b942" };
 const OPP_DEFAULT = { primary: "#ce4449", secondary: "#3a2338", accent: "#f9d197" };
+const AWAY_GREY = { primary: "#c1c9d1", secondary: "#263653", accent: "#f6f1e6", cap: "#263653" };
+const AWAY_BLUE = { ...AWAY_GREY, primary: "#31567d" };
 const COACH = { primary: "#607e68", secondary: "#354b46", accent: "#ead4a3" };
-const UMPIRE = { primary: "#394553", secondary: "#1f2632", accent: "#8793a2" };
+const UMPIRE = { primary: "#68717b", secondary: "#424b56", accent: "#c2cbd0" };
 const STAT_ABBR = {
   contact: "CON", power: "PWR", speed: "SPD", eye: "EYE", defense: "DEF", mental: "MNT",
   velocity: "VEL", control: "CTRL", breaking: "BRK", stamina: "STA",
@@ -330,10 +333,10 @@ function drawField(ctx, theme, colors) {
       rect(ctx, i % 3 ? "#70462f20" : "#ffe3aa37", p.x, p.y, 1, 1);
     }
   }
-  circleOnField(ctx, "#a6744c", 0, MOUND, 3.15);
-  circleOnField(ctx, "#d49a62", 0, MOUND, 2.9);
-  circleOnField(ctx, "#bc8356", 0, 0, 3.65);
-  circleOnField(ctx, "#d49a62", 0, 0, 3.38);
+  circleOnField(ctx, "#955f3e", 0, MOUND, 3.35);
+  circleOnField(ctx, "#e0a569", 0, MOUND, 3.05);
+  circleOnField(ctx, "#bc8356", 0, -1.4, 5.15);
+  circleOnField(ctx, "#d49a62", 0, -1.4, 4.9);
   surface(ctx, "#fff6df", [[-0.45, MOUND - 0.14], [0.45, MOUND - 0.14], [0.45, MOUND + 0.26], [-0.45, MOUND + 0.26]], 0.23);
 
   const chalk = "#f6e8c8";
@@ -447,6 +450,7 @@ const SPRITE_W = 32;
 const SPRITE_H = 29;
 const SPRITE_X = 15;
 const SPRITE_FLOOR = 27;
+const MAX_SPRITE_SCALE = 0.8;
 const OUTLINE = "#202635";
 const PANTS = "#ece7d6";
 const PANTS_SHADE = "#b7b9b0";
@@ -491,8 +495,8 @@ function paintSprite(ctx, pose, colors, [skin, skinShade], batTier, role) {
   const [bx, by] = pose.body;
   const stamp = (color, x, y, w, h) => rect(ctx, color, x, y, w, h);
   const limb = (color, x, y, x2, y2, width) => plotLine(ctx, color, x, y, x2, y2, width);
-  const pants = role === "umpire" ? "#657582" : PANTS;
-  const pantsShade = role === "umpire" ? "#485565" : PANTS_SHADE;
+  const pants = role === "umpire" ? "#9ba1a4" : PANTS;
+  const pantsShade = role === "umpire" ? "#747e87" : PANTS_SHADE;
 
   for (let i = 2; i >= 0; i -= 2) {
     const foot = pose.feet[i];
@@ -507,26 +511,28 @@ function paintSprite(ctx, pose, colors, [skin, skinShade], batTier, role) {
   const hand = pose.hands ?? pose.hand;
   limb(OUTLINE, bx + 2, by - 14, glove[0] - 1, glove[1], 3);
   limb(colors.secondary, bx + 2, by - 14, glove[0], glove[1], 2);
-  stamp(OUTLINE, bx - 4, by - 14, 9, 8);
+  // Two atlas pixels keep a dark edge after the jersey is downsampled.
+  stamp(OUTLINE, bx - 5, by - 15, 11, 10);
   stamp(colors.primary, bx - 3, by - 13, 7, 6);
   stamp(colors.secondary, bx - 3, by - 8, 7, 2);
   stamp(colors.accent, bx + 1, by - 12, 2, 2);
-  stamp(colors.secondary, bx - 3, by - 13, 2, 5);
+  stamp(colors.secondary, bx - 3, by - 13, 1, 5);
 
   stamp(OUTLINE, bx - 4, by - 20, 9, 7);
   stamp(skinShade, bx - 3, by - 18, 7, 5);
   stamp(skin, bx - 2, by - 18, 6, 4);
   stamp(OUTLINE, bx + 2, by - 17, 1, 1);
   stamp(OUTLINE, bx - 4, by - 21, 9, 3);
-  stamp(colors.primary, bx - 3, by - 21, 7, 2);
+  stamp(colors.cap ?? colors.primary, bx - 3, by - 21, 7, 2);
   stamp(colors.secondary, bx - 3, by - 19, 9, 1);
   stamp(colors.accent, bx + 1, by - 21, 1, 1);
 
   if (role === "catcher" || role === "umpire") {
-    stamp(colors.secondary, bx - 3, by - 13, 7, 5);
-    stamp(colors.accent, bx - 1, by - 12, 3, 1);
-    stamp(OUTLINE, bx + 1, by - 18, 4, 5);
-    stamp("#aab2ac", bx + 2, by - 17, 1, 3);
+    stamp(colors.secondary, bx - 2, by - 13, 5, 5);
+    stamp(colors.primary, bx - 1, by - 13, 3, 4);
+    stamp(OUTLINE, bx - 1, by - 18, 6, 5);
+    stamp(skin, bx, by - 18, 4, 2);
+    stamp(colors.accent, bx, by - 16, 5, 2);
   }
   if (pose.glove && role !== "runner" && role !== "umpire") {
     stamp(OUTLINE, glove[0] - 1, glove[1] - 1, 4, 4);
@@ -558,7 +564,7 @@ function makeSpriteSheet(colors, skin, tier, role) {
       paintSprite(ctx, POSES[pose], colors, skin, tier, role);
     }
   }
-  return { atlas, first };
+  return { atlas, first, scale: role === "catcher" ? 0.8 : 1 };
 }
 
 function createActor() {
@@ -733,7 +739,7 @@ function moveFielder(actor, play, primary) {
 
 const BATTER_ID = 9;
 const UMPIRE_ID = 10;
-const UMPIRE_SPOT = [2.2, -3.65];
+const UMPIRE_SPOT = [2.6, -5.3];
 const JOG_SECONDS = 5.4;
 const PITCH_ZONE = [0, 0.32];
 const CONTACT_COLORS = ["#ffe482", "#fff6d4"];
@@ -780,7 +786,11 @@ function stageActors(st) {
     actorAt(receiver, bullpen ? PRACTICE_CATCHER : FIELD_POSITIONS.C, sheets.catcher, -1,
       time > CONTACT - 0.16 && time < CONTACT + 0.25 && play.flight === 0 ? CATCH + 1 : CROUCH);
   }
-  if (game) actorAt(actors[UMPIRE_ID], UMPIRE_SPOT, sheets.umpire, -1, READY);
+  if (game) {
+    const umpire = actors[UMPIRE_ID];
+    actorAt(umpire, UMPIRE_SPOT, sheets.umpire, -st.batSide, READY + 1);
+    umpire.x *= st.batSide;
+  }
   for (let i = game ? 2 : 6; i < 9; i++) {
     const actor = actors[i];
     const position = FIELD_POSITIONS[FIELDERS[i]];
@@ -890,13 +900,13 @@ function pixelShadow(ctx, x, y, width, depth) {
   if (depth > 1) rect(ctx, shade, x - width + 2, y + depth - 1, width * 2 - 3, 1);
 }
 
-function spriteScale(point) {
-  return Math.min(1.18, 0.49 + 0.156 * point.scale);
+function spriteScale(point, sheet) {
+  return Math.min(MAX_SPRITE_SCALE, 0.68 * (0.49 + 0.156 * point.scale)) * sheet.scale;
 }
 
 function drawActor(ctx, actor, st) {
   const p = actor.point;
-  const size = spriteScale(p);
+  const size = spriteScale(p, actor.sheet);
   const { atlas, first } = actor.sheet;
   const top = p.y - Math.round(21 * size);
   if (actor.player && st.hotStreak) {
@@ -937,7 +947,7 @@ function drawScene(ctx, st) {
       i--;
     }
     depthOrder[i] = actor;
-    const width = Math.round(5 * spriteScale(actor.point));
+    const width = Math.round(5 * spriteScale(actor.point, actor.sheet));
     pixelShadow(ctx, actor.point.x, actor.point.y, width, width > 4 ? 2 : 1);
   }
   if (ball.visible && ball.shadow) {
@@ -999,14 +1009,47 @@ function callPlay(st) {
 function popupAnchor(st) {
   const player = st.playerActor;
   const p = projectInto(st.effectPoint, player.x, player.y);
+  const size = spriteScale(p, player.sheet);
   st.popup.x = p.x;
-  st.popup.y = p.y - Math.round(11 * spriteScale(p));
-  st.popup.head = p.y - Math.round(25 * spriteScale(p));
+  st.popup.y = p.y - Math.round(11 * size);
+  st.popup.head = p.y - Math.round(25 * size);
   return st.popup;
 }
 
 function colorKey(colors) {
-  return `${colors.primary}/${colors.secondary}/${colors.accent}`;
+  return `${colors.primary}/${colors.secondary}/${colors.accent}/${colors.cap ?? colors.primary}`;
+}
+
+function linearChannel(channel) {
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
+function jerseyColorMetrics(hex) {
+  const rgb = Number.parseInt(hex.slice(1), 16);
+  const r = (rgb >> 16 & 255) / 255;
+  const g = (rgb >> 8 & 255) / 255;
+  const b = (rgb & 255) / 255;
+  const max = Math.max(r, g, b);
+  const chroma = max - Math.min(r, g, b);
+  let hue = null;
+  if (chroma >= 0.05) {
+    if (max === r) hue = (g - b) / chroma;
+    else if (max === g) hue = 2 + (b - r) / chroma;
+    else hue = 4 + (r - g) / chroma;
+    hue = (hue * 60 + 360) % 360;
+  }
+  const luminance = 0.2126 * linearChannel(r) + 0.7152 * linearChannel(g) + 0.0722 * linearChannel(b);
+  return { hue, luminance };
+}
+
+function contrastingOpponent(club, opponent) {
+  const home = jerseyColorMetrics(club.primary);
+  const away = jerseyColorMetrics(opponent.primary);
+  const minLuminanceGap = 0.12;
+  const hueGap = Math.abs(home.hue - away.hue);
+  const similarHue = home.hue != null && away.hue != null && Math.min(hueGap, 360 - hueGap) < 60;
+  if (!similarHue && Math.abs(home.luminance - away.luminance) >= minLuminanceGap) return opponent;
+  return Math.abs(home.luminance - jerseyColorMetrics(AWAY_GREY.primary).luminance) >= minLuminanceGap ? AWAY_GREY : AWAY_BLUE;
 }
 
 function updateArt(st) {
@@ -1130,7 +1173,7 @@ export function createKairoStage(player, league, season) {
     trainFocus: "bat", clubColors: CLUB_DEFAULT, stadiumType: "open_modern", oppColors: OPP_DEFAULT,
     face: 0, gearTier: 0, isTired: false, isInjured: false, tickSpeed: 500,
     actors: Array.from({ length: 14 }, createActor), depthOrder: new Array(14),
-    sheets: { coach: makeSpriteSheet(COACH, SKINS[1], 0, "fielder"), umpire: makeSpriteSheet(UMPIRE, SKINS[2], 0, "umpire") },
+    sheets: { coach: makeSpriteSheet(COACH, SKINS[1], 0, "fielder"), umpire: makeSpriteSheet(UMPIRE, SKINS[0], 0, "umpire") },
     play: {}, ball: { point: {}, ground: {} }, balls: 0, strikes: 0, outs: 0, occupied: 2,
     batterSpot: [-2.1, 0.3], batSide: 1, throwSide: 1,
     popup: {}, effectPoint: {}, weekKs: 0, lastActionSig: "", lastResultWeek: -1,
@@ -1309,7 +1352,7 @@ export function updateKairoStage(box, player, league, season, tickSpeed = 500) {
     const opponentTeam = nextGame.home === myTeam.id ? nextGame.away : nextGame.home;
     opponentId = league.teams.find(team => team.id === opponentTeam)?.clubId;
   }
-  st.oppColors = getClubById(opponentId)?.colors ?? OPP_DEFAULT;
+  st.oppColors = contrastingOpponent(st.clubColors, getClubById(opponentId)?.colors ?? OPP_DEFAULT);
   st.weekKs = totalK;
   st.hotStreak = (player?.condition ?? 50) >= 82 || hotFromGame;
   box.classList.toggle("is-hot-streak", st.hotStreak);

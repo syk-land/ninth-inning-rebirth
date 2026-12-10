@@ -8,11 +8,14 @@ const mound = projectField(0, 18.44);
 const first = projectField(corner, corner);
 const second = projectField(0, corner * 2);
 const third = projectField(-corner, corner);
+assert.ok(home.y >= 120 && home.y <= 134, "home plate leaves room for the catcher and umpire");
 assert.ok(home.y > mound.y && mound.y > second.y, "home, mound and second base should recede into the field");
 assert.ok(third.x < home.x && home.x < first.x, "third base is screen-left and first base is screen-right");
 assert.ok(home.scale > mound.scale && mound.scale > second.scale, "perspective scales down with field depth");
 
 assert.deepEqual(Object.keys(FIELD_POSITIONS).sort(), ["1B", "2B", "3B", "C", "CF", "LF", "P", "RF", "SS"]);
+assert.deepEqual(projectField(...FIELD_POSITIONS.P), mound, "the pitcher starts on the mound");
+assert.ok(projectField(...FIELD_POSITIONS.C).y > home.y, "the catcher is behind home plate");
 for (const [position, coordinates] of Object.entries(FIELD_POSITIONS)) {
   const { x, y, scale } = projectField(...coordinates);
   assert.ok(x >= 0 && x < 320 && y >= 0 && y < 152, `${position} falls inside the logical canvas`);
