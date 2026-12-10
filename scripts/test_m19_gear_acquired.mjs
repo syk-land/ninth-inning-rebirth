@@ -21,8 +21,8 @@ function startRun(stats) {
   assert.deepEqual(trophies.map((trophy) => trophy.id), trophyIds);
   assert.deepEqual(peekGearAcquired(), trophies);
   assert.deepEqual(state.regression.trophyGear, trophyIds);
-  assert.deepEqual(state.player.activeGearIds, trophyIds);
-  assert.equal(state.regression.loadout.carryoverGear, trophyIds[0]);
+  assert.equal(state.regression.equippedGear.bat, trophyIds[0]);
+  assert.equal(state.regression.equippedGear.accessory, trophyIds[1]);
   assert.equal(state.pendingToasts.length, 2);
   assert.equal(state.log.length, 2);
 
@@ -40,7 +40,7 @@ function startRun(stats) {
   startRun({ hr: 30 });
   const unlocked = evaluateMetaAchievements(state.regression, state.player, null, { silent: true });
   assert.equal(unlocked[0].trophy.id, "TROPHY_30HR_BAT");
-  assert.deepEqual(state.player.activeGearIds, ["TROPHY_30HR_BAT"]);
+  assert.equal(state.regression.equippedGear.bat, "TROPHY_30HR_BAT");
   assert.deepEqual(peekGearAcquired(), []);
   assert.deepEqual(evaluateMetaAchievements(), []);
   assert.deepEqual(peekGearAcquired(), []);

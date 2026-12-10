@@ -2627,7 +2627,7 @@ function renderSchedulePanel(route) {
   heading.append(h, tourInline);
 
   const btnGroup = document.createElement("div");
-  btnGroup.style.cssText = "display:inline-flex; gap:4px; align-items:center; flex-shrink:0;";
+  btnGroup.style.cssText = "display:inline-flex; flex-wrap:wrap; gap:4px; align-items:center; max-width:100%;";
 
   const milCheck = player ? checkMilitaryTrigger(player, { allowEarlyVolunteer: true }) : { eligible: false };
   if (player && milCheck.eligible && !player.militaryDone && !player.militaryAttemptedThisSeason && player.stage !== "sangmu") {
@@ -2649,18 +2649,27 @@ function renderSchedulePanel(route) {
     btnGroup.appendChild(milBtn);
   }
 
-  const achBtn = document.createElement("button");
-  achBtn.type = "button";
-  achBtn.id = "open-achievements-quick-btn";
-  achBtn.style.cssText = "font-size:11px; padding:3px 7px; white-space:nowrap;";
-  achBtn.textContent = isKo ? "🏆 업적" : "🏆 Goals";
-  achBtn.title = isKo ? "회차 업적 & 라이벌·구단 도감" : "Career Achievements & Codex";
-  achBtn.addEventListener("click", () => {
-    state.paused = true;
-    saveGame();
-    route("shop", { mode: "rebirth", tab: "ach", returnView: "weekly" });
-  });
-  btnGroup.appendChild(achBtn);
+  for (const shortcut of [
+    {
+      id: "open-achievements-quick-btn", tab: "ach",
+      label: isKo ? "🏆 업적" : "🏆 Goals",
+      title: isKo ? "회차 업적 & 라이벌·구단 도감" : "Career Achievements & Codex",
+    },
+    { id: "open-gear-quick-btn", tab: "gear", label: t("shop.tabGear") },
+  ]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = shortcut.id;
+    button.style.cssText = "font-size:11px; padding:3px 7px; white-space:nowrap;";
+    button.textContent = shortcut.label;
+    if (shortcut.title) button.title = shortcut.title;
+    button.addEventListener("click", () => {
+      state.paused = true;
+      saveGame();
+      route("shop", { mode: "rebirth", tab: shortcut.tab, returnView: "weekly" });
+    });
+    btnGroup.appendChild(button);
+  }
 
   const shopBtn = document.createElement("button");
   shopBtn.type = "button";

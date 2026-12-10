@@ -7,7 +7,7 @@ import { state, hasSave, loadGame, deleteSave, saveGame, resetState, getLocalSav
 import { createPlayer, TALENTS } from "../systems/player.js";
 import { startHighSchoolCareer, captureSeasonStartSnapshot, REGION_SCHOOL_MAP, regionForClub, pickWeeklyChallengeSchool } from "../systems/career.js";
 import { consumeLoadoutForCharacter, loadRegressionMeta } from "../systems/regression.js";
-import { getAchievementBonusTalentSlots, getTrophyGearById } from "../systems/achievements.js";
+import { getAchievementBonusTalentSlots, getActiveTrophyGearList } from "../systems/achievements.js";
 import { saveToCloud, loadFromCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser, linkAnonToGoogle, signOutCloud } from "../cloud/auth.js";
 import { createGameDate } from "../systems/tick.js";
@@ -284,7 +284,6 @@ function renderStartButtons(route) {
         traits: loadout.traits,
         relics: loadout.relics,
         relicLevels: loadout.relicLevels,
-        carryoverGear: loadout.carryoverGear,
       });
       state.gameDate = createGameDate();
       startHighSchoolCareer(name, "all_round", null);
@@ -893,7 +892,6 @@ function renderCreatePanel(route) {
       traits: loadout.traits,
       relics: loadout.relics,
       relicLevels: loadout.relicLevels,
-      carryoverGear: loadout.carryoverGear,
     });
     state.gameDate = createGameDate();
     // P0-3: 미리보기에서 확정한 학교·초기 능력치를 시작 시 그대로 유지 (재추첨 불일치 제거)
@@ -981,14 +979,13 @@ function renderCreatePanel(route) {
     }
   }
 
-  // 새 회차 시작 버튼 위쪽에 현재 장착된 회귀 특성·유물 요약 배지 표시
+  // 새 회차 시작 버튼 위쪽에 현재 장착된 회귀 특성·유물·장비 요약 배지 표시
   const regMeta = state.regression;
   const eqTraits = Array.isArray(regMeta?.loadout?.traits) ? regMeta.loadout.traits : [];
   const eqRelics = Array.isArray(regMeta?.loadout?.relics) ? regMeta.loadout.relics : [];
   const eqStart = regMeta?.loadout?.startingStat ?? null;
-  const eqGearId = regMeta?.loadout?.carryoverGear ?? null;
-  const eqGear = eqGearId && (regMeta?.trophyGear ?? []).includes(eqGearId) ? getTrophyGearById(eqGearId) : null;
-  if ((regMeta?.runs ?? 0) >= 1 || eqTraits.length > 0 || eqRelics.length > 0 || eqStart || eqGear) {
+  const eqGear = getActiveTrophyGearList(state.player, regMeta);
+  if ((regMeta?.runs ?? 0) >= 1 || eqTraits.length > 0 || eqRelics.length > 0 || eqStart || eqGear.length > 0) {
     const isKoBadge = getLocale() === "ko";
     const traitNames = eqTraits.map((k) => {
       const key = `trait.${k}.name`;
@@ -1005,7 +1002,10 @@ function renderCreatePanel(route) {
     badgeBox.className = "loadout-summary-badge";
     badgeBox.style.cssText = "padding:7px 10px; border-radius:8px; border:1.5px solid #4a3321; background:#fff4d6; font-size:11.5px; line-height:1.45; color:#2f1f14;";
     const parts = [];
-    if (eqGear) parts.push((isKoBadge ? "🎒 계승 장비: " : "🎒 Gear: ") + (isKoBadge ? eqGear.nameKo : eqGear.nameEn));
+    if (eqGear.length > 0) {
+      const names = eqGear.map((trophy) => isKoBadge ? trophy.nameKo : trophy.nameEn);
+      parts.push(`${t("shop.gearEquipped")} · ${names.join(", ")}`);
+    }
     if (traitNames.length > 0) parts.push((isKoBadge ? "특성: " : "Traits: ") + traitNames.join(", "));
     if (relicNames.length > 0) parts.push((isKoBadge ? "유물: " : "Relics: ") + relicNames.join(", "));
     if (eqStart) parts.push((isKoBadge ? "시작보너스: " : "Start: ") + eqStart);

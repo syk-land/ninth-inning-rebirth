@@ -69,7 +69,6 @@ export function createPlayer({
   traits = [],
   relics = [],
   relicLevels = {},
-  carryoverGear = null,
   favoriteClubId = null,
   region = "seoul",
   jerseyNumber = 7,
@@ -166,7 +165,6 @@ export function createPlayer({
     traits: traitList,
     catalogTraits: [],
     ownedShopItems: [],
-    activeGearIds: carryoverGear ? [carryoverGear] : [],
     postseasonWins: [],
     relics: relicList,
     relicLevels: { ...relicLevels },   // 장착 유물 레벨 — traitEffects 가 효과 스케일에 사용
@@ -782,13 +780,13 @@ function getGearStatBonusesForPlayer(player) {
   return getEquippedShopBonuses(player) ?? {};
 }
 
-// 종합 평가 (스카우트 점수 대용) — 장착/계승 장비 스탯 보너스 반영
+// 종합 평가 (스카우트 점수 대용) — 장착 장비 스탯 보너스 반영
 export function overallScore(player) {
   const { bat, pit } = roleOVRs(player);
   return +((bat * 0.6 + pit * 0.4)).toFixed(1);
 }
 
-// 포지션(타자) / 투수 역할별 OVR — 각 스탯 평균 (장착/계승 장비 보너스 반영).
+// 포지션(타자) / 투수 역할별 OVR — 각 스탯 평균 (장착 장비 보너스 반영).
 export function roleOVRs(player) {
   const b = player.batter;
   const p = player.pitcher;

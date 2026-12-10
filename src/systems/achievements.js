@@ -3,7 +3,7 @@
 // 설계 원칙:
 //   - 회차 누적 마일스톤(2회차 재능 슬롯 +1, 5회차 누적 +2, 10회차 전 스탯 상한 +5)은
 //     기존 회귀 상점 permanentPurchases 와 독립 계산(Single Source of Truth)하여 충돌 방지.
-//   - 업적/이벤트로 획득한 영구 트로피 장비는 내구도 소모 없이 전 회차에 자동 적용.
+//   - 업적/이벤트로 획득한 영구 트로피 장비는 장착하면 내구도 소모 없이 전 회차에 적용.
 //   - 유료 고급 훈련은 보유 자금(만원 / 만$)을 소모해 스탯·회복·명성을 가속.
 
 import { state, pushLog, pushToast } from "../state.js";
@@ -11,6 +11,9 @@ import { addBalance, saveRegressionMeta } from "./regression.js";
 import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
 import { getLocale } from "../i18n/index.js";
 import { TOURNAMENT_GEAR_ACHIEVEMENTS } from "../data/tournamentGear.js";
+import {
+  GEAR_SLOTS, RECORD_TROPHY_GEAR, getGearSlot, getTrophyGearById, normalizeEquippedGear,
+} from "../data/gearSlots.js";
 import { enqueueGearAcquired } from "./gearAcquired.js";
 
 const POSTSEASON_KEYS = new Set([
@@ -112,15 +115,7 @@ export const META_ACHIEVEMENTS = [
     condKo: "단일 시즌 30홈런 달성",
     condEn: "Hit 30 HRs in a single season",
     rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_30HR_BAT",
-      icon: "assets/img/icons/trophy_30hr_bat.webp",
-      nameKo: "30홈런 커스텀 배트",
-      nameEn: "30-HR Custom Bat",
-      descKo: "파워 +3 (영구·내구도 무제한)",
-      descEn: "Power +3 (Permanent)",
-      effect: { powerBonus: 3 },
-    },
+    trophy: RECORD_TROPHY_GEAR.TROPHY_30HR_BAT,
     rewardKo: "영구 장비: 30홈런 커스텀 배트 (파워 +3)",
     rewardEn: "Permanent Gear: 30-HR Bat (Power +3)",
     check: ({ player }) => (player?.seasonStats?.hr ?? 0) >= 30 || (player?.careerHistory ?? []).some((h) => (h?.stats?.hr ?? 0) >= 30),
@@ -133,15 +128,7 @@ export const META_ACHIEVEMENTS = [
     condKo: "단일 시즌 15승 달성",
     condEn: "Record 15 wins in a single season",
     rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_15W_BALL",
-      icon: "assets/img/icons/trophy_15w_ball.webp",
-      nameKo: "15승 에이스 기념구",
-      nameEn: "15-Win Ace Game Ball",
-      descKo: "구속 +2 · 제구 +2 (영구)",
-      descEn: "Velocity +2, Control +2 (Permanent)",
-      effect: { velocityBonus: 2, controlBonus: 2 },
-    },
+    trophy: RECORD_TROPHY_GEAR.TROPHY_15W_BALL,
     rewardKo: "영구 장비: 15승 기념구 (구속+2·제구+2)",
     rewardEn: "Permanent Gear: 15-Win Ball (VEL+2, CTRL+2)",
     check: ({ player }) => (player?.seasonStats?.w ?? 0) >= 15 || (player?.careerHistory ?? []).some((h) => (h?.stats?.w ?? 0) >= 15),
@@ -154,15 +141,7 @@ export const META_ACHIEVEMENTS = [
     condKo: "한 커리어 통산 300홈런 달성",
     condEn: "Reach 300 career HRs",
     rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_300HR_PLATE",
-      icon: "assets/img/icons/trophy_300hr_plate.webp",
-      nameKo: "300홈런 골든 플레이트",
-      nameEn: "300-HR Golden Plate",
-      descKo: "파워 +4 · 컨택 +2 (영구)",
-      descEn: "Power +4, Contact +2 (Permanent)",
-      effect: { powerBonus: 4, contactBonus: 2 },
-    },
+    trophy: RECORD_TROPHY_GEAR.TROPHY_300HR_PLATE,
     rewardKo: "영구 장비: 골든 플레이트 (파워+4·컨택+2)",
     rewardEn: "Permanent Gear: Golden Plate (PWR+4, CON+2)",
     check: ({ player }) => ((player?.careerStats?.hr ?? 0) + (player?.seasonStats?.hr ?? 0)) >= 300,
@@ -175,15 +154,7 @@ export const META_ACHIEVEMENTS = [
     condKo: "한 커리어 통산 200승 달성",
     condEn: "Reach 200 career wins",
     rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_200W_GLOVE",
-      icon: "assets/img/icons/trophy_200w_glove.webp",
-      nameKo: "200승 다이아 글러브",
-      nameEn: "200-Win Diamond Glove",
-      descKo: "구속 +3 · 제구 +3 · 변화구 +2 (영구)",
-      descEn: "VEL+3, CTRL+3, BRK+2 (Permanent)",
-      effect: { velocityBonus: 3, controlBonus: 3, breakingBonus: 2 },
-    },
+    trophy: RECORD_TROPHY_GEAR.TROPHY_200W_GLOVE,
     rewardKo: "영구 장비: 다이아 글러브 (투수 +8)",
     rewardEn: "Permanent Gear: Diamond Glove (Pitching +8)",
     check: ({ player }) => ((player?.careerStats?.w ?? 0) + (player?.seasonStats?.w ?? 0)) >= 200,
@@ -209,15 +180,7 @@ export const META_ACHIEVEMENTS = [
     condKo: "메이저리그(MLB) 1군 데뷔",
     condEn: "Reach the MLB Majors",
     rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_MLB_PASS",
-      icon: "assets/img/icons/trophy_mlb_pass.webp",
-      nameKo: "메이저 플래티넘 패스",
-      nameEn: "MLB Platinum Pass",
-      descKo: "올 스탯 +2 (영구)",
-      descEn: "All Stats +2 (Permanent)",
-      effect: { contactBonus: 2, powerBonus: 2, eyeBonus: 2, speedBonus: 2, defenseBonus: 2, velocityBonus: 2, controlBonus: 2, breakingBonus: 2, mentalBonus: 2 },
-    },
+    trophy: RECORD_TROPHY_GEAR.TROPHY_MLB_PASS,
     rewardKo: "영구 장비: 메이저 패스 (올 스탯 +2)",
     rewardEn: "Permanent Gear: MLB Pass (All +2)",
     check: ({ player }) => player?.stage === "mlb" || (player?.careerHistory ?? []).some((h) => h?.stage === "mlb"),
@@ -230,15 +193,7 @@ export const META_ACHIEVEMENTS = [
     condKo: "KBO · NPB · MLB 3개 리그 모두 경험",
     condEn: "Play in KBO, NPB, and MLB",
     rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_TRIPLE_CROWN",
-      icon: "assets/img/icons/trophy_triple_crown.webp",
-      nameKo: "3국 정복 트로피",
-      nameEn: "3-League Trophy",
-      descKo: "올 스탯 +3 · 훈련 효율 +5% (영구)",
-      descEn: "All Stats +3, Train +5% (Permanent)",
-      effect: { contactBonus: 3, powerBonus: 3, eyeBonus: 3, speedBonus: 3, defenseBonus: 3, velocityBonus: 3, controlBonus: 3, breakingBonus: 3, mentalBonus: 3, trainEfficiencyPct: 5 },
-    },
+    trophy: RECORD_TROPHY_GEAR.TROPHY_TRIPLE_CROWN,
     rewardKo: "영구 장비: 3국 트로피 (올+3·훈련+5%)",
     rewardEn: "Permanent Gear: 3-League Trophy",
     check: ({ player }) => {
@@ -270,15 +225,7 @@ export const META_ACHIEVEMENTS = [
     condKo: "은퇴 후 구단 영구결번 또는 HOF 헌액",
     condEn: "Inducted into the Hall of Fame",
     rewardType: "trophy_gear",
-    trophy: {
-      id: "TROPHY_HOF_RING",
-      icon: "assets/img/icons/trophy_hof_ring.webp",
-      nameKo: "명예의 전당 링",
-      nameEn: "Hall of Fame Ring",
-      descKo: "올 스탯 +4 · 훈련 효율 +5% (영구)",
-      descEn: "All Stats +4, Train +5% (Permanent)",
-      effect: { contactBonus: 4, powerBonus: 4, eyeBonus: 4, speedBonus: 4, defenseBonus: 4, velocityBonus: 4, controlBonus: 4, breakingBonus: 4, mentalBonus: 4, trainEfficiencyPct: 5 },
-    },
+    trophy: RECORD_TROPHY_GEAR.TROPHY_HOF_RING,
     rewardKo: "영구 장비: HOF 링 (올+4·훈련+5%)",
     rewardEn: "Permanent Gear: HOF Ring (All+4, Train+5%)",
     check: ({ meta }) => Object.keys(meta?.hallOfRecords ?? {}).length >= 1,
@@ -351,34 +298,27 @@ export function getAllTrophyGearDefs() {
     .map((a) => a.trophy);
 }
 
-export function getTrophyGearById(trophyId) {
-  if (!trophyId) return null;
-  const hit = META_ACHIEVEMENTS.find((a) => a.trophy?.id === trophyId);
-  return hit?.trophy ?? null;
-}
+export { getTrophyGearById };
 
 export function getUnlockedTrophyGearList(meta = state.regression) {
-  const unlockedIds = new Set(meta?.unlockedItems ?? []);
   const ownedTrophyIds = new Set(meta?.trophyGear ?? []);
-  return META_ACHIEVEMENTS
-    .filter((a) => a.rewardType === "trophy_gear" && a.trophy && (unlockedIds.has(a.id) || ownedTrophyIds.has(a.trophy.id)))
-    .map((a) => a.trophy);
+  return getAllTrophyGearDefs().filter((trophy) => ownedTrophyIds.has(trophy.id));
 }
 
-// 현재 회차에서 실제 적용 중인 장비 목록:
-//   - 회차 시작 시 계승 선택한 1개 + 이번 회차 중 새로 최초 달성해 획득한 장비들.
-//   - player.activeGearIds 가 없으면(구 세이브 호환) carryoverGear 또는 첫 보유 장비 1개만 적용.
-export function getActiveTrophyGearList(player = state.player, meta = state.regression) {
-  const unlockedList = getUnlockedTrophyGearList(meta);
-  if (unlockedList.length === 0) return [];
-  const byId = new Map(unlockedList.map((g) => [g.id, g]));
-
-  if (player && Array.isArray(player.activeGearIds)) {
-    return player.activeGearIds.map((id) => byId.get(id)).filter(Boolean);
+export function getActiveTrophyGearList(_player = state.player, meta = state.regression) {
+  const ownedIds = meta?.trophyGear;
+  if (!Array.isArray(ownedIds) || ownedIds.length === 0) return [];
+  const equipped = meta.equippedGear === undefined
+    ? normalizeEquippedGear(undefined, ownedIds)
+    : meta.equippedGear;
+  const active = [];
+  for (const slot of GEAR_SLOTS) {
+    const id = equipped?.[slot];
+    if (!id || !ownedIds.includes(id)) continue;
+    const trophy = getTrophyGearById(id);
+    if (getGearSlot(trophy) === slot) active.push(trophy);
   }
-  const carryId = meta?.loadout?.carryoverGear;
-  if (carryId && byId.has(carryId)) return [byId.get(carryId)];
-  return [unlockedList[0]];
+  return active;
 }
 
 export function getTrophyGearBonuses(meta = state.regression, player = state.player) {
@@ -395,6 +335,7 @@ export function evaluateMetaAchievements(meta = state.regression, player = state
   if (!meta) return [];
   if (!Array.isArray(meta.unlockedItems)) meta.unlockedItems = [];
   if (!Array.isArray(meta.trophyGear)) meta.trophyGear = [];
+  meta.equippedGear ??= normalizeEquippedGear(meta.equippedGear, meta.trophyGear);
 
   const newlyUnlocked = [];
   const isKo = getLocale() === "ko";
@@ -418,23 +359,9 @@ export function evaluateMetaAchievements(meta = state.regression, player = state
     if (ach.rewardType === "rp" && ach.rewardValue > 0) {
       addBalance(ach.rewardValue);
     } else if (ach.rewardType === "trophy_gear" && ach.trophy) {
-      if (!meta.trophyGear.includes(ach.trophy.id)) {
-        meta.trophyGear.push(ach.trophy.id);
-      }
-      // 이번 회차에서 새로 최초 획득한 장비는 즉시 현재 캐릭터에 장착
-      if (player) {
-        if (!Array.isArray(player.activeGearIds)) {
-          const carry = meta.loadout?.carryoverGear;
-          player.activeGearIds = carry && meta.trophyGear.includes(carry) ? [carry] : [];
-        }
-        if (!player.activeGearIds.includes(ach.trophy.id)) {
-          player.activeGearIds.push(ach.trophy.id);
-        }
-      }
-      // 계승 장비가 아직 미지정이면 자동 지정
-      if (meta.loadout && !meta.loadout.carryoverGear) {
-        meta.loadout.carryoverGear = ach.trophy.id;
-      }
+      meta.trophyGear.push(ach.trophy.id);
+      const slot = getGearSlot(ach.trophy);
+      if (slot && !meta.equippedGear[slot]) meta.equippedGear[slot] = ach.trophy.id;
       if (!opts.silent) enqueueGearAcquired(ach.trophy);
     }
     newlyUnlocked.push(ach);

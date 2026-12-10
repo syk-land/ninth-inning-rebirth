@@ -1,6 +1,8 @@
 // Browser-native master database loader and lossless v1 -> v2 save migrator.
 // Zero Node-only imports so the game runs without a bundler in browsers and H5 portals.
 
+import { normalizeEquippedGear } from "./gearSlots.js";
+
 export const REGRESSION_KEY_V1 = "ninthinning.regression.v1";
 export const REGRESSION_KEY_V2 = "ninthinning.regression.v2";
 
@@ -295,9 +297,6 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
   const rawTalentSlots = Math.max(0, Math.min(2, Number(oldPerm.talentSlots ?? 0)));
   // 재능 슬롯은 회차 업적 전용으로 전환 — 기존 상점 구매분 RP 자동 환불 (1단계 300RP, 2단계 800RP)
   const talentSlotRefund = rawTalentSlots === 2 ? 1100 : rawTalentSlots === 1 ? 300 : 0;
-  const carryoverGear = typeof src.loadout?.carryoverGear === "string" && trophyGear.includes(src.loadout.carryoverGear)
-    ? src.loadout.carryoverGear
-    : (trophyGear[0] ?? null);
 
   return {
     schemaVersion: 2,
@@ -307,6 +306,7 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
     runs,
     unlockedItems,
     trophyGear,
+    equippedGear: normalizeEquippedGear(src.equippedGear, trophyGear),
     visitedClubs,
     favoriteClubId: resolveLegacyClubId(src.favoriteTeamName ?? src.favoriteClubId, src.favoriteClubId ?? "kbo_busan"),
     permanentPurchases: {
@@ -322,7 +322,6 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
         : null,
       traits: loadoutTraits,
       relics: loadoutRelics,
-      carryoverGear,
     },
     nemesisLedger,
     hallOfRecords,
@@ -345,6 +344,7 @@ export function migrateRegressionSaveV1ToV2(rawV1, db = _cachedDb) {
 export function migrateActiveCareerPlayerState(playerState) {
   if (!playerState || typeof playerState !== "object") return playerState;
   const p = structuredClone(playerState);
+  delete p.activeGearIds; // Legacy career gear now lives in the regression save.
   if (!p.careerId) {
     p.careerId = `car_legacy_${String(p.name || "p").replace(/\s+/g, "_")}_${Number(p.age ?? 16)}_${Number(p.careerStats?.games ?? 0)}`;
   }
