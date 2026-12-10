@@ -5,7 +5,7 @@ import { getLocale } from "../i18n/index.js";
 import { getTeamPool, getClubById } from "../data/teams.js";
 import { nationalTeamRating, addFame } from "./player.js";
 import { getEquippedShopBonuses, isMlbCurrencyStage, KRW_MAN_PER_USD_MAN } from "./economy.js";
-import { determineMLBStartStage, transitionToStage } from "./career.js";
+import { determineMLBStartStage, transitionToStage, captureSeasonStartSnapshot } from "./career.js";
 import { advanceToNextSeason } from "./week.js";
 
 export const JPY_MAN_TO_KRW_MAN = 0.9; // 1만 엔 ≈ 0.9만 원
@@ -574,6 +574,7 @@ export function acceptOverseasOffer(player, offer, { useMlbClause = false } = {}
   player.money = +(Number(player.money ?? 0) + signingCash).toFixed(1);
   addFame(player, offer.league === "mlb" ? 20 : 14);
   state.offseason = null;
+  captureSeasonStartSnapshot();
 
   const isKo = getLocale() === "ko";
   const valStr = formatDualOfferValue(agreedAnnual, offer.league, isKo ? "ko" : "en");
@@ -663,6 +664,7 @@ export function acceptKboReturnOffer(player, offer) {
   const signBonus = Math.round(offer.annualSalaryManWon * 0.3);
   player.money = +(Number(player.money ?? 0) + signBonus).toFixed(1);
   state.offseason = null;
+  captureSeasonStartSnapshot();
 
   const isKo = getLocale() === "ko";
   const msg = isKo

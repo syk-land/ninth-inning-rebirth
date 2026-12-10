@@ -40,38 +40,39 @@ async function ensureNativeAdMobInitialized(admob) {
 }
 
 async function showNativeRewardedAd(admob) {
+  const handles = [];
+  const resume = () => { try { window.__adResume?.(); } catch (_) {} };
   try {
     await ensureNativeAdMobInitialized(admob);
     let rewarded = false;
-    const handles = await Promise.all([
-      admob.addListener("onRewardedVideoAdShowed", () => {
-        try { window.__adPause && window.__adPause(); } catch (_) {}
-      }),
-      admob.addListener("onRewardedVideoAdReward", () => {
-        rewarded = true;
-      }),
-      admob.addListener("onRewardedVideoAdDismissed", () => {
-        try { window.__adResume && window.__adResume(); } catch (_) {}
-      }),
-      admob.addListener("onRewardedVideoAdFailedToShow", () => {
-        try { window.__adResume && window.__adResume(); } catch (_) {}
-      }),
-    ]);
-
+    let finish;
+    const dismissed = new Promise(resolve => { finish = resolve; });
+    handles.push(await admob.addListener("onRewardedVideoAdShowed", () => {
+      try { window.__adPause?.(); } catch (_) {}
+    }));
+    handles.push(await admob.addListener("onRewardedVideoAdReward", () => {
+      rewarded = true;
+    }));
+    handles.push(await admob.addListener("onRewardedVideoAdDismissed", () => finish(rewarded)));
+    // Policy: the player closing the ad early gets no reward; an ad that cannot be
+    // loaded or shown (no fill, offline, SDK failure) must not block progress.
+    handles.push(await admob.addListener("onRewardedVideoAdFailedToShow", () => finish(true)));
     try {
       await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT_ID });
-      await admob.showRewardVideoAd();
-      return rewarded;
     } catch (_) {
-      // Offline / no-fill / transient SDK failure: do not block player progress
-      try { window.__adResume && window.__adResume(); } catch (_) {}
       return true;
-    } finally {
-      await Promise.all(handles.map((h) => h?.remove?.().catch?.(() => {})));
     }
+    // Older plugin builds may leave showRewardVideoAd pending on early dismissal.
+    const failed = admob.showRewardVideoAd().then(reward => {
+      if (reward?.amount > 0) rewarded = true;
+      return dismissed;
+    }, () => true);
+    return await Promise.race([dismissed, failed]);
   } catch (_) {
-    try { window.__adResume && window.__adResume(); } catch (_) {}
     return true;
+  } finally {
+    resume();
+    await Promise.allSettled(handles.map(handle => handle.remove()));
   }
 }
 
@@ -135,10 +136,12 @@ export function showRewardedAd() {
           adError: () => {
             try { window.__adResume && window.__adResume(); } catch (_) {}
             try { window.CrazyGames.SDK.game.gameplayStart(); } catch (_) {}
-            resolve(true);
+            resolve(true); // no fill / SDK failure: don't block progress
           },
         });
       } catch (_) {
+        try { window.__adResume?.(); } catch (_) {}
+        try { window.CrazyGames.SDK.game.gameplayStart(); } catch (_) {}
         resolve(true);
       }
     });
@@ -157,11 +160,12 @@ export function showRewardedAd() {
             },
             onError: () => {
               try { window.__adResume && window.__adResume(); } catch (_) {}
-              resolve(true);
+              resolve(true); // ad failed to show: don't block progress
             },
           },
         });
       } catch (_) {
+        try { window.__adResume?.(); } catch (_) {}
         resolve(true);
       }
     });
@@ -169,6 +173,7 @@ export function showRewardedAd() {
   const ready =
     (window.sdk && typeof window.sdk.showBanner === "function") ||
     typeof window.ShowAds === "function";
+  // No ad SDK available (dev / standalone web): grant the fallback reward.
   if (!ready) return Promise.resolve(true);
 
   return new Promise((resolve) => {
@@ -188,18 +193,29 @@ export function showRewardedAd() {
         name === "SDK_REWARDED_FINISHED" ||
         name === "AD_REWARDED" ||
         name === "AD_FINISHED" ||
-        name === "AD_COMPLETE" ||
-        name === "AD_CANCELED" ||
-        name === "AD_ERROR" ||
-        name === "SDK_REWARDED_NOT_AVAILABLE" ||
-        name === "SDK_GAME_START"
+        name === "AD_COMPLETE"
       ) {
         finish(true);
-      } else if (name === "AD_SKIPPED") {
-        finish(false);
+      } else if (
+        name === "AD_SKIPPED" ||
+        name === "AD_CANCELED"
+      ) {
+        finish(false); // the player closed the ad early
+      } else if (name === "AD_ERROR" || name === "SDK_REWARDED_NOT_AVAILABLE") {
+        finish(true); // no fill / failure: don't block progress
+      } else if (name === "SDK_GAME_START") {
+        // Game resumed without a completion event: only treat as success if no ad ever started.
+        finish(!adStarted);
+      } else {
+        adStarted = true; // any other SDK event (pause, ad started...) means an ad is playing
       }
     };
-    const timer = setTimeout(() => finish(true), 8000);
+    let adStarted = false;
+    // Nothing happened within 8s -> no ad will show; once an ad is playing wait up to 90s.
+    let timer = setTimeout(function check() {
+      if (!adStarted) finish(true);
+      else timer = setTimeout(() => finish(true), 82000);
+    }, 8000);
     window.addEventListener("gm-sdk-event", onEvt);
     try {
       if (window.sdk && typeof window.sdk.showBanner === "function") {
@@ -207,10 +223,10 @@ export function showRewardedAd() {
       } else if (typeof window.ShowAds === "function") {
         window.ShowAds("rewarded");
       } else {
-        finish(true);
+        finish(false);
       }
     } catch (_) {
-      finish(true);
+      finish(false);
     }
   });
 }

@@ -190,6 +190,14 @@ function updateFooter() {
   }
 }
 
+function closeManagedModal(modal, reason) {
+  if (modal.tagName === "DIALOG") {
+    try { modal.close?.(reason); } catch (_) {}
+  }
+  modal.remove();
+  modal.dispatchEvent(new Event("nir:modal-close"));
+}
+
 export function route(name, opts = {}) {
   // 같은 뷰 재렌더(매 tick, 자동훈련 등)에서는 스크롤 위치 유지.
   // 뷰가 실제로 바뀌었을 때만 상단으로 리셋.
@@ -202,10 +210,8 @@ export function route(name, opts = {}) {
   //   - tick 재렌더(같은 뷰)는 건드리지 않아 경기 중 모달(결승/이벤트/훈련전환) 보존.
   //   - route() 반환 후 추가되는 모달(승격/강등 등)은 이 정리 이후라 보존.
   if (isViewChange) {
-    for (const el of document.querySelectorAll("body > .modal-backdrop")) el.remove();
-    for (const dlg of document.querySelectorAll("dialog.nir-modal[open], body > dialog[open]")) {
-      try { if (typeof dlg.close === "function") dlg.close("route"); } catch (_) {}
-      dlg.remove();
+    for (const el of document.querySelectorAll("body > .modal-backdrop, dialog.nir-modal[open], body > dialog[open]")) {
+      closeManagedModal(el, "route");
     }
     for (const toast of document.querySelectorAll("body > .kairo-toast")) toast.remove();
   }
@@ -541,10 +547,7 @@ function wireKeyboardShortcuts() {
       const top = modals[modals.length - 1];
       if (top.dataset.noDismiss == null) {
         e.preventDefault();
-        if (top.tagName === "DIALOG") {
-          try { if (typeof top.close === "function") top.close("escape"); } catch (_) {}
-        }
-        top.remove();
+        closeManagedModal(top, "escape");
       }
       return;
     }
@@ -630,7 +633,7 @@ function setupModalManager() {
     x.setAttribute("aria-label", "Close");
     x.textContent = "×";
     x.style.cssText = "position:absolute; top:max(14px, env(safe-area-inset-top, 0px)); right:max(16px, env(safe-area-inset-right, 0px)); z-index:2;";
-    x.addEventListener("click", () => backdrop.remove());
+    x.addEventListener("click", () => closeManagedModal(backdrop, "dismiss"));
     backdrop.appendChild(x);
   }
 
@@ -763,10 +766,7 @@ function setupModalManager() {
     const m = topModal();
     if (m) {
       if (m.dataset.noDismiss != null) return;
-      if (m.tagName === "DIALOG") {
-        try { if (typeof m.close === "function") m.close("popstate"); } catch (_) {}
-      }
-      m.remove();
+      closeManagedModal(m, "popstate");
       return;
     }
     openExitGuardModal();
