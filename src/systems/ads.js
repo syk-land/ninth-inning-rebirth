@@ -54,16 +54,22 @@ async function showNativeRewardedAd(admob) {
       rewarded = true;
     }));
     handles.push(await admob.addListener("onRewardedVideoAdDismissed", () => finish(rewarded)));
-    handles.push(await admob.addListener("onRewardedVideoAdFailedToShow", () => finish(false)));
-    await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT_ID });
+    // Policy: the player closing the ad early gets no reward; an ad that cannot be
+    // loaded or shown (no fill, offline, SDK failure) must not block progress.
+    handles.push(await admob.addListener("onRewardedVideoAdFailedToShow", () => finish(true)));
+    try {
+      await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT_ID });
+    } catch (_) {
+      return true;
+    }
     // Older plugin builds may leave showRewardVideoAd pending on early dismissal.
     const failed = admob.showRewardVideoAd().then(reward => {
       if (reward?.amount > 0) rewarded = true;
       return dismissed;
-    }, () => false);
+    }, () => true);
     return await Promise.race([dismissed, failed]);
   } catch (_) {
-    return false;
+    return true;
   } finally {
     resume();
     await Promise.allSettled(handles.map(handle => handle.remove()));
@@ -130,13 +136,13 @@ export function showRewardedAd() {
           adError: () => {
             try { window.__adResume && window.__adResume(); } catch (_) {}
             try { window.CrazyGames.SDK.game.gameplayStart(); } catch (_) {}
-            resolve(false);
+            resolve(true); // no fill / SDK failure: don't block progress
           },
         });
       } catch (_) {
         try { window.__adResume?.(); } catch (_) {}
         try { window.CrazyGames.SDK.game.gameplayStart(); } catch (_) {}
-        resolve(false);
+        resolve(true);
       }
     });
   }
@@ -154,26 +160,21 @@ export function showRewardedAd() {
             },
             onError: () => {
               try { window.__adResume && window.__adResume(); } catch (_) {}
-              resolve(false);
+              resolve(true); // ad failed to show: don't block progress
             },
           },
         });
       } catch (_) {
         try { window.__adResume?.(); } catch (_) {}
-        resolve(false);
+        resolve(true);
       }
     });
   }
   const ready =
     (window.sdk && typeof window.sdk.showBanner === "function") ||
     typeof window.ShowAds === "function";
-  // Local development and standalone web builds without an ad SDK can claim
-  // the fallback reward. An installed SDK's no-fill or failure never grants it.
-  if (!ready) {
-    const sdkPresent = window.sdk || window.CrazyGames?.SDK || window.__ysdk || window.YaGames
-      || window.Capacitor?.isNativePlatform?.();
-    return Promise.resolve(!sdkPresent);
-  }
+  // No ad SDK available (dev / standalone web): grant the fallback reward.
+  if (!ready) return Promise.resolve(true);
 
   return new Promise((resolve) => {
     let settled = false;
@@ -197,15 +198,24 @@ export function showRewardedAd() {
         finish(true);
       } else if (
         name === "AD_SKIPPED" ||
-        name === "AD_CANCELED" ||
-        name === "AD_ERROR" ||
-        name === "SDK_REWARDED_NOT_AVAILABLE" ||
-        name === "SDK_GAME_START"
+        name === "AD_CANCELED"
       ) {
-        finish(false);
+        finish(false); // the player closed the ad early
+      } else if (name === "AD_ERROR" || name === "SDK_REWARDED_NOT_AVAILABLE") {
+        finish(true); // no fill / failure: don't block progress
+      } else if (name === "SDK_GAME_START") {
+        // Game resumed without a completion event: only treat as success if no ad ever started.
+        finish(!adStarted);
+      } else {
+        adStarted = true; // any other SDK event (pause, ad started...) means an ad is playing
       }
     };
-    const timer = setTimeout(() => finish(false), 8000);
+    let adStarted = false;
+    // Nothing happened within 8s -> no ad will show; once an ad is playing wait up to 90s.
+    let timer = setTimeout(function check() {
+      if (!adStarted) finish(true);
+      else timer = setTimeout(() => finish(true), 82000);
+    }, 8000);
     window.addEventListener("gm-sdk-event", onEvt);
     try {
       if (window.sdk && typeof window.sdk.showBanner === "function") {

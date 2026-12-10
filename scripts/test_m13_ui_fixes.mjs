@@ -204,11 +204,11 @@ assert.equal(modal("seasonEvent"), null);
 
 assert.equal(await showRewardedAd(), true, "Standalone web fallback");
 window.sdk = {};
-assert.equal(await showRewardedAd(), false, "An unready SDK is present");
+assert.equal(await showRewardedAd(), true, "No usable ad SDK: fallback reward (don't block progress)");
 window.sdk.showBanner = () => {};
 for (const [name, expected] of [
-  ["AD_CANCELED", false], ["AD_SKIPPED", false], ["AD_ERROR", false],
-  ["SDK_REWARDED_NOT_AVAILABLE", false], ["SDK_GAME_START", false],
+  ["AD_CANCELED", false], ["AD_SKIPPED", false], ["AD_ERROR", true],
+  ["SDK_REWARDED_NOT_AVAILABLE", true], ["SDK_GAME_START", true],
   ["SDK_REWARDED_WATCH_COMPLETE", true], ["AD_COMPLETE", true],
 ]) {
   const result = showRewardedAd();
@@ -218,10 +218,13 @@ for (const [name, expected] of [
 const setTimeoutReal = globalThis.setTimeout;
 try {
   globalThis.setTimeout = (callback, delay) => {
-    assert.equal(delay, 8000);
     return setTimeoutReal(callback, 0);
   };
-  assert.equal(await showRewardedAd(), false, "Missing completion event");
+  assert.equal(await showRewardedAd(), true, "No ad started within 8s: no-fill fallback");
+  const started = showRewardedAd();
+  window.dispatchEvent(new CustomEvent("gm-sdk-event", { detail: { name: "SDK_GAME_PAUSE" } }));
+  window.dispatchEvent(new CustomEvent("gm-sdk-event", { detail: { name: "SDK_GAME_START" } }));
+  assert.equal(await started, false, "Ad started then closed without completion: no reward");
 } finally {
   globalThis.setTimeout = setTimeoutReal;
 }
