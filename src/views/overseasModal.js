@@ -43,13 +43,22 @@ export function showOverseasAndReturnModal({
     playing = false;
   });
 
-  let viewMode = "gate"; // "gate" | "d30" | "kbo_return"
-  let session = null;
-  let kboOffers = null;
+  const season = state.season;
+  const market = season.overseasMarket ?? { viewMode: "gate", session: null, kboOffers: null };
+  let viewMode = market.viewMode;
+  let session = market.session;
+  let kboOffers = market.kboOffers;
   let playing = false;
   let speedMult = 1;
   const timerRef = { id: null };
-  const clauseChoices = new Map();
+  const clauseChoices = new Map(Object.entries(market.clauseChoices ?? {}));
+
+  function saveMarket() {
+    season.overseasMarket = {
+      viewMode, session, kboOffers, clauseChoices: Object.fromEntries(clauseChoices),
+    };
+    saveGame();
+  }
 
   function closeModal({ resumeAfter = false } = {}) {
     clearWindowTimer(timerRef);
@@ -70,7 +79,9 @@ export function showOverseasAndReturnModal({
   function handleStay() {
     if (overseasElig) player._overseasResolvedThisSeason = true;
     if (kboReturnElig) player._kboReturnResolvedThisSeason = true;
+    delete season.overseasMarket;
     closeModal();
+    saveGame();
     onStay?.();
   }
 
@@ -90,6 +101,7 @@ export function showOverseasAndReturnModal({
         return;
       }
       const stepRes = stepOverseasWindowDay(session, player);
+      saveMarket();
       if (stepRes.paused) {
         playing = false;
         clearWindowTimer(timerRef);
@@ -104,6 +116,7 @@ export function showOverseasAndReturnModal({
     playing = false;
     if (!session || session.finished || session.pendingChoice) return;
     stepOverseasWindowDay(session, player);
+    saveMarket();
     render();
   }
 
@@ -116,6 +129,7 @@ export function showOverseasAndReturnModal({
       const r = stepOverseasWindowDay(session, player);
       if (r.paused) break;
     }
+    saveMarket();
     render();
   }
 
@@ -173,8 +187,9 @@ export function showOverseasAndReturnModal({
         : (isKo ? "🌏 D-30 해외 포스팅·FA 입찰 개시 (NPB·MLB)" : "🌏 Open D-30 NPB/MLB Bidding Window");
       goD30.addEventListener("click", () => {
         sfx("good");
-        session = createOverseasWindowSession(player, overseasElig);
+        session ??= createOverseasWindowSession(player, overseasElig);
         viewMode = "d30";
+        saveMarket();
         render();
       });
       btnCol.appendChild(goD30);
@@ -190,8 +205,9 @@ export function showOverseasAndReturnModal({
       goKbo.textContent = isKo ? "🇰🇷 KBO 국내 복귀 FA 시장 진입" : "🇰🇷 Enter KBO Return FA Market";
       goKbo.addEventListener("click", () => {
         sfx("click");
-        kboOffers = generateKboReturnOffers(player);
+        kboOffers ??= generateKboReturnOffers(player);
         viewMode = "kbo_return";
+        saveMarket();
         render();
       });
       btnCol.appendChild(goKbo);
@@ -324,7 +340,13 @@ export function showOverseasAndReturnModal({
         b.style.cssText = "padding:8px 6px; font-size:11.5px; font-weight:800;";
         b.textContent = opt.label;
         b.addEventListener("click", () => {
-          const r = resolveOverseasChoice(session, player, session.pendingChoice, opt.id);
+          const choice = session.pendingChoice;
+          const r = resolveOverseasChoice(session, player, choice, opt.id);
+          if (r.ok) {
+            session.choices ??= {};
+            session.choices[choice] = { option: opt.id, outcome: r.outcome };
+            saveMarket();
+          }
           sfx(r.outcome === "bad" ? "out" : "good");
           render();
         });
@@ -408,6 +430,7 @@ export function showOverseasAndReturnModal({
           chk.checked = useClause;
           chk.addEventListener("change", () => {
             clauseChoices.set(offer.id, chk.checked);
+            saveMarket();
             render();
           });
           const sp = document.createElement("span");
@@ -464,8 +487,9 @@ export function showOverseasAndReturnModal({
       switchKbo.addEventListener("click", () => {
         clearWindowTimer(timerRef);
         playing = false;
-        kboOffers = generateKboReturnOffers(player);
+        kboOffers ??= generateKboReturnOffers(player);
         viewMode = "kbo_return";
+        saveMarket();
         render();
       });
       footerRow.appendChild(switchKbo);

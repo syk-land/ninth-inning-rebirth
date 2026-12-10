@@ -729,6 +729,17 @@ function renderV2QuickActionsBar(player, route, isKo) {
   return panel;
 }
 
+export function rollClutchFallback(player, role, rng = Math.random) {
+  const pitcher = role === "pitcher";
+  const ratings = pitcher ? player.pitcher : player.batter;
+  const skill = pitcher
+    ? (ratings.velocity + ratings.control + ratings.breaking) / 3
+    : ratings.contact * 0.5 + ratings.power * 0.25 + ratings.eye * 0.25;
+  const progress = Math.max(0, Math.min(1, (skill - 40) / 160));
+  const chance = (pitcher ? 0.35 : 0.30) + progress * 0.15;
+  return rng() < chance ? (pitcher ? "K" : "1B") : (pitcher ? "1B" : "OUT");
+}
+
 function showClutchModalIfNeeded(route) {
   const pending = state.pendingClutch;
   if (!pending?.scenario) return;
@@ -892,6 +903,8 @@ function showClutchModalIfNeeded(route) {
       showInlineControls: true,
     });
     liveStageWrap.appendChild(scene.el);
+    const destroyScene = () => scene.destroy();
+    dialog.addEventListener("nir:modal-close", destroyScene, { once: true });
     const paRes = await runInteractiveAtBat({
       scene,
       mode: duelMode,
@@ -902,10 +915,12 @@ function showClutchModalIfNeeded(route) {
       showOuts: true,
       showInlineControls: true,
       allowQuickSkip: true,
-      autoFallbackResult: scen.role === "pitcher" ? "K" : "1B",
     });
+    dialog.removeEventListener("nir:modal-close", destroyScene);
     scene.destroy();
-    const outType = paRes.outcomeType || "OUT";
+    if (!dialog.isConnected || !dialog.open) return;
+    const usedFallback = paRes.skipped || paRes.cancelled;
+    const outType = usedFallback ? rollClutchFallback(state.player, scen.role) : (paRes.outcomeType || "OUT");
     const isPitcher = duelMode === "pit";
     const success = isPitcher
       ? (outType === "K" || outType === "OUT")
@@ -977,7 +992,7 @@ function showClutchModalIfNeeded(route) {
       success,
       outcomeType: outType,
       statDelta,
-      fameDelta: success ? 8 : -1,
+      fameDelta: success ? (usedFallback ? 7 : 8) : -1,
       audioCue,
       headline,
       playByPlay,
@@ -1346,7 +1361,7 @@ function showFinalModalIfNeeded(route) {
   dialog.style.maxWidth = "360px";
 
   function rerender() {
-    dialog.innerHTML = "";
+    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
     if (f.status === "announce") buildFinalAnnounce(dialog, f, rerender);
     else if (f.status === "playing") buildFinalPlaying(dialog, f, rerender);
     else buildFinalResult(dialog, f, () => {
@@ -1365,9 +1380,9 @@ function showFinalModalIfNeeded(route) {
       route("weekly");
     });
   }
-  rerender();
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
+  rerender();
 }
 
 // phase 1 — 결승 진출 알림
@@ -1449,7 +1464,8 @@ function renderRoleLine(player, roles) {
 function buildFinalPlaying(dialog, final, rerender) {
   playLiveGame(dialog, final.result, {
     titleText: t("weekly.finalLiveTitle", { tournament: t("tournament." + final.tournamentKey) }),
-    onComplete: () => {
+    onComplete: result => {
+      final.result = result;
       final.status = "result";
       saveGame();
       rerender();
@@ -1510,15 +1526,16 @@ function getPitcherBoxDiff(oldType, newType, oldRuns, newRuns) {
 //   dialog: 모달 dialog DOM (기존 자식 제거 후 채움)
 //   result: simulateGame 결과 객체 (home/away/innings/mainPlayer.events 필요)
 //   opts.titleText: 모달 상단 제목 텍스트
-//   opts.onComplete: 라이브 진행 끝나면 호출 (외부 status 전환 + rerender)
-function playLiveGame(dialog, result, opts) {
+//   opts.onComplete: 라이브 진행 끝나면 확정 박스스코어로 호출.
+function playLiveGame(dialog, simulatedResult, opts) {
+  const result = structuredClone(simulatedResult);
   const home = result.home;
   const away = result.away;
   const my = home.team.isPlayerTeam ? home : away;
   const opp = my === home ? away : home;
   const isHome = my === home;
 
-  // 1) 제목 + 우측 [스킵] 버튼 & [직접 조작] 토글 — 라이브 진행 즉시 종료 (cancelled = true → onComplete).
+  // 1) 제목 + 우측 [스킵] 버튼 & [직접 조작] 토글.
   const titleRow = document.createElement("div");
   titleRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 8px;";
   const h = document.createElement("h2");
@@ -1551,9 +1568,7 @@ function playLiveGame(dialog, result, opts) {
   skipBtn.textContent = t("weekly.btnSkipLive");
   skipBtn.style.cssText = "padding:6px 10px; font-size:11px; flex-shrink:0;";
   skipBtn.addEventListener("click", () => {
-    cancelled = true;       // playHalf 다음 cancelled 체크에서 빠짐 → onComplete 호출.
-    skipBtn.disabled = true;
-    skipBtn.textContent = t("weekly.btnSkippedLive");
+    finishGame(true);
   });
   rightWrap.appendChild(skipBtn);
   titleRow.appendChild(rightWrap);
@@ -1703,6 +1718,44 @@ function playLiveGame(dialog, result, opts) {
 
   let myRun = 0, oppRun = 0;
   let cancelled = false;
+  let cancelPending = null;
+  let activeScene = null;
+  const scoreTimers = new Map();
+  const backdrop = dialog.parentElement;
+  const onClose = () => finishGame(false);
+  backdrop.addEventListener("nir:modal-close", onClose, { once: true });
+
+  function finishGame(complete) {
+    if (cancelled) return;
+    cancelled = true;
+    backdrop.removeEventListener("nir:modal-close", onClose);
+    cancelPending?.();
+    cancelPending = null;
+    for (const timer of scoreTimers.values()) clearTimeout(timer);
+    scoreTimers.clear();
+    if (activeScene) {
+      const prepButton = activeScene.el.querySelector(".pov-prep-overlay button");
+      activeScene.destroy();
+      activeScene.el.remove();
+      // Resolve the preparation prompt after detaching its scene.
+      prepButton?.click();
+      activeScene = null;
+    }
+    if (!complete || !dialog.isConnected) return;
+    const { home, away } = result;
+    result.winner = home.score === away.score ? null : (home.score > away.score ? home.team.name : away.team.name);
+    opts.onComplete?.(result);
+  }
+
+  function highlight(el) {
+    clearTimeout(scoreTimers.get(el));
+    el.style.transition = "transform 200ms";
+    el.style.transform = "scale(1.2)";
+    scoreTimers.set(el, setTimeout(() => {
+      el.style.transform = "scale(1)";
+      scoreTimers.delete(el);
+    }, 200));
+  }
 
   // 메인 이벤트의 half 분류:
   //   role=batter → 자기팀 공격 = isHome ? "bottom" : "top"
@@ -1804,40 +1857,40 @@ function playLiveGame(dialog, result, opts) {
     logBox.scrollTop = logBox.scrollHeight;
   }
   // 결승 모달 딜레이를 state.tickSpeed (1x=500ms) 에 비례. 4x면 모달도 0.25배 속도.
-  // 50ms 폴링으로 cancelled / paused 즉시 감지 — 스킵 버튼 누르면 곧바로 빠짐.
   function waitMs(ms) {
-    const mult = (state.tickSpeed ?? 500) / 500;
-    const total = ms * mult;
-    return new Promise(r => {
+    const total = ms * ((state.tickSpeed ?? 500) / 500);
+    return new Promise(resolve => {
       let elapsed = 0;
+      let timer;
+      const finish = () => {
+        clearTimeout(timer);
+        cancelPending = null;
+        resolve();
+      };
+      cancelPending = finish;
       function step() {
-        if (cancelled) return r();
+        if (elapsed >= total) return finish();
         if (pauseState.paused) {
-          // 일시정지 중엔 elapsed 안 증가
-          setTimeout(step, 50);
+          timer = setTimeout(step, 50);
           return;
         }
-        if (elapsed >= total) return r();
         const delta = Math.min(50, total - elapsed);
         elapsed += delta;
-        setTimeout(step, delta);
+        timer = setTimeout(step, delta);
       }
       step();
     });
   }
 
-  // scene.playPitch 진행 도중에도 cancelled 시 즉시 빠짐. race 패턴.
-  function playPitchCancellable(scene, opts) {
-    return Promise.race([
-      scene.playPitch(opts),
-      new Promise(r => {
-        function check() {
-          if (cancelled) return r();
-          setTimeout(check, 50);
-        }
-        check();
-      }),
-    ]);
+  function playPitchCancellable(scene, event) {
+    return new Promise((resolve, reject) => {
+      const cancel = () => resolve();
+      cancelPending = cancel;
+      scene.playPitch(event).then(() => {
+        if (cancelPending === cancel) cancelPending = null;
+        resolve();
+      }, reject);
+    });
   }
 
   async function playHalf(inning, half) {
@@ -1855,6 +1908,7 @@ function playLiveGame(dialog, result, opts) {
       const mainEvs = evs.filter(e => e.role === "batter" || e.role === "pitcher");
       const mode = mainEvs[0]?.role === "batter" ? "bat" : "pit";
       const scene = createPOVScene(mode);
+      activeScene = scene;
       swapField(scene.el);
       const mp = result.mainPlayer;
       for (const ev of evs) {
@@ -1868,8 +1922,10 @@ function playLiveGame(dialog, result, opts) {
         const originalType = ev.type;
         const originalRuns = ev.runsScored ?? 0;
 
-        await playPitchCancellable(scene, ev);
+        const playedEvent = { ...ev };
+        await playPitchCancellable(scene, playedEvent);
         if (cancelled) return;
+        Object.assign(ev, playedEvent);
         appendEventLog(ev);
 
         const newType = ev.type;
@@ -1915,6 +1971,9 @@ function playLiveGame(dialog, result, opts) {
         }
         await waitMs(180);
       }
+      if (cancelled) return;
+      scene.destroy();
+      activeScene = null;
       swapField(createDiamondSVG());
       // 이 half 의 마지막 메인 batter 결과로 다이아몬드 베이스 표시 + 탑뷰 타구 궤적 (Phase 2).
       const lastBat = [...evs].reverse().find(e => e.role === "batter");
@@ -1927,6 +1986,7 @@ function playLiveGame(dialog, result, opts) {
     } else {
       await waitMs(360);
     }
+    if (cancelled) return;
     // half 끝 — NPC 가 만든 잔여 점수만 반영 (메인 PA 점수는 위에서 이미 반영).
     const totalHalfRuns = runsForHalf(inning, half);
     const remaining = Math.max(0, totalHalfRuns - mainRunsThisHalf);
@@ -1957,11 +2017,11 @@ function playLiveGame(dialog, result, opts) {
         break;
       }
     }
-    // 최종 결과 스코어 및 승리팀 갱신
-    result.winner = result.home.score > result.away.score ? result.home.team.name : result.away.team.name;
-    // cancelled 든 정상 종료든 onComplete 호출 — result phase 로 전환.
-    opts.onComplete?.();
-  })();
+    finishGame(true);
+  })().catch(error => {
+    finishGame(false);
+    console.error("Live game playback failed", error);
+  });
 }
 
 // 다이아몬드 SVG — 카이로소프트 16-bit 픽셀 야구장 뷰포트
@@ -2141,12 +2201,6 @@ function updateLineScoreCellAdd(table, side, inningIdx, runs) {
 
 function truncate(s, n) {
   return s.length > n ? s.slice(0, n - 1) + "…" : s;
-}
-
-function highlight(el) {
-  el.style.transition = "transform 200ms";
-  el.style.transform = "scale(1.2)";
-  setTimeout(() => { el.style.transform = "scale(1)"; }, 200);
 }
 
 // phase 3 — 결과 + 보너스
@@ -5746,21 +5800,15 @@ function showPostseasonModalIfNeeded(route) {
   dialog.style.position = "relative";
   dialog.style.maxWidth = "360px";
 
-  // 시리즈의 다음 게임 시뮬레이션 + status="playing" 으로 전환.
-  // 시즌 통계 누적도 같이 처리. 진입 시 미리 굴린 ps.rolesPreroll 를 시뮬에 전달.
   function playNextSeriesGame(ps) {
     ps.result = simulatePostseasonGame(state.player, state.league, ps.opponent, ps.stage, ps.rolesPreroll);
-    if (ps.result?.mainPlayer && (ps.result.mainPlayer.roles?.bat || ps.result.mainPlayer.roles?.pitch)) {
-      mergeSeasonStats(state.player, ps.result.mainPlayer);
-      applyGameExperience(state.player, ps.result.mainPlayer);
-      state.player.seasonStats.games = (state.player.seasonStats.games ?? 0) + 1;
-    }
+    ps._gameStatsDeferred = true;
     ps.status = "playing";
     saveGame();
   }
 
   function rerender() {
-    dialog.innerHTML = "";
+    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
     // playing 단계는 playLiveGame 이 자체 제목 + 라이브 UI 를 통째로 빌드함 — 외부 h2 생략.
     if (ps.status !== "playing") {
       const h = document.createElement("h2");
@@ -5822,9 +5870,9 @@ function showPostseasonModalIfNeeded(route) {
         : t("postseason.title." + ps.round);
       playLiveGame(dialog, ps.result, {
         titleText,
-        onComplete: () => {
+        onComplete: result => {
+          ps.result = result;
           ps.status = "result";
-          saveGame();
           rerender();
         },
       });
@@ -5837,8 +5885,14 @@ function showPostseasonModalIfNeeded(route) {
       const won = !isDraw && r.winner === myEntry.team.name;
 
       // 한 게임 결과 누적 (시리즈 단위). 무승부면 미집계(재경기), 한 번만 처리.
-      if (!ps._gameProcessed) {
-        mergeLiveGameStatsOnce(state.player, r);
+      const gameUnprocessed = !ps._gameProcessed;
+      if (gameUnprocessed) {
+        // In-progress saves from before deferred stats already include this game's simulated stats and XP.
+        if (ps._gameStatsDeferred && mergeLiveGameStatsOnce(state.player, r)
+            && (r.mainPlayer.roles?.bat || r.mainPlayer.roles?.pitch)) {
+          applyGameExperience(state.player, r.mainPlayer);
+          state.player.seasonStats.games = (state.player.seasonStats.games ?? 0) + 1;
+        }
         if (!isDraw) recordSeriesGame(ps, won, myEntry.score, oppEntry.score);
         ps._gameProcessed = true;
       }
@@ -5871,7 +5925,8 @@ function showPostseasonModalIfNeeded(route) {
       const isFinalRound = (ps.round === "ks" || ps.round === "js" || ps.round === "ws");
 
       // 시리즈가 끝나면 보상 부여 + completedRounds 누적
-      if (clinched && !ps._roundProcessed) {
+      const roundUnprocessed = clinched && !ps._roundProcessed;
+      if (roundUnprocessed) {
         const changes = applyRoundReward(state.player, ps.round, myWonSeries);
         ps.completedRounds = ps.completedRounds ?? [];
         ps.completedRounds.push({
@@ -5883,6 +5938,7 @@ function showPostseasonModalIfNeeded(route) {
         ps._roundProcessed = true;
         ps._lastChanges = changes;
       }
+      if (gameUnprocessed || roundUnprocessed) saveGame();
       const changes = ps._lastChanges ?? [];
       const fameChange = changes.find(c => c.group === "meta" && c.stat === "fame");
       if (fameChange) {
@@ -5936,261 +5992,150 @@ function showPostseasonModalIfNeeded(route) {
     }
   }
 
-  rerender();
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
+  rerender();
 }
 
-// 시즌 중 이벤트(올스타전 등) 모달 — pendingEvents 큐 첫 항목 처리.
-// 현재는 all_star 만 모달 핸들링. 다른 modal-type 이벤트도 같은 패턴으로 추가 가능.
+function commitSeasonEvent(ev) {
+  if (ev.rewardGranted) return;
+  mergeLiveGameStatsOnce(state.player, ev.result);
+  if (ev.handlerKey === "allStarLive") {
+    applyAllStarReward(state.player);
+  } else {
+    applyIntlTournamentReward(state.player, ev.key, ev.year ?? state.gameDate?.year);
+  }
+  ev.rewardGranted = true;
+  ev.status = "result";
+}
+
 function showSeasonEventModalIfNeeded(route) {
   const ev = nextPendingEvent();
-  // 이미 시즌 이벤트 모달이 떠 있으면 중복 생성 방지 — DOM 존재 기반(닫기/뒤로가기로 닫으면 다음 렌더에 재출현, 플래그 고착 없음).
   if (!ev || document.querySelector("[data-modal='seasonEvent']")) return;
 
-  // 라이브 모달 자동 진행 설정 (skipFinalsModal) — 결승/PO 와 통합. ON 이면 모달 안 띄우고 자동 시뮬+보상+토스트.
-  if (state.settings?.skipFinalsModal) {
-    if (ev.handlerKey === "allStarLive") {
-      applyAllStarReward(state.player);
-      pushToast(t("weekly.allStarAutoDone"), "good");
-      clearPendingEvent();
-      saveGame();
-      return;
-    }
-    if (ev.handlerKey === "intlTournamentLive") {
-      applyIntlTournamentReward(state.player, ev.key, ev.year);
-      pushToast(t("weekly.intlTournamentAutoDone", { tournament: t("seasonEvent." + ev.key) }), "good");
-      clearPendingEvent();
-      saveGame();
-      return;
-    }
-  }
-
-  if (ev.handlerKey === "allStarLive") {
-    showAllStarModal(route);
-  } else if (ev.handlerKey === "intlTournamentLive") {
-    showIntlTournamentModal(ev, route);
-  } else {
+  const allStar = ev.handlerKey === "allStarLive";
+  if (!allStar && ev.handlerKey !== "intlTournamentLive") {
     clearPendingEvent();
+    return;
   }
-}
 
-// 올스타전 라이브 모달 — 결승 모달 패턴 재사용 (playLiveGame).
-// announce → playing(라이브) → result. result 에서 보상 부여.
-function showAllStarModal(route) {
+  if (state.settings?.skipFinalsModal) {
+    const alreadyGranted = ev.rewardGranted;
+    commitSeasonEvent(ev);
+    clearPendingEvent();
+    if (ev._wasPaused != null) state.paused = ev._wasPaused;
+    saveGame();
+    if (!alreadyGranted) {
+      pushToast(allStar
+        ? t("weekly.allStarAutoDone")
+        : t("weekly.intlTournamentAutoDone", { tournament: t("seasonEvent." + ev.key) }), "good");
+    }
+    return;
+  }
+
+  ev.status ??= "announce";
+  ev._wasPaused ??= state.paused;
   state.paused = true;
   saveGame();
 
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
-  backdrop.dataset.modal = "seasonEvent";   // DOM 기반 중복방지 마커
+  backdrop.dataset.modal = "seasonEvent";
   const dialog = document.createElement("div");
   dialog.className = "modal-dialog";
   dialog.style.position = "relative";
   dialog.style.maxWidth = "360px";
+  const eventPrefix = allStar ? "seasonEvent.allStar" : `seasonEvent.${ev.key}`;
+  const titleKey = eventPrefix + "Title";
+  const descKey = eventPrefix + "AnnounceDesc";
+  const buttonPrefix = allStar ? "seasonEvent.allStar" : "seasonEvent.intl";
 
-  const data = { status: "announce", result: null, _rewardApplied: false };
+  function dequeue() {
+    if (nextPendingEvent() !== ev) return;
+    clearPendingEvent();
+    state.paused = ev._wasPaused;
+    saveGame();
+  }
+
+  function closeAndContinue() {
+    backdrop.remove();
+    dequeue();
+    route("weekly");
+  }
+
+  backdrop.addEventListener("nir:modal-close", dequeue, { once: true });
 
   function rerender() {
-    dialog.innerHTML = "";
-    // playing 상태는 playLiveGame 이 전체 dialog 를 채움 — 외부 h2 생략.
-    if (data.status !== "playing") {
-      const h = document.createElement("h2");
-      h.textContent = t("seasonEvent.allStarTitle");
-      dialog.appendChild(h);
-    }
-    if (data.status === "announce") {
-      const desc = document.createElement("p");
-      desc.className = "muted small";
-      desc.style.cssText = "margin:0 0 12px; line-height:1.5;";
-      desc.textContent = t("seasonEvent.allStarAnnounceDesc");
-      dialog.appendChild(desc);
-      const btn = document.createElement("button");
-      btn.className = "primary";
-      btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
-      btn.textContent = t("seasonEvent.allStarBtnPlay");
-      btn.addEventListener("click", e => {
-        e.preventDefault();
-        data.result = simulateAllStarGame(state.player, state.league);
-        if (!data.result) {
-          // 시뮬 실패 — 보상만 부여하고 종료
-          applyAllStarReward(state.player);
-          clearPendingEvent();
-          state.paused = false;
-          saveGame();
-          backdrop.remove();
-          route("weekly");
-          return;
-        }
-        data.status = "playing";
-        saveGame();
-        rerender();
-      });
-      dialog.appendChild(btn);
-    } else if (data.status === "playing") {
-      playLiveGame(dialog, data.result, {
-        titleText: t("seasonEvent.allStarTitle"),
-        onComplete: () => {
-          data.status = "result";
+    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
+    if (ev.status === "playing") {
+      playLiveGame(dialog, ev.result, {
+        titleText: t(titleKey),
+        onComplete: result => {
+          ev.result = result;
+          commitSeasonEvent(ev);
           saveGame();
           rerender();
         },
       });
       return;
-    } else if (data.status === "result") {
-      const r = data.result;
-      mergeLiveGameStatsOnce(state.player, r);
-      const myEntry  = r.home.team.isPlayerTeam ? r.home : r.away;
-      const oppEntry = myEntry === r.home ? r.away : r.home;
-      const won = r.winner === myEntry.team.name;
-
-      dialog.appendChild(eventCut("eventAllstar"));   // 올스타 컷
-
-      const resCard = document.createElement("div");
-      resCard.style.cssText = `background:var(--panel-2); border:1px solid var(--${won ? "good" : "muted"}); border-radius:8px; padding:14px; margin-bottom:12px; text-align:center;`;
-      const score = document.createElement("div");
-      score.style.cssText = "font-size:18px; font-weight:700;";
-      score.textContent = `${myEntry.team.name} ${myEntry.score} — ${oppEntry.score} ${oppEntry.team.name}`;
-      resCard.appendChild(score);
-      dialog.appendChild(resCard);
-
-      if (!data._rewardApplied) {
-        applyAllStarReward(state.player);
-        data._rewardApplied = true;
-      }
-      const reward = document.createElement("div");
-      reward.style.cssText = "background:var(--panel-2); border-radius:6px; padding:8px; margin-bottom:12px; font-size:11px;";
-      reward.textContent = t("seasonEvent.allStarReward");
-      dialog.appendChild(reward);
-
-      const btn = document.createElement("button");
-      btn.className = "primary";
-      btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
-      btn.textContent = t("seasonEvent.allStarBtnEnd");
-      btn.addEventListener("click", e => {
-        e.preventDefault();
-        clearPendingEvent();
-        state.paused = false;
-        saveGame();
-        backdrop.remove();
-        route("weekly");
-      });
-      dialog.appendChild(btn);
     }
-  }
 
-  rerender();
-  backdrop.appendChild(dialog);
-  document.body.appendChild(backdrop);
-}
+    const h = document.createElement("h2");
+    h.textContent = t(titleKey);
+    dialog.appendChild(h);
 
-// 국제대회 (WBC/올림픽/아시안게임/프리미어12) 라이브 모달 — 올스타와 동일 패턴.
-// 이벤트별 제목/설명만 i18n 으로 분기.
-function showIntlTournamentModal(ev, route) {
-  state.paused = true;
-  saveGame();
-
-  const backdrop = document.createElement("div");
-  backdrop.className = "modal-backdrop";
-  backdrop.dataset.modal = "seasonEvent";   // DOM 기반 중복방지 마커
-  const dialog = document.createElement("div");
-  dialog.className = "modal-dialog";
-  dialog.style.position = "relative";
-  dialog.style.maxWidth = "360px";
-
-  const data = { status: "announce", result: null, _rewardApplied: false };
-  const titleKey = `seasonEvent.${ev.key}Title`;        // e.g. seasonEvent.wbcTitle
-  const descKey  = `seasonEvent.${ev.key}AnnounceDesc`;  // e.g. seasonEvent.wbcAnnounceDesc
-
-  function rerender() {
-    dialog.innerHTML = "";
-    if (data.status !== "playing") {
-      const h = document.createElement("h2");
-      h.textContent = t(titleKey);
-      dialog.appendChild(h);
-    }
-    if (data.status === "announce") {
+    const btn = document.createElement("button");
+    btn.className = "primary";
+    btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
+    if (ev.status === "announce") {
       const desc = document.createElement("p");
       desc.className = "muted small";
       desc.style.cssText = "margin:0 0 12px; line-height:1.5;";
       desc.textContent = t(descKey);
       dialog.appendChild(desc);
-      const btn = document.createElement("button");
-      btn.className = "primary";
-      btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
-      btn.textContent = t("seasonEvent.intlBtnPlay");
-      btn.addEventListener("click", e => {
-        e.preventDefault();
-        data.result = simulateIntlTournamentGame(state.player, state.league);
-        if (!data.result) {
-          // 시뮬 실패 폴백 — 보상만 부여 후 종료
-          applyIntlTournamentReward(state.player, ev.key, ev.year ?? state.gameDate?.year);
-          clearPendingEvent();
-          state.paused = false;
-          saveGame();
-          backdrop.remove();
-          route("weekly");
+      btn.textContent = t(buttonPrefix + "BtnPlay");
+      btn.addEventListener("click", () => {
+        if (ev.status !== "announce" || nextPendingEvent() !== ev) return;
+        const simulate = allStar ? simulateAllStarGame : simulateIntlTournamentGame;
+        ev.result = simulate(state.player, state.league);
+        if (!ev.result) {
+          commitSeasonEvent(ev);
+          closeAndContinue();
           return;
         }
-        data.status = "playing";
+        ev.status = "playing";
         saveGame();
         rerender();
       });
-      dialog.appendChild(btn);
-    } else if (data.status === "playing") {
-      playLiveGame(dialog, data.result, {
-        titleText: t(titleKey),
-        onComplete: () => {
-          data.status = "result";
-          saveGame();
-          rerender();
-        },
-      });
-      return;
-    } else if (data.status === "result") {
-      const r = data.result;
-      mergeLiveGameStatsOnce(state.player, r);
-      const myEntry  = r.home.team.isPlayerTeam ? r.home : r.away;
+    } else {
+      const r = ev.result;
+      const myEntry = r.home.team.isPlayerTeam ? r.home : r.away;
       const oppEntry = myEntry === r.home ? r.away : r.home;
-
-      dialog.appendChild(eventCut("eventIntl"));   // 국제대회 컷
+      const tone = allStar ? (r.winner === myEntry.team.name ? "good" : "muted") : "accent-2";
+      dialog.appendChild(eventCut(allStar ? "eventAllstar" : "eventIntl"));
 
       const resCard = document.createElement("div");
-      resCard.style.cssText = "background:var(--panel-2); border:1px solid var(--accent-2); border-radius:8px; padding:14px; margin-bottom:12px; text-align:center;";
+      resCard.style.cssText = `background:var(--panel-2); border:1px solid var(--${tone}); border-radius:8px; padding:14px; margin-bottom:12px; text-align:center;`;
       const score = document.createElement("div");
       score.style.cssText = "font-size:18px; font-weight:700;";
       score.textContent = `${myEntry.team.name} ${myEntry.score} — ${oppEntry.score} ${oppEntry.team.name}`;
       resCard.appendChild(score);
       dialog.appendChild(resCard);
 
-      if (!data._rewardApplied) {
-        applyIntlTournamentReward(state.player, ev.key, ev.year ?? state.gameDate?.year);
-        data._rewardApplied = true;
-      }
       const reward = document.createElement("div");
       reward.style.cssText = "background:var(--panel-2); border-radius:6px; padding:8px; margin-bottom:12px; font-size:11px;";
-      reward.textContent = t(`seasonEvent.${ev.key}Reward`);
+      reward.textContent = t(eventPrefix + "Reward");
       dialog.appendChild(reward);
 
-      const btn = document.createElement("button");
-      btn.className = "primary";
-      btn.style.cssText = "width:100%; padding:12px; font-weight:700;";
-      btn.textContent = t("seasonEvent.intlBtnEnd");
-      btn.addEventListener("click", e => {
-        e.preventDefault();
-        clearPendingEvent();
-        state.paused = false;
-        saveGame();
-        backdrop.remove();
-        route("weekly");
-      });
-      dialog.appendChild(btn);
+      btn.textContent = t(buttonPrefix + "BtnEnd");
+      btn.addEventListener("click", closeAndContinue);
     }
+    dialog.appendChild(btn);
   }
 
-  rerender();
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
+  rerender();
 }
 
 // 군 입대 모달 — 27세 + pro1/pro2 + 면제 자격 없음일 때 발동.

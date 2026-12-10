@@ -40,38 +40,33 @@ async function ensureNativeAdMobInitialized(admob) {
 }
 
 async function showNativeRewardedAd(admob) {
+  const handles = [];
+  const resume = () => { try { window.__adResume?.(); } catch (_) {} };
   try {
     await ensureNativeAdMobInitialized(admob);
     let rewarded = false;
-    const handles = await Promise.all([
-      admob.addListener("onRewardedVideoAdShowed", () => {
-        try { window.__adPause && window.__adPause(); } catch (_) {}
-      }),
-      admob.addListener("onRewardedVideoAdReward", () => {
-        rewarded = true;
-      }),
-      admob.addListener("onRewardedVideoAdDismissed", () => {
-        try { window.__adResume && window.__adResume(); } catch (_) {}
-      }),
-      admob.addListener("onRewardedVideoAdFailedToShow", () => {
-        try { window.__adResume && window.__adResume(); } catch (_) {}
-      }),
-    ]);
-
-    try {
-      await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT_ID });
-      await admob.showRewardVideoAd();
-      return rewarded;
-    } catch (_) {
-      // Offline / no-fill / transient SDK failure: do not block player progress
-      try { window.__adResume && window.__adResume(); } catch (_) {}
-      return true;
-    } finally {
-      await Promise.all(handles.map((h) => h?.remove?.().catch?.(() => {})));
-    }
+    let finish;
+    const dismissed = new Promise(resolve => { finish = resolve; });
+    handles.push(await admob.addListener("onRewardedVideoAdShowed", () => {
+      try { window.__adPause?.(); } catch (_) {}
+    }));
+    handles.push(await admob.addListener("onRewardedVideoAdReward", () => {
+      rewarded = true;
+    }));
+    handles.push(await admob.addListener("onRewardedVideoAdDismissed", () => finish(rewarded)));
+    handles.push(await admob.addListener("onRewardedVideoAdFailedToShow", () => finish(false)));
+    await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_UNIT_ID });
+    // Older plugin builds may leave showRewardVideoAd pending on early dismissal.
+    const failed = admob.showRewardVideoAd().then(reward => {
+      if (reward?.amount > 0) rewarded = true;
+      return dismissed;
+    }, () => false);
+    return await Promise.race([dismissed, failed]);
   } catch (_) {
-    try { window.__adResume && window.__adResume(); } catch (_) {}
-    return true;
+    return false;
+  } finally {
+    resume();
+    await Promise.allSettled(handles.map(handle => handle.remove()));
   }
 }
 
@@ -135,11 +130,13 @@ export function showRewardedAd() {
           adError: () => {
             try { window.__adResume && window.__adResume(); } catch (_) {}
             try { window.CrazyGames.SDK.game.gameplayStart(); } catch (_) {}
-            resolve(true);
+            resolve(false);
           },
         });
       } catch (_) {
-        resolve(true);
+        try { window.__adResume?.(); } catch (_) {}
+        try { window.CrazyGames.SDK.game.gameplayStart(); } catch (_) {}
+        resolve(false);
       }
     });
   }
@@ -157,19 +154,26 @@ export function showRewardedAd() {
             },
             onError: () => {
               try { window.__adResume && window.__adResume(); } catch (_) {}
-              resolve(true);
+              resolve(false);
             },
           },
         });
       } catch (_) {
-        resolve(true);
+        try { window.__adResume?.(); } catch (_) {}
+        resolve(false);
       }
     });
   }
   const ready =
     (window.sdk && typeof window.sdk.showBanner === "function") ||
     typeof window.ShowAds === "function";
-  if (!ready) return Promise.resolve(true);
+  // Local development and standalone web builds without an ad SDK can claim
+  // the fallback reward. An installed SDK's no-fill or failure never grants it.
+  if (!ready) {
+    const sdkPresent = window.sdk || window.CrazyGames?.SDK || window.__ysdk || window.YaGames
+      || window.Capacitor?.isNativePlatform?.();
+    return Promise.resolve(!sdkPresent);
+  }
 
   return new Promise((resolve) => {
     let settled = false;
@@ -188,18 +192,20 @@ export function showRewardedAd() {
         name === "SDK_REWARDED_FINISHED" ||
         name === "AD_REWARDED" ||
         name === "AD_FINISHED" ||
-        name === "AD_COMPLETE" ||
+        name === "AD_COMPLETE"
+      ) {
+        finish(true);
+      } else if (
+        name === "AD_SKIPPED" ||
         name === "AD_CANCELED" ||
         name === "AD_ERROR" ||
         name === "SDK_REWARDED_NOT_AVAILABLE" ||
         name === "SDK_GAME_START"
       ) {
-        finish(true);
-      } else if (name === "AD_SKIPPED") {
         finish(false);
       }
     };
-    const timer = setTimeout(() => finish(true), 8000);
+    const timer = setTimeout(() => finish(false), 8000);
     window.addEventListener("gm-sdk-event", onEvt);
     try {
       if (window.sdk && typeof window.sdk.showBanner === "function") {
@@ -207,10 +213,10 @@ export function showRewardedAd() {
       } else if (typeof window.ShowAds === "function") {
         window.ShowAds("rewarded");
       } else {
-        finish(true);
+        finish(false);
       }
     } catch (_) {
-      finish(true);
+      finish(false);
     }
   });
 }
