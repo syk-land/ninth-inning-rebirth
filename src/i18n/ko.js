@@ -156,7 +156,7 @@ export const ko = {
     skipped: "특별 이벤트를 거절했다.",
 
     // 옵션 카테고리
-    intense:        { label: "특훈",       desc: "혹독한 단련. 큰 보상을 노리지만 위험도 크다." },
+    intense:        { label: "특훈",       desc: "가장 약한 능력치 2개를 집중 단련. 큰 보상, 큰 위험." },
     camp:           { label: "전지훈련",   desc: "캠프에서 능력치를 골고루 끌어올린다." },
     regular:        { label: "일반훈련",   desc: "팀 훈련을 충실히. 안정적인 성장." },
     rest:           { label: "휴식",       desc: "푹 쉬며 체력과 멘탈을 회복한다." },
@@ -809,11 +809,11 @@ export const ko = {
     contact: { label: "컨택 히터",    desc: "정교한 방망이. 타격·선구안 중심." },
     speedster: { label: "호타준족",   desc: "주력 + 타격. 발 빠른 호타준족형." },
     defender: { label: "수비 명인",   desc: "수비·주루 위주. 견고한 야수." },
-    batter_balance: { label: "타자 밸런스", desc: "타격 5종(컨택·파워·선구·주력·수비)을 같은 값으로." },
+    batter_balance: { label: "타자 밸런스", desc: "타격 5종을 고르게. 강점은 살리고 25 이상 벌어진 약점만 메운다." },
     fireballer: { label: "파이어볼러", desc: "구속·파워. 강속구 투수." },
     finesse: { label: "제구파 투수",  desc: "제구·변화구. 두뇌형 투수." },
-    pitcher_balance: { label: "투수 밸런스", desc: "투구 5종(구속·제구·변화·스태·멘탈)을 같은 값으로." },
-    two_way: { label: "양방향 (밸런스)", desc: "투타 균형. 모든 종목을 골고루." },
+    pitcher_balance: { label: "투수 밸런스", desc: "투구 5종을 고르게. 강점은 살리고 25 이상 벌어진 약점만 메운다." },
+    two_way: { label: "양방향 (밸런스)", desc: "투타 겸업. 성장과 보상이 타격·투구로 반씩 나뉜다." },
     recovery: { label: "회복 우선",   desc: "체력/부상 회복 위주. 가벼운 훈련만." },
   },
 

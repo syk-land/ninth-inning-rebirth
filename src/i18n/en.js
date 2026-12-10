@@ -154,7 +154,7 @@ export const en = {
     fame: "Fame",
     skipped: "Declined the special event.",
 
-    intense:        { label: "Intense training", desc: "Harsh drills. High reward, high risk." },
+    intense:        { label: "Intense training", desc: "Drill your 2 weakest stats. High reward, high risk." },
     camp:           { label: "Training camp",    desc: "Broad boost at a focused camp." },
     regular:        { label: "Regular training", desc: "Steady team practice. Reliable growth." },
     rest:           { label: "Rest",             desc: "Recover stamina and mental." },
@@ -805,11 +805,11 @@ export const en = {
     contact:    { label: "Contact Hitter", desc: "Precision bat. Batting & eye." },
     speedster:  { label: "Five-tool",   desc: "Speed + bat. Fast all-rounder." },
     defender:   { label: "Defender",    desc: "Defense & running. Sturdy fielder." },
-    batter_balance:  { label: "Batter Balance",  desc: "All 5 hitting stats to one even level." },
+    batter_balance:  { label: "Batter Balance",  desc: "Even hitting growth. Keeps strengths, fixes gaps over 25." },
     fireballer: { label: "Fireballer",  desc: "Velocity & power pitcher." },
     finesse:    { label: "Finesse",     desc: "Control & breakers. Brainy pitcher." },
-    pitcher_balance: { label: "Pitcher Balance", desc: "All 5 pitching stats to one even level." },
-    two_way:    { label: "Two-way (Balanced)", desc: "Hit + pitch. Even spread." },
+    pitcher_balance: { label: "Pitcher Balance", desc: "Even pitching growth. Keeps strengths, fixes gaps over 25." },
+    two_way:    { label: "Two-way (Balanced)", desc: "Hit + pitch. Growth and rewards split between both." },
     recovery:   { label: "Recovery",    desc: "Rest & injury recovery. Light drills only." },
   },
 
