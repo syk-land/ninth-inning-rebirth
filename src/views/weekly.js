@@ -130,12 +130,7 @@ export function renderWeekly(root, route, opts = {}) {
         if (colLeft.dataset.sig !== nextLeftSig) {
           colLeft.dataset.sig = nextLeftSig;
           colLeft.innerHTML = "";
-          colLeft.appendChild(renderPlayerCardElement({
-            player,
-            club,
-            nemesisCount,
-            locale: getLocale(),
-          }));
+          colLeft.appendChild(renderWeeklyPlayerCard(player, club, nemesisCount));
           colLeft.appendChild(renderHeaderInfo(player, league, season));
           colLeft.appendChild(renderTraitsPanel(player, isKo));
         }
@@ -230,12 +225,7 @@ export function renderWeekly(root, route, opts = {}) {
 
   // Left Column: 6-tier live card + compact core vitals + collapsible traits
   colLeft.dataset.sig = computeLeftColSig(player, club, nemesisCount, isKo);
-  colLeft.appendChild(renderPlayerCardElement({
-    player,
-    club,
-    nemesisCount,
-    locale: getLocale(),
-  }));
+  colLeft.appendChild(renderWeeklyPlayerCard(player, club, nemesisCount));
   colLeft.appendChild(renderHeaderInfo(player, league, season));
   colLeft.appendChild(renderTraitsPanel(player, isKo));
 
@@ -340,6 +330,15 @@ function updateMobileQuickStatus(bar, season, isKo) {
   info.innerHTML = `<span class="mq-week">${isKo ? `${wk}주차 (${day}/5일)` : `W${wk} (D${day}/5)`}</span><span class="mq-mode">${isKo ? "훈련" : "Focus"}: <strong>${modeLabel}</strong></span>`;
 }
 
+function renderWeeklyPlayerCard(player, club, nemesisCount) {
+  const card = renderPlayerCardElement({ player, club, nemesisCount, locale: getLocale() });
+  const subtitle = card.querySelector(".nir-card-sub");
+  subtitle.title = subtitle.textContent;
+  const clubName = subtitle.firstElementChild;
+  clubName.textContent = clubName.textContent.replace(/고등학교(?= · )/, "고");
+  return card;
+}
+
 function computeLeftColSig(player, club, nemesisCount, isKo) {
   const traitsKey = [...(player.catalogTraits ?? []), ...(player.traits ?? [])].join(",");
   const injKey = player.injury ? `${player.injury.severity}:${player.injury.weeksLeft}` : "0";
@@ -396,6 +395,7 @@ function renderCenterBottomStrip(container, isKo, sig) {
   const headlineEl = document.createElement("span");
   headlineEl.className = "center-summary-headline";
   headlineEl.textContent = latestHeadline;
+  headlineEl.title = latestHeadline;
 
   const toggleEl = document.createElement("span");
   toggleEl.className = "center-summary-toggle";
@@ -657,6 +657,7 @@ function renderMediaTickerPanel(feed, isKo) {
   const h = document.createElement("h2");
   h.style.cssText = "margin:0 0 6px; font-size:13px; color:var(--accent);";
   h.textContent = isKo ? "구단 뉴스 & 야구 커뮤니티" : "Clubhouse Wire & Fan Buzz";
+  h.title = h.textContent;
   panel.appendChild(h);
 
   const list = document.createElement("div");
@@ -674,6 +675,7 @@ function renderMediaTickerPanel(feed, isKo) {
       const head = document.createElement("div");
       head.style.fontWeight = "700";
       head.textContent = item.headline || "";
+      head.title = head.textContent;
       row.appendChild(head);
       if (item.comments?.[0]) {
         const com = document.createElement("div");
@@ -2486,27 +2488,28 @@ function renderSchedulePanel(route) {
   panel.className = "panel schedule-panel";
   panel.dataset.keep = "schedule";
 
-  // 상단 한 줄: [제목 N주차 일정 (대회)] ───── [상무] [구단 상점]
+  // 제목 옆 배지는 진행 중인 대회를 표시한다.
   const topLine = document.createElement("div");
-  topLine.style.display = "flex";
-  topLine.style.alignItems = "center";
-  topLine.style.gap = "6px";
-  topLine.style.flexWrap = "nowrap";
-  topLine.style.marginBottom = "4px";
+  topLine.className = "schedule-heading";
+
+  const heading = document.createElement("div");
+  heading.className = "schedule-title-group";
 
   const h = document.createElement("h2");
   h.dataset.tb = "title";
   h.textContent = t("weekly.scheduleTitle", { week: state.season.weekIndex + 1 });
+  h.title = h.textContent;
   h.style.margin = "0";
   h.style.fontSize = "13px";
   h.style.color = "var(--accent-2)";
-  h.style.flex = "0 0 auto";
-  h.style.whiteSpace = "nowrap";
 
   const tourInline = document.createElement("span");
+  tourInline.className = "schedule-tournament-badge";
   tourInline.dataset.tb = "tournament-inline";
-  tourInline.style.cssText = "font-size:10px; margin-right:auto; color:var(--good); font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
-  tourInline.textContent = formatInlineTournaments();
+  tourInline.textContent = "🏟";
+  tourInline.setAttribute("role", "img");
+  updateScheduleTournament(tourInline);
+  heading.append(h, tourInline);
 
   const btnGroup = document.createElement("div");
   btnGroup.style.cssText = "display:inline-flex; gap:4px; align-items:center; flex-shrink:0;";
@@ -2557,9 +2560,7 @@ function renderSchedulePanel(route) {
   });
   btnGroup.appendChild(shopBtn);
 
-  topLine.appendChild(h);
-  topLine.appendChild(tourInline);
-  topLine.appendChild(btnGroup);
+  topLine.append(heading, btnGroup);
   panel.appendChild(topLine);
 
   // 일시정지 배너 — 커스텀 생성 직후 등 정지 상태에서 즉시 진행 가능
@@ -2591,16 +2592,17 @@ function renderSchedulePanel(route) {
     const cell = document.createElement("div");
     cell.className = "daycell";
     cell.dataset.tbDay = String(i);
+    cell.setAttribute("role", "img");
     if (i >= 5) cell.classList.add("weekend");
-    if (i < 5 && i < state.season.dayIndex) cell.classList.add("done");
 
     const lbl = document.createElement("div");
     lbl.className = "label";
-    lbl.textContent = t("weekday." + DAY_KEYS[i]);
+    const day = t("weekday." + DAY_KEYS[i]);
+    lbl.textContent = isKo ? day : day.slice(0, 2);
     const val = document.createElement("div");
     val.className = "val";
-    val.dataset.tbVal = String(i);
-    val.textContent = computeDayValText(i);
+    val.setAttribute("aria-hidden", "true");
+    updateScheduleDay(cell, val, i);
 
     cell.appendChild(lbl);
     cell.appendChild(val);
@@ -2610,32 +2612,51 @@ function renderSchedulePanel(route) {
   return panel;
 }
 
-// 일정 카드 제목 옆에 표시할 대회 — 진행 중 대회를 "(이름)" 으로 inline 표시
-function formatInlineTournaments() {
-  if (!state.player || !state.gameDate) return "";
-  const list = getActiveTournaments(state.player.stage, state.gameDate);
-  if (list.length === 0) return "";
-  return list.map(tn => `(${t("tournament." + tn.key)})`).join(" ");
+function updateScheduleTournament(badge) {
+  const tournaments = state.player && state.gameDate
+    ? getActiveTournaments(state.player.stage, state.gameDate)
+    : [];
+  const names = tournaments.map(tn => t("tournament." + tn.key)).join(" · ");
+  badge.hidden = !names;
+  badge.title = names;
+  badge.setAttribute("aria-label", names);
 }
 
-function computeDayValText(i) {
-  const season = state.season;
-  if (i >= 5) return t("weekly.valGame");
-  const a = season.weekActions[i];
-  if (a) {
-    // 훈련은 "훈련(X)" 대신 종목 짧은 라벨만 (예: "웨이트", "타격")
-    if (a.action === "train") return t("trainingShort." + a.detail) || a.detail;
-    if (a.action === "work") return t("weekly.valWork");
-    return t("weekly.valRest");
+function updateScheduleDay(cell, val, i) {
+  const { weekActions, dayIndex } = state.season;
+  const action = weekActions[i];
+  let icon = "—";
+  let label = t("common.dash");
+  if (i >= 5) {
+    icon = "⚾";
+    label = t("weekly.valGame");
+  } else if (action?.action === "train") {
+    icon = "🏋";
+    label = t("weekly.valTraining", { short: t("trainingShort." + action.detail) || action.detail });
+  } else if (action?.action === "work") {
+    icon = "💼";
+    label = t("weekly.valWork");
+  } else if (action) {
+    icon = "💤";
+    label = t("weekly.valRest");
+  } else if (i === dayIndex) {
+    icon = "▶";
+    label = t("weekly.valPicking");
   }
-  return i === season.dayIndex ? t("weekly.valPicking") : t("common.dash");
+  val.textContent = icon;
+  cell.title = `${t("weekday." + DAY_KEYS[i])} · ${label}`;
+  cell.setAttribute("aria-label", cell.title);
+  cell.classList.toggle("done", i < 5 && i < dayIndex);
 }
 
 // 기존 element 의 텍스트/active 클래스만 갱신 — element 자체는 보존되어 클릭 미스 방지
 function updateSchedulePanel(el) {
   if (!state.season) return;
   const title = el.querySelector("[data-tb='title']");
-  if (title) title.textContent = t("weekly.scheduleTitle", { week: state.season.weekIndex + 1 });
+  if (title) {
+    title.textContent = t("weekly.scheduleTitle", { week: state.season.weekIndex + 1 });
+    title.title = title.textContent;
+  }
 
   const pauseBtn = el.querySelector("[data-tb='pause']");
   if (pauseBtn) pauseBtn.textContent = state.paused ? t("weekly.btnPlay") : t("weekly.btnPause");
@@ -2657,7 +2678,7 @@ function updateSchedulePanel(el) {
   }
 
   const tourInline = el.querySelector("[data-tb='tournament-inline']");
-  if (tourInline) tourInline.textContent = formatInlineTournaments();
+  if (tourInline) updateScheduleTournament(tourInline);
 
   const speedBtns = el.querySelectorAll("[data-tb-speed]");
   for (const b of speedBtns) {
@@ -2665,14 +2686,8 @@ function updateSchedulePanel(el) {
     else b.classList.remove("primary");
   }
 
-  for (let i = 0; i < 7; i++) {
-    const cell = el.querySelector(`[data-tb-day='${i}']`);
-    const val = el.querySelector(`[data-tb-val='${i}']`);
-    if (cell && i < 5) {
-      if (i < state.season.dayIndex) cell.classList.add("done");
-      else cell.classList.remove("done");
-    }
-    if (val) val.textContent = computeDayValText(i);
+  for (const cell of el.querySelectorAll("[data-tb-day]")) {
+    updateScheduleDay(cell, cell.querySelector(".val"), Number(cell.dataset.tbDay));
   }
 }
 
@@ -2683,11 +2698,12 @@ function renderHeaderInfo(player, league, season) {
 
   // 핵심 요약 3칸 (부상 시 4칸) — 체력/컨디션/주차/자금은 상단 HUD로 일원화해 중복 제거.
   const grid = document.createElement("div");
-  grid.style.display = "grid";
-  grid.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
-  grid.style.gap = "4px 6px";
+  grid.className = "player-vitals-grid";
 
-  grid.appendChild(infoBlock(t("weekly.infoAge"), t("common.age", { age: player.age }), null, "sm"));
+  const age = t("common.age", { age: player.age });
+  const ageBlock = infoBlock(t("weekly.infoAge"), getLocale() === "ko" ? age : player.age, null, "sm");
+  ageBlock.title = age;
+  grid.appendChild(ageBlock);
   grid.appendChild(infoBlock(t("weekly.infoTalent"), t("talent." + player.talent), null, "sm"));
   // 종합 셀 하나에 타자 / 투수 OVR 합쳐 표시 — "타 35.2 / 투 30.1" 형식
   grid.appendChild(infoBlock(
@@ -2936,6 +2952,7 @@ function renderPaidTrainingAccordion(route) {
 
 function renderSeasonBody(player) {
   const wrap = document.createElement("div");
+  wrap.className = "season-stat-cards";
   const s = player.seasonStats;
   const ba = s.ab > 0 ? (s.h / s.ab).toFixed(3).replace(/^0/, "") : ".---";
   const obp = (s.ab + s.bb) > 0 ? ((s.h + s.bb) / (s.ab + s.bb)).toFixed(3).replace(/^0/, "") : ".---";
@@ -2958,7 +2975,6 @@ function renderSeasonBody(player) {
   batCard.body.appendChild(infoBlock(t("weekly.statOps"), ops,        null, "sm"));
   batCard.body.appendChild(infoBlock(t("weekly.statSb"),  s.sb  ?? 0, null, "sm"));
   batCard.body.appendChild(infoBlock(t("weekly.statHbp"), s.hbp ?? 0, null, "sm"));
-  batCard.root.style.marginBottom = "8px";
   wrap.appendChild(batCard.root);
 
   const pitCard = statBlock(t("weekly.seasonPitcher"), "var(--accent-2)");
@@ -3633,17 +3649,16 @@ function statBarRow(label, value, color, max = 150, gearBonus = 0) {
 // 시즌성적 좌/우 컬럼 — 컬러 상단 보더 + 패널2 배경으로 영역 시각 구분
 function statBlock(title, accent) {
   const root = document.createElement("div");
+  root.className = "stat-card";
   root.style.flex = "1 1 180px";
   root.style.minWidth = "160px";
   root.style.background = "var(--panel-2)";
   root.style.border = "1px solid var(--border)";
   root.style.borderTop = `3px solid ${accent}`;
   root.style.borderRadius = "8px";
-  root.style.padding = "8px";
 
   const h = document.createElement("h4");
   h.textContent = title;
-  h.style.margin = "0 0 6px";
   h.style.color = accent;
   h.style.fontSize = "11px";
   h.style.fontWeight = "700";
@@ -3652,9 +3667,7 @@ function statBlock(title, accent) {
 
   // 컴팩트 grid — 안드로이드 폭 기준 3-col 로 강제 (6칸 → 2줄 / 4칸 → 1.x 줄)
   const body = document.createElement("div");
-  body.style.display = "grid";
-  body.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
-  body.style.gap = "6px 8px";
+  body.className = "stat-card-grid";
   root.appendChild(body);
 
   return { root, body };
@@ -4051,17 +4064,15 @@ function renderSeasonEnd(root, route) {
   } else if (isGraduation) {
     endRight.appendChild(renderCareerPathPanel(route));
   } else {
-    // "확인" 버튼 → 휴식기 모달. 클라우드 저장 가능하면 위에 ☁️ 버튼도 함께.
+    // "확인" 버튼 → 휴식기 모달.
     const btnPanel = document.createElement("section");
-    btnPanel.className = "panel";
-    btnPanel.style.padding = "10px";
+    btnPanel.className = "panel season-end-actions";
 
     // ☁️ 시즌 종료 마다 클라우드 저장 — 영구 백업. Google 로그인(비익명)일 때만 (익명은 기기 종속이라 동기화 불가).
     if (isSignedIn() && !isAnonymousUser()) {
       const cloudBtn = document.createElement("button");
       cloudBtn.type = "button";
       cloudBtn.textContent = t("cloud.saveBtn");
-      cloudBtn.style.cssText = "width:100%; padding:10px; margin-bottom:8px; font-size:13px;";
       cloudBtn.addEventListener("click", async () => {
         cloudBtn.disabled = true;
         cloudBtn.textContent = t("cloud.saving");
@@ -4083,10 +4094,6 @@ function renderSeasonEnd(root, route) {
     btn.type = "button";
     btn.className = "primary";
     btn.textContent = t("common.confirm");
-    btn.style.width = "100%";
-    btn.style.padding = "12px";
-    btn.style.fontSize = "15px";
-    btn.style.fontWeight = "700";
     btn.addEventListener("click", () => {
       clearActiveToasts();
       const continueAfterSalary = () => {
@@ -4155,13 +4162,13 @@ function renderSeasonEnd(root, route) {
       }
       continueOffseason();
     });
-    btnPanel.appendChild(btn);
+    btnPanel.prepend(btn);
 
     // 은퇴 버튼 — 어느 시즌 종료에서도 가능. confirm 후 transitionToStage("retire") → 다음 렌더에서 careerEndedPanel.
     const retireBtn = document.createElement("button");
     retireBtn.type = "button";
     retireBtn.textContent = t("careerPath.retireLabel");
-    retireBtn.style.cssText = "width:100%; padding:10px; margin-top:8px; font-size:12px; opacity:0.7;";
+    retireBtn.style.opacity = "0.7";
     retireBtn.addEventListener("click", () => {
       showConfirmModal({
         title: t("careerPath.retireLabel"),
@@ -4176,7 +4183,7 @@ function renderSeasonEnd(root, route) {
     });
     btnPanel.appendChild(retireBtn);
 
-    endRight.appendChild(btnPanel);
+    endLeft.insertBefore(btnPanel, careerPanel);
   }
 
   endGrid.appendChild(endLeft);

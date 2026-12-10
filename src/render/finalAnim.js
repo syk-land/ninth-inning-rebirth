@@ -228,7 +228,7 @@ function batterBack(swingRef) {
 }
 
 function pitcherBack() {
-  return svgEl("g", { transform: "translate(160, 195)" }, [
+  return svgEl("g", { transform: "translate(160, 211)" }, [
     svgEl("ellipse", { cx: 0, cy: -8, rx: 17, ry: 13, fill: "rgba(0,0,0,0.55)" }),
     svgEl("ellipse", { cx: 0, cy: -28, rx: 8, ry: 7, fill: "rgba(0,0,0,0.65)" }),
     svgEl("circle", { cx: -14, cy: -10, r: 5.5, fill: "rgba(0,0,0,0.55)" }),
@@ -237,9 +237,12 @@ function pitcherBack() {
 
 function strikeZone() {
   const g = svgEl("g", {});
+  const bounds = { x: ZONE.x, y: ZONE.y, width: ZONE.w, height: ZONE.h, "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" };
   g.appendChild(svgEl("rect", {
-    x: ZONE.x, y: ZONE.y, width: ZONE.w, height: ZONE.h,
-    fill: "rgba(255,255,255,0.05)", stroke: "rgba(255,255,255,0.52)", "stroke-width": 1.2,
+    ...bounds, fill: "none", stroke: "rgba(15,23,42,0.9)", "stroke-width": 4,
+  }));
+  g.appendChild(svgEl("rect", {
+    ...bounds, fill: "rgba(255,255,255,0.05)", stroke: "rgba(255,255,255,0.85)", "stroke-width": 2,
   }));
   for (let i = 1; i < 3; i++) {
     g.appendChild(svgEl("line", {
@@ -750,7 +753,6 @@ export function createPOVScene(mode = "bat", options = {}) {
     backGroup = pitcherBack();
   }
   svg.appendChild(opponentGroup);
-  svg.appendChild(strikeZone());
   svg.appendChild(backGroup);
 
   const ball = ballEl();
@@ -797,8 +799,8 @@ export function createPOVScene(mode = "bat", options = {}) {
     },
   });
   const fgLeft = mode === "bat" ? (fgFlip ? "72%" : "28%") : "50%";
-  const fgBottom = mode === "bat" ? "-4%" : "-2%";
-  const fgHeight = mode === "bat" ? "45%" : "48%";
+  const fgBottom = mode === "bat" ? "-4%" : "-5%";
+  const fgHeight = mode === "bat" ? "45%" : "26%";
   const fgImg = createImage(mode === "bat" ? "povFgBat" : "povFgPitch", {
     style: `position:absolute; left:${fgLeft}; bottom:${fgBottom}; height:${fgHeight}; aspect-ratio:1/1; width:auto; z-index:2; will-change:transform; transform-origin:50% 100%; transform:${fgBaseTransform(swingRef)}; pointer-events:none;`,
     imgStyle: "height:100%; width:100%; object-fit:contain;",
@@ -809,6 +811,7 @@ export function createPOVScene(mode = "bat", options = {}) {
   overlaySvg.style.cssText = "position:absolute; inset:0; z-index:3; pointer-events:none;";
   const targetHost = svgEl("g", {});
   const labelHost = svgEl("g", {});
+  overlaySvg.appendChild(strikeZone());
   overlaySvg.appendChild(targetHost);
   overlaySvg.appendChild(labelHost);
 
@@ -1333,13 +1336,20 @@ function runSinglePitchInteractive({
     const windupMs = mode === "bat" ? (pitchIndex === 0 ? 720 : 420) : 0;
     let windupElapsed = 0;
     let pitchReleased = mode !== "bat";
+    const duelArena = mode === "bat" ? container.closest("#minigame-arena") : null;
+    const duelLog = duelArena?.querySelector("#minigame-last-call");
+    const waitingText = getLocale() === "ko" ? "투구 대기 중…" : "Ready for pitch…";
+    const batActions = [];
+    const setBatActionsReady = (ready) => {
+      for (const button of batActions) button.disabled = !ready;
+    };
 
     ball.style.opacity = "0";
     ball.setAttribute("cx", start.x.toFixed(1));
     ball.setAttribute("cy", start.y.toFixed(1));
     ball.setAttribute("r", start.r.toFixed(1));
-    if (mode === "bat" && pitchIndex === 0) {
-      showLabel(labelHost, getLocale() === "ko" ? "투구 준비..." : "READY...", "#38bdf8");
+    if (mode === "bat") {
+      showLabel(labelHost, waitingText, "#38bdf8");
     }
 
     let elapsedMs = 0;
@@ -1361,12 +1371,14 @@ function runSinglePitchInteractive({
       document.removeEventListener("keydown", onKeyDown);
       onRegisterController(null);
       reticle.remove();
+      setBatActionsReady(false);
       inlineDock.hidden = true;
     };
 
     const triggerBatAction = (action) => {
       if (!pitchReleased || pitchTriggered || resolved) return;
       pitchTriggered = true;
+      setBatActionsReady(false);
       const p = elapsedMs / duration;
       const grade = action === "take" ? "TAKE" : evaluateShrinkingTiming(p, ratings.contact);
       const outcome = resolveBatPitch({
@@ -1390,7 +1402,7 @@ function runSinglePitchInteractive({
       const curY = parseFloat(ball.getAttribute("cy")) || ty;
       const curR = parseFloat(ball.getAttribute("r")) || 6.5;
 
-      if (action === "swing" && outcome.grade) showGradeChip(svg, outcome.grade);
+      if (action === "swing" && outcome.grade) showGradeChip(fxHost ?? svg, outcome.grade, container);
       if (outcome.hitType) {
         playHitBallPresentation({
           container, svg, fxHost: fxHost ?? svg, ball, labelHost,
@@ -1569,6 +1581,12 @@ function runSinglePitchInteractive({
     } else {
       inlineDock.hidden = true;
     }
+    if (mode === "bat") {
+      batActions.push(...inlineDock.querySelectorAll("[data-pov-primary], [data-pov-take]"));
+      if (duelArena) batActions.push(...duelArena.querySelectorAll("#minigame-action-btn, #minigame-take-btn"));
+      for (const button of batActions) button.classList.add("pov-bat-action");
+      setBatActionsReady(false);
+    }
 
     const frame = (now) => {
       if (resolved || pitchTriggered || skipped) return;
@@ -1582,6 +1600,10 @@ function runSinglePitchInteractive({
         windupElapsed += dt;
         if (windupElapsed >= windupMs) {
           pitchReleased = true;
+          setBatActionsReady(true);
+          if (duelLog?.textContent === waitingText) {
+            duelLog.textContent = getLocale() === "ko" ? "투구 시작!" : "Pitch in flight!";
+          }
           hideLabel(labelHost);
           ball.style.opacity = "1";
           sfx("pitch", { pitchType: pitKey });
@@ -2042,7 +2064,7 @@ const GRADE_CHIP = {
   LATE: { ko: "LATE", color: "#fb923c", scale: 1 },
   MISS: { ko: "MISS", color: "#94a3b8", scale: 1 },
 };
-function showGradeChip(svg, grade) {
+function showGradeChip(svg, grade, contactStage = null) {
   const spec = GRADE_CHIP[grade];
   if (!spec || !svg) return;
   const g = svgEl("g", { class: "pov-grade-chip", "pointer-events": "none" });
@@ -2065,6 +2087,19 @@ function showGradeChip(svg, grade) {
   setTimeout(() => g.remove(), 950);
   if (grade === "PERFECT") {
     try { navigator.vibrate?.(18); } catch (_) {}
+    if (!reduce && typeof contactStage?.animate === "function") {
+      contactStage.animate([
+        { translate: "0 0" },
+        { translate: "-3px 1px" },
+        { translate: "3px -1px" },
+        { translate: "0 0" },
+      ], { duration: 40, easing: "ease-out" });
+      const flash = document.createElement("div");
+      flash.className = "pov-perfect-flash";
+      contactStage.appendChild(flash);
+      const animation = flash.animate([{ opacity: 0.38 }, { opacity: 0 }], { duration: 100, easing: "ease-out" });
+      animation.onfinish = () => flash.remove();
+    }
   }
 }
 
