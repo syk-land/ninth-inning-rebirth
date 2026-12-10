@@ -1390,6 +1390,7 @@ function runSinglePitchInteractive({
       const curY = parseFloat(ball.getAttribute("cy")) || ty;
       const curR = parseFloat(ball.getAttribute("r")) || 6.5;
 
+      if (action === "swing" && outcome.grade) showGradeChip(svg, outcome.grade);
       if (outcome.hitType) {
         playHitBallPresentation({
           container, svg, fxHost: fxHost ?? svg, ball, labelHost,
@@ -1439,6 +1440,7 @@ function runSinglePitchInteractive({
         stuff: Math.round(Number(ratings?.stuff ?? 55) * powerMult),
       };
       const grade = evaluateShrinkingTiming(p, ratings.control);
+      showGradeChip(svg, grade);
       const outcome = resolvePitcherPitch({
         grade,
         intent: liveIntent,
@@ -2030,6 +2032,40 @@ function showLabel(host, text, color, tier = null) {
   g.style.transition = "opacity 120ms";
   host.appendChild(g);
   requestAnimationFrame(() => { g.style.opacity = "1"; });
+}
+
+// 스윙 타이밍 등급 칩 — PERFECT 금색 팝 + 짧은 햅틱, 나머지는 색상만 다르게.
+const GRADE_CHIP = {
+  PERFECT: { ko: "PERFECT!", color: "#ffd166", scale: 1.25 },
+  GOOD: { ko: "GOOD", color: "#4ade80", scale: 1.1 },
+  EARLY: { ko: "EARLY", color: "#fb923c", scale: 1 },
+  LATE: { ko: "LATE", color: "#fb923c", scale: 1 },
+  MISS: { ko: "MISS", color: "#94a3b8", scale: 1 },
+};
+function showGradeChip(svg, grade) {
+  const spec = GRADE_CHIP[grade];
+  if (!spec || !svg) return;
+  const g = svgEl("g", { class: "pov-grade-chip", "pointer-events": "none" });
+  g.appendChild(svgEl("rect", { x: 160 - 46, y: 8, width: 92, height: 24, rx: 12, fill: "rgba(4,9,18,0.88)", stroke: spec.color, "stroke-width": 1.6 }));
+  const txt = svgEl("text", { x: 160, y: 25, "text-anchor": "middle", "font-size": 13, "font-weight": "900", fill: spec.color, "letter-spacing": "1px" });
+  txt.textContent = spec.ko;
+  g.appendChild(txt);
+  g.style.transformOrigin = "160px 20px";
+  g.style.transformBox = "view-box";
+  svg.appendChild(g);
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && typeof g.animate === "function") {
+    g.animate([
+      { transform: "scale(0.6)", opacity: 0 },
+      { transform: `scale(${spec.scale})`, opacity: 1, offset: 0.35 },
+      { transform: "scale(1)", opacity: 1, offset: 0.6 },
+      { transform: "scale(1)", opacity: 0 },
+    ], { duration: 900, easing: "ease-out", fill: "forwards" });
+  }
+  setTimeout(() => g.remove(), 950);
+  if (grade === "PERFECT") {
+    try { navigator.vibrate?.(18); } catch (_) {}
+  }
 }
 
 function hideLabel(host) {
