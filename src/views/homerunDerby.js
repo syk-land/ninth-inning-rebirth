@@ -55,7 +55,7 @@ function renderDiamondIndicator(bases) {
   wrap.setAttribute("aria-label", `Runners: ${label}`);
   // Mini infield: base paths, three bases (lit when occupied) and home plate.
   wrap.innerHTML = `
-    <svg viewBox="0 0 44 40" width="44" height="40" aria-hidden="true">
+    <svg viewBox="0 -3 44 44" width="44" height="44" aria-hidden="true">
       <path class="mg-infield" d="M22 35 L38 19 L22 4 L6 19 Z" />
       <rect class="mg-base b1 ${on(0)}" x="33" y="14" width="10" height="10" transform="rotate(45 38 19)" />
       <rect class="mg-base b2 ${on(1)}" x="17" y="-1" width="10" height="10" transform="rotate(45 22 4)" />

@@ -764,6 +764,7 @@ export function createPOVScene(mode = "bat", options = {}) {
 
   let moundDirtEl = null;
   let moundPitcherImg = null;
+  let bgImgLoaded = false;
   if (mode === "bat") {
     moundDirtEl = document.createElement("div");
     moundDirtEl.className = "pov-mound-dirt";
@@ -776,9 +777,10 @@ export function createPOVScene(mode = "bat", options = {}) {
     moundPitcherImg.alt = "";
     moundPitcherImg.decoding = "async";
     moundPitcherImg.className = "pixel-canvas pov-mound-pitcher";
-    moundPitcherImg.style.cssText = `position:absolute; left:50%; top:46%; height:21.5%; width:auto; transform:translateX(-50%)${aiPitcherThrows === "L" ? " scaleX(-1)" : ""}; z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));`;
+    moundPitcherImg.style.cssText = `position:absolute; left:50%; top:39%; height:26%; width:auto; transform:translateX(-50%)${aiPitcherThrows === "L" ? " scaleX(-1)" : ""}; z-index:1; image-rendering:pixelated; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));`;
     moundPitcherImg.addEventListener("load", () => {
-      moundDirtEl.style.display = "block";
+      // The batting background already paints the mound; keep the CSS mound only as a no-image fallback.
+      if (!bgImgLoaded) moundDirtEl.style.display = "block";
       moundPitcherImg.style.display = "block";
       opponentGroup.style.display = "none";
     });
@@ -794,6 +796,8 @@ export function createPOVScene(mode = "bat", options = {}) {
     style: "position:absolute; inset:0; z-index:0;",
     imgStyle: "width:100%; height:100%; object-fit:cover;",
     onload: () => {
+      bgImgLoaded = true;
+      if (moundDirtEl) moundDirtEl.style.display = "none";
       bgGroup.style.display = "none";
       if (mode !== "bat") opponentGroup.style.display = "none";
     },
@@ -2038,7 +2042,8 @@ function showLabel(host, text, color, tier = null) {
   while (host.firstChild) host.removeChild(host.firstChild);
   const isHr = tier === "HR";
   const boxW = isHr ? 250 : 236, boxH = isHr ? 36 : 34;
-  const boxY = tier ? 38 : 92;
+  // Keep banners over the stands so they never hide the pitcher or the strike zone.
+  const boxY = 40;
   const g = svgEl("g", { class: isHr ? "pov-hit-banner is-hr" : "pov-hit-banner" });
   g.appendChild(svgEl("rect", {
     x: (W - boxW) / 2, y: boxY, width: boxW, height: boxH, rx: 6,
