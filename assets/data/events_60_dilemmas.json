@@ -7089,5 +7089,2367 @@
     "titleEn": "World Series Game 7: Hand/Ankle Pain & Legend's Choice",
     "storyEn": "Everything aches in late October with one final game for the championship ring.",
     "regularSeasonExclude": true
+  },
+  {
+    "index": 61,
+    "id": "ev_univ_01_credit_warning_vs_scrimmage",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 19,
+    "maxAge": 23,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_hs_06_univ_vs_pro_dilemma",
+    "titleKo": "학사경고 위기, 연습경기냐 기말고사냐",
+    "storyKo": "대학리그 개막을 앞두고 학점이 모자라 학사경고 통지서가 날아왔다. 같은 주에 열리는 프로 2군과의 연습경기와 기말고사 일정이 겹쳤다.",
+    "choices": [
+      {
+        "labelKo": "시험을 우선하고 연습경기는 후배에게 양보한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.35,
+            "statDeltas": {
+              "mental": 3,
+              "eye": 2
+            },
+            "staminaDelta": -4,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "성적을 회복해 감독의 신뢰를 얻고 정신적으로도 단단해졌다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, eye +2)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "학점은 지켰지만 실전 감각이 조금 무뎌졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.15,
+            "statDeltas": {
+              "contact": -1,
+              "control": -1
+            },
+            "staminaDelta": -3,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": -0.2,
+            "resultTextKo": "경기 감각을 잃고 주전 경쟁에서 한 발 밀렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -1, control -1)"
+          }
+        },
+        "labelEn": "Prioritize finals and give the scrimmage to a junior"
+      },
+      {
+        "labelKo": "밤샘 공부로 시험도 치르고 연습경기에도 출전한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": 4,
+              "contact": 2,
+              "control": 2
+            },
+            "staminaDelta": -12,
+            "fameDelta": 8,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "둘 다 해냈다는 소문이 나며 교수와 스카우트 모두 감탄했다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, contact +2, control +2)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -10,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "겨우 낙제는 면했지만 체력이 바닥났다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.35,
+            "statDeltas": {
+              "stamina": -2,
+              "mental": -2
+            },
+            "staminaDelta": -14,
+            "fameDelta": -4,
+            "moneyDelta": 0,
+            "traitGainOrCure": "stamina_drain_red",
+            "injuryRisk": 0.06,
+            "teamStrengthDelta": -0.3,
+            "resultTextKo": "과로로 경기 중 쓰러질 뻔했고 학점도 아슬아슬했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2, mental -2; Trait unlocked: stamina_drain_red)"
+          }
+        },
+        "labelEn": "Cram all night, then play the scrimmage too"
+      }
+    ],
+    "titleEn": "Academic Probation vs. the Scrimmage",
+    "storyEn": "With the college league opener near, a probation notice arrives over your GPA. The finals week clashes with a scrimmage against a pro farm team."
+  },
+  {
+    "index": 62,
+    "id": "ev_univ_02_univ_championship_semifinal",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 19,
+    "maxAge": 23,
+    "triggerWeight": 1.1,
+    "illustrationKey": "ill_ev_hs_01_scout_150_pitches",
+    "titleKo": "대학선수권 4강, 에이스의 무리한 연투",
+    "storyKo": "대학야구선수권 4강전, 팀이 1점 차로 앞선 9회에 감독이 지친 당신에게 마무리를 맡기려 한다. 어제도 던진 어깨가 무겁다.",
+    "choices": [
+      {
+        "labelKo": "투혼으로 마운드에 올라 4강을 지킨다",
+        "outcomes": {
+          "great": {
+            "prob": 0.35,
+            "statDeltas": {
+              "mental": 4,
+              "velocity": 2,
+              "control": 2
+            },
+            "staminaDelta": -10,
+            "fameDelta": 14,
+            "moneyDelta": 0,
+            "traitGainOrCure": "crisis_escape_blue",
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0.8,
+            "resultTextKo": "삼자범퇴로 경기를 매듭지으며 결승 진출을 이끌었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, velocity +2, control +2; Trait unlocked: crisis_escape_blue)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -9,
+            "fameDelta": 5,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "아슬아슬하게 세이브를 챙겼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "control": -2,
+              "mental": -2
+            },
+            "staminaDelta": -11,
+            "fameDelta": -8,
+            "moneyDelta": 0,
+            "traitGainOrCure": "meltdown_red",
+            "injuryRisk": 0.07,
+            "teamStrengthDelta": -0.6,
+            "resultTextKo": "역전 허용으로 탈락하자 팀 분위기가 가라앉았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2, mental -2; Trait unlocked: meltdown_red)"
+          }
+        },
+        "labelEn": "Take the mound on guts and protect the semifinal"
+      },
+      {
+        "labelKo": "컨디션을 이유로 후배 마무리에게 맡긴다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 2,
+              "stamina": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 5,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.4,
+            "resultTextKo": "후배가 잘 막아내 팀이 결승에 올랐고 몸 관리 능력도 인정받았다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +2, stamina +2)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "stamina": 1
+            },
+            "staminaDelta": -3,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "경기는 무난히 끝났고 어깨는 아꼈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -3,
+            "fameDelta": -5,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": -0.4,
+            "resultTextKo": "후배가 무너져 패했고 '결정적 순간에 빠졌다'는 뒷말이 나왔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Hand the ninth to a junior closer citing fatigue"
+      }
+    ],
+    "titleEn": "Collegiate Championship Semifinal Burden",
+    "storyEn": "In the national collegiate semifinal, your coach wants you to close out a one-run lead in the ninth. Your arm is heavy from yesterday's outing."
+  },
+  {
+    "index": 63,
+    "id": "ev_univ_03_pro_scout_private_workout",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 20,
+    "maxAge": 23,
+    "triggerWeight": 1.1,
+    "illustrationKey": "ill_ev_hs_03_dream_club_showcase",
+    "titleKo": "프로 스카우트의 비공개 테스트 제안",
+    "storyKo": "프로 구단 스카우트가 감독 몰래 비공개 테스트를 해보자고 연락했다. 시즌 중 개인 일정이 알려지면 팀과 불화가 생길 수 있다.",
+    "choices": [
+      {
+        "labelKo": "몰래 테스트를 받고 평가를 확인한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.35,
+            "statDeltas": {
+              "power": 2,
+              "velocity": 2,
+              "mental": 2
+            },
+            "staminaDelta": -5,
+            "fameDelta": 12,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "스카우트 리포트에 상위 지명 후보로 이름이 올랐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +2, velocity +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -4,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "현재 위치를 확인하고 보완점을 챙겼다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -3
+            },
+            "staminaDelta": -5,
+            "fameDelta": -6,
+            "moneyDelta": 0,
+            "traitGainOrCure": "choker_red",
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": -0.5,
+            "resultTextKo": "소문이 퍼져 감독과 동료의 눈치를 보게 됐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3; Trait unlocked: choker_red)"
+          }
+        },
+        "labelEn": "Quietly attend the workout to gauge your value"
+      },
+      {
+        "labelKo": "감독에게 사실대로 알리고 공식 쇼케이스를 요청한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": 3,
+              "eye": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 8,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.4,
+            "resultTextKo": "감독이 직접 스카우트를 초청해 팀 전체가 주목받았다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, eye +2)"
+          },
+          "ok": {
+            "prob": 0.55,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -2,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.1,
+            "resultTextKo": "정식 절차를 밟으며 신뢰는 얻었지만 평가는 평범했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -2,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "일정이 밀려 스카우트의 관심이 시들해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Tell your coach and request an official showcase"
+      }
+    ],
+    "titleEn": "Pro Scout's Private Workout Offer",
+    "storyEn": "A pro scout offers a private workout behind your coach's back. If it leaks mid-season, it could strain things with your team."
+  },
+  {
+    "index": 64,
+    "id": "ev_univ_04_early_draft_declaration",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 20,
+    "maxAge": 23,
+    "triggerWeight": 1.1,
+    "illustrationKey": "ill_ev_hs_06_univ_vs_pro_dilemma",
+    "titleKo": "얼리 드래프트 신청 마감 D-3",
+    "storyKo": "졸업 전 얼리 드래프트 신청 마감이 사흘 남았다. 지금 나가면 중위 지명이 유력하지만 한 시즌 더 뛰면 상위 지명도 노려볼 수 있다.",
+    "choices": [
+      {
+        "labelKo": "얼리 드래프트를 신청한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 4,
+              "power": 2,
+              "velocity": 2
+            },
+            "staminaDelta": -6,
+            "fameDelta": 16,
+            "moneyDelta": 2000,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "예상보다 높은 순번의 지명 소문이 돌며 계약금 협상이 유리해졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, power +2, velocity +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -5,
+            "fameDelta": 6,
+            "moneyDelta": 500,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "무난한 순번 평가를 받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -3
+            },
+            "staminaDelta": -6,
+            "fameDelta": -6,
+            "moneyDelta": 0,
+            "traitGainOrCure": "choker_red",
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "기대보다 낮은 평가에 자신감이 흔들렸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3; Trait unlocked: choker_red)"
+          }
+        },
+        "labelEn": "Declare for the early draft"
+      },
+      {
+        "labelKo": "한 시즌 더 뛰며 가치를 끌어올린다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "contact": 2,
+              "control": 2,
+              "eye": 2
+            },
+            "staminaDelta": -6,
+            "fameDelta": 10,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.6,
+            "resultTextKo": "대학 무대를 지배하며 상위 지명 후보로 급부상했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +2, eye +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 1,
+              "stamina": 1
+            },
+            "staminaDelta": -5,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "꾸준히 활약하며 평가를 유지했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1, stamina +1)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "stamina": -2,
+              "mental": -2
+            },
+            "staminaDelta": -8,
+            "fameDelta": -7,
+            "moneyDelta": 0,
+            "traitGainOrCure": "glass_body",
+            "injuryRisk": 0.08,
+            "teamStrengthDelta": -0.2,
+            "resultTextKo": "잔부상으로 부진해 가치가 오히려 떨어졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2, mental -2; Trait unlocked: glass_body)"
+          }
+        },
+        "labelEn": "Stay one more season to raise your stock"
+      }
+    ],
+    "titleEn": "Early Draft Deadline in 3 Days",
+    "storyEn": "Three days remain to declare for the early draft. You'd likely go mid-round now, but another college season could push you higher."
+  },
+  {
+    "index": 65,
+    "id": "ev_univ_05_military_plan_crossroads",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 20,
+    "maxAge": 23,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_mil_01_sangmu_physical_exam",
+    "titleKo": "입대 시기 고민, 상무냐 일반병이냐",
+    "storyKo": "대학 졸업 후 군 문제가 현실로 다가왔다. 상무 입단을 노리고 기량을 끌어올릴지, 아니면 일찍 일반병으로 다녀와 프로에 도전할지 고민이 깊다.",
+    "choices": [
+      {
+        "labelKo": "상무 입단을 목표로 기량 극대화에 집중한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "power": 2,
+              "contact": 2,
+              "control": 2,
+              "mental": 2
+            },
+            "staminaDelta": -8,
+            "fameDelta": 8,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "상무 입단 후보로 거론될 정도로 기량이 한층 올라섰다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +2, contact +2, control +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "mental": 2,
+              "stamina": 1
+            },
+            "staminaDelta": -6,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "꾸준한 노력으로 실력을 지켰다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2, stamina +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -8,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "경쟁이 치열해 불안감만 커졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Maximize your skills to earn a Sangmu spot"
+      },
+      {
+        "labelKo": "일찍 일반병으로 입대해 공백을 감수한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "stamina": 3,
+              "mental": 4
+            },
+            "staminaDelta": -2,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": "iron_man_blue",
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "단단한 체력과 정신력을 얻어 돌아올 준비를 마쳤다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +3, mental +4; Trait unlocked: iron_man_blue)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "stamina": 2,
+              "mental": 2
+            },
+            "staminaDelta": -2,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "몸은 단련됐지만 야구 감각 공백은 감수해야 했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2, mental +2)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "contact": -2,
+              "control": -2
+            },
+            "staminaDelta": -3,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": -0.2,
+            "resultTextKo": "공백 탓에 실전 감각이 크게 무뎌졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2, control -2)"
+          }
+        },
+        "labelEn": "Enlist early and accept the gap in play"
+      }
+    ],
+    "titleEn": "Military Service Crossroads",
+    "storyEn": "Military service is now a real issue. Aim for the Sangmu team, or serve early as a regular conscript and challenge the pros afterward?"
+  },
+  {
+    "index": 66,
+    "id": "ev_univ_06_overseas_dream_vs_kbo",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 20,
+    "maxAge": 23,
+    "triggerWeight": 1.1,
+    "illustrationKey": "ill_ev_mlb_09_mlb_mega_extension_vs_optout",
+    "titleKo": "해외 진출 vs 국내 프로",
+    "storyKo": "미국 구단 스카우트가 마이너 계약을 제안했다. 국내 프로 상위 지명도 가능한 상황이라 고민이 깊어졌다.",
+    "choices": [
+      {
+        "labelKo": "해외 진출을 위해 영어 공부와 체력 훈련에 투자한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 4,
+              "stamina": 2,
+              "velocity": 2
+            },
+            "staminaDelta": -8,
+            "fameDelta": 10,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "해외 구단의 관심이 이어지며 선택지가 크게 넓어졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, stamina +2, velocity +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -6,
+            "fameDelta": 3,
+            "moneyDelta": -500,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "준비 과정에서 얻은 것은 많지만 비용도 만만치 않았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -3,
+              "stamina": -1
+            },
+            "staminaDelta": -8,
+            "fameDelta": -5,
+            "moneyDelta": -800,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "과도한 부담에 시즌 집중력이 떨어졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3, stamina -1)"
+          }
+        },
+        "labelEn": "Invest in English study and conditioning for the overseas route"
+      },
+      {
+        "labelKo": "국내 프로 상위 지명에 집중한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "contact": 2,
+              "eye": 2,
+              "control": 2
+            },
+            "staminaDelta": -4,
+            "fameDelta": 9,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.4,
+            "resultTextKo": "안정적인 활약으로 상위 지명 평가를 굳혔다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, eye +2, control +2)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -4,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.1,
+            "resultTextKo": "무난하게 시즌을 보냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -5,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "해외 제안이 사라지고 국내 평가도 정체됐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Focus on a high domestic draft pick"
+      }
+    ],
+    "titleEn": "Overseas Dream vs. the KBO Path",
+    "storyEn": "A US club offers a minor-league contract while a high KBO pick is also in sight. The decision weighs heavily."
+  },
+  {
+    "index": 67,
+    "id": "ev_univ_07_wooden_bat_transition",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 19,
+    "maxAge": 22,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_hs_04_wooden_bat_shock",
+    "titleKo": "복학생 선배의 쓴소리",
+    "storyKo": "군대를 다녀온 복학생 선배가 훈련 태도가 안일하다며 따로 불러 쓴소리를 했다. 맞는 말이지만 자존심이 상한다.",
+    "choices": [
+      {
+        "labelKo": "겸손하게 받아들이고 선배에게 훈련을 배운다",
+        "outcomes": {
+          "great": {
+            "prob": 0.4,
+            "statDeltas": {
+              "mental": 3,
+              "contact": 2,
+              "stamina": 2
+            },
+            "staminaDelta": -5,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "선배의 노하우를 흡수하며 훈련 태도가 확 달라졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, contact +2, stamina +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -4,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.1,
+            "resultTextKo": "조금씩 자세를 바로잡았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.15,
+            "statDeltas": {
+              "stamina": -1
+            },
+            "staminaDelta": -6,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "선배의 훈련량을 따라가다 몸이 무거워졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -1)"
+          }
+        },
+        "labelEn": "Accept it humbly and train under him"
+      },
+      {
+        "labelKo": "나름의 방식을 고수하며 맞선다",
+        "outcomes": {
+          "great": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": 3,
+              "power": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "결과로 증명하며 자기 방식을 인정받았다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, power +2)"
+          },
+          "ok": {
+            "prob": 0.35,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -3,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": -0.1,
+            "resultTextKo": "어색한 분위기가 한동안 이어졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -3,
+            "fameDelta": -4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": -0.5,
+            "resultTextKo": "팀 내 갈등이 커져 훈련 분위기가 나빠졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Stand by your own methods"
+      }
+    ],
+    "titleEn": "A Returning Senior's Hard Words",
+    "storyEn": "A senior back from the military pulls you aside to criticize your lax attitude. He has a point, but it stings."
+  },
+  {
+    "index": 68,
+    "id": "ev_univ_08_sponsor_and_nil_offer",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 19,
+    "maxAge": 23,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_hs_09_alumni_bat_donation",
+    "titleKo": "동문 후원 제안과 학교 규정",
+    "storyKo": "동문 사업가가 용돈과 장비 후원을 제안했다. 도움은 되지만 대학 규정상 애매한 부분이 있어 징계 위험도 있다.",
+    "choices": [
+      {
+        "labelKo": "후원을 받고 장비와 식단을 보강한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "stamina": 3,
+              "power": 2
+            },
+            "staminaDelta": -2,
+            "fameDelta": 3,
+            "moneyDelta": 1500,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "문제없이 지나가 훈련 환경이 확 좋아졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +3, power +2)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "stamina": 1
+            },
+            "staminaDelta": -2,
+            "fameDelta": 0,
+            "moneyDelta": 800,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "소소한 도움을 얻었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +1)"
+          },
+          "bad": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -3,
+            "fameDelta": -10,
+            "moneyDelta": 300,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": -0.5,
+            "resultTextKo": "규정 위반 논란이 일어 징계 면담을 받았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Accept the support and upgrade gear and diet"
+      },
+      {
+        "labelKo": "정중히 거절하고 학교 지원으로 해결한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": 3
+            },
+            "staminaDelta": -1,
+            "fameDelta": 6,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "원칙을 지킨 모습에 평판이 올라갔다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3)"
+          },
+          "ok": {
+            "prob": 0.6,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -1,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "형편은 그대로지만 마음은 편했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "stamina": -1
+            },
+            "staminaDelta": -2,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "장비가 부족해 훈련 효율이 떨어졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -1)"
+          }
+        },
+        "labelEn": "Decline politely and rely on school support"
+      }
+    ],
+    "titleEn": "Alumni Sponsorship and School Rules",
+    "storyEn": "An alumni businessman offers allowance and gear. It would help, but it sits in a gray area of university rules."
+  },
+  {
+    "index": 69,
+    "id": "ev_univ_09_exchange_series_japan",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 19,
+    "maxAge": 23,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_mil_09_asian_games_final_roster_cut",
+    "titleKo": "한일 대학야구 교류전 엔트리",
+    "storyKo": "한일 대학야구 교류전 대표 선발전이 열린다. 합격하면 큰 경험이지만 학기 중이라 학점과 컨디션 관리가 걱정된다.",
+    "choices": [
+      {
+        "labelKo": "선발전에 적극 도전해 대표팀을 노린다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "velocity": 2,
+              "contact": 2,
+              "mental": 3
+            },
+            "staminaDelta": -8,
+            "fameDelta": 12,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "대표팀에 뽑혀 일본 타자들을 상대하며 시야가 넓어졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +2, contact +2, mental +3)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -7,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "최종 명단은 불발이었으나 값진 경험을 얻었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.3,
+            "statDeltas": {
+              "stamina": -2,
+              "mental": -1
+            },
+            "staminaDelta": -10,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.06,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "무리하다 컨디션이 무너졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2, mental -1)"
+          }
+        },
+        "labelEn": "Go all in on the national collegiate team"
+      },
+      {
+        "labelKo": "학기와 컨디션을 우선해 불참한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.2,
+            "statDeltas": {
+              "stamina": 2,
+              "mental": 2
+            },
+            "staminaDelta": -1,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "충분한 휴식으로 후반기 시즌을 알차게 준비했다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.6,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -1,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "무난하게 일상을 보냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -1,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "기회를 놓쳤다는 아쉬움이 컸다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Skip it to prioritize classes and conditioning"
+      }
+    ],
+    "titleEn": "Korea-Japan University Exchange Series",
+    "storyEn": "Selection trials for the Korea-Japan collegiate series are on. A great experience if you make it, though midterms loom."
+  },
+  {
+    "index": 70,
+    "id": "ev_univ_10_slump_before_scouts_day",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 19,
+    "maxAge": 23,
+    "triggerWeight": 1.05,
+    "illustrationKey": "ill_ev_pro1_05_slump_shaman_vs_biomech",
+    "titleKo": "스카우트 데이 직전의 깊은 슬럼프",
+    "storyKo": "대학리그 후반기, 프로 스카우트가 대거 몰리는 날이 다가오는데 최근 열 경기에서 타격 감각이 흔들리고 있다.",
+    "choices": [
+      {
+        "labelKo": "폼을 대폭 수정하는 승부수를 띄운다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "contact": 3,
+              "power": 2,
+              "control": 3
+            },
+            "staminaDelta": -7,
+            "fameDelta": 10,
+            "moneyDelta": 0,
+            "traitGainOrCure": "clutch_hitter_blue",
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "새 폼이 맞아떨어져 스카우트 앞에서 장타를 쏟아냈다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +3, power +2, control +3; Trait unlocked: clutch_hitter_blue)"
+          },
+          "ok": {
+            "prob": 0.35,
+            "statDeltas": {
+              "contact": 1,
+              "control": 1
+            },
+            "staminaDelta": -6,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "폼 정립에 시간이 걸렸지만 방향은 맞았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +1, control +1)"
+          },
+          "bad": {
+            "prob": 0.35,
+            "statDeltas": {
+              "contact": -2,
+              "control": -2
+            },
+            "staminaDelta": -7,
+            "fameDelta": -7,
+            "moneyDelta": 0,
+            "traitGainOrCure": "slow_starter",
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": -0.3,
+            "resultTextKo": "어정쩡한 폼으로 스카우트의 눈길을 놓쳤다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2, control -2; Trait unlocked: slow_starter)"
+          }
+        },
+        "labelEn": "Overhaul your mechanics in a big gamble"
+      },
+      {
+        "labelKo": "기본기로 돌아가 안정적으로 소화한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.2,
+            "statDeltas": {
+              "contact": 2,
+              "eye": 3
+            },
+            "staminaDelta": -4,
+            "fameDelta": 6,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "침착하게 볼넷과 안타를 골라 신뢰를 높였다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, eye +3)"
+          },
+          "ok": {
+            "prob": 0.6,
+            "statDeltas": {
+              "eye": 1,
+              "mental": 1
+            },
+            "staminaDelta": -4,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "크게 나쁘지 않은 평가를 받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +1, mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -4,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "반등하지 못한 채 시즌 후반을 맞았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Return to fundamentals and stay steady"
+      }
+    ],
+    "titleEn": "Deep Slump Before Scouts' Day",
+    "storyEn": "As the second half nears, scouts will gather in force. Meanwhile you've been struggling for ten games."
+  },
+  {
+    "index": 71,
+    "id": "ev_univ_11_team_rift_captain_election",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 20,
+    "maxAge": 23,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_pro1_09_captain_armband_burden",
+    "titleKo": "주장 선출과 팀 내 파벌",
+    "storyKo": "새 학기 주장 선거에서 후배들이 당신을 추천했다. 하지만 동기들 사이 파벌 다툼이 심해 주장을 맡으면 중재 부담이 커진다.",
+    "choices": [
+      {
+        "labelKo": "주장을 맡아 팀을 하나로 묶는다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 4,
+              "eye": 2
+            },
+            "staminaDelta": -6,
+            "fameDelta": 8,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 1.0,
+            "resultTextKo": "갈등을 풀어내며 팀 결속력이 몰라보게 좋아졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, eye +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -5,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.4,
+            "resultTextKo": "고충은 컸지만 팀이 안정을 찾았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -3
+            },
+            "staminaDelta": -7,
+            "fameDelta": -5,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": -0.4,
+            "resultTextKo": "파벌 싸움에 휘말려 훈련에 집중하기 어려웠다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
+          }
+        },
+        "labelEn": "Take the captaincy and unite the team"
+      },
+      {
+        "labelKo": "정중히 사양하고 야구에 집중한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "contact": 2,
+              "control": 2
+            },
+            "staminaDelta": -2,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "훈련에 몰입해 기량이 한 단계 올라섰다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +2)"
+          },
+          "ok": {
+            "prob": 0.55,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -2,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": -0.1,
+            "resultTextKo": "무난하게 시즌을 준비했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -2,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": -0.4,
+            "resultTextKo": "주장 공백으로 팀 분위기가 어수선해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Decline and focus on your game"
+      }
+    ],
+    "titleEn": "Captain Election and Team Cliques",
+    "storyEn": "Juniors nominate you for captain, but cliques among your classmates make mediating a heavy task."
+  },
+  {
+    "index": 72,
+    "id": "ev_univ_12_senior_year_final_season",
+    "categoryGroup": "univ",
+    "stageScope": [
+      "univ"
+    ],
+    "minAge": 22,
+    "maxAge": 23,
+    "triggerWeight": 1.2,
+    "illustrationKey": "ill_ev_hs_08_midnight_shadow_pitching",
+    "titleKo": "대학 마지막 시즌, 프로 입단을 건 한 해",
+    "storyKo": "졸업반 마지막 시즌이다. 이번 시즌 성적이 드래프트 순위를 사실상 결정한다. 부담 속에서 어떻게 시즌을 보낼지 결정해야 한다.",
+    "choices": [
+      {
+        "labelKo": "모든 경기 전력투구로 순위 상승을 노린다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "power": 3,
+              "velocity": 3,
+              "mental": 3
+            },
+            "staminaDelta": -12,
+            "fameDelta": 16,
+            "moneyDelta": 0,
+            "traitGainOrCure": "autumn_dna_bat",
+            "injuryRisk": 0.05,
+            "teamStrengthDelta": 0.8,
+            "resultTextKo": "압도적인 성적으로 드래프트 1라운드 후보에 올랐다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (power +3, velocity +3, mental +3; Trait unlocked: autumn_dna_bat)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "mental": 2,
+              "stamina": -1
+            },
+            "staminaDelta": -10,
+            "fameDelta": 6,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.05,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "성적은 좋았지만 몸에 피로가 쌓였다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2, stamina -1)"
+          },
+          "bad": {
+            "prob": 0.3,
+            "statDeltas": {
+              "stamina": -3,
+              "mental": -2
+            },
+            "staminaDelta": -14,
+            "fameDelta": -6,
+            "moneyDelta": 0,
+            "traitGainOrCure": "glass_body",
+            "injuryRisk": 0.1,
+            "teamStrengthDelta": -0.3,
+            "resultTextKo": "과욕으로 부상 위험이 커졌고 성적도 기복을 보였다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -3, mental -2; Trait unlocked: glass_body)"
+          }
+        },
+        "labelEn": "Go all out every game to boost your draft stock"
+      },
+      {
+        "labelKo": "페이스를 조절하며 부상 없이 시즌을 마친다",
+        "outcomes": {
+          "great": {
+            "prob": 0.2,
+            "statDeltas": {
+              "control": 3,
+              "eye": 3,
+              "mental": 2
+            },
+            "staminaDelta": -4,
+            "fameDelta": 8,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.4,
+            "resultTextKo": "꾸준한 활약으로 안정적인 상위권 지명 평가를 받았다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +3, eye +3, mental +2)"
+          },
+          "ok": {
+            "prob": 0.6,
+            "statDeltas": {
+              "mental": 2,
+              "stamina": 1
+            },
+            "staminaDelta": -4,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.1,
+            "resultTextKo": "무난한 성적으로 시즌을 마쳤다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2, stamina +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -4,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "인상적인 장면이 부족해 존재감이 약했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Pace yourself and finish the season injury-free"
+      }
+    ],
+    "titleEn": "Senior Year: The Last Chance",
+    "storyEn": "This is your final collegiate season and it will largely decide your draft slot. How will you handle the pressure?"
+  },
+  {
+    "index": 73,
+    "id": "ev_hs_13_pitch_count_rule_summer",
+    "categoryGroup": "high",
+    "stageScope": [
+      "high"
+    ],
+    "minAge": 16,
+    "maxAge": 18,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_hs_05_rainy_tire_pull",
+    "titleKo": "투구 수 제한 규정 속 연투 요청",
+    "storyKo": "여름 지역 예선에서 투구 수 제한 규정이 걸린 가운데, 감독이 이틀 연속 선발을 부탁한다. 팀 사정이 급하다는 건 알지만 어깨가 걱정이다.",
+    "choices": [
+      {
+        "labelKo": "팀을 위해 연투를 자청한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 3,
+              "stamina": 2
+            },
+            "staminaDelta": -10,
+            "fameDelta": 10,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.05,
+            "teamStrengthDelta": 0.8,
+            "resultTextKo": "혼신의 투구로 팀을 본선에 올렸다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, stamina +2)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -9,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.06,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "어깨는 무거웠지만 임무를 해냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.3,
+            "statDeltas": {
+              "control": -2,
+              "stamina": -2
+            },
+            "staminaDelta": -12,
+            "fameDelta": -5,
+            "moneyDelta": 0,
+            "traitGainOrCure": "glass_body",
+            "injuryRisk": 0.1,
+            "teamStrengthDelta": -0.3,
+            "resultTextKo": "어깨에 이상 신호가 오며 이후 일정을 쉬어야 했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (control -2, stamina -2; Trait unlocked: glass_body)"
+          }
+        },
+        "labelEn": "Volunteer for the back-to-back starts"
+      },
+      {
+        "labelKo": "트레이너와 상의해 한 경기만 소화한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "control": 2,
+              "mental": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 5,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "효율적인 투구로 팀도 승리하고 몸도 지켰다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.55,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -3,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "무난한 선택이었다는 평가를 받았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -3,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": -0.3,
+            "resultTextKo": "팀이 패해 책임감을 느끼게 됐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Consult the trainer and pitch only one game"
+      }
+    ],
+    "titleEn": "Back-to-Back Starts Under Pitch Limits",
+    "storyEn": "Under the summer pitch-count limit, your coach asks for starts on consecutive days. You know the team is short, but your arm worries you."
+  },
+  {
+    "index": 74,
+    "id": "ev_hs_14_pro_dream_vs_study",
+    "categoryGroup": "high",
+    "stageScope": [
+      "high"
+    ],
+    "minAge": 16,
+    "maxAge": 18,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_hs_06_univ_vs_pro_dilemma",
+    "titleKo": "수능이냐 야구냐, 부모님과의 면담",
+    "storyKo": "담임과 부모님이 대학 진학을 위해 학업에 시간을 써야 한다고 권한다. 하지만 지금은 프로를 향한 가장 중요한 시기다.",
+    "choices": [
+      {
+        "labelKo": "야구에 올인하겠다고 부모님을 설득한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 4,
+              "power": 2,
+              "contact": 2
+            },
+            "staminaDelta": -5,
+            "fameDelta": 6,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "진심이 통해 부모님이 전폭 지지를 약속했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, power +2, contact +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -4,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "조건부로 허락을 받아냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -3
+            },
+            "staminaDelta": -6,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "의견 충돌로 집중력이 흐트러졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3)"
+          }
+        },
+        "labelEn": "Convince your parents to go all-in on baseball"
+      },
+      {
+        "labelKo": "야구와 학업을 병행하는 균형을 택한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "eye": 3,
+              "mental": 2
+            },
+            "staminaDelta": -6,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "집중력이 올라 훈련 효율이 좋아졌다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +3, mental +2)"
+          },
+          "ok": {
+            "prob": 0.55,
+            "statDeltas": {
+              "eye": 1,
+              "mental": 1
+            },
+            "staminaDelta": -6,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "피곤하지만 큰 문제 없이 병행했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (eye +1, mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "stamina": -2
+            },
+            "staminaDelta": -9,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": -0.2,
+            "resultTextKo": "무리한 이중 생활에 체력이 바닥났다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
+          }
+        },
+        "labelEn": "Balance baseball with study"
+      }
+    ],
+    "titleEn": "Exams or Baseball: A Family Talk",
+    "storyEn": "Your teacher and parents urge you to spend time on studies for university, but this is the most important period for your pro dream."
+  },
+  {
+    "index": 75,
+    "id": "ev_hs_15_rival_school_scouting_war",
+    "categoryGroup": "high",
+    "stageScope": [
+      "high"
+    ],
+    "minAge": 17,
+    "maxAge": 18,
+    "triggerWeight": 1.1,
+    "illustrationKey": "ill_ev_hs_11_regional_rival_provocation",
+    "titleKo": "라이벌 학교의 스카웃 소문전",
+    "storyKo": "라이벌 학교 선수가 SNS에 당신을 깎아내리는 글을 올렸다. 팀원들은 맞대응하자고 하지만, 스카우트들이 모두 보고 있다.",
+    "choices": [
+      {
+        "labelKo": "무시하고 다음 경기 성적으로 답한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.35,
+            "statDeltas": {
+              "mental": 4,
+              "eye": 2
+            },
+            "staminaDelta": -4,
+            "fameDelta": 10,
+            "moneyDelta": 0,
+            "traitGainOrCure": "clutch_hitter_blue",
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.4,
+            "resultTextKo": "경기에서 압도하며 스카우트들이 침착함에 감탄했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +4, eye +2; Trait unlocked: clutch_hitter_blue)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "소동은 곧 잠잠해졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -4,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "신경이 쓰여 평소 실력을 보여주지 못했다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Ignore it and answer on the field"
+      },
+      {
+        "labelKo": "공개적으로 맞대응한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.15,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -2,
+            "fameDelta": 8,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "재치 있는 답변이 호응을 얻었다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +2)"
+          },
+          "ok": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -2,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "논쟁만 길어졌다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental -1)"
+          },
+          "bad": {
+            "prob": 0.55,
+            "statDeltas": {
+              "mental": -3
+            },
+            "staminaDelta": -3,
+            "fameDelta": -10,
+            "moneyDelta": 0,
+            "traitGainOrCure": "choker_red",
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": -0.4,
+            "resultTextKo": "감정 대응이 역풍을 맞아 스카우트들의 평가가 깎였다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -3; Trait unlocked: choker_red)"
+          }
+        },
+        "labelEn": "Respond publicly"
+      }
+    ],
+    "titleEn": "Rival School's Social Media War",
+    "storyEn": "A rival school's player posts disparaging comments about you. Teammates want to clap back, but scouts are watching it all."
+  },
+  {
+    "index": 76,
+    "id": "ev_hs_16_winter_camp_choice",
+    "categoryGroup": "high",
+    "stageScope": [
+      "high"
+    ],
+    "minAge": 16,
+    "maxAge": 18,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_hs_08_midnight_shadow_pitching",
+    "titleKo": "한겨울 전지훈련 vs 개인 레슨",
+    "storyKo": "겨울방학 동안 팀의 전지훈련에 참가할지, 사비를 들여 유명 코치의 개인 레슨을 받을지 선택해야 한다.",
+    "choices": [
+      {
+        "labelKo": "팀 전지훈련에 참가한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "stamina": 3,
+              "defense": 2,
+              "mental": 2
+            },
+            "staminaDelta": -8,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.8,
+            "resultTextKo": "팀 호흡이 좋아져 봄 시즌이 기대된다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +3, defense +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.55,
+            "statDeltas": {
+              "stamina": 2
+            },
+            "staminaDelta": -7,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.4,
+            "resultTextKo": "기초 체력을 탄탄히 쌓았다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +2)"
+          },
+          "bad": {
+            "prob": 0.15,
+            "statDeltas": {
+              "stamina": -1
+            },
+            "staminaDelta": -10,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.06,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "훈련 중 가벼운 부상으로 며칠 쉬었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -1)"
+          }
+        },
+        "labelEn": "Join the team's training camp"
+      },
+      {
+        "labelKo": "개인 레슨으로 약점을 집중 보완한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "control": 3,
+              "contact": 3,
+              "eye": 2
+            },
+            "staminaDelta": -5,
+            "fameDelta": 3,
+            "moneyDelta": -1500,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "코치의 족집게 지도로 눈에 띄게 성장했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (control +3, contact +3, eye +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "control": 1,
+              "contact": 1
+            },
+            "staminaDelta": -5,
+            "fameDelta": 1,
+            "moneyDelta": -1500,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "비용이 들었지만 얻은 것도 있었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (control +1, contact +1)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -5,
+            "fameDelta": 0,
+            "moneyDelta": -1500,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": -0.2,
+            "resultTextKo": "맞지 않는 폼 지도에 오히려 혼란스러웠다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Take private lessons to fix weaknesses"
+      }
+    ],
+    "titleEn": "Winter Camp vs. Private Lessons",
+    "storyEn": "During winter break, choose between the team's training camp or paying for lessons from a renowned coach."
+  },
+  {
+    "index": 77,
+    "id": "ev_pro2_11_futures_mvp_callup_delay",
+    "categoryGroup": "pro2",
+    "stageScope": [
+      "pro2"
+    ],
+    "minAge": 18,
+    "maxAge": 28,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_pro2_08_emergency_double_callup",
+    "titleKo": "퓨처스 MVP급 활약, 그러나 콜업은 없다",
+    "storyKo": "퓨처스리그에서 시즌 내내 성적이 좋은데도 1군 콜업이 소식이 없다. 에이전트는 구단에 항의하자고 한다.",
+    "choices": [
+      {
+        "labelKo": "구단에 정중히 면담을 요청한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 3,
+              "eye": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 6,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "구단이 계획을 설명하며 콜업을 약속했다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, eye +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -2,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "구체적인 답은 없었지만 존재감을 알렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -3,
+            "fameDelta": -4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": -0.2,
+            "resultTextKo": "'불평이 많은 선수'라는 낙인이 찍혔다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Politely request a meeting with the club"
+      },
+      {
+        "labelKo": "묵묵히 성적으로 증명한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "contact": 2,
+              "control": 2,
+              "mental": 2
+            },
+            "staminaDelta": -5,
+            "fameDelta": 6,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "꾸준함이 통해 코칭스태프의 신뢰를 얻었다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -5,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "고민은 깊어졌지만 페이스는 유지했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -2,
+              "eye": -1
+            },
+            "staminaDelta": -5,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "기회가 오지 않아 의욕이 떨어졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2, eye -1)"
+          }
+        },
+        "labelEn": "Stay quiet and keep proving it"
+      }
+    ],
+    "titleEn": "Futures MVP-Level Season, No Call-Up",
+    "storyEn": "You've dominated the Futures League all year yet no call-up comes. Your agent urges you to complain to the club."
+  },
+  {
+    "index": 78,
+    "id": "ev_pro2_12_second_team_coach_conflict",
+    "categoryGroup": "pro2",
+    "stageScope": [
+      "pro2"
+    ],
+    "minAge": 18,
+    "maxAge": 28,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_pro2_02_form_overhaul_gamble",
+    "titleKo": "2군 타격코치와의 이견",
+    "storyKo": "2군 코치가 스윙을 크게 바꾸라고 요구한다. 지금 스윙에 확신이 있는 당신은 선뜻 받아들이기 어렵다.",
+    "choices": [
+      {
+        "labelKo": "코치의 조언대로 스윙을 수정한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "contact": 3,
+              "power": 2,
+              "eye": 1
+            },
+            "staminaDelta": -5,
+            "fameDelta": 6,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "새 스윙이 자리 잡으며 장타가 늘었다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +3, power +2, eye +1)"
+          },
+          "ok": {
+            "prob": 0.4,
+            "statDeltas": {
+              "contact": 1
+            },
+            "staminaDelta": -4,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.03,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "적응에 시간이 걸렸다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (contact +1)"
+          },
+          "bad": {
+            "prob": 0.3,
+            "statDeltas": {
+              "contact": -2,
+              "power": -1
+            },
+            "staminaDelta": -5,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": "slow_starter",
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "스윙이 무너지며 감을 잃었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (contact -2, power -1; Trait unlocked: slow_starter)"
+          }
+        },
+        "labelEn": "Adjust your swing as the coach advises"
+      },
+      {
+        "labelKo": "내 스윙을 지키며 코치와 절충안을 찾는다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "eye": 2,
+              "control": 2,
+              "mental": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.1,
+            "resultTextKo": "서로 의견을 맞춰 가며 완성도 높은 스윙을 만들었다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (eye +2, control +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -3,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "작은 조정에 그쳤다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -3,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": -0.2,
+            "resultTextKo": "코치와의 관계가 서먹해졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Keep your swing and seek a compromise"
+      }
+    ],
+    "titleEn": "Disagreement with the Farm-Team Coach",
+    "storyEn": "The farm-team coach insists you overhaul your swing. You trust your current one and hesitate."
+  },
+  {
+    "index": 79,
+    "id": "ev_pro2_13_prospect_award_pressure",
+    "categoryGroup": "pro2",
+    "stageScope": [
+      "pro2"
+    ],
+    "minAge": 18,
+    "maxAge": 25,
+    "triggerWeight": 1.05,
+    "illustrationKey": "ill_ev_pro2_05_secondary_draft_showcase",
+    "titleKo": "신인상 후보의 부담감",
+    "storyKo": "퓨처스리그 신인상 후보로 거론되면서 언론의 관심이 쏟아진다. 기대에 부응해야 한다는 압박이 커졌다.",
+    "choices": [
+      {
+        "labelKo": "인터뷰를 소화하며 기대를 즐긴다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "mental": 3,
+              "eye": 2
+            },
+            "staminaDelta": -3,
+            "fameDelta": 12,
+            "moneyDelta": 500,
+            "traitGainOrCure": "home_crowd_darling",
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "긍정적인 이미지로 팬들의 응원이 쏟아졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (mental +3, eye +2; Trait unlocked: home_crowd_darling)"
+          },
+          "ok": {
+            "prob": 0.5,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -3,
+            "fameDelta": 5,
+            "moneyDelta": 200,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "무난히 인터뷰를 소화했다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -2
+            },
+            "staminaDelta": -4,
+            "fameDelta": -3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "말실수로 구설에 올랐다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
+          }
+        },
+        "labelEn": "Embrace the attention and do interviews"
+      },
+      {
+        "labelKo": "언론을 줄이고 훈련에만 몰두한다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "contact": 2,
+              "control": 2,
+              "stamina": 1
+            },
+            "staminaDelta": -5,
+            "fameDelta": 4,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "집중력을 높여 후반기 성적이 좋아졌다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (contact +2, control +2, stamina +1)"
+          },
+          "ok": {
+            "prob": 0.55,
+            "statDeltas": {
+              "mental": 1
+            },
+            "staminaDelta": -5,
+            "fameDelta": 1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "차분하게 시즌을 보냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -5,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.02,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "'거만하다'는 소문이 돌았다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Limit media and focus on training"
+      }
+    ],
+    "titleEn": "Rookie Award Candidate Pressure",
+    "storyEn": "Being named a Rookie of the Year candidate in the Futures League draws media attention—and expectations."
+  },
+  {
+    "index": 80,
+    "id": "ev_pro2_14_offseason_winter_league",
+    "categoryGroup": "pro2",
+    "stageScope": [
+      "pro2"
+    ],
+    "minAge": 19,
+    "maxAge": 28,
+    "triggerWeight": 1.0,
+    "illustrationKey": "ill_ev_pro2_09_new_pitch_or_switch_experiment",
+    "titleKo": "겨울 해외 윈터리그 파견 제안",
+    "storyKo": "구단이 비시즌 해외 윈터리그 파견을 제안했다. 경험은 쌓을 수 있지만 휴식 시간이 줄어든다.",
+    "choices": [
+      {
+        "labelKo": "파견을 수락하고 경험을 쌓는다",
+        "outcomes": {
+          "great": {
+            "prob": 0.3,
+            "statDeltas": {
+              "velocity": 2,
+              "breaking": 2,
+              "contact": 2,
+              "mental": 2
+            },
+            "staminaDelta": -9,
+            "fameDelta": 8,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0.3,
+            "resultTextKo": "다양한 투수와 타자를 상대하며 시야가 넓어졌다!",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (velocity +2, breaking +2, contact +2, mental +2)"
+          },
+          "ok": {
+            "prob": 0.45,
+            "statDeltas": {
+              "mental": 2
+            },
+            "staminaDelta": -8,
+            "fameDelta": 3,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.04,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "고단했지만 배운 것이 있었다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (mental +2)"
+          },
+          "bad": {
+            "prob": 0.25,
+            "statDeltas": {
+              "stamina": -2
+            },
+            "staminaDelta": -12,
+            "fameDelta": -2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.08,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "쌓인 피로로 다음 시즌 준비가 늦어졌다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (stamina -2)"
+          }
+        },
+        "labelEn": "Accept the dispatch for experience"
+      },
+      {
+        "labelKo": "국내에서 충분히 휴식하며 몸을 만든다",
+        "outcomes": {
+          "great": {
+            "prob": 0.25,
+            "statDeltas": {
+              "stamina": 3,
+              "power": 2
+            },
+            "staminaDelta": -1,
+            "fameDelta": 2,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0.2,
+            "resultTextKo": "체력과 근력을 끌어올려 새 시즌을 맞았다.",
+            "resultTextEn": "Breakthrough success! Your gamble paid off in a major boost across skills and reputation. (stamina +3, power +2)"
+          },
+          "ok": {
+            "prob": 0.55,
+            "statDeltas": {
+              "stamina": 1
+            },
+            "staminaDelta": -1,
+            "fameDelta": 0,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "무난하게 비시즌을 보냈다.",
+            "resultTextEn": "Solid, steady execution. You held your own and gained reliable momentum. (stamina +1)"
+          },
+          "bad": {
+            "prob": 0.2,
+            "statDeltas": {
+              "mental": -1
+            },
+            "staminaDelta": -1,
+            "fameDelta": -1,
+            "moneyDelta": 0,
+            "traitGainOrCure": null,
+            "injuryRisk": 0.01,
+            "teamStrengthDelta": 0,
+            "resultTextKo": "느슨해진 몸 관리에 애를 먹었다.",
+            "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -1)"
+          }
+        },
+        "labelEn": "Rest and rebuild at home"
+      }
+    ],
+    "titleEn": "Winter League Dispatch Offer",
+    "storyEn": "The club offers a winter-league dispatch abroad. Valuable experience, but less rest in the offseason."
   }
 ]

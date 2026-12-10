@@ -726,7 +726,31 @@ export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
   }
   if (pool.length === 0) return null;
 
-  const picked = structuredClone(pool[Math.floor(rng() * pool.length)]);
+  // Repeat avoidance: prefer dilemmas not in player.seenDilemmaIds (capped to last 40).
+  // The id is recorded HERE (pickDilemmaEvent is the single entry point that selects an event;
+  // applyDilemmaOutcome only resolves a choice). The player object is persisted whole, so no state.js change is needed.
+  const seen = Array.isArray(player?.seenDilemmaIds) ? player.seenDilemmaIds : [];
+  const unseen = pool.filter((ev) => !seen.includes(ev.id));
+  if (unseen.length >= 1) pool = unseen;
+
+  // Weighted random pick by triggerWeight (default 1).
+  const weightOf = (ev) => {
+    const w = Number(ev.triggerWeight ?? 1);
+    return Number.isFinite(w) && w > 0 ? w : 1;
+  };
+  const totalWeight = pool.reduce((s, ev) => s + weightOf(ev), 0);
+  let roll = rng() * totalWeight;
+  let chosen = pool[pool.length - 1];
+  for (const ev of pool) {
+    roll -= weightOf(ev);
+    if (roll < 0) { chosen = ev; break; }
+  }
+
+  if (player && typeof player === "object") {
+    player.seenDilemmaIds = [...seen.filter((id) => id !== chosen.id), chosen.id].slice(-40);
+  }
+
+  const picked = structuredClone(chosen);
   const replaceAgeText = (obj) => {
     if (!obj || typeof obj !== "object") return;
     for (const [k, v] of Object.entries(obj)) {

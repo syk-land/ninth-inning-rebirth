@@ -371,11 +371,14 @@ with sync_playwright() as p:
     pg.click("#tab-btn-right")
   pg.click("#open-career-shop-btn")
   pg.wait_for_selector("[data-cart-item]")
-  pg.click("[data-cart-item='gear_01_ash_bat']")
-  pg.click("[data-cart-item='gear_05_calfskin_glove']")
+  # Gear is tournament-only now (not sold); cart-buy the first two sellable items.
+  cart_ids = pg.evaluate("() => [...document.querySelectorAll('[data-cart-item]')].filter(b => !b.disabled).slice(0, 2).map(b => b.dataset.cartItem)")
+  assert len(cart_ids) == 2, f"Expected 2 cart-able shop items, got {cart_ids}"
+  for cid in cart_ids:
+    pg.click(f"[data-cart-item='{cid}']")
   pg.wait_for_selector("#shop-cart-buy-btn")
   pg.click("#shop-cart-buy-btn")
-  pg.wait_for_function("() => window.__gameState.player.ownedShopItems.includes('gear_01_ash_bat') && window.__gameState.player.ownedShopItems.includes('gear_05_calfskin_glove')")
+  pg.wait_for_function("ids => ids.every(id => window.__gameState.player.ownedShopItems.includes(id))", arg=cart_ids)
   pg.click("button:has-text('스태프')")
   pg.wait_for_selector("#buy-staff-bundle-btn")
   pg.click("#buy-staff-bundle-btn")

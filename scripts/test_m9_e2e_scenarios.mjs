@@ -66,7 +66,7 @@ def attach_err_traps(page, errs, cons):
 
 def apply_state_and_return_weekly(pg, js_fn):
   pg.click("#open-career-shop-btn")
-  pg.wait_for_selector(".shop-items-grid")
+  pg.wait_for_selector(".shop-items-grid", state="attached")
   pg.evaluate(js_fn)
   pg.locator("button:has-text('경기 화면으로')").click()
 
@@ -163,7 +163,16 @@ with sync_playwright() as p:
 
   # Offseason step 1 (pick category) -> step 2 (accept/decline proposal) -> step 3 (next season)
   pg2.wait_for_selector(".modal-backdrop .modal-dialog")
-  pg2.locator(".modal-backdrop .modal-dialog > div").first.click()
+  pg2.wait_for_selector(".modal-backdrop .modal-dialog :text('휴식기')")
+  offseason_opt = None
+  for opt_label in ["특훈", "전지훈련", "일반훈련", "휴식"]:
+    cand = pg2.locator(f".modal-backdrop .modal-dialog button:has-text('{opt_label}'), .modal-backdrop .modal-dialog [role='button']:has-text('{opt_label}')")
+    if cand.count() > 0:
+      offseason_opt = cand.first
+      break
+  if offseason_opt is None:
+    offseason_opt = pg2.locator(".modal-backdrop .modal-dialog :text('특훈')").first
+  offseason_opt.click()
   pg2.wait_for_timeout(120)
   yes_btn = pg2.locator(".modal-backdrop button:has-text('도전한다')")
   if yes_btn.count() > 0 and yes_btn.first.is_visible():
@@ -329,6 +338,9 @@ with sync_playwright() as p:
   }""")
   pg5.wait_for_selector(".season-end-grid")
   pg5.locator(".season-end-grid button:has-text('은퇴')").click()
+  # Retirement now asks for confirmation in a modal
+  pg5.wait_for_selector(".modal-backdrop button:has-text('확인')", timeout=5000)
+  pg5.locator(".modal-backdrop button:has-text('확인')").last.click()
   pg5.wait_for_selector("#retirement-share-canvas")
   dims = pg5.evaluate("(() => { const c = document.getElementById('retirement-share-canvas'); return [c.width, c.height]; })()")
   assert dims == [1200, 630], f"Unexpected share canvas dims: {dims}"
@@ -336,7 +348,7 @@ with sync_playwright() as p:
   assert pg5.locator("#open-dreamteam-ended-btn").count() == 1, "Missing Dream Team button on retirement"
   assert pg5.evaluate("window.__gameState.regression.legendCards.length") >= 1, "Retired legend card not archived"
   pg5.locator(".season-end-grid button:has-text('상점 보기')").click()
-  pg5.wait_for_selector(".shop-items-grid")
+  pg5.wait_for_selector(".shop-header-panel", state="attached")  # rebirth shop opens on the carryover-gear tab
   pg5.locator("button:has-text('메뉴로')").first.click()
   pg5.wait_for_selector("#create-start-btn")
   pg5.click("#create-start-btn")

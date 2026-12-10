@@ -221,8 +221,8 @@ for (const scenario of db.events.clutchScenarios) {
   }
 }
 
-// 5. All 60 dilemma events & 50 media templates
-assert.equal(db.events.dilemmas.length, 60);
+// 5. All 80 dilemma events & 50 media templates
+assert.equal(db.events.dilemmas.length, 80);
 const pDil = createPlayer({ name: "DilemmaKid", talent: "fireball" });
 pDil.stage = "high";
 pDil.age = 17;

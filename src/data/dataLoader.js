@@ -147,7 +147,7 @@ export async function loadMasterGameDatabase({
   if (namedPlayers.length !== 150) throw new Error(`Named player count mismatch: ${namedPlayers.length} !== 150`);
   if (traits70.length !== 70) throw new Error(`Trait count mismatch: ${traits70.length} !== 70`);
   if (salaryAndShop.shopItems.length !== 40) throw new Error(`Shop count mismatch: ${salaryAndShop.shopItems.length} !== 40`);
-  if (events60.length !== 60) throw new Error(`Dilemma event count mismatch: ${events60.length} !== 60`);
+  if (events60.length !== 80) throw new Error(`Dilemma event count mismatch: ${events60.length} !== 80`);
 
   const palettesByClubId = {
     ...(uniformAndTiers.clubPalettes ?? {}),
