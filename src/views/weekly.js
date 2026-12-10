@@ -1475,6 +1475,12 @@ function buildFinalPlaying(dialog, final, rerender) {
   });
 }
 
+// 라이브 경기에서 투구/타석 연출 없이 로그만 남길 이벤트 (타석이 아닌 이벤트).
+const NON_PA_PLAYER_EVENTS = new Set(["SB", "CS"]);
+export function isLogOnlyLiveEvent(ev) {
+  return ev?.role === "system" || NON_PA_PLAYER_EVENTS.has(ev?.type);
+}
+
 function getBatterBoxDiff(oldType, newType, oldRuns, newRuns) {
   const getStats = (type, runs) => {
     let ab = 0, h = 0, hr = 0, bb = 0, k = 0, tb = 0;
@@ -1915,8 +1921,9 @@ function playLiveGame(dialog, simulatedResult, opts) {
       const mp = result.mainPlayer;
       for (const ev of evs) {
         if (cancelled) return;
-        if (ev.role === "system") {
-          // 투수 교체 / 콜드게임 — 로그만, 시각화 X
+        if (isLogOnlyLiveEvent(ev)) {
+          // 투수 교체 / 콜드게임 / 도루·도루실패 — 로그만, 시각화 X.
+          // 도루(SB/CS)는 role "batter" 지만 타석이 아니므로 직접 승부를 열면 타석 없이 안타가 늘어난다.
           appendEventLog(ev);
           await waitMs(360);
           continue;
@@ -3167,8 +3174,8 @@ function openGameReplayModal(gameResult) {
   (async function run() {
     for (const ev of events) {
       if (cancelled) return;
-      // 교체/대타/대주자 등 시스템 이벤트는 POV 투구 없이 로그만.
-      if (ev.role === "system") {
+      // 교체/대타/대주자 등 시스템 이벤트와 도루는 POV 투구 없이 로그만.
+      if (isLogOnlyLiveEvent(ev)) {
         const row = document.createElement("div");
         const lbl = t("event." + ev.type) || ev.type;
         let detail;

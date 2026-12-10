@@ -127,6 +127,22 @@ export function saveGame() {
 }
 
 // 옛 세이브 구조 → 현재 구조로 변환. saveVersion 누락(또는 옛 data.version) 인 데이터를 SAVE_VERSION 으로 끌어올린다.
+// 구버전 라이브 경기에서 도루(SB/CS)를 직접 승부로 바꿔 타석 없이 안타가 쌓인 세이브 보정.
+// 원래 값은 알 수 없으므로 물리적으로 불가능한 부분만 잘라낸다 (안타 ≤ 타수, 홈런 ≤ 안타).
+export function clampImpossibleBattingStats(player) {
+  if (!player || typeof player !== "object") return;
+  const fix = (st) => {
+    if (!st || typeof st !== "object") return;
+    const ab = Number(st.ab ?? 0);
+    if (Number(st.h ?? 0) > ab) st.h = ab;
+    if (Number(st.hr ?? 0) > Number(st.h ?? 0)) st.hr = Number(st.h ?? 0);
+    if (st.tb != null && Number(st.tb) > Number(st.h ?? 0) * 4) st.tb = Number(st.h ?? 0) * 4;
+  };
+  fix(player.seasonStats);
+  fix(player.careerStats);
+  for (const rec of player.careerHistory ?? []) fix(rec?.stats);
+}
+
 function migrateSave(data) {
   // 옛 키(`version`) 흡수 — 사용자가 v0.3 이전 세이브에서 이어할 때.
   if (data.saveVersion === undefined && data.version !== undefined) {
@@ -182,6 +198,7 @@ export function loadGame() {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return false;
     const data = migrateSave(parsed);
+    clampImpossibleBattingStats(data.player);
     Object.assign(state, { pendingGearRebuy: [] }, data);
     if (Number.isFinite(state.settings?.tickSpeed) && state.settings.tickSpeed >= 50) {
       state.tickSpeed = state.settings.tickSpeed;

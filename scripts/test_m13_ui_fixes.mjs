@@ -317,3 +317,19 @@ assert.equal(rollClutchFallback(high, "pitcher", () => 0.49), "K");
 assert.equal(rollClutchFallback(high, "pitcher", () => 0.51), "1B");
 
 console.log("M13_UI_FIXES_PASS");
+
+// Live game: stolen-base events are not plate appearances and must never open an interactive at-bat.
+{
+  const { isLogOnlyLiveEvent } = await import("../src/views/weekly.js");
+  const { clampImpossibleBattingStats } = await import("../src/state.js");
+  assert.equal(isLogOnlyLiveEvent({ role: "batter", type: "SB" }), true);
+  assert.equal(isLogOnlyLiveEvent({ role: "batter", type: "CS" }), true);
+  assert.equal(isLogOnlyLiveEvent({ role: "system", type: "PIT_CHANGE" }), true);
+  assert.equal(isLogOnlyLiveEvent({ role: "batter", type: "1B" }), false);
+  const inflated = { seasonStats: { pa: 2, ab: 2, h: 3, hr: 2, tb: 10 }, careerStats: { ab: 10, h: 4, hr: 1 }, careerHistory: [{ stats: { ab: 1, h: 2, hr: 2 } }] };
+  clampImpossibleBattingStats(inflated);
+  assert.deepEqual([inflated.seasonStats.h, inflated.seasonStats.hr, inflated.seasonStats.tb], [2, 2, 8]);
+  assert.equal(inflated.careerStats.h, 4);
+  assert.deepEqual([inflated.careerHistory[0].stats.h, inflated.careerHistory[0].stats.hr], [1, 1]);
+  console.log("M13_SB_LIVE_EVENT_PASS");
+}
