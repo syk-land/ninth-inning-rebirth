@@ -41,7 +41,7 @@ export class ProceduralBaseballAudio {
 
   setMuted(flag) {
     this.muted = Boolean(flag);
-    if (this.muted) this.stopClutchHeartbeat();
+    if (this.muted) { this.stopClutchHeartbeat(); this.stopTensionDrums(); }
     this._syncBgmBus();
   }
 
@@ -252,6 +252,100 @@ export class ProceduralBaseballAudio {
     if (this._heartbeatTimer) {
       clearInterval(this._heartbeatTimer);
       this._heartbeatTimer = null;
+    }
+  }
+
+  // 9-b. 결승·포스트시즌·올스타 모달 전용 긴장감 북소리 레이어 (기존 BGM 위에 겹침)
+  //   getBeatClock() → { posSec, bpm } | null : 파일 BGM 재생 위치에 박자를 맞춘다(없으면 자유 진행).
+  startTensionDrums({ bpm = 134, getBeatClock = null } = {}) {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    if (this._drumTimer) return true;
+    const bus = ctx.createGain();
+    const lvl = () => Math.max(0.0001, this.bgmVolume * 0.9);
+    bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+    bus.gain.exponentialRampToValueAtTime(lvl(), ctx.currentTime + 1.6);
+    bus.connect(ctx.destination);
+    this._drumBus = bus;
+    // 16분음표 스텝 패턴 (1마디 = 16스텝): 큰북 K, 작은 북 T, 림 R
+    const K = [0, 6, 8, 10];          // 둥-  둥 둥둥
+    const T = [12, 14, 15];           // 마디 끝 몰아치기
+    const R = [4, 12];                // 2·4박 림
+    let stepDur = 60 / bpm / 4;
+    let nextStep = 0;
+    let nextTime = ctx.currentTime + 0.05;
+    let barCount = 0;
+    const resync = () => {
+      const clk = typeof getBeatClock === "function" ? getBeatClock() : null;
+      if (!clk || !(clk.bpm > 0) || !Number.isFinite(clk.posSec)) return;
+      stepDur = 60 / clk.bpm / 4;
+      const stepPos = clk.posSec / stepDur;
+      const nextIdx = Math.ceil(stepPos - 0.001);
+      nextStep = ((nextIdx % 16) + 16) % 16;
+      nextTime = ctx.currentTime + (nextIdx - stepPos) * stepDur;
+    };
+    resync();
+    const hit = (t, freq, endFreq, dur, amp, noiseAmp, noiseHz = freq * 6) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur * 0.8);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(amp, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g).connect(bus);
+      osc.start(t); osc.stop(t + dur + 0.02);
+      if (noiseAmp > 0) {
+        const ns = ctx.createBufferSource();
+        ns.buffer = this._drumNoise || (this._drumNoise = this._createNoiseBuffer(ctx, 0.12));
+        const bp = ctx.createBiquadFilter(); const ng = ctx.createGain();
+        bp.type = "bandpass"; bp.frequency.setValueAtTime(noiseHz, t); bp.Q.value = 0.9;
+        ng.gain.setValueAtTime(noiseAmp, t);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        ns.connect(bp).connect(ng).connect(bus);
+        ns.start(t); ns.stop(t + 0.1);
+      }
+    };
+    const tick = () => {
+      if (!this.ctx || this.muted) return;
+      const horizon = ctx.currentTime + 0.25;
+      while (nextTime < horizon) {
+        const st = nextStep;
+        if (nextTime > ctx.currentTime - 0.01) {
+          // 큰북: 초저역 대신 100~150Hz 펀치 + 어택 클릭 (모바일 스피커 대응)
+          if (K.includes(st)) hit(nextTime, st === 0 ? 150 : 135, 72, st === 0 ? 0.42 : 0.32, st === 0 ? 0.5 : 0.38, 0.22, 1800);
+          // 작은북·림: 1~5kHz 대역을 살려 BGM 위로 들리게
+          if (T.includes(st) && (barCount % 2 === 1 || st !== 15)) hit(nextTime, 220, 160, 0.16, 0.42, 0.75, 2600);
+          if (R.includes(st)) hit(nextTime, 520, 380, 0.05, 0.25, 0.6, 3800);
+        }
+        nextStep = (st + 1) % 16;
+        if (nextStep === 0) {
+          barCount += 1;
+          nextTime += stepDur;
+          if (barCount % 4 === 0) resync();   // 4마디마다 BGM 위치에 재동기(루프 되감기 대응)
+        } else {
+          nextTime += stepDur;
+        }
+      }
+      try { bus.gain.setTargetAtTime(lvl(), ctx.currentTime, 0.2); } catch (_) {}
+    };
+    tick();
+    this._drumTimer = setInterval(tick, 90);
+    return true;
+  }
+
+  stopTensionDrums() {
+    if (this._drumTimer) { clearInterval(this._drumTimer); this._drumTimer = null; }
+    const bus = this._drumBus; this._drumBus = null;
+    if (bus && this.ctx) {
+      const t = this.ctx.currentTime;
+      try {
+        bus.gain.cancelScheduledValues(t);
+        bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), t);
+        bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      } catch (_) {}
+      setTimeout(() => { try { bus.disconnect(); } catch (_) {} }, 800);
     }
   }
 

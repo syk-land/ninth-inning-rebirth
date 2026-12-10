@@ -217,7 +217,8 @@ export function initAudioUnlock() {
 
   // 모바일/탭 백그라운드 대응: 화면이 가려지면 BGM·AudioContext 정지, 복귀 시 이어서 재생.
   const onHidden = () => {
-    if (procAudio) procAudio.stopBgm();
+    if (procAudio) { procAudio.stopBgm(); procAudio.stopTensionDrums(); }
+    tensionOn = false;
     if (currentBgm?.el) { try { currentBgm.el.pause(); } catch (_) {} }
     if (ctx && ctx.state === "running") { ctx.suspend().catch(() => {}); }
   };
@@ -226,12 +227,14 @@ export function initAudioUnlock() {
       ctx.resume().catch(() => {});
     }
     startPendingBgmIfReady();
+    syncTensionLayer();
   };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden || document.visibilityState === "hidden") onHidden();
     else onVisible();
   });
   window.addEventListener("pagehide", onHidden);
+  wireTensionLayerWatcher();
   window.addEventListener("pageshow", onVisible);
   window.addEventListener("gm-sdk-event", (e) => {
     const name = e?.detail?.name;
@@ -494,6 +497,46 @@ export function sfx(name, opts = {}) {
   }
 }
 
+// ── 긴장감 북소리 레이어 ─────────────────────────────────────────
+// 결승·포스트시즌·올스타/국제대회 모달이 열려 있는 동안 기존 BGM 은 유지하고 북소리만 겹친다.
+// 파일 BGM 템포(측정값)에 맞춰 재생 위치 기준으로 박자를 동기화한다.
+const TENSION_MODAL_SELECTOR = "[data-modal='final'], [data-modal='postseason'], [data-modal='seasonEvent']";
+const BGM_TEMPO = { "assets/audio/bgm-game.ogg": 134 };   // 32마디 = 57.31s 루프, 첫 박 0ms
+const BGM_BEAT_OFFSET_SEC = 0.03;   // 청취 QA: 실제 박이 파일 시작보다 ~30ms 뒤
+let tensionWatcherWired = false;
+let tensionOn = false;
+
+function currentBgmBeatClock() {
+  const el = currentBgm?.el;
+  const src = BGM[currentBgm?.key]?.src?.split("?")[0];
+  const bpm = src ? BGM_TEMPO[src] : null;
+  if (!el || el.paused || !bpm) return null;
+  return { posSec: el.currentTime - BGM_BEAT_OFFSET_SEC, bpm };
+}
+
+export function syncTensionLayer() {
+  if (typeof document === "undefined") return;
+  const want = Boolean(document.querySelector(TENSION_MODAL_SELECTOR))
+    && !isMuted() && !adPaused && !document.hidden && bgmVol() > 0.001;
+  const pa = getProceduralAudio();
+  if (want && !tensionOn) {
+    pa.setBgmVolume(bgmVol());
+    tensionOn = pa.startTensionDrums({ bpm: 134, getBeatClock: currentBgmBeatClock }) === true;
+  } else if (!want && tensionOn) {
+    pa.stopTensionDrums();
+    tensionOn = false;
+  } else if (want && tensionOn) {
+    pa.setBgmVolume(bgmVol());
+  }
+}
+
+function wireTensionLayerWatcher() {
+  if (tensionWatcherWired || typeof MutationObserver === "undefined" || !document.body) return;
+  tensionWatcherWired = true;
+  new MutationObserver(() => syncTensionLayer()).observe(document.body, { childList: true });
+  syncTensionLayer();
+}
+
 // ── BGM (지연 로드 파일) ──────────────────────────────────────────
 export function getCurrentBgmKey() {
   return currentBgm?.key ?? null;
@@ -536,6 +579,7 @@ export function stopBgm() {
 
 // 설정(음소거/볼륨) 변경 시 호출 — 현재 BGM 에 즉시 반영.
 export function applyAudioSettings() {
+  try { syncTensionLayer(); } catch (_) {}
   if (procAudio) {
     procAudio.setMuted(isMuted());
     procAudio.setVolume(sfxVol());
