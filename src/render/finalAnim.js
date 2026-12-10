@@ -765,6 +765,7 @@ export function createPOVScene(mode = "bat", options = {}) {
   let moundDirtEl = null;
   let moundPitcherImg = null;
   let moundPitcherBase = "translateX(-50%)";
+  let windupFramesReady = false;
   let bgImgLoaded = false;
   if (mode === "bat") {
     moundDirtEl = document.createElement("div");
@@ -791,7 +792,14 @@ export function createPOVScene(mode = "bat", options = {}) {
       moundPitcherImg.remove();
       opponentGroup.style.display = "";
     });
-    moundPitcherImg.src = "assets/img/sprites/fireballer_action.webp?v=4";
+    moundPitcherImg.dataset.frame = "0";
+    moundPitcherImg.src = PITCHER_WINDUP_FRAMES[0];
+    // Preload the other windup frames; until all decode, the pitcher stays on frame 0.
+    Promise.all(PITCHER_WINDUP_FRAMES.map((src) => {
+      const im = new Image();
+      im.src = src;
+      return im.decode();
+    })).then(() => { windupFramesReady = true; }, () => {});
   }
 
   const bgImg = createImage(mode === "bat" ? "povBgBat" : "povBgPitch", {
@@ -891,7 +899,9 @@ export function createPOVScene(mode = "bat", options = {}) {
         strikes: pitchOpts.strikes ?? 0,
         outs: pitchOpts.outs ?? 0,
         pitchIndex: pitchOpts.pitchIndex ?? 0,
-        pitcherEl: moundPitcherImg ? { img: moundPitcherImg, base: moundPitcherBase } : null,
+        pitcherEl: moundPitcherImg
+          ? { img: moundPitcherImg, base: moundPitcherBase, frames: PITCHER_WINDUP_FRAMES, framesReady: () => windupFramesReady }
+          : null,
         showInlineControls: pitchOpts.showInlineControls ?? (options.showInlineControls === true),
         getPitchChoice: () => pitchOpts.pitchChoice || currentPitchChoice,
         setPitchChoice: (p) => { currentPitchChoice = p; },
@@ -1279,21 +1289,26 @@ function renderInlinePitchControls({
 // plate, grow), release (snap forward). Quick pitches from the stretch skip the lift.
 const RELEASE_HOLD_MS = 60;
 const FOLLOW_THROUGH_MS = 280;
-const POSE_SET = { y: 0, rot: 0, s: 1, sx: 1, sy: 1 };
+const POSE_SET = { f: 0, y: 0, rot: 0, s: 1, sx: 1, sy: 1 };
+// f = drawn frame (0 set, 1 leg kick, 2 stride, 3 release, 4 follow-through);
+// frames switch at the key's progress, transforms ease between keys.
 const WINDUP_FULL = [
   [0, POSE_SET],
-  [0.1, { y: 0, rot: 0, s: 1, sx: 1.03, sy: 0.97 }],
-  [0.48, { y: -11, rot: -11, s: 1, sx: 0.93, sy: 1.07 }],
-  [0.62, { y: -10, rot: -13, s: 1.01, sx: 0.93, sy: 1.07 }],
-  [0.86, { y: 3, rot: 5, s: 1.11, sx: 1.03, sy: 0.97 }],
-  [1, { y: 5, rot: 13, s: 1.16, sx: 1.06, sy: 0.94 }],
+  [0.14, { f: 1, y: 0, rot: 0, s: 1, sx: 1.02, sy: 0.98 }],
+  [0.5, { f: 1, y: -4, rot: -3, s: 1, sx: 0.98, sy: 1.02 }],
+  [0.56, { f: 2, y: -2, rot: -2, s: 1.01, sx: 1, sy: 1 }],
+  [0.86, { f: 2, y: 1, rot: 1, s: 1.05, sx: 1.02, sy: 0.98 }],
+  [0.88, { f: 3, y: 1, rot: 2, s: 1.06, sx: 1.02, sy: 0.98 }],
+  [1, { f: 3, y: 2, rot: 4, s: 1.09, sx: 1.03, sy: 0.97 }],
 ];
 const WINDUP_QUICK = [
   [0, POSE_SET],
-  [0.32, { y: -5, rot: -8, s: 1, sx: 0.96, sy: 1.04 }],
-  [0.75, { y: 3, rot: 5, s: 1.1, sx: 1.03, sy: 0.97 }],
-  [1, { y: 5, rot: 13, s: 1.16, sx: 1.06, sy: 0.94 }],
+  [0.22, { f: 2, y: -1, rot: -2, s: 1, sx: 0.99, sy: 1.01 }],
+  [0.78, { f: 2, y: 1, rot: 1, s: 1.05, sx: 1.02, sy: 0.98 }],
+  [0.8, { f: 3, y: 1, rot: 2, s: 1.06, sx: 1.02, sy: 0.98 }],
+  [1, { f: 3, y: 2, rot: 4, s: 1.09, sx: 1.03, sy: 0.97 }],
 ];
+export const PITCHER_WINDUP_FRAMES = [0, 1, 2, 3, 4].map((i) => `assets/img/sprites/pitcher_windup_${i}.webp?v=1`);
 
 function prefersReducedMotion() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1303,6 +1318,7 @@ function lerpPose(a, b, t) {
   const e = t * t * (3 - 2 * t);
   const out = {};
   for (const k of Object.keys(a)) out[k] = a[k] + (b[k] - a[k]) * e;
+  out.f = b.f;
   return out;
 }
 
@@ -1313,7 +1329,7 @@ function windupPose(progress, quick) {
     if (p <= keys[i][0]) {
       const [p0, a] = keys[i - 1];
       const [p1, b] = keys[i];
-      return lerpPose(a, b, (p - p0) / (p1 - p0));
+      return { ...lerpPose(a, b, (p - p0) / (p1 - p0)), f: p >= p1 ? b.f : a.f };
     }
   }
   return keys[keys.length - 1][1];
@@ -1321,7 +1337,9 @@ function windupPose(progress, quick) {
 
 function followThroughPose(progress) {
   const release = WINDUP_FULL[WINDUP_FULL.length - 1][1];
-  return lerpPose(release, POSE_SET, Math.min(Math.max(progress, 0), 1));
+  const p = Math.min(Math.max(progress, 0), 1);
+  const f = progress <= 0 ? 3 : p < 0.85 ? 4 : 0;
+  return { ...lerpPose(release, POSE_SET, p), f };
 }
 
 function pitcherPoseTransform(base, pose) {
@@ -1408,7 +1426,14 @@ function runSinglePitchInteractive({
     const quickPitch = pitchIndex !== 0;
     const animPitcher = mode === "bat" && pitcherEl?.img && !prefersReducedMotion();
     const setPitcherPose = (pose) => {
-      if (animPitcher) pitcherEl.img.style.transform = pitcherPoseTransform(pitcherEl.base, pose);
+      if (!animPitcher) return;
+      const img = pitcherEl.img;
+      img.style.transform = pitcherPoseTransform(pitcherEl.base, pose);
+      const frame = pitcherEl.framesReady?.() ? (pose?.f ?? 0) : 0;
+      if (pitcherEl.frames && img.dataset.frame !== String(frame)) {
+        img.dataset.frame = String(frame);
+        img.src = pitcherEl.frames[frame];
+      }
     };
     const duelArena = mode === "bat" ? container.closest("#minigame-arena") : null;
     const duelLog = duelArena?.querySelector("#minigame-last-call");
