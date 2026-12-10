@@ -3,6 +3,7 @@
 import { t, getLocale } from "../i18n/index.js";
 import { state } from "../state.js";
 import { getClubById, opponentUniformColors } from "../data/teams.js";
+import { getMasterDb } from "../data/dataLoader.js";
 import { sfx } from "../assets/audio.js";
 import { showRewardedAd } from "../systems/ads.js";
 import { createPOVScene } from "../render/finalAnim.js";
@@ -227,6 +228,13 @@ function startDuelGame(root, route, mode, isRevive = false, prevState = null) {
     const palettes = (state.league?.teams ?? [])
       .map(team => opponentUniformColors(team) ?? opponentUniformColors(getClubById(team?.clubId)))
       .filter(Boolean);
+    // No career yet (started from the title screen): pick from every known club.
+    if (!palettes.length) {
+      for (const club of getMasterDb()?.clubs?.byId?.values?.() ?? []) {
+        const pal = opponentUniformColors(club);
+        if (pal) palettes.push(pal);
+      }
+    }
     st.opponentColors = palettes.length ? palettes[Math.floor(Math.random() * palettes.length)] : null;
   }
 
