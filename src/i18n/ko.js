@@ -469,11 +469,11 @@ export const ko = {
   trade: {
     title:         "트레이드 제안",
     desc:          "{fromTeam|이} 당신을 영입하고 싶다는 트레이드 제안을 보냈다. 잔여 계약 {years}년을 그대로 가져갈 수 있다.",
-    btnAccept:     "수락 ({team} 으로 이적)",
+    btnAccept:     "수락 ({team|으로} 이적)",
     btnDecline:    "거절 (잔류)",
-    confirmAccept: "{team} 의 트레이드를 수락하시겠습니까?",
-    acceptResult:  "{team} 으로 트레이드! 명성 +5",
-    autoResult:    "{team} 으로 트레이드 통보 — 구단 결정으로 이적",
+    confirmAccept: "{team}의 트레이드를 수락하시겠습니까?",
+    acceptResult:  "{team|으로} 트레이드! 명성 +5",
+    autoResult:    "{team|으로} 트레이드 통보 — 구단 결정으로 이적",
     declineResult: "트레이드 거절 — 현 팀에 잔류",
   },
 
@@ -497,15 +497,15 @@ export const ko = {
   // FA (자유계약) — career.js + weekly.js
   fa: {
     title:        "FA 자격 획득",
-    desc:         "{team} 와의 4년 계약이 만료됐다. 잔류하거나 다른 팀의 오퍼를 받아 이적할 수 있다.",
-    btnStay:      "{team} 와 4년 재계약 (잔류)",
+    desc:         "{team|와}의 4년 계약이 만료됐다. 잔류하거나 다른 팀의 오퍼를 받아 이적할 수 있다.",
+    btnStay:      "{team|와} 4년 재계약 (잔류)",
     btnLeave:     "{team} (4년 계약)",
     confirmStay:  "{team|와} 4년 재계약하시겠습니까?",
-    confirmLeave: "{team} (으)로 이적(4년 계약)하시겠습니까?",
+    confirmLeave: "{team|으로} 이적(4년 계약)하시겠습니까?",
     offersTitle:  "오퍼 받은 팀",
     noOffers:     "다른 팀의 오퍼가 없어 잔류 권장.",
-    stayResult:   "{team} 와 재계약 — 명성 +5",
-    leaveResult:  "{team} 로 이적 — 명성 +12",
+    stayResult:   "{team|와} 재계약 — 명성 +5",
+    leaveResult:  "{team|으로} 이적 — 명성 +12",
   },
 
   // 회귀(NewGame+) — regression.js / shop.js / 은퇴 패널
@@ -658,9 +658,9 @@ export const ko = {
     hofTitle:           "🏛 명예의 전당 헌액",
     hofDesc:            "{name|은} 역사에 길이 남을 전설이 되었다. 통산 점수 {score} — 명예의 전당 헌액.",
     retiredJerseyTitle: "🎖 영구결번",
-    retiredJerseyDesc:  "{name} 의 등번호는 영구결번. 한 시대를 지배한 선수로 기억된다 (점수 {score}).",
+    retiredJerseyDesc:  "{name}의 등번호는 영구결번. 한 시대를 지배한 선수로 기억된다 (점수 {score}).",
     regularTitle:       "은퇴",
-    regularDesc:        "{name} 의 커리어가 막을 내린다. 통산 점수 {score} — 헌액 임계 (300) 미달.",
+    regularDesc:        "{name}의 커리어가 막을 내린다. 통산 점수 {score} — 헌액 임계 (300) 미달.",
     breakdownTitle:     "점수 구성 (총 {score})",
     cat: {
       hits:                 "안타",
@@ -869,17 +869,17 @@ export const ko = {
     retired: "야구 인생을 마감합니다.",
     forcedRetire: "더 이상 받아주는 팀이 없어 방출 — 현역 은퇴.",
     promoted: "{stage} {team} 콜업!",
-    demoted: "{stage} {team}(으)로 강등...",
+    demoted: "{stage} {team|으로} 강등...",
   },
 
   promotion: {
     title: "콜업!",
-    desc: "{team} {stage}(으)로 콜업되었습니다. 더 높은 무대에서 뜁니다.",
+    desc: "{team} {stage|으로} 콜업되었습니다. 더 높은 무대에서 뜁니다.",
   },
 
   demotion: {
     title: "강등",
-    desc: "기량 하락으로 {from}에서 {to}(으)로 강등되었습니다. ({team})\n계속 뛰거나, 여기서 은퇴할 수 있습니다.",
+    desc: "기량 하락으로 {from}에서 {to|으로} 강등되었습니다. ({team})\n계속 뛰거나, 여기서 은퇴할 수 있습니다.",
     btnContinue: "계속 뛴다",
     btnRetire: "은퇴한다",
   },

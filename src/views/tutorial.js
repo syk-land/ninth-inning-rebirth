@@ -91,7 +91,7 @@
             : "Tap [Continue] to resume your saved career, or choose [New Game] to start fresh.")
           : (ko
             ? "출신 지역과 등번호를 고르는 [선수 커스텀 생성] 또는 1클릭 [▶ 바로 시작 (1클릭)] 버튼을 눌러 첫 커리어를 시작하세요."
-            : "Choose [Custom Player] to pick your hometown and jersey number, or tap [Quick Start] to jump right in."),
+            : "Choose [Custom Player] to pick your hometown and jersey number, or tap [▶ Play Now (Quick Start)] to jump right in."),
         hint: ko ? "매니저: 전국 대회 제패를 향해 첫걸음을 내디뎌 봅시다!" : "Manager: Let's kick off our road to the championship!",
         cta: ko ? "다음" : "Next",
       },

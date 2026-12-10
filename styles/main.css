@@ -3275,14 +3275,6 @@ button.pov-bat-action:disabled {
   gap: 8px;
 }
 
-@media (pointer: coarse) {
-  .minigame-big-btn,
-  .minigame-sec-btn,
-  .pov-act-btn {
-    min-block-size: 44px;
-  }
-}
-
 @media (orientation: landscape) and (min-width: 480px) {
   .minigame-lobby {
     display: grid;
@@ -3931,53 +3923,49 @@ button,
   }
 }
 
-/* ── Touch targets (coarse pointers): >= 40px hit area ── */
+/* Give touch controls their own space in the layout, including in short landscape. */
 @media (pointer: coarse) {
-  :where(button, [role="tab"], .kairo-dock-tab, .preset-cat-pill, .kairo-preset-card, .kairo-camp-btn, .paid-train-toggle):not(.kairo-coach-hint-badge) {
-    min-block-size: 40px;
+  button,
+  select,
+  input:is([type="text"], [type="number"], [type="range"], [type="checkbox"], [type="radio"]),
+  [role="button"],
+  [role="tab"],
+  [role="combobox"],
+  .create-form-col :is(input, select),
+  .kairo-preset-card {
+    min-height: 40px;
   }
-  .modal-dialog button,
-  .modal-backdrop button {
-    min-block-size: 40px;
-  }
-}
 
-/* Short landscape + touch: keep layouts tight, expand the hit area with ::after instead of height */
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 460px) {
+  .kairo-coach-hint-badge {
+    min-height: 0;
+  }
+
+  .minigame-big-btn,
+  .minigame-sec-btn,
+  .pov-act-btn {
+    min-height: 44px;
+  }
+
   .topbar button,
-  .kairo-dock-tab,
-  .preset-cat-pill,
-  .kairo-preset-card,
-  .kairo-camp-btn,
-  .paid-train-toggle,
-  .shop-tabbar-panel button {
-    min-block-size: 0;
-    position: relative;
+  .pov-mini-pill {
+    min-height: 40px !important;
   }
-  .topbar button::after,
-  .kairo-dock-tab::after,
-  .preset-cat-pill::after,
-  .kairo-preset-card::after,
-  .kairo-camp-btn::after,
-  .paid-train-toggle::after,
-  .shop-tabbar-panel button::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 50%;
-    block-size: max(100%, 40px);
-    transform: translateY(-50%);
+
+  .topbar button,
+  .modal-close {
+    min-width: 40px !important;
   }
-  /* Last dock row must not extend the scrollable area of .kairo-dock-content */
-  .kairo-dock-content .kairo-preset-card:nth-last-child(-n+2)::after,
-  .kairo-dock-content .kairo-camp-btn:last-child::after,
-  .kairo-dock-content .paid-train-toggle:last-child::after {
-    inset-block-start: 0;
-    block-size: 100%;
-    transform: none;
+
+  .topbar {
+    flex-wrap: wrap !important;
+    gap: 4px;
   }
-  .modal-dialog button,
-  .modal-backdrop button {
-    min-block-size: 40px;
+
+  .topbar button {
+    margin-left: 0;
+  }
+
+  #view-root:has(.dashboard-grid) {
+    overflow-y: auto;
   }
 }
