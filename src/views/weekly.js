@@ -10,7 +10,7 @@ import {
   canUndoInjuryWithAd, undoInjuryWithAftereffect, MAX_AD_INJURY_UNDO_PER_CAREER,
 } from "../systems/player.js";
 import { showConfirmModal } from "./menu.js";
-import { advanceToNextSeason, mergeSeasonStats, mergeLiveGameStatsOnce, applyManualPlateAppearanceToSeasonStats } from "../systems/week.js";
+import { advanceToNextSeason, mergeSeasonStats, mergeLiveGameStatsOnce, resolvePendingClutch } from "../systems/week.js";
 import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME, canReplaySeasonWithAd, replaySeasonFromSnapshot, getNextStageGoal } from "../systems/career.js";
 import { getPlayerTeam, standings } from "../systems/league.js";
 import { createFaceSVG } from "../render/avatars.js";
@@ -159,6 +159,10 @@ export function renderWeekly(root, route, opts = {}) {
 
       showInjuryToastIfNeeded(route);
       drainPendingToasts();
+      if (state.pendingClutch?.game) {
+        showClutchModalIfNeeded(route);
+        return;
+      }
       showFinalModalIfNeeded(route);
       showSeasonEventModalIfNeeded(route);
       showClutchModalIfNeeded(route);
@@ -270,6 +274,10 @@ export function renderWeekly(root, route, opts = {}) {
   // pendingToasts 큐 처리 (탈락 알림 등)
   drainPendingToasts();
 
+  if (state.pendingClutch?.game) {
+    showClutchModalIfNeeded(route);
+    return;
+  }
   // 토너먼트 결승 진출 — 모달 발동 (한 번만)
   showFinalModalIfNeeded(route);
   // 시즌 중 이벤트 모달 (올스타전 등) — pendingEvents 큐 첫 항목
@@ -729,16 +737,7 @@ function renderV2QuickActionsBar(player, route, isKo) {
   return panel;
 }
 
-export function rollClutchFallback(player, role, rng = Math.random) {
-  const pitcher = role === "pitcher";
-  const ratings = pitcher ? player.pitcher : player.batter;
-  const skill = pitcher
-    ? (ratings.velocity + ratings.control + ratings.breaking) / 3
-    : ratings.contact * 0.5 + ratings.power * 0.25 + ratings.eye * 0.25;
-  const progress = Math.max(0, Math.min(1, (skill - 40) / 160));
-  const chance = (pitcher ? 0.35 : 0.30) + progress * 0.15;
-  return rng() < chance ? (pitcher ? "K" : "1B") : (pitcher ? "1B" : "OUT");
-}
+export { rollClutchFallback } from "../systems/clutchAtBat.js";
 
 function showClutchModalIfNeeded(route) {
   const pending = state.pendingClutch;
@@ -749,6 +748,8 @@ function showClutchModalIfNeeded(route) {
   state.paused = true;
   const isKo = getLocale() === "ko";
   const scen = pending.scenario;
+  const game = pending.game && state.season.weekResults[pending.game.gameIndex];
+  const clutch = game?.clutch;
   const rival = pending.rivalId ? findRivalById(pending.rivalId, state) : null;
   const nemesisEntry = rival ? state.regression?.nemesisLedger?.[rival.id] : null;
   const isPastNemesis = Boolean(
@@ -779,7 +780,10 @@ function showClutchModalIfNeeded(route) {
   const title = document.createElement("h2");
   title.id = "clutch-modal-title";
   title.style.cssText = "margin:0 0 8px; color:var(--accent-2); font-size:16px;";
-  title.textContent = isKo ? scen.titleKo : (scen.titleEn || `9th-Inning Clutch Decision (${scen.inning}F/B)`);
+  title.textContent = clutch
+    ? (isKo ? (scen.role === "pitcher" ? "한 점 차 리드를 지켜라" : "한 점 차를 뒤집어라")
+            : (scen.role === "pitcher" ? "Protect the one-run lead" : "Turn the game around"))
+    : (isKo ? scen.titleKo : (scen.titleEn || `9th-Inning Clutch Decision (${scen.inning}F/B)`));
   dialog.appendChild(title);
 
   if (rival) {
@@ -810,17 +814,26 @@ function showClutchModalIfNeeded(route) {
       ? `📊 트랙맨/전설코치 분석 활성 · 상대 주무기 예측(${pitchHint}) · 승부 집중력 +6%`
       : `📊 Pro Lab Intel Active · Pitch Tendency (${pitchHint}) · Clutch Focus +6%`;
     dialog.appendChild(prepBadge);
-    if (state.player) {
+    if (state.player && !pending._proPrepApplied) {
       state.player.condition = Math.min(100, (state.player.condition ?? 50) + 6);
+      pending._proPrepApplied = true;
     }
   }
 
   const desc = document.createElement("p");
   desc.className = "small";
   desc.style.cssText = "margin:0 0 10px; line-height:1.45;";
-  desc.textContent = isKo
-    ? scen.situationKo
-    : `High-leverage ${scen.inning}th inning showdown with ${scen.outs} outs. Pick your tactical approach!`;
+  if (clutch) {
+    const bases = clutch.runners.flatMap((on, i) => on ? [isKo ? `${i + 1}루` : ["1st", "2nd", "3rd"][i]] : []);
+    const score = `${game.away.team.name} ${clutch.away} : ${clutch.home} ${game.home.team.name}`;
+    desc.textContent = isKo
+      ? `${clutch.inning}회${clutch.half === "top" ? "초" : "말"} · ${clutch.outs}아웃 · 주자 ${bases.join(", ")} · ${score}`
+      : `${clutch.half === "top" ? "Top" : "Bottom"} ${clutch.inning} · ${clutch.outs} outs · On ${bases.join(", ")} · ${score}`;
+  } else {
+    desc.textContent = isKo
+      ? scen.situationKo
+      : `High-leverage ${scen.inning}th inning showdown with ${scen.outs} outs. Pick your tactical approach!`;
+  }
   dialog.appendChild(desc);
 
   const optsWrap = document.createElement("div");
@@ -836,7 +849,9 @@ function showClutchModalIfNeeded(route) {
   resultBox.hidden = true;
   resultBox.style.cssText = "padding:10px; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); margin-top:8px;";
 
-  const applyClutchOutcomeAndShow = (outcome) => {
+  const applyClutchOutcomeAndShow = (resolution, outcome) => {
+    if (!resolution) return;
+    const success = resolution.won ?? outcome.success;
     sfx("clutchHeartbeatStop");
     sfx(outcome.audioCue || (outcome.success ? "good" : "out"));
     for (const [k, delta] of Object.entries(outcome.statDelta || {})) {
@@ -847,8 +862,7 @@ function showClutchModalIfNeeded(route) {
       }
     }
     if (outcome.fameDelta) addFame(state.player, outcome.fameDelta);
-    let revengeBannerHtml = "";
-    if (isPastNemesis && outcome.success && nemesisEntry) {
+    if (isPastNemesis && success && nemesisEntry && !nemesisEntry.avenged) {
       nemesisEntry.avenged = true;
       nemesisEntry.avengedCount = Number(nemesisEntry.avengedCount ?? 0) + 1;
       saveRegressionMeta();
@@ -858,13 +872,24 @@ function showClutchModalIfNeeded(route) {
       void dialog.offsetWidth;
       dialog.classList.add("nir-clutch-shake");
       const revMsg = isKo ? "⚔️ 전생 설욕 완료! (명성 +15)" : "⚔️ PAST-LIFE NEMESIS AVENGED! (Fame +15)";
-      revengeBannerHtml = `<div class="clutch-revenge-banner">${revMsg}</div>`;
+      const revengeBanner = document.createElement("div");
+      revengeBanner.className = "clutch-revenge-banner";
+      revengeBanner.textContent = revMsg;
+      resultBox.appendChild(revengeBanner);
       pushToast(revMsg, "good");
     }
     optsWrap.hidden = true;
     liveStageWrap.hidden = true;
     resultBox.hidden = false;
-    resultBox.innerHTML = `${revengeBannerHtml}<div style="font-weight:800; color:${outcome.success ? "var(--good)" : "var(--bad)"}">${outcome.headline}</div><div class="small muted" style="margin-top:4px">${outcome.playByPlay}</div>`;
+    const resultTitle = document.createElement("div");
+    resultTitle.style.fontWeight = "800";
+    resultTitle.style.color = success ? "var(--good)" : "var(--bad)";
+    resultTitle.textContent = resolution.summary || outcome.headline;
+    const playByPlay = document.createElement("div");
+    playByPlay.className = "small muted";
+    playByPlay.style.marginTop = "4px";
+    playByPlay.textContent = outcome.playByPlay;
+    resultBox.append(resultTitle, playByPlay);
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
@@ -873,7 +898,6 @@ function showClutchModalIfNeeded(route) {
     closeBtn.textContent = isKo ? "계속" : "Continue";
     closeBtn.addEventListener("click", () => {
       const restorePaused = pending._wasPaused ?? true;
-      state.pendingClutch = null;
       state.paused = restorePaused;
       if (dialog.open && typeof dialog.close === "function") dialog.close("done");
       dialog.remove();
@@ -882,6 +906,10 @@ function showClutchModalIfNeeded(route) {
       route("weekly");
     });
     resultBox.appendChild(closeBtn);
+    closeBtn.setAttribute("aria-describedby", "clutch-result-summary");
+    resultTitle.id = "clutch-result-summary";
+    closeBtn.focus();
+    saveGame();
   };
 
   const liveBtn = document.createElement("button");
@@ -893,7 +921,7 @@ function showClutchModalIfNeeded(route) {
   liveBtn.addEventListener("click", async () => {
     liveBtn.hidden = true;
     optsWrap.hidden = true;
-    desc.hidden = true;
+    if (!clutch) desc.hidden = true;
     liveStageWrap.hidden = false;
     liveStageWrap.innerHTML = "";
     const duelMode = scen.role === "pitcher" ? "pit" : "bat";
@@ -920,11 +948,13 @@ function showClutchModalIfNeeded(route) {
     scene.destroy();
     if (!dialog.isConnected || !dialog.open) return;
     const usedFallback = paRes.skipped || paRes.cancelled;
-    const outType = usedFallback ? rollClutchFallback(state.player, scen.role) : (paRes.outcomeType || "OUT");
+    const resolution = resolvePendingClutch(paRes.outcomeType, { skipped: usedFallback, live: true });
+    if (!resolution) return;
+    const outType = resolution.outcomeType;
     const isPitcher = duelMode === "pit";
-    const success = isPitcher
+    const success = resolution.won ?? (isPitcher
       ? (outType === "K" || outType === "OUT")
-      : (outType === "HR" || outType === "3B" || outType === "2B" || outType === "1B" || outType === "BB");
+      : (outType === "HR" || outType === "3B" || outType === "2B" || outType === "1B" || outType === "BB"));
     const statDelta = {};
     if (success) {
       if (isPitcher) {
@@ -955,40 +985,15 @@ function showClutchModalIfNeeded(route) {
       return `: ${labels.join(" → ")}`;
     };
     const seqStr = formatPitchLogSummary(paRes.pitchLog);
-    const manualStatRes = applyManualPlateAppearanceToSeasonStats(state.player, {
-      role: duelMode,
-      outcomeType: outType,
-      basesOccupied: scen.basesOccupied ?? (scen.runners ? scen.runners.length : 1),
-    });
-    let statNote = "";
-    if (manualStatRes) {
-      const d = manualStatRes.delta;
-      if (manualStatRes.role === "pit") {
-        const parts = [];
-        if (d.ipOuts) parts.push(isKo ? `+0.${d.ipOuts}이닝` : `+0.${d.ipOuts} IP`);
-        if (d.pK) parts.push(isKo ? `+${d.pK}탈삼진` : `+${d.pK} K`);
-        if (d.pBB) parts.push(isKo ? `+${d.pBB}볼넷` : `+${d.pBB} BB`);
-        if (d.pH) parts.push(isKo ? `+${d.pH}피안타` : `+${d.pH} H`);
-        if (d.er) parts.push(isKo ? `+${d.er}자책` : `+${d.er} ER`);
-        if (parts.length) statNote = isKo ? ` · 📊 시즌·통산 합산(${parts.join(" ")})` : ` · 📊 Merged(${parts.join(" ")})`;
-      } else {
-        const parts = [];
-        if (d.ab) parts.push(isKo ? `${d.ab}타수` : `${d.ab}AB`);
-        if (d.h) parts.push(isKo ? `${d.h}안타` : `${d.h}H`);
-        if (d.hr) parts.push(isKo ? `${d.hr}홈런` : `${d.hr}HR`);
-        if (d.bb) parts.push(isKo ? `${d.bb}볼넷` : `${d.bb}BB`);
-        if (d.k) parts.push(isKo ? `${d.k}삼진` : `${d.k}K`);
-        if (d.rbi) parts.push(isKo ? `${d.rbi}타점` : `${d.rbi}RBI`);
-        if (parts.length) statNote = isKo ? ` · 📊 시즌·통산 합산(${parts.join(" ")})` : ` · 📊 Merged(${parts.join(" ")})`;
-      }
-    }
-    const playByPlay = isKo
-      ? `직접 승부 결과 [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown}구${seqStr})${statNote}`
-      : `Live Duel Result [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown} pitches${seqStr})${statNote}`;
+    const playByPlay = usedFallback
+      ? (isKo ? `자동 승부 결과 [${t("event." + outType)}]` : `Auto-resolved PA [${t("event." + outType)}]`)
+      : (isKo
+        ? `직접 승부 결과 [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown}구${seqStr})`
+        : `Live Duel Result [${t("event." + outType)}] (${paRes.balls}B-${paRes.strikes}S · ${paRes.pitchesThrown} pitches${seqStr})`);
     const audioCue = success
       ? (outType === "HR" ? "hrFanfare" : isPitcher ? "strikeoutSiren" : "batCrack")
       : (outType === "K" ? "strikeoutSiren" : "brokenBat");
-    applyClutchOutcomeAndShow({
+    applyClutchOutcomeAndShow(resolution, {
       success,
       outcomeType: outType,
       statDelta,
@@ -1007,7 +1012,7 @@ function showClutchModalIfNeeded(route) {
     btn.textContent = isKo ? `${opt.labelKo} — ${opt.riskDescKo}` : `${opt.styleKey.replace(/_/g, " ").toUpperCase()} (${Math.round((opt.baseSuccessProb || 0.35) * 100)}% base)`;
     btn.addEventListener("click", () => {
       const outcome = resolveClutchDecision(scen, opt.id, state.player, rival, Math.random, isKo ? "ko" : "en");
-      applyClutchOutcomeAndShow(outcome);
+      applyClutchOutcomeAndShow(resolvePendingClutch(outcome.outcomeType), outcome);
     });
     optsWrap.appendChild(btn);
   }
@@ -1021,11 +1026,7 @@ function showClutchModalIfNeeded(route) {
     clutchCleaned = true;
     sfx("clutchHeartbeatStop");
     playBgm("game");
-    if (state.pendingClutch) {
-      const restorePaused = pending._wasPaused ?? true;
-      state.pendingClutch = null;
-      state.paused = restorePaused;
-    }
+    if (!state.pendingClutch) state.paused = pending._wasPaused ?? true;
   };
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
@@ -1035,6 +1036,7 @@ function showClutchModalIfNeeded(route) {
   if (typeof dialog.showModal === "function") {
     dialog.showModal();
   }
+  if (pending.game) saveGame();
   playBgm("clutch");
   sfx("clutchHeartbeatStart");
 }
@@ -3050,7 +3052,8 @@ function renderLastWeekBody(results) {
     line.style.borderBottom = "1px solid var(--border)";
     line.style.fontSize = "13px";
     const isMyGame = !!r.mainPlayer;
-    const text = `${r.away.team.name} ${r.away.score} : ${r.home.score} ${r.home.team.name}`;
+    const pendingLabel = r.pending ? (getLocale() === "ko" ? " · 승부처 진행 중" : " · Clutch PA pending") : "";
+    const text = `${r.away.team.name} ${r.away.score} : ${r.home.score} ${r.home.team.name}${pendingLabel}`;
     line.innerHTML = `<span class="${isMyGame ? "big" : ""}">${text}</span>`;
     if (isMyGame) {
       const mp = r.mainPlayer;

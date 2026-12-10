@@ -4,7 +4,7 @@
 
 import { getTeamById } from "./league.js";
 import { getClubById } from "../data/teams.js";
-import { npcOverall } from "./npc.js";
+import { npcOverall, teamAvgOvr } from "./npc.js";
 import { getEffectiveBatter, getEffectivePitcher, BATTER_STATS, PITCHER_STATS, emptyStats, MAIN_INJURY_LUCK, conditionInjuryMultiplier, statScale } from "./player.js";
 
 // 현재 시뮬 중인 경기의 능력치 스케일(=statScale(league.stage)). simulateGame 시작 시 설정.
@@ -132,6 +132,7 @@ function simulateAtBat(batter, pitcher, opts = {}) {
     pitcherPA = 0,
     traitMods = null,
     parkFactor = null,
+    fielding = null,
   } = opts;
   const b = batter;
   const p = pitcher;
@@ -184,13 +185,18 @@ function simulateAtBat(batter, pitcher, opts = {}) {
     inPlayHitChance = clamp(inPlayHitChance * walkoffMult + walkoffAddPct, 20, 95);
   }
   const r2 = Math.random() * 100;
-  if (r2 < inPlayHitChance) {
+  // Use the fine part of the contact roll to sample the main fielder's chances.
+  const fieldingRoll = (r2 * 100) % 1;
+  const fieldingBonus = fieldingRoll < 1 / 8 ? (fielding?.mainBonus ?? 0) : 0;
+  const fieldedHitChance = inPlayHitChance + (fielding?.hitAdjustment ?? 0) - fieldingBonus;
+  if (r2 < Math.max(inPlayHitChance, fieldedHitChance)) {
     const r3 = Math.random() * 100;
     const powerDiff = softDiff(power - velocity);
     const hrChance = clamp((powerDiff * 0.30 + 4 - mentalEdge * 0.04 + (traitMods?.hrAddPct ?? 0) * 0.5) * hrMult, 1, 20);
     const tripleChance = clamp(((speed - 50) * 0.04 + 0.9 + (traitMods?.tripleAddPct ?? 0) * 0.4) * xbhMult, 0.3, 4.5);
     const doubleChance = clamp((powerDiff * 0.22 + 10 + (traitMods?.doubleAddPct ?? 0) * 0.5) * xbhMult, 5, 22);
-    if (r3 < hrChance) return { type: "HR" };
+    if (r2 < inPlayHitChance && r3 < hrChance) return { type: "HR" };
+    if (r2 >= fieldedHitChance || r3 < hrChance) return { type: "OUT" };
     if (r3 < hrChance + tripleChance) return { type: "3B" };
     if (r3 < hrChance + tripleChance + doubleChance) return { type: "2B" };
     return { type: "1B" };
@@ -439,6 +445,9 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     isPostseason: String(league?.stage ?? "").includes("final"),
     lastPitchTelemetry: evaluateAbsPitchCall({ xCm: 0, zPct: 0.42 }, 180),
     rivalEncounters: [],
+    selectClutch: opts.selectClutch,
+    clutch: null,
+    neutralDefense: teamAvgOvr(60, String(league.stage ?? "high").replace(/_final$/, "")) * 1.1,
   };
   simMeta.lastPitchTelemetry.pitchClockSec = PITCH_CLOCK_SEC.basesEmpty;
   simMeta.lastPitchTelemetry.pitchType = "fastball";
@@ -462,10 +471,11 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     // away 공격 = home 수비. defending mound = homeMound, defSide = "home".
     const awayRuns = playHalfInning(awayLS, homeMound, myBoxBatter, myBoxPitcher, events,
        inning, [...initialBases], homeDefense, "home", () => ({ home: homeScore, away: awayScore }),
-       mainTeamSide, mainPlayer, rule, simMeta);
+       mainTeamSide, mainPlayer, rule, simMeta, homeLS.lineup);
     awayScore += awayRuns;
     awayInnings.push(awayRuns);
     recordLead(leadHistory, inning, homeScore, awayScore, homeMound, awayMound);
+    if (simMeta.clutch) break;
 
     // 끝내기: 정규 마지막 이닝 이상 + 홈 리드면 9말(또는 그 이상 말) 생략
     if (inning >= rule.regulation && homeScore > awayScore) {
@@ -476,10 +486,11 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     // home 공격 = away 수비. defending mound = awayMound, defSide = "away".
     const homeRuns = playHalfInning(homeLS, awayMound, myBoxBatter, myBoxPitcher, events,
        inning, [...initialBases], awayDefense, "away", () => ({ home: homeScore, away: awayScore }),
-       mainTeamSide, mainPlayer, rule, simMeta);
+       mainTeamSide, mainPlayer, rule, simMeta, awayLS.lineup);
     homeScore += homeRuns;
     homeInnings.push(homeRuns);
     recordLead(leadHistory, inning, homeScore, awayScore, homeMound, awayMound);
+    if (simMeta.clutch) break;
 
     // 콜드게임 — 이닝 종료 시 점수차 임계. 결승전(mercyRule=null)에는 미적용.
     if (isMercyTriggered(rule.mercyRule, inning, homeScore, awayScore)) {
@@ -495,15 +506,13 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     // 무승부 불허 + 무한 연장은 동점이면 계속 (위 for 가 maxInning=999 까지 진행)
   }
 
-  let winner;
-  if (homeScore > awayScore) {
-    home.record.w++; away.record.l++;
-    winner = home;
-  } else if (awayScore > homeScore) {
-    away.record.w++; home.record.l++;
-    winner = away;
-  } else {
-    home.record.t++; away.record.t++;
+  const clutch = simMeta.clutch;
+  const winner = clutch ? null : settleGameRecord(home, away, homeScore, awayScore);
+  if (clutch) {
+    const lastLead = leadHistory[leadHistory.length - 1];
+    clutch.holdDecision = clutch.role === "pitcher" && lastLead?.leadingPitcher?.isMain ? "w" : "sv";
+    clutch.mainOnMound = Boolean((mainTeamSide === "home" ? homeMound : awayMound).current?.isMain);
+    clutch.mainInDecision = Boolean(lastLead?.trailingPitcher?.isMain);
   }
 
   // ── 결승투수 결정 (W/L/SV) ──
@@ -540,6 +549,7 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
     away: { team: away, score: awayScore, pitcher: awayPitcher.name, innings: awayInnings },
     winner: winner ? winner.name : null,
     coldGame,
+    ...(clutch ? { pending: true, clutch } : {}),
     usedNpcPitcherIds,
     lastPitchTelemetry: simMeta.lastPitchTelemetry,
     rivalEncounters: simMeta.rivalEncounters,
@@ -553,7 +563,7 @@ export function simulateGame(league, gameDef, mainPlayer, opts = {}) {
       pitchStatus: mainTrack.pitched ? (roles.pitchRole === "RP" ? "relief" : "starter") : "none",
       batterBox: roles.bat ? myBoxBatter : null,
       // 구원 후보였지만 실제 등판 안 했으면(PA 0) 박스 미표시.
-      pitcherBox: (roles.pitch && (myBoxPitcher.pa ?? 0) > 0) ? myBoxPitcher : null,
+      pitcherBox: (roles.pitch && ((myBoxPitcher.pa ?? 0) > 0 || clutch?.role === "pitcher")) ? myBoxPitcher : null,
       events,
       hbpInjury: myBoxBatter?._hbpInjury ?? null,
       // 메인이 타석/대타로 선 경우의 1-indexed 타순 (3 → "3번")
@@ -763,7 +773,7 @@ function asLineupEntry(mainPlayer) {
     id: -1,
     name: mainPlayer.name,
     role: "batter",
-    pos: "DH",
+    pos: mainPlayer.position && mainPlayer.position !== "P" ? mainPlayer.position : "DH",
     isMain: true,
     batter: getEffectiveBatter(mainPlayer),
   };
@@ -897,9 +907,10 @@ function tryReplace(mound, inning, leadDiff, isWinning, trigger, events) {
 
 function playHalfInning(ls, mound, myBox, myPbox, events,
                        inning, initialBases, defenseRating, defSide, getScores,
-                       mainTeamSide = null, mainPlayer = null, rule = null, simMeta = null) {
+                       mainTeamSide = null, mainPlayer = null, rule = null, simMeta = null, fieldingLineup = []) {
   let outs = 0;
   let runs = 0;
+  const fielding = ballInPlayDefense(fieldingLineup, simMeta?.neutralDefense ?? 50);
   let bases = initialBases ? [...initialBases] : [null, null, null];
   const regulation = rule?.regulation ?? 9;
   const score = getScores();
@@ -950,6 +961,28 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
     });
     const isMainBat = batter.isMain;
     const bStats = batter.batter ?? batter;
+
+    if (simMeta?.selectClutch && inning >= regulation && (isMainBat || isMainPit)) {
+      const half = defSide === "home" ? "top" : "bottom";
+      const home = score.home + (half === "bottom" ? runs : 0);
+      const away = score.away + (half === "top" ? runs : 0);
+      const scoreDiff = mainTeamSide === "home" ? home - away : away - home;
+      const role = isMainBat ? "batter" : "pitcher";
+      const runners = bases.map(Boolean);
+      const tyingRunOnBase = runners.some(Boolean);
+      if (tyingRunOnBase && (isMainBat ? scoreDiff === -1 : scoreDiff === 1)) {
+        const opponent = isMainBat ? pitcher : batter;
+        const context = {
+          role, inning, half, home, away, scoreDiff, outs, runners,
+          rivalId: opponent.rivalId ?? null,
+        };
+        const selected = simMeta.selectClutch(context);
+        if (selected) {
+          simMeta.clutch = { ...context, ...selected };
+          return runs;
+        }
+      }
+    }
 
     // 회귀 효과 wiring:
     // - walkoff: 메인 batter + 9회+ + home bottom (defSide === "away") 시 inPlayHitChance 부스트.
@@ -1013,6 +1046,7 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
       pitcherPA,
       traitMods,
       parkFactor: simMeta?.parkFactor,
+      fielding,
     });
     const resolvedType = raw.type === "OUT"
       ? classifyOut(bStats, bases, outs, defenseRating, { errorMult })
@@ -1061,60 +1095,15 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
     // ─ 대주자 굴림 ─ 출루 직후, 느린 주자를 빠른 벤치 주자로 교체 (후반 접전).
     if (!walkoff) maybePinchRun(ls, bases, { inning, leadDiff: battingLeadDiff(), events });
 
-    // 메인 outs 누적 (강판 후 NPC 던지면 안 누적)
-    if (isMainPit) myPbox.ipOuts = (myPbox.ipOuts ?? 0) + ab.outsAdded;
-
     // 마운드 누적 (강판 굴림용)
     const ps = getPstats(mound);
     ps.paFaced += 1;
     ps.runsAllowed += ab.runs;
     ps.outsRecorded += ab.outsAdded;
 
-    // 타자 통계 누적 (메인)
-    if (isMainBat) {
-      myBox.pa++;
-      if (!["BB", "HBP", "SF"].includes(resolvedType)) myBox.ab++;
-      if (resolvedType === "K") myBox.k++;
-      if (resolvedType === "BB") myBox.bb++;
-      if (resolvedType === "HBP") myBox.hbp = (myBox.hbp ?? 0) + 1;
-      if (resolvedType === "SF")  myBox.sf  = (myBox.sf  ?? 0) + 1;
-      if (resolvedType === "DP")  myBox.dp  = (myBox.dp  ?? 0) + 1;
-      if (resolvedType === "E")   myBox.e   = (myBox.e   ?? 0) + 1;
-      if (["1B","2B","3B","HR"].includes(resolvedType)) {
-        myBox.h++;
-        if (resolvedType === "2B") myBox.tb += 2;
-        else if (resolvedType === "3B") myBox.tb += 3;
-        else if (resolvedType === "HR") {
-          myBox.hr++;
-          myBox.tb += 4;
-          // 만루 홈런 검출 — 마일스톤 토스트용
-          if (basesLoadedBeforeAB) myBox.gs = (myBox.gs ?? 0) + 1;
-        }
-        else myBox.tb += 1;
-      }
-      myBox.rbi = (myBox.rbi ?? 0) + (ab.rbi ?? 0);
-      events.push({ inning, type: resolvedType, role: "batter", runsScored: ab.runs, pitchType, ...(walkoff ? { walkoff: true } : {}) });
-    }
-    // R 추적 — 베이스 isMain 주자 + HR 시 본인.
-    if (ab.scoredRunners) {
-      for (const r of ab.scoredRunners) {
-        if (r?.isMain) myBox.r = (myBox.r ?? 0) + 1;
-      }
-    }
-
-    // 투수 통계 누적 (메인)
-    if (isMainPit) {
-      myPbox.pa = (myPbox.pa ?? 0) + 1;
-      if (resolvedType === "K") myPbox.pK++;
-      if (resolvedType === "BB") myPbox.pBB++;
-      if (resolvedType === "HBP") myPbox.pHbp = (myPbox.pHbp ?? 0) + 1;
-      if (["1B","2B","3B","HR"].includes(resolvedType)) myPbox.pH++;
-      if (resolvedType === "HR") myPbox.pHR++;
-      // 자책점: 실책 출루는 비자책.
-      const earned = resolvedType === "E" ? 0 : ab.runs;
-      myPbox.er = (myPbox.er ?? 0) + earned;
-      events.push({ inning, type: resolvedType, role: "pitcher", runsScored: ab.runs, pitchType });
-    }
+    recordMainPlateAppearance(myBox, myPbox, events, {
+      isMainBat, isMainPit, inning, resolvedType, ab, basesLoadedBeforeAB, walkoff, pitchType,
+    });
 
     if (walkoff) break;
 
@@ -1127,6 +1116,123 @@ function playHalfInning(ls, mound, myBox, myPbox, events,
     }
   }
   return runs;
+}
+
+function recordMainPlateAppearance(myBox, myPbox, events, {
+  isMainBat, isMainPit, inning, resolvedType, ab, basesLoadedBeforeAB, walkoff, pitchType,
+}) {
+  // 타자 통계 누적 (메인)
+  if (isMainBat) {
+    myBox.pa++;
+    if (!["BB", "HBP", "SF"].includes(resolvedType)) myBox.ab++;
+    if (resolvedType === "K") myBox.k++;
+    if (resolvedType === "BB") myBox.bb++;
+    if (resolvedType === "HBP") myBox.hbp = (myBox.hbp ?? 0) + 1;
+    if (resolvedType === "SF")  myBox.sf  = (myBox.sf  ?? 0) + 1;
+    if (resolvedType === "DP")  myBox.dp  = (myBox.dp  ?? 0) + 1;
+    if (resolvedType === "E")   myBox.e   = (myBox.e   ?? 0) + 1;
+    if (["1B","2B","3B","HR"].includes(resolvedType)) {
+      myBox.h++;
+      if (resolvedType === "2B") myBox.tb += 2;
+      else if (resolvedType === "3B") myBox.tb += 3;
+      else if (resolvedType === "HR") {
+        myBox.hr++;
+        myBox.tb += 4;
+        // 만루 홈런 검출 — 마일스톤 토스트용
+        if (basesLoadedBeforeAB) myBox.gs = (myBox.gs ?? 0) + 1;
+      }
+      else myBox.tb += 1;
+    }
+    myBox.rbi = (myBox.rbi ?? 0) + (ab.rbi ?? 0);
+    events.push({ inning, type: resolvedType, role: "batter", runsScored: ab.runs, pitchType, ...(walkoff ? { walkoff: true } : {}) });
+  }
+  // R 추적 — 베이스 isMain 주자 + HR 시 본인.
+  if (ab.scoredRunners) {
+    for (const r of ab.scoredRunners) {
+      if (r?.isMain) myBox.r = (myBox.r ?? 0) + 1;
+    }
+  }
+
+  // 투수 통계 누적 (메인)
+  if (isMainPit) {
+    myPbox.ipOuts = (myPbox.ipOuts ?? 0) + ab.outsAdded;
+    myPbox.pa = (myPbox.pa ?? 0) + 1;
+    if (resolvedType === "K") myPbox.pK++;
+    if (resolvedType === "BB") myPbox.pBB++;
+    if (resolvedType === "HBP") myPbox.pHbp = (myPbox.pHbp ?? 0) + 1;
+    if (["1B","2B","3B","HR"].includes(resolvedType)) myPbox.pH++;
+    if (resolvedType === "HR") myPbox.pHR++;
+    // 자책점: 실책 출루는 비자책.
+    const earned = resolvedType === "E" ? 0 : ab.runs;
+    myPbox.er = (myPbox.er ?? 0) + earned;
+    events.push({ inning, type: resolvedType, role: "pitcher", runsScored: ab.runs, pitchType });
+  }
+}
+
+function settleGameRecord(home, away, homeScore, awayScore) {
+  if (homeScore === awayScore) {
+    home.record.t++;
+    away.record.t++;
+    return null;
+  }
+  const [winner, loser] = homeScore > awayScore ? [home, away] : [away, home];
+  winner.record.w++;
+  loser.record.l++;
+  return winner;
+}
+
+export function completeClutchGame(result, outcomeType) {
+  if (!result.pending) return null;
+  const { role, inning, half, runners, outs } = result.clutch;
+  const isMainBat = role === "batter";
+  const isMainPit = !isMainBat;
+  const batting = half === "bottom" ? result.home : result.away;
+  const fielding = half === "bottom" ? result.away : result.home;
+  const resolvedType = (outcomeType === "SF" && (outs === 2 || !runners[2]))
+    || (outcomeType === "DP" && (outs === 2 || !runners[0])) ? "OUT" : outcomeType;
+  const bases = runners.map(on => on ? ghostRunner() : null);
+  const ab = applyResult(resolvedType, bases, { isMain: isMainBat });
+  // On a clutch single, the runner from second goes home.
+  if (resolvedType === "1B" && runners[1]) {
+    ab.scoredRunners.push(bases[1]);
+    ab.runs++;
+    ab.rbi++;
+  }
+  const walksOff = half === "bottom" && batting.score + ab.runs > fielding.score;
+  if (walksOff && resolvedType !== "HR") {
+    ab.runs = fielding.score - batting.score + 1;
+    ab.scoredRunners.length = ab.runs;
+    ab.rbi = Math.min(ab.rbi, ab.runs);
+  }
+
+  // Resolve the remaining outs deterministically. Reaching base (or a scoring
+  // sacrifice) keeps the rally alive, with any further runs scored by teammates.
+  const rally = ab.outsAdded === 0 || ab.runs > 0;
+  const projectedRuns = rally ? Math.max(ab.runs, fielding.score - batting.score + 1) : ab.runs;
+  batting.score += projectedRuns;
+  batting.innings[inning - 1] += projectedRuns;
+  if (half === "top") {
+    result.home.innings.push(result.home.score > result.away.score ? null : 0);
+  }
+
+  const { batterBox, pitcherBox, events } = result.mainPlayer;
+  recordMainPlateAppearance(batterBox, pitcherBox, events, {
+    isMainBat, isMainPit, inning, resolvedType, ab,
+    basesLoadedBeforeAB: runners.every(Boolean),
+    walkoff: walksOff,
+  });
+  const won = result.home.team.isPlayerTeam
+    ? result.home.score > result.away.score
+    : result.away.score > result.home.score;
+  if (pitcherBox) {
+    const clutch = result.clutch;
+    if (isMainPit) pitcherBox[won ? clutch.holdDecision : "l"] = 1;
+    else if (won && clutch.mainOnMound) pitcherBox.w = 1;
+    else if (!won && clutch.mainInDecision) pitcherBox.l = 1;
+  }
+  result.winner = settleGameRecord(result.home.team, result.away.team, result.home.score, result.away.score)?.name ?? null;
+  result.pending = false;
+  return { won, outcomeType: resolvedType, walkoff: walksOff, runsOnPlay: ab.runs };
 }
 
 function applyResult(type, bases, batter) {
@@ -1215,6 +1321,29 @@ function teamDefenseRating(lineup) {
     if (d != null) { sum += d; n++; }
   }
   return n > 0 ? sum / n : 50;
+}
+
+// The batter's listed position determines whether they take fielding chances.
+function ballInPlayDefense(lineup, neutralDefense) {
+  let sum = 0;
+  let count = 0;
+  let mainBonus = 0;
+  for (const fielder of lineup) {
+    if (fielder.pos === "DH") continue;
+    const defense = fielder.batter?.defense ?? fielder.defense ?? neutralDefense;
+    const weight = fielder.isMain ? 2 : 1;
+    sum += defense * weight;
+    count += weight;
+    if (fielder.isMain) {
+      mainBonus = clamp((defense - neutralDefense) / SIM_SCALE * 0.04, 0, 2);
+    }
+  }
+  const average = count ? sum / count : neutralDefense;
+  // Ordinary lineup variation sits in the neutral range. Elite and weak
+  // defenses move BABIP without shifting league-average hit rates.
+  const defenseEdge = (average - neutralDefense) / SIM_SCALE;
+  const hitAdjustment = Math.sign(-defenseEdge) * Math.min(3, Math.max(0, Math.abs(defenseEdge) - 16) * 0.06);
+  return { hitAdjustment, mainBonus };
 }
 
 // 승부치기/ghost runner — speed 정보 필요해서 합리적인 중간값 runner 객체로.
