@@ -18,6 +18,16 @@ export function computeHallOfFameScore(player) {
   breakdown.k = Math.floor(combine("pK") / 10);
   breakdown.sv = Math.floor(combine("sv") / 5);
 
+  // 기록 점수 = max(타격, 투구) + 0.35 × min(타격, 투구).
+  // 세부 항목에도 같은 배율을 적용해 표시 점수의 합이 총점과 일치하게 한다.
+  const battingKeys = ["hits", "hr", "rbi", "sb"];
+  const pitchingKeys = ["wins", "k", "sv"];
+  const batting = battingKeys.reduce((sum, key) => sum + breakdown[key], 0);
+  const pitching = pitchingKeys.reduce((sum, key) => sum + breakdown[key], 0);
+  for (const key of batting < pitching ? battingKeys : pitchingKeys) {
+    breakdown[key] = +(breakdown[key] * 0.35).toFixed(2);
+  }
+
   const championships = player.championships ?? [];
   breakdown.championships = championships.length * 30;
 
@@ -43,7 +53,7 @@ export function computeHallOfFameScore(player) {
   }
   breakdown.milestones = milestoneScore;
 
-  const total = Object.values(breakdown).reduce((a, b) => a + b, 0);
+  const total = +Object.values(breakdown).reduce((a, b) => a + b, 0).toFixed(2);
   return { total, breakdown };
 }
 

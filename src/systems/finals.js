@@ -14,14 +14,14 @@ import { getTeamPool } from "../data/teams.js";
 import { getPlayerTeam } from "./league.js";
 import { createRoster, stageAgeRange } from "./npc.js";
 import { simulateGame } from "./simulator.js";
-import { overallScore, BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
+import { overallScore, addFame } from "./player.js";
+import { applyRoleStatChanges, applyRoleWideReward } from "./offseason.js";
 import { effectMultiplier } from "./traitEffects.js";
 import { evaluateMetaAchievements } from "./achievements.js";
 import { state, pushToast } from "../state.js";
 import { t } from "../i18n/index.js";
 
 const STAT_CAP = 150;
-const STAT_MIN = 20;
 
 // 그 주 (3월의 N번째 주 ~) 에 end 가 포함된 토너먼트 — 결승전 시점
 function tournamentsEndingThisWeek(stage, gameDate, weeksPerSeason, weekIndex) {
@@ -196,18 +196,6 @@ export function applyFinalReward(player, result, tournamentKey = null) {
   const changes = [];
   // big_game trait — finalsReward ×1.5. stat 가산과 fame 양쪽에 적용.
   const rewardMult = effectMultiplier(player, "finalsReward");
-  function bump(group, stat, delta) {
-    if (player[group]?.[stat] === undefined) return;
-    const cap = getPlayerStatCap(player, stat);
-    const before = player[group][stat];
-    const after = Math.max(STAT_MIN, Math.min(cap, before + delta));
-    player[group][stat] = +after.toFixed(1);
-    changes.push({ group, stat, delta: +(after - before).toFixed(1) });
-  }
-  function bumpAll(delta) {
-    for (const s of BATTER_STATS)  bump("batter",  s, delta);
-    for (const s of PITCHER_STATS) bump("pitcher", s, delta);
-  }
   function fameUp(delta) {
     // addFame 이 stardom 의 fameGain multiplier 자동 적용. 여기 finalsReward 도 같이 곱.
     const actual = addFame(player, delta);
@@ -215,15 +203,15 @@ export function applyFinalReward(player, result, tournamentKey = null) {
   }
 
   if (won) {
-    bumpAll(+(3 * perfMult * rewardMult).toFixed(1));
+    changes.push(...applyRoleWideReward(player, +(3 * perfMult * rewardMult).toFixed(1)));
     fameUp(Math.round(25 * perfMult * rewardMult));
     if (mvp) {
       // MVP 추가 보너스 — perfMult 영향 받지 않음 (MVP 조건 자체가 호조 보증)
-      bump("pitcher", "mental", +5);
+      changes.push(...applyRoleStatChanges(player, [["pitcher", "mental", +5]]));
       fameUp(Math.round(10 * rewardMult));
     }
   } else {
-    bump("pitcher", "mental", +(5 * perfMult).toFixed(1));
+    changes.push(...applyRoleStatChanges(player, [["pitcher", "mental", +(5 * perfMult).toFixed(1)]]));
     fameUp(Math.round(10 * perfMult * rewardMult));
   }
 

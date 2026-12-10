@@ -18,12 +18,12 @@ import { getPlayerTeam, standings } from "./league.js";
 import { simulateGame } from "./simulator.js";
 import { createRoster } from "./npc.js";
 import { getTeamPool } from "../data/teams.js";
-import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame } from "./player.js";
+import { addFame } from "./player.js";
+import { applyRoleWideReward } from "./offseason.js";
 import { effectMultiplier } from "./traitEffects.js";
 import { unlockItem } from "./regression.js";
 import { evaluateMetaAchievements } from "./achievements.js";
 
-const STAT_MIN = 20;
 
 export const KBO_BRACKET = ["wc", "spo", "po", "ks"];
 export const NPB_BRACKET = ["cs1", "cs2", "js"];
@@ -206,18 +206,7 @@ export function applyRoundReward(player, round, won) {
   const baseFame = Math.round(({ wc: 5, spo: 8, po: 12, ks: 30, cs1: 6, cs2: 12, js: 32, ds: 8, cs: 15, ws: 35 }[round] ?? 5) * rewardMult);
   const baseStat = +(({ wc: 1, spo: 2, po: 2, ks: 4, cs1: 1.5, cs2: 2.5, js: 4.5, ds: 2, cs: 3, ws: 5 }[round] ?? 1) * rewardMult).toFixed(1);
 
-  const changes = [];
-  function bump(group, stat, delta) {
-    if (player[group]?.[stat] === undefined) return;
-    const cap = getPlayerStatCap(player, stat);
-    const before = player[group][stat];
-    const after = Math.max(STAT_MIN, Math.min(cap, before + delta));
-    player[group][stat] = +after.toFixed(1);
-    if (after !== before) changes.push({ group, stat, delta: +(after - before).toFixed(1) });
-  }
-
-  for (const s of BATTER_STATS)  bump("batter",  s, baseStat);
-  for (const s of PITCHER_STATS) bump("pitcher", s, baseStat);
+  const changes = applyRoleWideReward(player, baseStat);
   const fameDelta = addFame(player, baseFame);
   changes.push({ group: "meta", stat: "fame", delta: fameDelta });
 
