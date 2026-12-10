@@ -111,6 +111,17 @@ export function getClubById(clubId) {
   return db?.clubs?.byId?.get(clubId) ?? null;
 }
 
+export function opponentUniformColors(teamOrClub) {
+  const normalizeHex = (color) => {
+    if (typeof color !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) return null;
+    const hex = color.toUpperCase();
+    return hex.length === 4 ? hex.replace(/[0-9A-F]/g, (digit) => digit.repeat(2)) : hex;
+  };
+  const primary = normalizeHex(teamOrClub?.colors?.primary);
+  const secondary = normalizeHex(teamOrClub?.colors?.secondary);
+  return primary && secondary ? { primary, secondary } : null;
+}
+
 export function findClubByTeamName(teamName) {
   const db = getMasterDb();
   if (!db || !teamName) return null;

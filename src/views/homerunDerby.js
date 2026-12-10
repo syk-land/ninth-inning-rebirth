@@ -1,6 +1,8 @@
 // 3-Strike / 4-Ball Shrinking-Circle Pitch & Bat Duel Minigame (Landscape 2-Column)
 
 import { t, getLocale } from "../i18n/index.js";
+import { state } from "../state.js";
+import { getClubById, opponentUniformColors } from "../data/teams.js";
 import { sfx } from "../assets/audio.js";
 import { showRewardedAd } from "../systems/ads.js";
 import { createPOVScene } from "../render/finalAnim.js";
@@ -221,6 +223,13 @@ function startDuelGame(root, route, mode, isRevive = false, prevState = null) {
         highScore: readHighScore(mode),
       };
 
+  if (!isRevive && mode === "bat") {
+    const palettes = (state.league?.teams ?? [])
+      .map(team => opponentUniformColors(team) ?? opponentUniformColors(getClubById(team?.clubId)))
+      .filter(Boolean);
+    st.opponentColors = palettes.length ? palettes[Math.floor(Math.random() * palettes.length)] : null;
+  }
+
   const arena = document.createElement("section");
   arena.id = "minigame-arena";
   arena.className = "panel minigame-grid";
@@ -231,6 +240,7 @@ function startDuelGame(root, route, mode, isRevive = false, prevState = null) {
   const povHost = document.createElement("div");
   povHost.className = "minigame-pov-host";
   const scene = createPOVScene(mode, {
+    opponentColors: st.opponentColors,
     showOuts: true,
     showInlineControls: false,
     stageStyle: "position:relative; width:100%; max-width:390px; height:215px; margin:0 auto; border-radius:8px; overflow:hidden; border:2px solid #4a3321; background:linear-gradient(180deg,#142030 0%,#1a2a3d 70%,#0e1116 100%); box-shadow:0 4px 12px rgba(0,0,0,0.45); user-select:none; touch-action:manipulation;",

@@ -2,7 +2,7 @@
 
 import { state } from "../state.js";
 import { getLocale } from "../i18n/index.js";
-import { getClubById } from "../data/teams.js";
+import { getClubById, opponentUniformColors } from "../data/teams.js";
 import { getClubEmblemAsset, hasClubEmblemAsset } from "../assets/manifest.js";
 import { loadRegressionMeta } from "../systems/regression.js";
 import { sfx } from "../assets/audio.js";
@@ -551,6 +551,7 @@ function renderClutchPanel(match, meta, isKo, root, route) {
     };
     const scene = createPOVScene(duelMode, {
       player: fakePlayer,
+      opponentColors: opponentUniformColors(match.stageDef),
       showOuts: true,
       showInlineControls: true,
     });

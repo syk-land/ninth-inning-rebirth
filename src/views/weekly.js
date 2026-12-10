@@ -12,7 +12,7 @@ import {
 import { showConfirmModal } from "./menu.js";
 import { advanceToNextSeason, mergeSeasonStats, mergeLiveGameStatsOnce, resolvePendingClutch } from "../systems/week.js";
 import { transitionAfterSeason, transitionToStage, eligibleCareerPaths, kboDraft, determineMLBStartStage, compositeScore, checkFreeAgency, applyFreeAgencyDecision, maybeTradeOffer, applyTradeAccept, checkMLBChallenge, TRADE_CONSENT_FAME, canReplaySeasonWithAd, replaySeasonFromSnapshot, getNextStageGoal } from "../systems/career.js";
-import { getPlayerTeam, standings } from "../systems/league.js";
+import { getPlayerTeam, getTeamById, standings } from "../systems/league.js";
 import { createFaceSVG } from "../render/avatars.js";
 import { AUTO_PRESETS, autoFillWeek, topWeightStat, isTrainDirectionMaxed, getActiveCoachHintForPreset } from "../systems/autoTrain.js";
 import { teamAvgOvr } from "../systems/npc.js";
@@ -39,7 +39,7 @@ function eventCut(key) {
   });
 }
 import { randomName } from "../data/names.js";
-import { getTeamPool } from "../data/teams.js";
+import { findClubByTeamName, getClubById, getTeamPool, opponentUniformColors } from "../data/teams.js";
 import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "../systems/military.js";
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
 import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, simulateIntlTournamentGame, recordIntlLiveGame, applyIntlTournamentReward, simulateIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
@@ -62,7 +62,6 @@ import { getCardTierSpec } from "../render/playerCard.js";
 import { saveToCloud, getCloudSaveMeta } from "../cloud/cloudSave.js";
 import { isSignedIn, isAnonymousUser } from "../cloud/auth.js";
 import { saveSettings, getSetting, setSetting } from "../systems/settings.js";
-import { getClubById } from "../data/teams.js";
 import { getMasterDb, localizedField } from "../data/dataLoader.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
 import { countPendingNemeses, findRivalById } from "../systems/rivals.js";
@@ -756,7 +755,7 @@ function showClutchModalIfNeeded(route) {
   state.paused = true;
   const isKo = getLocale() === "ko";
   const scen = pending.scenario;
-  const game = pending.game && state.season.weekResults[pending.game.gameIndex];
+  const game = pending.game && state.season?.weekResults?.[pending.game.gameIndex];
   const clutch = game?.clutch;
   const rival = pending.rivalId ? findRivalById(pending.rivalId, state) : null;
   const nemesisEntry = rival ? state.regression?.nemesisLedger?.[rival.id] : null;
@@ -933,8 +932,16 @@ function showClutchModalIfNeeded(route) {
     liveStageWrap.hidden = false;
     liveStageWrap.innerHTML = "";
     const duelMode = scen.role === "pitcher" ? "pit" : "bat";
+    let opponent = null;
+    if (pending.game && Array.isArray(state.league?.teams)) {
+      const homeTeam = getTeamById(state.league, pending.game.home);
+      const awayTeam = getTeamById(state.league, pending.game.away);
+      opponent = homeTeam?.isPlayerTeam ? awayTeam : awayTeam?.isPlayerTeam ? homeTeam : null;
+    }
     const scene = createPOVScene(duelMode, {
       player: state.player,
+      opponentColors: opponentUniformColors(opponent)
+        ?? opponentUniformColors(getClubById(opponent?.clubId)),
       showOuts: true,
       showInlineControls: true,
     });
@@ -1642,6 +1649,9 @@ function playLiveGame(dialog, simulatedResult, opts) {
   const my = home.team.isPlayerTeam ? home : away;
   const opp = my === home ? away : home;
   const isHome = my === home;
+  const opponentColors = opponentUniformColors(opp.team)
+    ?? opponentUniformColors(getClubById(opp.team?.clubId))
+    ?? opponentUniformColors(findClubByTeamName(opp.team?.name));
 
   // 1) 제목 + 우측 [스킵] 버튼 & [직접 조작] 토글.
   const titleRow = document.createElement("div");
@@ -2015,7 +2025,7 @@ function playLiveGame(dialog, simulatedResult, opts) {
       // role 별 mode (한 half 내에선 동일 role 로 통일됨)
       const mainEvs = evs.filter(e => e.role === "batter" || e.role === "pitcher");
       const mode = mainEvs[0]?.role === "batter" ? "bat" : "pit";
-      const scene = createPOVScene(mode);
+      const scene = createPOVScene(mode, { opponentColors });
       activeScene = scene;
       swapField(scene.el);
       const mp = result.mainPlayer;
@@ -3254,6 +3264,9 @@ function openGameReplayModal(gameResult) {
   header.style.cssText = "margin-bottom:8px; font-size:13px; font-weight:700; text-align:center;";
   const my = gameResult.home.team.isPlayerTeam ? gameResult.home : gameResult.away;
   const opp = my === gameResult.home ? gameResult.away : gameResult.home;
+  const opponentColors = opponentUniformColors(opp.team)
+    ?? opponentUniformColors(getClubById(opp.team?.clubId))
+    ?? opponentUniformColors(findClubByTeamName(opp.team?.name));
   header.textContent = `${my.team.name} ${my.score} : ${opp.score} ${opp.team.name}`;
   dialog.appendChild(header);
 
@@ -3307,7 +3320,7 @@ function openGameReplayModal(gameResult) {
       }
       const mode = ev.role === "batter" ? "bat" : "pit";
       if (mode !== currentMode) {
-        currentScene = createPOVScene(mode);
+        currentScene = createPOVScene(mode, { opponentColors });
         while (sceneWrap.firstChild) sceneWrap.removeChild(sceneWrap.firstChild);
         sceneWrap.appendChild(currentScene.el);
         currentMode = mode;
