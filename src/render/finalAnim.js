@@ -1358,7 +1358,11 @@ function runSinglePitchInteractive({
   isDestroyed,
 }) {
   const ratings = getPlayerRatings(player);
-  const start = { x: 160, y: mode === "bat" ? 112 : 58, r: 3.2 };
+  // Batting: the ball leaves the pitcher's throwing hand (catcher view, so a
+  // right-hander's hand is on the viewer's left), not the centre of the chest.
+  const start = mode === "bat"
+    ? { x: aiPitcherThrows === "L" ? 166 : 154, y: 108, r: 3.2 }
+    : { x: 160, y: 58, r: 3.2 };
 
   return new Promise((resolve) => {
     let resolved = false;
