@@ -293,6 +293,11 @@ with sync_playwright() as p:
   assert "커리어 하이" in end_text, f"Missing Career High panel on season-end: {end_text[:120]}"
   assert pg.locator("#ad-season-retry-btn").count() == 1, "Missing season replay ad button"
   assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "Season-end horizontal overflow"
+  confirm_box = pg.locator(".season-end-grid button.primary:has-text('확인')").bounding_box()
+  viewport_height = pg.evaluate("window.innerHeight")
+  assert confirm_box and confirm_box["y"] >= 0 and confirm_box["y"] + confirm_box["height"] <= viewport_height, (
+    f"Season-end confirm button outside 844x390 viewport: {confirm_box}, height={viewport_height}"
+  )
   pg.screenshot(path="/tmp/e2e_season_end.png")
 
   # 2) Standalone 3S-4B Shrinking-Ring Minigame (Batter + Pitcher)

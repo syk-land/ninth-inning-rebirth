@@ -481,8 +481,29 @@ label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px
   font-size: 10px;
   line-height: 1.15;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.schedule-heading,
+.schedule-title-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.schedule-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.schedule-tournament-badge {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  font-size: 10px;
+  line-height: 1;
+}
+.player-vitals-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 4px 6px;
 }
 
 /* Tables */
@@ -1382,8 +1403,10 @@ canvas, img, svg {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 .center-summary-toggle {
@@ -2106,6 +2129,36 @@ canvas, img, svg {
   flex-direction: column;
   gap: 12px;
 }
+.season-end-grid .season-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+}
+.season-end-actions > button {
+  flex: 1 1 auto;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.season-end-actions > button.primary {
+  flex-basis: 100%;
+  padding: 8px;
+  font-size: 15px;
+}
+.stat-card {
+  padding: 8px;
+}
+.stat-card > h4 {
+  margin: 0 0 6px;
+}
+.stat-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.season-stat-cards > .stat-card + .stat-card {
+  margin-top: 8px;
+}
 
 /* ==========================================================================
    True Landscape Layout: Landscape Viewports (>= 480px)
@@ -2245,6 +2298,23 @@ canvas, img, svg {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     align-items: start;
+    gap: 8px;
+  }
+  .season-end-grid > .stack {
+    gap: 6px;
+  }
+  .season-end-grid .stat-card {
+    padding: 4px 6px;
+  }
+  .season-end-grid .stat-card > h4 {
+    margin-bottom: 3px;
+  }
+  .season-end-grid .stat-card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px 6px;
+  }
+  .season-end-grid .season-stat-cards > .stat-card + .stat-card {
+    margin-top: 4px;
   }
   .modal-dialog {
     max-width: min(500px, 92vw) !important;
@@ -2729,9 +2799,7 @@ dialog.nir-modal::backdrop {
   }
   .dash-col-left .nir-card-sub {
     font-size: 10px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.2;
   }
   .player-vitals-panel {
     padding: 4px 6px !important;
@@ -3091,9 +3159,27 @@ dialog.nir-modal::backdrop {
 }
 
 .minigame-hint {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.3;
   flex: 1 1 auto;
+}
+#minigame-arena .minigame-hint {
+  color: var(--text);
+}
+
+button.pov-bat-action:disabled {
+  opacity: 0.45 !important;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.pov-bat-action:enabled {
+    animation: pov-bat-ready 180ms ease-out;
+  }
+}
+
+@keyframes pov-bat-ready {
+  35% { filter: brightness(1.25); }
 }
 
 .minigame-diamond {
@@ -3241,9 +3327,6 @@ dialog.nir-modal::backdrop {
   .minigame-base-strip {
     margin-top: 3px;
   }
-  .minigame-hint {
-    font-size: 10px;
-  }
 }
 
 /* ── 1B / 2B / 3B / HR 타구 임팩트·화면 쉐이크·배너 연출 ── */
@@ -3289,6 +3372,24 @@ dialog.nir-modal::backdrop {
   pointer-events: none;
   background: radial-gradient(circle at 50% 54%, rgba(255, 250, 210, 0.92) 0%, rgba(255, 196, 70, 0.45) 48%, rgba(255, 180, 40, 0) 82%);
   animation: pov-hr-flash-anim 400ms ease-out forwards;
+}
+
+.pov-perfect-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: #fff2bf;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pov-stage.pov-shake-hr,
+  .pov-stage.pov-shake-xbh {
+    animation: none;
+  }
+  .pov-hr-flash {
+    display: none;
+  }
 }
 
 .pov-hit-banner {
