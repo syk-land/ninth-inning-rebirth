@@ -389,10 +389,18 @@ function drawField(ctx, theme, colors) {
 
 // Optional scenery is fetched in a worker so a missing decorative file is a quiet fallback.
 const backdropCache = new Map();
+// Themes that ship an optional painted backdrop in assets/img/backdrops/<theme>.webp.
+// Empty until such images are added; other themes use the procedural backdrop without a network request.
+const BACKDROP_IMAGE_THEMES = new Set();
+
 function loadBackdrop(theme) {
   if (backdropCache.has(theme)) return backdropCache.get(theme);
   const entry = { image: null, listeners: [] };
   backdropCache.set(theme, entry);
+  if (!BACKDROP_IMAGE_THEMES.has(theme)) {
+    entry.listeners = null;
+    return entry;
+  }
   const finish = (image) => {
     entry.image = image;
     for (const listener of entry.listeners) listener();
