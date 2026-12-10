@@ -289,13 +289,16 @@ with sync_playwright() as p:
   pg4.keyboard.press("Space")
   assert pg4.evaluate("window.__gameState.paused") is True, "Space inside <dialog open> leaked to global pause toggle!"
   # Complete PA using Take/Quick skip if needed until Continue button appears
-  for _ in range(10):
+  # Keep tapping skip until the PA ends: one tap can land mid-pitch.
+  for _ in range(40):
     if pg4.locator("dialog[data-modal='clutch'] button:has-text('계속')").is_visible():
       break
     skip_clutch = pg4.locator("#clutch-live-stage button:has-text('건너뛰기')")
     if skip_clutch.count() > 0 and skip_clutch.first.is_visible():
-      skip_clutch.first.click()
-      break
+      try:
+        skip_clutch.first.click(timeout=1000)
+      except Exception:
+        pass  # button re-rendered between pitches; retry next tick
     pg4.wait_for_timeout(450)
   pg4.wait_for_selector("dialog[data-modal='clutch'] button:has-text('계속')", timeout=10000)
   pg4.locator("dialog[data-modal='clutch'] button:has-text('계속')").click()

@@ -898,6 +898,7 @@ export function createPOVScene(mode = "bat", options = {}) {
         getIntentChoice: () => pitchOpts.intent || currentIntent,
         setIntentChoice: (i) => { currentIntent = i === "chase" ? "chase" : "zone"; },
         allowQuickSkip: Boolean(pitchOpts.allowQuickSkip),
+        skipRequest: pitchOpts.skipRequest || null,
         onRegisterController: (ctrl) => { activeController = ctrl; },
         isDestroyed: () => destroyed || !container.isConnected,
       });
@@ -1354,6 +1355,7 @@ function runSinglePitchInteractive({
   getIntentChoice,
   setIntentChoice,
   allowQuickSkip,
+  skipRequest = null,
   onRegisterController,
   isDestroyed,
 }) {
@@ -1586,7 +1588,11 @@ function runSinglePitchInteractive({
       if (mode === "bat") triggerBatAction("take");
     };
     const onQuickSkip = () => {
-      if (pitchTriggered || resolved) return;
+      if (pitchTriggered || resolved) {
+        // Tapped while this pitch is resolving: honour it once the pitch ends.
+        if (skipRequest) skipRequest.requested = true;
+        return;
+      }
       skipped = true;
       pitchTriggered = true;
       finishResolve({
@@ -1739,6 +1745,7 @@ export async function runInteractiveAtBat({
   let lastGrade = "GOOD";
   const pitchLog = [];
 
+  const skipRequest = { requested: false };
   localScene.setCount({ balls, strikes, outs });
   interactiveActiveCount++;
 
@@ -1755,6 +1762,7 @@ export async function runInteractiveAtBat({
         pitchIndex: pitchesThrown,
         showInlineControls,
         allowQuickSkip,
+        skipRequest,
       });
       if (pitchRes.cancelled) {
         return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade, cancelled: true, skipped: false };
@@ -1768,6 +1776,10 @@ export async function runInteractiveAtBat({
       lastGrade = pitchRes.grade || lastGrade;
       pitchLog.push(pitchRes);
       onPitchComplete?.(pitchRes);
+
+      if (!pitchRes.paOutcome && skipRequest.requested) {
+        return { outcomeType: autoFallbackResult, balls, strikes, pitchesThrown, pitchLog, lastGrade: "SKIP", cancelled: false, skipped: true };
+      }
 
       if (pitchRes.paOutcome) {
         return {
