@@ -766,6 +766,7 @@ export function createPOVScene(mode = "bat", options = {}) {
   let moundPitcherImg = null;
   let moundPitcherBase = "translateX(-50%)";
   let windupFramesReady = false;
+  let windupFrameSrcs = PITCHER_WINDUP_FRAMES;
   let bgImgLoaded = false;
   if (mode === "bat") {
     moundDirtEl = document.createElement("div");
@@ -794,12 +795,13 @@ export function createPOVScene(mode = "bat", options = {}) {
     });
     moundPitcherImg.dataset.frame = "0";
     moundPitcherImg.src = PITCHER_WINDUP_FRAMES[0];
-    // Preload the other windup frames; until all decode, the pitcher stays on frame 0.
-    Promise.all(PITCHER_WINDUP_FRAMES.map((src) => {
-      const im = new Image();
-      im.src = src;
-      return im.decode();
-    })).then(() => { windupFramesReady = true; }, () => {});
+    // Preload the windup frames (recoloured to the opponent's uniform when known);
+    // until all are ready, the pitcher stays on frame 0.
+    loadPitcherWindupFrames(options.opponentColors).then((srcs) => {
+      windupFrameSrcs = srcs;
+      windupFramesReady = true;
+      if (moundPitcherImg.dataset.frame === "0") moundPitcherImg.src = srcs[0];
+    }, () => {});
   }
 
   const bgImg = createImage(mode === "bat" ? "povBgBat" : "povBgPitch", {
@@ -900,7 +902,7 @@ export function createPOVScene(mode = "bat", options = {}) {
         outs: pitchOpts.outs ?? 0,
         pitchIndex: pitchOpts.pitchIndex ?? 0,
         pitcherEl: moundPitcherImg
-          ? { img: moundPitcherImg, base: moundPitcherBase, frames: PITCHER_WINDUP_FRAMES, framesReady: () => windupFramesReady }
+          ? { img: moundPitcherImg, base: moundPitcherBase, get frames() { return windupFrameSrcs; }, framesReady: () => windupFramesReady }
           : null,
         showInlineControls: pitchOpts.showInlineControls ?? (options.showInlineControls === true),
         getPitchChoice: () => pitchOpts.pitchChoice || currentPitchChoice,
@@ -1309,6 +1311,68 @@ const WINDUP_QUICK = [
   [1, { f: 3, y: 2, rot: 4, s: 1.09, sx: 1.03, sy: 0.97 }],
 ];
 export const PITCHER_WINDUP_FRAMES = [0, 1, 2, 3, 4].map((i) => `assets/img/sprites/pitcher_windup_${i}.webp?v=1`);
+const PITCHER_WINDUP_MASKS = [0, 1, 2, 3, 4].map((i) => `assets/img/sprites/pitcher_windup_${i}_mask.webp?v=1`);
+const recolouredFrameCache = new Map();
+
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function decodeImage(src) {
+  const im = new Image();
+  im.src = src;
+  return im.decode().then(() => im);
+}
+
+// Mask channels: R = jersey/cap shade (x primary), G = trim shade (x secondary).
+// Shades keep the pinstripes and folds as darker tones of the team colour.
+function recolourFrame(base, mask, primary, secondary) {
+  const w = base.naturalWidth, h = base.naturalHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(mask, 0, 0, w, h);
+  const m = ctx.getImageData(0, 0, w, h).data;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(base, 0, 0);
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (m[i + 3] === 0) continue;
+    const body = m[i], trim = m[i + 1];
+    const [c, shade] = body > 0 ? [primary, body] : trim > 0 ? [secondary, trim] : [null, 0];
+    if (!c) continue;
+    d[i] = (c[0] * shade) / 255;
+    d[i + 1] = (c[1] * shade) / 255;
+    d[i + 2] = (c[2] * shade) / 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : canvas.toDataURL()), "image/png"));
+}
+
+export function loadPitcherWindupFrames(colors = null) {
+  const primary = hexToRgb(colors?.primary);
+  const secondary = hexToRgb(colors?.secondary) || [15, 23, 42];
+  if (!primary || typeof document === "undefined") {
+    return Promise.all(PITCHER_WINDUP_FRAMES.map(decodeImage)).then(() => PITCHER_WINDUP_FRAMES);
+  }
+  const key = `${colors.primary}|${colors.secondary || ""}`;
+  if (!recolouredFrameCache.has(key)) {
+    const job = Promise.all([
+      Promise.all(PITCHER_WINDUP_FRAMES.map(decodeImage)),
+      Promise.all(PITCHER_WINDUP_MASKS.map(decodeImage)),
+    ]).then(([bases, masks]) => Promise.all(bases.map((b, i) => recolourFrame(b, masks[i], primary, secondary))))
+      .catch(() => {
+        recolouredFrameCache.delete(key);
+        return Promise.all(PITCHER_WINDUP_FRAMES.map(decodeImage)).then(() => PITCHER_WINDUP_FRAMES);
+      });
+    recolouredFrameCache.set(key, job);
+  }
+  return recolouredFrameCache.get(key);
+}
 
 function prefersReducedMotion() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
