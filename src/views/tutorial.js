@@ -90,7 +90,7 @@
             ? "저장된 커리어를 바로 [이어하기] 하거나 [새 게임]으로 새로운 유망주를 만들 수 있습니다."
             : "Tap [Continue] to resume your saved career, or choose [New Game] to start fresh.")
           : (ko
-            ? "거주지와 등번호를 고르는 [커스텀 선수 생성] 또는 1클릭 [빠른 시작] 버튼을 눌러 첫 커리어를 시작하세요."
+            ? "출신 지역과 등번호를 고르는 [선수 커스텀 생성] 또는 1클릭 [▶ 바로 시작 (1클릭)] 버튼을 눌러 첫 커리어를 시작하세요."
             : "Choose [Custom Player] to pick your hometown and jersey number, or tap [Quick Start] to jump right in."),
         hint: ko ? "매니저: 전국 대회 제패를 향해 첫걸음을 내디뎌 봅시다!" : "Manager: Let's kick off our road to the championship!",
         cta: ko ? "다음" : "Next",
@@ -102,9 +102,9 @@
         preferPlacement: "bottom",
         avoidSelector: ".nir-player-card, .create-preview-col",
         allowPageInteraction: true,
-        title: ko ? "2/5. 거주지 & 포지션 선택" : "2/5. Hometown & Player Card",
+        title: ko ? "2/5. 출신 지역 & 포지션 선택" : "2/5. Hometown & Player Card",
         body: ko
-          ? "이름·거주지와 아키타입·등번호를 자유롭게 고른 뒤 [게임 시작]을 누르세요. 우측 6등급 카드 프리뷰가 실시간으로 변합니다."
+          ? "이름·출신 지역과 아키타입·등번호를 자유롭게 고른 뒤 [게임 시작]을 누르세요. 우측 6등급 카드 프리뷰가 실시간으로 변합니다."
           : "Pick your name, hometown, archetype, and jersey #, then press Start Game—watch your live card preview update on the right.",
         hint: ko ? "같은 등번호로 2회차 환생 시 영구결번 계승 보너스를 얻습니다." : "Reusing a legend's number unlocks club trust succession bonuses.",
         cta: ko ? "직접 설정하기" : "Customize",

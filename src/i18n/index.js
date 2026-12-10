@@ -89,9 +89,54 @@ function lookup(table, key) {
   return cur;
 }
 
-function interpolate(str, params) {
+// 한국어 조사 — 받침 유무로 선택. 반환: [받침 있을 때, 없을 때] 쌍 정규화.
+const JOSA_PAIRS = {
+  "은": ["은", "는"], "는": ["은", "는"], "은/는": ["은", "는"],
+  "이": ["이", "가"], "가": ["이", "가"], "이/가": ["이", "가"],
+  "을": ["을", "를"], "를": ["을", "를"], "을/를": ["을", "를"],
+  "와": ["과", "와"], "과": ["과", "와"], "와/과": ["과", "와"], "과/와": ["과", "와"],
+  "으로": ["으로", "로"], "로": ["으로", "로"], "(으)로": ["으로", "로"], "으로/로": ["으로", "로"],
+};
+const DIGIT_BATCHIM = new Set("013678");   // 영 일 삼 육 칠 팔
+const LATIN_BATCHIM = new Set("lmnrLMNR");
+
+// 마지막 글자 받침 판정: 0 = 없음, 1 = 있음, 2 = ㄹ 받침 ((으)로 처리용)
+function batchimType(word) {
+  const str = String(word ?? "").replace(/[\s)\]}"'’”.,!?]+$/u, "");
+  const ch = str.slice(-1);
+  if (!ch) return 0;
+  const code = ch.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) {
+    const jong = (code - 0xAC00) % 28;
+    return jong === 0 ? 0 : (jong === 8 ? 2 : 1);
+  }
+  if (DIGIT_BATCHIM.has(ch)) return (ch === "1" || ch === "8") ? 2 : 1;
+  if (LATIN_BATCHIM.has(ch)) return ch === "l" || ch === "L" || ch === "r" || ch === "R" ? 2 : 1;
+  return 0;
+}
+
+// 조사만 반환 (예: josaPart("구동훈", "은/는") → "은")
+export function josaPart(word, pair) {
+  const p = JOSA_PAIRS[pair] ?? JOSA_PAIRS[String(pair).replace(/\s/g, "")];
+  if (!p) return String(pair);
+  const b = batchimType(word);
+  if (p[0] === "으로") return b === 1 ? "으로" : "로";   // ㄹ 받침은 "로"
+  return b === 0 ? p[1] : p[0];
+}
+
+// 단어 + 조사 (예: josa("구동훈", "은/는") → "구동훈은")
+export function josa(word, pair) {
+  return `${word ?? ""}${josaPart(word, pair)}`;
+}
+
+function interpolate(str, params, loc = "ko") {
   if (!params || typeof str !== "string") return str;
-  return str.replace(/\{(\w+)\}/g, (_, k) => (params[k] != null ? String(params[k]) : `{${k}}`));
+  return str.replace(/\{(\w+)(?:\|([^}]+))?\}/g, (m, k, particle) => {
+    if (params[k] == null) return `{${k}}`;
+    const val = String(params[k]);
+    if (!particle) return val;
+    return loc === "ko" ? josa(val, particle) : val;   // {name|은} → "구동훈은"
+  });
 }
 
 export function t(key, params) {
@@ -99,7 +144,7 @@ export function t(key, params) {
   let v = lookup(TABLES[loc], key);
   if (v === undefined) v = lookup(TABLES[DEFAULT_LOCALE], key);
   if (v === undefined) return key;
-  if (typeof v === "string") return interpolate(v, params);
+  if (typeof v === "string") return interpolate(v, params, loc);
   return v;
 }
 

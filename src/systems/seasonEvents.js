@@ -536,6 +536,17 @@ function simIntlGameOnce(player, baseStage, ageRange, myStrength, oppStrength, o
 const INTL_MY_STRENGTH = 93;
 const INTL_OPP_STRENGTH = { qf: 76, sf: 86, final: 94, bronze: 84 };
 
+// 시즌 중 라이브 국제대회 경기 결과를 저장 → 휴식기 브래킷의 본인 첫 경기(8강)로 재사용해
+// 라이브 스코어와 요약 스코어가 어긋나지 않게 한다. (simulateIntlTournamentGame 결과 r 입력)
+export function recordIntlLiveGame(player, r) {
+  if (!player || !r?.home?.team || !r?.away?.team) return null;
+  const myEntry = r.home.team.isPlayerTeam ? r.home : r.away;
+  const oppEntry = myEntry === r.home ? r.away : r.home;
+  const live = { my: myEntry.score, opp: oppEntry.score, won: myEntry.score !== oppEntry.score ? myEntry.score > oppEntry.score : r.winner === myEntry.team.name, age: player.age };
+  player.pendingTournamentGame = live;
+  return live;
+}
+
 export function simulateIntlBracket(player) {
   // 청소년월드컵(고교)·대학은 해당 단계 cap 으로, 프로/MLB 는 각 단계로 대표팀 구성.
   const baseStage = player.stage === "mlb" ? "mlb"
@@ -549,7 +560,18 @@ export function simulateIntlBracket(player) {
   if (!getPlayerTeam(state.league)) return null;
 
   const rounds = [];
+  // 라이브 경기를 이미 치렀다면 그 결과를 본인의 첫 경기(8강)로 사용 (1회 소비).
+  let liveGame = player.pendingTournamentGame ?? null;
+  delete player.pendingTournamentGame;
+  // 다른 시즌에 저장된 라이브 결과는 재사용하지 않는다 (브래킷 미실행 후 잔존 방지).
+  if (liveGame && liveGame.age != null && liveGame.age !== player.age) liveGame = null;
   const play = (roundKey) => {
+    if (liveGame && roundKey === "qf") {
+      const g = { my: liveGame.my, opp: liveGame.opp, won: Boolean(liveGame.won) };
+      liveGame = null;
+      rounds.push({ round: roundKey, ...g });
+      return g;
+    }
     const g = simIntlGameOnce(player, baseStage, ageRange, INTL_MY_STRENGTH, INTL_OPP_STRENGTH[roundKey], t("seasonEvent.intlOpp." + roundKey));
     if (g) rounds.push({ round: roundKey, ...g });
     return g;

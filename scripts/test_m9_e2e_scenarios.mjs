@@ -332,6 +332,7 @@ with sync_playwright() as p:
     const s = window.__gameState;
     s.player.careerStats.h = 150;
     s.player.careerStats.hr = 25;
+    s.player.stage = 'pro1';  // 은퇴 버튼은 프로 전용 (고교/대학 숨김)
     s.pendingFinal = null;
     s.pendingPostseason = null;
     s.season.finished = true;

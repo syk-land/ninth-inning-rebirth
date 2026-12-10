@@ -50,12 +50,22 @@ function advanceProbability(player, league) {
 }
 
 // 가상의 결승전 상대 팀 생성 — 팀 풀에서 리그에 없는 강팀 하나 선택
-function makeOpponentTeam(myTeamStrength, league, stage) {
+export function makeOpponentTeam(myTeamStrength, league, stage) {
   const locale = state?.locale ?? "ko";
   const pool = getTeamPool(stage, locale);
+  const myName = getPlayerTeam(league)?.name ?? null;
   const existingNames = new Set((league?.teams ?? []).map(t => t.name));
-  const candidates = pool.filter(t => !existingNames.has(t.name));
-  const usable = candidates.length > 0 ? candidates : pool;
+  // 플레이어 팀은 어떤 경우에도 상대 후보에서 제외 (자기 학교와 결승 방지)
+  const notMine = pool.filter(t => t.name !== myName);
+  const candidates = notMine.filter(t => !existingNames.has(t.name));
+  const usable = candidates.length > 0 ? candidates : notMine;
+  if (usable.length === 0) {
+    // 풀 고갈 — 플레이어 팀과 이름이 다른 가상 팀 생성
+    const base = locale === "ko" ? "연합 선발팀" : "All-Star Select";
+    let name = base;
+    for (let i = 2; name === myName || existingNames.has(name); i++) name = `${base} ${i}`;
+    usable.push({ name, region: "", strength: myTeamStrength });
+  }
   // 결승까지 올라온 팀이므로 strength 상위 절반 중 랜덤 선택
   const sorted = [...usable].sort((a, b) => b.strength - a.strength);
   const topN = Math.max(3, Math.ceil(sorted.length / 2));
@@ -154,7 +164,20 @@ export function simulateFinal(player, league, opponent, forcedRoles = null) {
     gamesPerWeek: 1,
   };
   const gameDef = { home: myTeam.id, away: opponent.id };
-  return simulateGame(finalLeague, gameDef, player, { forcedRoles });
+  const res = simulateGame(finalLeague, gameDef, player, { forcedRoles });
+  if (res) res.playerWon = didPlayerWinFinal(res);
+  return res;
+}
+
+// 플레이어 팀 승리 여부 — 팀 이름이 아니라 점수/팀 플래그로 판정 (동명 팀 방지)
+export function didPlayerWinFinal(result) {
+  const my = result?.home?.team?.isPlayerTeam ? result.home : result?.away;
+  const opp = my === result?.home ? result?.away : result?.home;
+  if (!my || !opp) return false;
+  // 동명 팀(이름 충돌)이면 이름 비교가 무의미 → 점수로 판정
+  if (my.team?.name === opp.team?.name) return Number(my.score ?? 0) > Number(opp.score ?? 0);
+  if (result.winner) return result.winner === my.team?.name;
+  return Number(my.score ?? 0) > Number(opp.score ?? 0);
 }
 
 // 메인 결승 성적 → 보상 배율 (0.3~1.0).
@@ -189,7 +212,7 @@ function performanceMultiplier(result) {
 export function applyFinalReward(player, result, tournamentKey = null) {
   const my = result?.home?.team?.isPlayerTeam ? result.home : result.away;
   const opp = my === result.home ? result.away : result.home;
-  const won = result.winner && result.winner === my.team.name;
+  const won = didPlayerWinFinal(result);
   const mvp = won && checkMVP(result);
   const perfMult = performanceMultiplier(result);
 

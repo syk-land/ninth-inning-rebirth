@@ -46,6 +46,20 @@ const EXCLUDED_PRO2_SANGMU_PATTERNS = /ks_game7|ag_final|pro1_debut|rival_derby|
 const POSTSEASON_OR_INTL_CLUTCH_PATTERNS = /ks_game7|ws_game7|world_series_game7|ag_final|futures_final/i;
 const DEBUT_CLUTCH_PATTERNS = /pro1_debut|mlb_debut|mlb_callup/i;
 
+const KBO_ONLY_CLUTCH_PATTERNS = /ks_game7|rival_derby|drought_breaker|ag_final|pro1_debut/i;
+const MLB_ONLY_CLUTCH_PATTERNS = /mlb_debut|mlb_callup|ws_game7|world_series/i;
+const SANGMU_ONLY_CLUTCH_PATTERNS = /sangmu|futures_final/i;
+
+// 리그 전용 시나리오가 다른 리그 선수에게 노출되지 않도록 차단 (NPB 등 스코프 미매핑 단계 포함)
+function isLeagueAllowed(s, stage) {
+  const id = String(s?.id || "");
+  const isMlb = typeof stage === "string" && (stage === "mlb" || stage.startsWith("mlb_"));
+  if (MLB_ONLY_CLUTCH_PATTERNS.test(id) && !isMlb) return false;
+  if (KBO_ONLY_CLUTCH_PATTERNS.test(id) && stage && stage !== "pro1") return false;
+  if (SANGMU_ONLY_CLUTCH_PATTERNS.test(id) && stage && stage !== "sangmu") return false;
+  return true;
+}
+
 function resolveDerbyLabel(clubId) {
   if (!clubId) return "라이벌 더비";
   return DERBY_BY_CLUB_ID[clubId] || "라이벌 더비";
@@ -76,6 +90,7 @@ export function pickClutchScenario(context = {}, rng = Math.random) {
 
   let candidates = baseList.filter((s) => {
     if (role && s.role && s.role !== role) return false;
+    if (!isLeagueAllowed(s, stage)) return false;
     // 고교 전용 시나리오는 오직 high 단계에서만 노출 (프로 2군/상무/1군 혼입 차단)
     if (!isHigh && isHighOnlyScenario(s)) return false;
     // 정규시즌 일반 경기에서는 한국시리즈/월드시리즈/아시안게임 결승 시나리오 제외
@@ -92,6 +107,7 @@ export function pickClutchScenario(context = {}, rng = Math.random) {
       if (!s.stageScope.includes(stage)) {
         const mapped = stage === "univ" ? "high"
           : stage.startsWith("mlb_") ? "mlb"
+          : (stage === "npb" || stage === "npb2") ? "pro1"
           : stage;
         if (stage === "univ" && isHighOnlyScenario(s)) return false;
         if (!s.stageScope.includes(mapped)) return false;
@@ -101,9 +117,16 @@ export function pickClutchScenario(context = {}, rng = Math.random) {
   });
 
   if (candidates.length === 0) {
-    const safePool = isHigh ? baseList : baseList.filter((s) => !isHighOnlyScenario(s));
+    const safePool = baseList.filter((s) => {
+      if (!isHigh && isHighOnlyScenario(s)) return false;
+      if (!isLeagueAllowed(s, stage)) return false;
+      if (!isPostseasonOrIntl && POSTSEASON_OR_INTL_CLUTCH_PATTERNS.test(String(s.id || ""))) return false;
+      if (proSeasons > 1 && DEBUT_CLUTCH_PATTERNS.test(String(s.id || ""))) return false;
+      return true;
+    });
     candidates = role ? safePool.filter((s) => s.role === role) : safePool;
-    if (candidates.length === 0) candidates = safePool.length > 0 ? safePool : baseList;
+    if (candidates.length === 0) candidates = safePool;
+    if (candidates.length === 0) return null;
   }
 
   const raw = candidates[Math.floor(rng() * candidates.length)];

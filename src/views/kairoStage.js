@@ -701,7 +701,10 @@ export function updateKairoStage(box, player, league, season, tickSpeed = 500) {
   }
   if (tickEl) {
     const yr = player?.grade ?? 1;
-    const lg = myClub?.shortNameEn || myClub?.nameEn || player?.teamName || league?.name || "CLUB";
-    tickEl.textContent = `${lg} · Y${yr} W${week}`;
+    const koUi = getLocale() === "ko";
+    const lg = koUi
+      ? (myClub?.shortNameKo || myClub?.nameKo || player?.teamName || league?.name || "CLUB")
+      : (myClub?.shortNameEn || myClub?.nameEn || player?.teamName || league?.name || "CLUB");
+    tickEl.textContent = koUi ? `${lg} · ${yr}년차 ${week}주` : `${lg} · Y${yr} W${week}`;
   }
 }

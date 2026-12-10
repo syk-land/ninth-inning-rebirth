@@ -72,7 +72,8 @@ function updateChrome() {
     langQuick.textContent = getLocale() === "ko" ? "한/EN" : "EN/한";
     langQuick.setAttribute("aria-label", t("settingsModal.language"));
   }
-  const gameActive = state.view === "weekly" && !!state.season && !!state.player;
+  const gameActive = state.view === "weekly" && !!state.season && !!state.player
+    && !state.career?.ended && state.player.stage !== "retire";
   const simControls = document.getElementById("topbar-sim-controls");
   if (simControls) simControls.hidden = !gameActive;
   const speedToggle = document.getElementById("speed-toggle");
@@ -148,7 +149,7 @@ function updateTopbar() {
         const yr = state.gameDate?.year ?? 1;
         const wk = (state.season?.weekIndex ?? 0) + 1;
         gaugesEl.innerHTML = `
-          <span class="hud-chip hud-week">${isKo ? `${yr}년차 ${wk}주` : `Y${yr} W${wk}`}</span>
+          <span class="hud-chip hud-week">${isKo ? `${yr}년 ${wk}주차` : `Y${yr} W${wk}`}</span>
           <span class="hud-chip hud-stam" title="${escapeHtml(t("weekly.infoStamina"))}">
             <span class="hud-lbl">${isKo ? "체력" : "STA"}</span>
             <span class="hud-bar-track"><span class="hud-bar-fill tone-${stamTone}" style="width:${stamPct}%"></span></span>
