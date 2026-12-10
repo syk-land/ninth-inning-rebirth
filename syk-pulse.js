@@ -21,7 +21,13 @@
 
     var ua = (navigator && navigator.userAgent) || "";
     var isBot = Boolean(navigator && navigator.webdriver) || /HeadlessChrome|Playwright|Puppeteer|bot|crawler|spider/i.test(ua);
-    if (isBot || host === "localhost" || host === "127.0.0.1") return;
+    var qParams = new URLSearchParams((window.location && window.location.search) || "");
+    var isQa = Boolean(window.__SYK_QA_MODE__) || qParams.get("qa") === "1" || qParams.get("qa") === "true";
+    try {
+      if (isQa) sessionStorage.setItem("syk_qa_mode", "1");
+      else if (sessionStorage.getItem("syk_qa_mode") === "1") isQa = true;
+    } catch (_) {}
+    if (isQa || isBot || host === "localhost" || host === "127.0.0.1") return;
 
     function kstDateStr() {
       var d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -43,7 +49,7 @@
     function detectPlatform() {
       if (/apps-in-toss|tossmini|toss\.im/i.test(host) || /TossApp/i.test(ua)) return "apps_in_toss";
       if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return "android_play";
-      if (/itch\.io|hwcdn\.net/i.test(host)) return "itch";
+      if (/itch\.io|itch\.zone|hwcdn\.net/i.test(host)) return "itch";
       if (/gamejolt/i.test(host)) return "gamejolt";
       if (/crazygames|1001juegos/i.test(host)) return "crazygames";
       if (/gamemonetize/i.test(host)) return "gamemonetize";
