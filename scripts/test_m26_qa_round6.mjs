@@ -110,11 +110,12 @@ try {
   await enqueueToasts(["Already shown"]);
   await enqueueToasts(["Oldest", "Second oldest", "Third", "Fourth", "Fifth", "Sixth"]);
   run(150);
-  assert.deepEqual(toastMessages(), ["Already shown", "Third"]);
+  // One free visible slot raises the waiting cap to five, so only "Oldest" is dropped.
+  assert.deepEqual(toastMessages(), ["Already shown", "Second oldest"]);
   run(2250);
-  assert.deepEqual(toastMessages(), ["Fourth", "Fifth"]);
+  assert.deepEqual(toastMessages(), ["Third", "Fourth"]);
   run(2250);
-  assert.deepEqual(toastMessages(), ["Sixth"]);
+  assert.deepEqual(toastMessages(), ["Fifth", "Sixth"]);
   run(2250);
   assert.deepEqual(toastMessages(), []);
 
@@ -175,6 +176,15 @@ try {
   run(150);
   assert.deepEqual(toastMessages(), ["Fresh despite delayed tick"]);
   run(2250);
+
+  // A burst of six uncovered alerts shows the first two and keeps the next four queued.
+  state.pendingToasts = ["b1", "b2", "b3", "b4", "b5", "b6"].map(msg => ({ msg, kind: "info" }));
+  renderWeekly(root, () => {}, { fromTick: true });
+  await Promise.resolve();
+  run(150);
+  assert.deepEqual(toastMessages(), ["b1", "b2"]);
+  run(9000);
+  assert.deepEqual(toastMessages(), []);
 
   await enqueueToasts(["Already shown before season end"], "bad");
   const seasonModal = openModal();

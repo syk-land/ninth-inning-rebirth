@@ -3616,16 +3616,18 @@ const TOAST_MAX_DEFER_MS = 4000;
 
 // 대기열에는 아직 화면에 나오지 않은 토스트만 보관한다.
 function showToast(msg, kind = "good") {
-  toastQueue.push({ msg, kind, waitedMs: 0 });
-  if (kind !== "bad" && toastQueue.filter(toast => toast.kind !== "bad").length > TOAST_MAX_QUEUED_NON_URGENT) {
-    toastQueue.splice(toastQueue.findIndex(toast => toast.kind !== "bad"), 1);
-  }
-
   let stack = document.querySelector(".kairo-toast-stack");
   if (!stack) {
     stack = document.createElement("div");
     stack.className = "kairo-toast-stack";
     (document.querySelector(".topbar") ?? document.body).appendChild(stack);
+  }
+  toastQueue.push({ msg, kind, waitedMs: 0 });
+  // 비어 있는 표시 칸만큼은 대기 한도에 더해, 한꺼번에 들어온 앞쪽 알림이 버려지지 않게 한다.
+  const freeSlots = Math.max(0, TOAST_MAX_VISIBLE - stack.children.length);
+  const cap = TOAST_MAX_QUEUED_NON_URGENT + freeSlots;
+  while (toastQueue.filter(toast => toast.kind !== "bad").length > cap) {
+    toastQueue.splice(toastQueue.findIndex(toast => toast.kind !== "bad"), 1);
   }
   runToastClock(stack);
 }
