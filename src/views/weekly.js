@@ -8,6 +8,7 @@ import {
   BATTER_STATS, PITCHER_STATS, TALENTS, overallScore, nationalTeamRating, getStatLabels, getPlayerStatCap, getPlayerMaxStatCap, applyGameExperience, addFame,
   getEffectiveBatter, getEffectivePitcher,
   canUndoInjuryWithAd, undoInjuryWithAftereffect, MAX_AD_INJURY_UNDO_PER_CAREER,
+  calculateOps, formatBaseballRate,
 } from "../systems/player.js";
 import { showConfirmModal } from "./menu.js";
 import { advanceToNextSeason, mergeSeasonStats, mergeLiveGameStatsOnce, resolvePendingClutch } from "../systems/week.js";
@@ -44,7 +45,7 @@ import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "..
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
 import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, applyIntlTournamentReward, simulateIntlBracket, simulateIntlFinal, finishIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
-import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem, getEquippedShopBonuses } from "../systems/economy.js";
+import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem, getEquippedShopBonuses, formatKoreanMoney } from "../systems/economy.js";
 import {
   formatDualOfferValue,
   checkOverseasWindowEligibility,
@@ -862,7 +863,7 @@ function showClutchModalIfNeeded(route) {
   dialog.appendChild(desc);
 
   const optsWrap = document.createElement("div");
-  optsWrap.className = "stack";
+  optsWrap.className = "stack modal-options";
   optsWrap.style.gap = "6px";
 
   const liveStageWrap = document.createElement("div");
@@ -1123,7 +1124,7 @@ function showDilemmaModalIfNeeded(route) {
   dialog.appendChild(npcRow);
 
   const optsWrap = document.createElement("div");
-  optsWrap.className = "stack";
+  optsWrap.className = "stack modal-options";
   optsWrap.style.gap = "6px";
 
   const resultBox = document.createElement("div");
@@ -1299,9 +1300,11 @@ function showGearRebuyModalIfNeeded(route) {
   const price = Number(entry.price ?? 0);
   const balance = Number(player.money ?? 0);
   const canAfford = balance >= price;
-  const unit = entry.currency === "USD_MAN"
-    ? (isKo ? "만$" : "0K$")
-    : (isKo ? "만원" : "0KW");
+  const formatAmount = amount => {
+    if (isKo && entry.currency !== "USD_MAN") return formatKoreanMoney(amount);
+    const unit = entry.currency === "USD_MAN" ? (isKo ? "만$" : "0K$") : "0KW";
+    return `${Math.round(amount).toLocaleString()}${unit}`;
+  };
 
   const dialog = document.createElement("dialog");
   dialog.dataset.modal = "gear-rebuy";
@@ -1317,8 +1320,8 @@ function showGearRebuyModalIfNeeded(route) {
   p.className = "small";
   p.style.cssText = "margin:0 0 10px; line-height:1.5;";
   p.textContent = isKo
-    ? `"${itemName}"의 내구도가 모두 소모되었습니다. ${price.toLocaleString()}${unit}에 재구매하시겠습니까? (현재 보유: ${Math.round(balance).toLocaleString()}${unit})`
-    : `"${itemName}" has worn out. Repurchase for ${price.toLocaleString()}${unit}? (Balance: ${Math.round(balance).toLocaleString()}${unit})`;
+    ? `"${itemName}"의 내구도가 모두 소모되었습니다. ${formatAmount(price)}에 재구매하시겠습니까? (현재 보유: ${formatAmount(balance)})`
+    : `"${itemName}" has worn out. Repurchase for ${formatAmount(price)}? (Balance: ${formatAmount(balance)})`;
   dialog.appendChild(p);
 
   const autoLbl = document.createElement("label");
@@ -3069,10 +3072,13 @@ function renderPaidTrainingAccordion(route) {
   toggle.type = "button";
   toggle.className = "paid-train-toggle";
   const bal = Math.round(player?.money ?? 0);
-  const unit = isMlbCurrencyStage(player?.stage) ? (isKo ? "만$" : "0K$") : (isKo ? "만원" : "0KW");
+  const usesUsd = isMlbCurrencyStage(player?.stage);
+  const balanceLabel = isKo
+    ? (usesUsd ? `${bal.toLocaleString()}만$` : formatKoreanMoney(bal))
+    : `${bal.toLocaleString()}${usesUsd ? "0K$" : "0KW"}`;
   toggle.textContent = isKo
-    ? `💰 유료 고급 특훈 (보유 ${bal.toLocaleString()}${unit}) ${paidTrainOpen ? "▲" : "▼"}`
-    : `💰 Paid Pro Training (${bal.toLocaleString()}${unit}) ${paidTrainOpen ? "▲" : "▼"}`;
+    ? `💰 유료 고급 특훈 (보유 ${balanceLabel}) ${paidTrainOpen ? "▲" : "▼"}`
+    : `💰 Paid Pro Training (${balanceLabel}) ${paidTrainOpen ? "▲" : "▼"}`;
   toggle.addEventListener("click", () => {
     paidTrainOpen = !paidTrainOpen;
     box.replaceWith(renderPaidTrainingAccordion(route));
@@ -3087,7 +3093,7 @@ function renderPaidTrainingAccordion(route) {
     const { amount, isMlb } = getPaidTrainingCost(trn, player);
     const costLabel = isMlb
       ? (isKo ? `${amount}만$` : `$${amount * 10}K`)
-      : (isKo ? `${amount.toLocaleString()}만원` : `${(amount * 10).toLocaleString()}K`);
+      : (isKo ? formatKoreanMoney(amount) : `${(amount * 10).toLocaleString()}K`);
     const usedSeason = season?.paidTrainCounts?.[trn.id] ?? 0;
     const usedWeek = (season?.paidTrainWeekIndex === season?.weekIndex ? season?.paidTrainWeekCounts?.[trn.id] : 0) ?? 0;
     const canAfford = bal >= amount;
@@ -3117,15 +3123,13 @@ function renderSeasonBody(player) {
   const wrap = document.createElement("div");
   wrap.className = "season-stat-cards";
   const s = player.seasonStats;
-  const ba = s.ab > 0 ? (s.h / s.ab).toFixed(3).replace(/^0/, "") : ".---";
-  const obp = (s.ab + s.bb) > 0 ? ((s.h + s.bb) / (s.ab + s.bb)).toFixed(3).replace(/^0/, "") : ".---";
-  const slg = s.ab > 0 ? (s.tb / s.ab).toFixed(3).replace(/^0/, "") : ".---";
+  const ba = s.ab > 0 ? formatBaseballRate(s.h / s.ab) : ".---";
+  const ops = s.ab > 0 ? formatBaseballRate(calculateOps(s)) : "-";
   // IP — outs 단위 누적 (ipOuts) 우선. 없으면 ip 값(이닝) 그대로.
   const totalOuts = s.ipOuts ?? Math.round((s.ip ?? 0) * 3);
   const ipDisplay = totalOuts > 0 ? `${Math.floor(totalOuts / 3)}.${totalOuts % 3}` : "-";
   const ipForEra = totalOuts / 3;
   const era = ipForEra > 0 ? ((s.er / ipForEra) * 9).toFixed(2) : "-";
-  const ops = s.ab > 0 ? (parseFloat("0" + obp) + parseFloat("0" + slg)).toFixed(3) : "-";
 
   const batCard = statBlock(t("weekly.seasonBatter"), "var(--accent)");
   batCard.body.appendChild(infoBlock(t("weekly.statG"),   s.games,    null, "sm"));
@@ -3898,13 +3902,14 @@ const CAREER_HIGH_LEAGUE_WEIGHT = {
   npb:     7.5, // NPB 1군
   mlb:     9,   // 메이저
 };
+const CAREER_HIGH_MIN_ERA_OUTS = 10 * 3;
+
 function careerHighLeagueWeight(stage) {
   return CAREER_HIGH_LEAGUE_WEIGHT[stage] ?? 1;
 }
 
 // 커리어 하이 grid — careerHistory + 현재 시즌의 stat별 최고 기록.
-// 각 기록은 "원본 수치 × 리그 가중치"(ERA 는 ÷ 가중치, 낮을수록 우수)로 비교해
-// 최고인 시즌을 채택하고, 그 시즌의 원본 수치 + 소속 리그 라벨을 함께 표시한다.
+// 일반 기록은 리그 가중치를 적용한다. ERA는 10이닝 이상 시즌의 원본 수치로 비교한다.
 function renderCareerHighGrid(player) {
   const seasons = [
     ...(player.careerHistory ?? []).map(h => ({ stats: h.stats ?? {}, stage: h.stage })),
@@ -3912,6 +3917,7 @@ function renderCareerHighGrid(player) {
   ];
 
   const formatOutsAsIp = o => `${Math.floor(o / 3)}.${o % 3}`;
+  const getOuts = stats => stats.ipOuts ?? Math.round((stats.ip ?? 0) * 3);
   // higher-better: value × weight 최대인 시즌 채택. valid(s) 로 자격 거른다.
   function bestHigh(getValue, valid = () => true) {
     let bestScore = -Infinity, bestVal = 0, bestStage = null;
@@ -3924,17 +3930,18 @@ function renderCareerHighGrid(player) {
     }
     return { val: bestVal, stage: bestStage };
   }
-  // lower-better (ERA): value ÷ weight 최소인 시즌 채택.
-  function bestLow(getValue, valid) {
-    let bestScore = Infinity, bestVal = null, bestStage = null;
-    for (const s of seasons) {
-      if (!valid(s.stats)) continue;
-      const v = getValue(s.stats);
-      if (v == null) continue;
-      const score = v / careerHighLeagueWeight(s.stage);
-      if (score < bestScore) { bestScore = score; bestVal = v; bestStage = s.stage; }
+
+  let bestEra = null;
+  for (const { stats, stage } of seasons) {
+    const outs = getOuts(stats);
+    if (outs < CAREER_HIGH_MIN_ERA_OUTS) continue;
+    const val = stats.er * 27 / outs;
+    if (!Number.isFinite(val)) continue;
+    if (!bestEra || val < bestEra.val || (
+      val === bestEra.val && careerHighLeagueWeight(stage) > careerHighLeagueWeight(bestEra.stage)
+    )) {
+      bestEra = { val, stage };
     }
-    return { val: bestVal, stage: bestStage };
   }
 
   const stageLabel = stage => (stage ? t("stage." + stage) : null);
@@ -3942,15 +3949,14 @@ function renderCareerHighGrid(player) {
   const ba  = bestHigh(s => (s.ab > 0 ? s.h / s.ab : null), s => s.ab > 0);
   const hr  = bestHigh(s => s.hr ?? 0);
   const h   = bestHigh(s => s.h ?? 0);
-  const era = bestLow(s => (s.ip > 0 ? (s.er / s.ip) * 9 : null), s => s.ip > 0);
   const kk  = bestHigh(s => s.pK ?? 0);
   // 이닝은 float 가 아닌 아웃 수로 비교/표시 (59.33 → "59.3" 오표기 방지).
-  const ip  = bestHigh(s => s.ipOuts ?? Math.round((s.ip ?? 0) * 3));
+  const ip  = bestHigh(getOuts);
   const pa  = bestHigh(s => s.pa ?? 0);
   const g   = bestHigh(s => s.games ?? 0);
 
   const baStr  = ba.val > 0  ? ba.val.toFixed(3).replace(/^0/, "") : ".---";
-  const eraStr = era.val == null ? "-" : era.val.toFixed(2);
+  const eraStr = bestEra ? bestEra.val.toFixed(2) : "-";
 
   const grid = document.createElement("div");
   grid.style.display = "grid";
@@ -3961,7 +3967,7 @@ function renderCareerHighGrid(player) {
   grid.appendChild(infoBlock(t("weekly.statBa"), baStr, null, "sm", ba.val > 0 ? stageLabel(ba.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statHr"), hr.val, null, "sm", hr.val > 0 ? stageLabel(hr.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statH"),  h.val,  null, "sm", h.val > 0 ? stageLabel(h.stage) : null));
-  grid.appendChild(infoBlock(t("weekly.statEra"), eraStr, null, "sm", era.val != null ? stageLabel(era.stage) : null));
+  grid.appendChild(infoBlock(t("weekly.statEra"), eraStr, null, "sm", stageLabel(bestEra?.stage)));
   grid.appendChild(infoBlock(t("weekly.statKK"),  kk.val, null, "sm", kk.val > 0 ? stageLabel(kk.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statIp"),  formatOutsAsIp(ip.val), null, "sm", ip.val > 0 ? stageLabel(ip.stage) : null));
   grid.appendChild(infoBlock(t("weekly.statPa"),  pa.val, null, "sm", pa.val > 0 ? stageLabel(pa.stage) : null));
@@ -4502,7 +4508,7 @@ function showSalaryNegotiationModal(sal, route, onDone) {
   dialog.appendChild(summary);
 
   const optsWrap = document.createElement("div");
-  optsWrap.className = "stack";
+  optsWrap.className = "stack modal-options";
   optsWrap.style.gap = "6px";
 
   const resBox = document.createElement("div");

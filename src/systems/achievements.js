@@ -367,11 +367,15 @@ export function evaluateMetaAchievements(meta = state.regression, player = state
     newlyUnlocked.push(ach);
 
     if (!opts.silent) {
-      const msg = isKo
-        ? `🏆 업적 달성: ${ach.nameKo} (${ach.rewardKo})`
-        : `🏆 Achievement: ${ach.nameEn} (${ach.rewardEn})`;
-      if (ach.rewardType !== "trophy_gear") pushToast(msg, "good");
-      pushLog({ msg, kind: "good" });
+      const name = isKo ? ach.nameKo : ach.nameEn;
+      const reward = isKo ? ach.rewardKo : ach.rewardEn;
+      const logReward = ach.rewardType === "rp"
+        ? `RP +${ach.rewardValue}`
+        : (isKo ? ach.trophy?.nameKo : ach.trophy?.nameEn) ?? reward;
+      pushLog({ msg: `🏆 ${logReward} · ${name}`, kind: "good" });
+      if (ach.rewardType !== "trophy_gear") {
+        pushToast(isKo ? `🏆 업적 달성: ${name} (${reward})` : `🏆 Achievement: ${name} (${reward})`, "good");
+      }
     }
   }
 

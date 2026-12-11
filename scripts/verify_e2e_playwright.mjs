@@ -96,7 +96,9 @@ with sync_playwright() as p:
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow <= 0, f"Start horizontal overflow {overflow}px at {w}x{h} ({loc})"
 
-    page.wait_for_function("(() => { const img = document.querySelector('.start-bg img'); return Boolean(img && img.complete && img.naturalWidth > 0); })()")
+    # <picture> 는 뷰포트 변경 후 소스를 비동기로 바꾼다 — 기대 소스가 로드될 때까지 기다린다.
+    want_landscape = "true" if (w > h and w >= 480) else "false"
+    page.wait_for_function("(() => { const img = document.querySelector('.start-bg img'); if (!img || !img.complete || img.naturalWidth === 0) return false; const src = img.currentSrc || img.src; return " + want_landscape + " ? src.endsWith('title-hero-landscape.webp') : true; })()", timeout=10000)
     hero_info = page.evaluate("(() => { const img = document.querySelector('.start-bg img'); return { src: img.currentSrc || img.src, nw: img.naturalWidth, nh: img.naturalHeight }; })()")
     is_landscape_view = w > h and w >= 480
     is_portrait_phone = h > w and w < 640

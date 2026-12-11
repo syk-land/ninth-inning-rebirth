@@ -4,20 +4,11 @@ import { state, pushLog, pushToast } from "../state.js";
 import { getLocale } from "../i18n/index.js";
 import { getTeamPool, getClubById } from "../data/teams.js";
 import { nationalTeamRating, addFame } from "./player.js";
-import { getEquippedShopBonuses, isMlbCurrencyStage, KRW_MAN_PER_USD_MAN } from "./economy.js";
+import { formatKoreanMoney, getEquippedShopBonuses, isMlbCurrencyStage, KRW_MAN_PER_USD_MAN } from "./economy.js";
 import { determineMLBStartStage, transitionToStage, captureSeasonStartSnapshot } from "./career.js";
 import { advanceToNextSeason } from "./week.js";
 
 export const JPY_MAN_TO_KRW_MAN = 0.9; // 1만 엔 ≈ 0.9만 원
-
-function formatKrwEokKo(krwManWon) {
-  const rounded = Math.max(0, Math.round(krwManWon));
-  const eok = Math.floor(rounded / 10000);
-  const rem = rounded % 10000;
-  if (eok <= 0) return `${rounded.toLocaleString()}만원`;
-  if (rem === 0) return `${eok.toLocaleString()}억 원`;
-  return `${eok.toLocaleString()}억 ${rem.toLocaleString()}만원`;
-}
 
 function formatJpyEokManKo(jpyMan) {
   const rounded = Math.max(0, Math.round(jpyMan));
@@ -33,13 +24,13 @@ export function formatDualOfferValue(amount, league, locale = getLocale()) {
   if (league === "mlb") {
     const krwMan = Math.round(val * KRW_MAN_PER_USD_MAN);
     if (locale === "ko") {
-      return `${val.toLocaleString()}만$ (약 ${formatKrwEokKo(krwMan)})`;
+      return `${val.toLocaleString()}만$ (약 ${formatKoreanMoney(krwMan)})`;
     }
     return `$${(val / 100).toFixed(2)}M (~₩${(krwMan / 10000).toFixed(1)}B)`;
   }
   const jpyMan = Math.round(val / JPY_MAN_TO_KRW_MAN);
   if (locale === "ko") {
-    return `${formatJpyEokManKo(jpyMan)} (약 ${formatKrwEokKo(val)})`;
+    return `${formatJpyEokManKo(jpyMan)} (약 ${formatKoreanMoney(val)})`;
   }
   return `¥${(jpyMan / 100).toFixed(1)}M (~$${Math.round(val / KRW_MAN_PER_USD_MAN).toLocaleString()}0K)`;
 }

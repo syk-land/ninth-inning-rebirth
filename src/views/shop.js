@@ -36,6 +36,7 @@ import {
   getCareerShopCartQuote,
   purchaseCareerShopCart,
   isMlbCurrencyStage,
+  formatKoreanMoney,
   getGearDurabilityStatus,
 } from "../systems/economy.js";
 import { getSetting, setSetting } from "../systems/settings.js";
@@ -133,10 +134,8 @@ function renderHeader() {
   if (shopMode === "career" && activeCareer) {
     const isMlb = isMlbCurrencyStage(state.player.stage);
     const isKo = getLocale() === "ko";
-    const rawMoney = Math.round(state.player.money ?? 0);
-    const moneyText = isKo
-      ? `${rawMoney.toLocaleString()}${isMlb ? "만$" : "만원"}`
-      : (isMlb ? `$${(rawMoney * 10).toLocaleString()}K` : `${(rawMoney * 10).toLocaleString()}K KRW`);
+    const currency = isMlb ? "USD_MAN" : "KRW_MAN";
+    const moneyText = formatShopMoney(state.player.money, currency, getLocale());
     const cashBar = document.createElement("div");
     cashBar.style.cssText = "background:var(--panel-2); border:1px solid var(--border); border-radius:6px; padding:8px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px;";
     cashBar.innerHTML = `<span>${isKo ? "보유 자산" : "Cash"}: <strong>${moneyText}</strong></span><span>${isKo ? "구단 신뢰도" : "Club Trust"}: <strong>${state.player.clubTrust ?? 50}</strong></span>`;
@@ -219,12 +218,13 @@ function renderTabBar() {
     { key: "start",  labelKey: "shop.tabStart" },
     { key: "trait",  labelKey: "shop.tabTrait" },
     { key: "relic",  labelKey: "shop.tabRelic" },
-    { key: "ach",    labelKo: "🏆 업적", labelEn: "🏆 Goals" },
+    { key: "ach",    labelKey: "shop.tabAchievements" },
   ];
   for (const tab of tabs) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = tab.labelKey ? t(tab.labelKey) : (getLocale() === "ko" ? tab.labelKo : tab.labelEn);
+    btn.textContent = t(tab.labelKey);
+    btn.setAttribute("aria-pressed", String(activeTab === tab.key));
     btn.style.cssText = "padding:8px 2px; font-size:11px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;";
     if (activeTab === tab.key) btn.classList.add("primary");
     btn.addEventListener("click", () => {
@@ -429,7 +429,7 @@ function formatShopMoney(amount, currency, loc) {
   if (currency === "USD_MAN") {
     return loc === "ko" ? `${n.toLocaleString()}만$` : `$${(n * 10).toLocaleString()}K`;
   }
-  return loc === "ko" ? `${n.toLocaleString()}만원` : `${(n * 10).toLocaleString()}K KRW`;
+  return loc === "ko" ? formatKoreanMoney(n) : `${(n * 10).toLocaleString()}K KRW`;
 }
 
 function renderCareerShopTab() {

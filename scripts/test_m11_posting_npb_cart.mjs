@@ -129,7 +129,8 @@ const npbOffer = sess.activeOffers.find((o) => o.league === "npb" && o.canAttach
 assert.ok(npbOffer, "Expected 3+ year NPB offer");
 const dualNpbStr = formatDualOfferValue(npbOffer.annualValue, "npb", "ko");
 assert.ok(dualNpbStr.includes("억") && dualNpbStr.includes("약 "), `Unexpected dual NPB str: ${dualNpbStr}`);
-assert.ok(formatDualOfferValue(800, "mlb", "ko").includes("만$"));
+assert.equal(formatDualOfferValue(800, "mlb", "ko"), "800만$ (약 11억 2,000만원)");
+assert.match(formatDualOfferValue(30000, "npb", "ko"), /\(약 3억원\)$/);
 
 const signNpb = acceptOverseasOffer(pKbo, npbOffer, { useMlbClause: true });
 assert.equal(signNpb.ok, true);

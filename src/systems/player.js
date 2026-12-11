@@ -233,6 +233,17 @@ export function combinedTalentBoost(player) {
   return out;
 }
 
+export function formatBaseballRate(value) {
+  return value.toFixed(3).replace(/^0\./, ".");
+}
+
+export function calculateOps({ ab = 0, h = 0, bb = 0, hbp = 0, sf = 0, tb = 0 }) {
+  const obpPa = ab + bb + hbp + sf;
+  const obp = obpPa > 0 ? (h + bb + hbp) / obpPa : 0;
+  const slg = ab > 0 ? tb / ab : 0;
+  return obp + slg;
+}
+
 export function emptyStats() {
   return {
     games: 0, pa: 0, ab: 0, h: 0, hr: 0, bb: 0, k: 0,

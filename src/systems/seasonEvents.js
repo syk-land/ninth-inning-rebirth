@@ -18,7 +18,7 @@
 
 import { state, pushToast } from "../state.js";
 import { t, getLocale } from "../i18n/index.js";
-import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame, nationalTeamRating, applyInjury } from "./player.js";
+import { BATTER_STATS, PITCHER_STATS, getPlayerStatCap, addFame, nationalTeamRating, applyInjury, calculateOps, formatBaseballRate } from "./player.js";
 import { simulateGame } from "./simulator.js";
 import { createRoster } from "./npc.js";
 import { getPlayerTeam } from "./league.js";
@@ -62,13 +62,11 @@ export function allStarSelection(player) {
   const stats = player?.seasonStats;
   if (!stats) return null;
 
-  const { pa = 0, ab = 0, h = 0, hr = 0, bb = 0, hbp = 0, sf = 0, tb = 0 } = stats;
-  const obpPa = ab + bb + hbp + sf;
-  const obp = obpPa > 0 ? (h + bb + hbp) / obpPa : 0;
-  const ops = obp + (ab > 0 ? tb / ab : 0);
+  const { pa = 0, ab = 0, h = 0, hr = 0 } = stats;
+  const ops = calculateOps(stats);
   if (hr >= 15 || (pa >= 120 && ops + Number.EPSILON >= 0.850)) {
-    const avg = ab > 0 ? (h / ab).toFixed(3).replace(/^0/, "") : "—";
-    const opsText = ops.toFixed(3).replace(/^0/, "");
+    const avg = ab > 0 ? formatBaseballRate(h / ab) : "—";
+    const opsText = formatBaseballRate(ops);
     return {
       reasonKo: `타율 ${avg} · ${hr}홈런 · OPS ${opsText}`,
       reasonEn: `AVG ${avg} · ${hr} HR · OPS ${opsText}`,

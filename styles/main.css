@@ -1133,6 +1133,19 @@ canvas, img, svg {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (orientation: portrait) and (max-width: 560px) {
+  #app:has(.shop-header-panel) .topbar-info {
+    flex-basis: 100%;
+  }
+  #app:has(.shop-header-panel) .topbar-info-text {
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  #app:has(.shop-header-panel) .topbar-util-controls {
+    margin-inline-start: auto;
+  }
+}
 .topbar-club-icon {
   flex-shrink: 0;
   border-radius: 4px;
@@ -2452,6 +2465,10 @@ dialog.nir-modal::backdrop {
   overscroll-behavior: contain;
   background: rgba(4, 9, 18, 0.78);
   backdrop-filter: blur(3px);
+}
+.modal-options > button {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 6-Tier Player Card */
@@ -4111,5 +4128,10 @@ button,
 @media (max-width: 560px) {
   .shop-tabbar-rebirth {
     grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+@media (hover: none) {
+  .shop-tabbar-rebirth button:not(.primary):hover:not(:disabled) {
+    background: #fff4d6 !important;
   }
 }

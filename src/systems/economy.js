@@ -29,6 +29,18 @@ function getShopData() {
 
 export const KRW_MAN_PER_USD_MAN = 140;
 
+export function formatKoreanMoney(manWon) {
+  const amount = Math.round(Number(manWon ?? 0));
+  if (Math.abs(amount) < 10000) return `${amount.toLocaleString("ko-KR")}만원`;
+
+  const sign = amount < 0 ? "-" : "";
+  const eok = Math.floor(Math.abs(amount) / 10000).toLocaleString("ko-KR");
+  const remainder = Math.abs(amount) % 10000;
+  return remainder === 0
+    ? `${sign}${eok}억원`
+    : `${sign}${eok}억 ${remainder.toLocaleString("ko-KR")}만원`;
+}
+
 export function isMlbCurrencyStage(stage) {
   return stage === "mlb" || stage === "mlb_aaa" || stage === "mlb_aa" || stage === "mlb_a";
 }
