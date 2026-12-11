@@ -59,6 +59,7 @@
     function classifyReferrer(ref) {
       var r = (ref || "").toLowerCase();
       if (!r) return "";
+      if (r.indexOf("tty-syk-354a6") >= 0) return "qa"; // own hub (QA, not a referral)
       if (r.indexOf("threads.com") >= 0 || r.indexOf("threads.net") >= 0) return "threads_kr";
       if (r.indexOf("t.co/") >= 0 || r.indexOf("x.com") >= 0 || r.indexOf("twitter.com") >= 0) return "x";
       if (r.indexOf("youtube.com") >= 0 || r.indexOf("youtu.be") >= 0) return "yt_shorts";
@@ -146,6 +147,13 @@
 
     var uid = getUid();
     var day = kstDateStr();
+    // Referrer host only (no path), so referral traffic can be told apart later.
+    var refHost = (function () {
+      try {
+        var h = new URL(document.referrer).hostname;
+        return h === window.location.hostname ? "" : h.slice(0, 64);
+      } catch (_) { return ""; }
+    })();
     var attr = resolveAttribution();
     var returning = false;
     try {
@@ -172,6 +180,7 @@
           game: gameId,
           src: attr.src,
           cid: attr.cid || "",
+          ref: refHost,
           platform: attr.platform,
           returning: returning,
           is_bot: isBot,
