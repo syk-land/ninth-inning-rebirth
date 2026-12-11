@@ -933,7 +933,7 @@ function showClutchModalIfNeeded(route) {
   liveBtn.id = "clutch-play-live-btn";
   liveBtn.className = "primary";
   liveBtn.style.cssText = "text-align:center; padding:9px 12px; font-weight:800;";
-  liveBtn.textContent = t("homerunDerby.directClutchBtn");
+  liveBtn.textContent = t(scen.role === "pitcher" ? "homerunDerby.directClutchBtnPitch" : "homerunDerby.directClutchBtn");
   liveBtn.addEventListener("click", async () => {
     liveBtn.hidden = true;
     optsWrap.hidden = true;

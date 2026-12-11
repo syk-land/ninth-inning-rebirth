@@ -24,6 +24,7 @@ export const en = {
     ringHintBat: "Swing when the ring is smallest! Take balls outside the zone (3S-4B).",
     ringHintPit: "Pick pitch & intent, then tap when the ring is smallest! (3S-4B).",
     directClutchBtn: "Play Live At-Bat (3S-4B Timing)",
+    directClutchBtnPitch: "Pitch It Live (3S-4B Timing)",
     autoAtBatBtn: "Quick PA Resolve",
     perfect: "PERFECT!",
     good: "GOOD!",

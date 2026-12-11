@@ -3956,6 +3956,7 @@ button,
   }
   .kairo-dock-content .paid-train-box {
     margin-top: 3px;
+    padding-bottom: 0;
     gap: 3px;
   }
   .kairo-dock-content .paid-train-toggle {
