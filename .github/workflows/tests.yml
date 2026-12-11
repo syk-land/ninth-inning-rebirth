@@ -20,8 +20,10 @@ jobs:
           python-version: '3.12'
       - name: Install Playwright (Python) + Chromium
         run: |
-          pip install playwright
-          python -m playwright install --with-deps chromium
+          # Tests spawn /opt/pw-venv/bin/python (the server's venv path), so mirror it here.
+          sudo python -m venv /opt/pw-venv
+          sudo /opt/pw-venv/bin/pip install -q playwright
+          sudo /opt/pw-venv/bin/python -m playwright install --with-deps chromium
       - name: Run tests
         run: npm test
       - name: Upload screenshots
