@@ -1825,7 +1825,7 @@ function playLiveGame(dialog, simulatedResult, opts) {
   introRow.dataset.earlyInningSummary = "1";
   introRow.className = "muted small";
   introRow.textContent = isKoLive
-    ? `[1~6회] ${my.team.name} vs ${opp.team.name} — 초반 선발 맞대결과 수비 집중력 대결이 전개됩니다.`
+    ? `[1~6회] ${my.team.name} vs ${opp.team.name} — 초반 선발 맞대결과 수비 집중력 싸움이 전개됩니다.`
     : `[Inn 1-6] ${my.team.name} vs ${opp.team.name} — Starters trade early frames in a tight duel.`;
   logBox.appendChild(introRow);
   dialog.appendChild(logBox);

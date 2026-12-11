@@ -65,7 +65,7 @@
         "labelEn": "Push through on fumes to pitch the complete game and win the title"
       },
       {
-        "labelKo": "팀 후배 투수를 믿고 자진 강판해 몸을 지킨다",
+        "labelKo": "팀 동료 투수를 믿고 자진 강판해 몸을 지킨다",
         "outcomes": {
           "great": {
             "prob": 0.45,
@@ -111,7 +111,7 @@
             "resultTextEn": "A tough setback—fatigue or mechanical drift bit hard, costing sharpness. (mental -2)"
           }
         },
-        "labelEn": "Trust your junior reliever and step down to protect your arm"
+        "labelEn": "Trust your bullpen and step down to protect your arm"
       }
     ],
     "titleEn": "150-Pitch Finals Grit vs Protecting Your Future",
