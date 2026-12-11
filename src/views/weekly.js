@@ -1593,11 +1593,14 @@ function gameParticipation(player, team, roles, result) {
     const enteredFromBench = main?.events?.some(ev => ev.toIsMain && (ev.type === "PH" || ev.type === "PR"));
     batStatus = enteredFromBench ? "bench" : (main?.batterBox?.pa > 0 ? "starter" : "none");
   }
-  const pitch = main?.pitchStatus
+  let pitch = main?.pitchStatus
     ?? (main?.pitcherBox ? (main.roles?.pitchRole === "RP" ? "relief" : "starter") : "none");
+  // 투수로 배정됐지만 등판하지 않은 경우도 결장이 아니라 배정 역할(불펜 대기 등)로 표시한다.
+  if (pitch === "none" && main?.roles?.pitch) pitch = main.roles.pitchRole === "RP" ? "relief" : "starter";
   let bat = "none";
   if (batStatus === "starter") bat = "starter";
-  else if (batStatus !== "none" || (pitch !== "none" && main?.roles?.bat)) bat = "bench";
+  // 타자로 배정됐지만 선발이 아니면 끝까지 안 나왔어도 "벤치 대기"로 둔다 (결장과 구분).
+  else if (batStatus !== "none" || main?.roles?.bat) bat = "bench";
   return { bat, pitch };
 }
 
@@ -1606,7 +1609,9 @@ function renderRoleLine(player, { bat, pitch }) {
   box.dataset.gameRole = "1";
   box.style.fontWeight = "700";
   if (bat === "none") {
-    box.textContent = t(pitch === "none" ? "weekly.finalRoleAbsent" : "weekly.finalRolePitch");
+    box.textContent = pitch === "none"
+      ? t("weekly.finalRoleAbsent")
+      : `${t("weekly.finalRolePitch")} · ${t(pitch === "relief" ? "weekly.finalRoleBullpen" : "weekly.finalRolePitchStart")}`;
   } else {
     const pos = player.position ? t("position." + player.position) : "";
     const parts = [bat === "starter" ? t("weekly.finalRoleBat", { pos }) : t("weekly.finalRoleBench")];
@@ -1615,6 +1620,15 @@ function renderRoleLine(player, { bat, pitch }) {
     box.textContent = parts.join(" · ");
   }
   return box;
+}
+
+// 출전 형태 줄을 결승 진입 창과 같은 상자 모양으로 감싼다 (올스타·국제대회 등).
+function renderRoleBox(player, participation) {
+  const wrap = document.createElement("div");
+  wrap.className = "small";
+  wrap.style.cssText = "margin:8px 0 12px; line-height:1.5; padding:6px 10px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px;";
+  wrap.appendChild(renderRoleLine(player, participation));
+  return wrap;
 }
 
 // phase 2 — 라이브 진행: 다이아몬드 SVG + 라인 스코어 + 이닝별 점수 라이브 + 메인 이벤트 로그
@@ -6484,7 +6498,7 @@ function showSeasonEventModalIfNeeded(route) {
 
     if (ev.status === "announce") {
       if (allStarTeam || ev.result) {
-        dialog.appendChild(renderRoleLine(state.player, gameParticipation(state.player, allStarTeam, allStarRoles, ev.result)));
+        dialog.appendChild(renderRoleBox(state.player, gameParticipation(state.player, allStarTeam, allStarRoles, ev.result)));
       }
       btn.textContent = t("seasonEvent.allStarBtnPlay");
       btn.addEventListener("click", () => {

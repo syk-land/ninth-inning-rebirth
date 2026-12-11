@@ -1129,6 +1129,8 @@ export const ko = {
     finalAppearOn:   "출전",
     finalAppearOff:  "벤치",
     finalRolePitch:  "포지션: 투수",
+    finalRolePitchStart: "선발 등판",
+    finalRoleBullpen: "불펜 대기",
     finalRoleBat:    "포지션: {pos} · 선발 출전",
     finalRoleStarting: "선발 출전",
     finalRoleBench: "벤치 대기",

@@ -1123,6 +1123,8 @@ export const en = {
     finalAppearOn:   "Yes",
     finalAppearOff:  "No",
     finalRolePitch:  "Position: Pitcher",
+    finalRolePitchStart: "Starting",
+    finalRoleBullpen: "In the bullpen",
     finalRoleBat:    "Position: {pos} · Starting",
     finalRoleStarting: "Starting",
     finalRoleBench: "On the bench",

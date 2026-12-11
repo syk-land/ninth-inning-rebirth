@@ -100,11 +100,12 @@ with sync_playwright() as p:
     is_landscape_view = w > h and w >= 480
     is_portrait_phone = h > w and w < 640
     expected_hero = "title-hero-landscape.webp" if is_landscape_view else "title-hero.webp"
-    page.wait_for_function("""expected => {
+    # 대기와 판독을 한 번에 — 그 사이 시작 화면이 다시 그려져도 같은 img 에서 값을 읽는다.
+    hero_info = page.wait_for_function("""expected => {
       const img = document.querySelector('.start-bg img');
-      return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith(expected);
-    }""", arg=expected_hero, timeout=10000)
-    hero_info = page.evaluate("(() => { const img = document.querySelector('.start-bg img'); return { src: img.currentSrc, nw: img.naturalWidth, nh: img.naturalHeight }; })()")
+      if (!(img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith(expected))) return false;
+      return { src: img.currentSrc, nw: img.naturalWidth, nh: img.naturalHeight };
+    }""", arg=expected_hero, timeout=10000).json_value()
     if is_landscape_view:
       assert hero_info["src"].endswith("title-hero-landscape.webp"), f"Expected landscape hero at {w}x{h}, got {hero_info}"
       assert (hero_info["nw"], hero_info["nh"]) == (960, 540), f"Unexpected landscape hero size at {w}x{h}: {hero_info}"
