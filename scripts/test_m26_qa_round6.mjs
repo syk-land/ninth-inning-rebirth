@@ -99,7 +99,8 @@ try {
   assert.deepEqual(activeToasts().map(el => [el.textContent, el.hidden]), [["First", false], ["Second", false]]);
   mock.timers.tick(1799);
   assert.equal(activeToasts()[0].style.opacity, undefined);
-  mock.timers.tick(351);
+  mock.timers.tick(1);
+  mock.timers.tick(350);
   assert.equal(activeToasts().length, 0);
 
   const shortModal = openModal();
@@ -111,7 +112,24 @@ try {
   assert.equal(activeToasts()[0].hidden, false);
   mock.timers.tick(1799);
   assert.equal(activeToasts()[0].style.opacity, undefined);
-  mock.timers.tick(351);
+  mock.timers.tick(1);
+  mock.timers.tick(350);
+  assert.equal(activeToasts().length, 0);
+
+  // A toast covered by a modal mid-display is shown again for its full time after the modal closes.
+  await toast("Covered mid-display");
+  assert.equal(activeToasts()[0].hidden, false);
+  mock.timers.tick(100);
+  const coverModal = openModal();
+  mock.timers.tick(1700);
+  mock.timers.tick(400);
+  assert.equal(activeToasts().length, 1);
+  coverModal.remove();
+  mock.timers.tick(300);
+  mock.timers.tick(1799);
+  assert.equal(activeToasts()[0].style.opacity, undefined);
+  mock.timers.tick(1);
+  mock.timers.tick(350);
   assert.equal(activeToasts().length, 0);
 
   const longModal = openModal();

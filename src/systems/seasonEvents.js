@@ -580,10 +580,14 @@ export function simulateIntlFinal(player, { tournamentKey = player.pendingTourna
   if (bracket) bracket.finalOpponent = opponentId;
   if (savedGame) {
     // 구버전 결과와 언어를 바꾼 저장에서도 경기 데이터는 유지하고 상대 이름만 갱신한다.
-    const opponent = savedGame.home.team.isPlayerTeam ? savedGame.away.team : savedGame.home.team;
+    const mine = savedGame.home.team.isPlayerTeam ? savedGame.home.team : savedGame.away.team;
+    const opponent = mine === savedGame.home.team ? savedGame.away.team : savedGame.home.team;
     const name = t("seasonEvent.intlNation." + opponentId);
+    const myName = t("seasonEvent.intlMyTeamName");
     if (savedGame.winner === opponent.name) savedGame.winner = name;
+    else if (savedGame.winner === mine.name) savedGame.winner = myName;
     opponent.name = name;
+    mine.name = myName;
     return savedGame;
   }
   let result;

@@ -844,9 +844,16 @@ function showClutchModalIfNeeded(route) {
   if (clutch) {
     const bases = clutch.runners.flatMap((on, i) => on ? [isKo ? `${i + 1}루` : ["1st", "2nd", "3rd"][i]] : []);
     const score = `${game.away.team.name} ${clutch.away} : ${clutch.home} ${game.home.team.name}`;
-    desc.textContent = isKo
-      ? `${clutch.inning}회${clutch.half === "top" ? "초" : "말"} · ${clutch.outs}아웃 · 주자 ${bases.join(", ")} · ${score}`
-      : `${clutch.half === "top" ? "Top" : "Bottom"} ${clutch.inning} · ${clutch.outs} outs · On ${bases.join(", ")} · ${score}`;
+    // 상황 줄과 스코어 줄을 나눠 팀명이 중간에서 끊기지 않게 한다.
+    const situation = document.createElement("span");
+    situation.style.display = "block";
+    situation.textContent = isKo
+      ? `${clutch.inning}회${clutch.half === "top" ? "초" : "말"} · ${clutch.outs}아웃 · 주자 ${bases.join(", ")}`
+      : `${clutch.half === "top" ? "Top" : "Bottom"} ${clutch.inning} · ${clutch.outs} outs · On ${bases.join(", ")}`;
+    const scoreLine = document.createElement("span");
+    scoreLine.style.cssText = "display:block; word-break:keep-all;";
+    scoreLine.textContent = score;
+    desc.append(situation, scoreLine);
   } else {
     desc.textContent = isKo
       ? scen.situationKo
@@ -3645,8 +3652,22 @@ function showToast(msg, kind = "good") {
       lastToastSfxAt = now;
       sfx("milestone");
     }
-    setTimeout(() => { el.style.opacity = "0"; }, 1800);
-    setTimeout(removeToast, 2150);
+    // 표시 중 모달이 열려 가려졌다면, 모달이 닫힌 뒤 다시 전체 시간만큼 보여 준다.
+    const expire = () => {
+      if (!el.isConnected) return;
+      if (document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]")) {
+        const waitClose = () => {
+          if (!el.isConnected) return;
+          if (document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]")) { setTimeout(waitClose, 300); return; }
+          setTimeout(expire, 1800);
+        };
+        setTimeout(waitClose, 300);
+        return;
+      }
+      el.style.opacity = "0";
+      setTimeout(removeToast, 350);
+    };
+    setTimeout(expire, 1800);
   };
   // A render can open a modal after enqueuing toasts in the same turn.
   queueMicrotask(revealToast);
