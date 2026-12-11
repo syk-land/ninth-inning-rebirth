@@ -24,7 +24,9 @@ jobs:
           sudo mkdir -p /opt/pw-venv && sudo chown "$USER" /opt/pw-venv
           python -m venv /opt/pw-venv
           /opt/pw-venv/bin/pip install -q playwright
-          /opt/pw-venv/bin/python -m playwright install --with-deps chromium
+          # ...and the browsers path they pin (/root/.cache/ms-playwright).
+          sudo chmod 755 /root && sudo mkdir -p /root/.cache/ms-playwright && sudo chown -R "$USER" /root/.cache
+          PLAYWRIGHT_BROWSERS_PATH=/root/.cache/ms-playwright /opt/pw-venv/bin/python -m playwright install --with-deps chromium
       - name: Run tests
         run: npm test
       - name: Upload screenshots
