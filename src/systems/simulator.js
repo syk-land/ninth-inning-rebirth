@@ -703,37 +703,42 @@ export function decideRolesForGame(player, team, options = {}) {
   return { bat: true, pitch: pitchRole != null, pitchRole };
 }
 
+function rankHealthyBatters(team, mainPlayer) {
+  const pool = team.roster
+    .filter(p => p.role === "batter" && !p.injury)
+    .map(p => ({ entry: p, ovr: npcOverall(p), isMain: false }));
+  if (mainPlayer) pool.push({ entry: null, ovr: batterOVR(mainPlayer), isMain: true });
+  return pool.sort((a, b) => b.ovr - a.ovr);
+}
+
+export function predictMainBatStart(team, player) {
+  return Boolean(team?.roster && player?.batter
+    && rankHealthyBatters(team, player).slice(0, 9).some(entry => entry.isMain));
+}
+
 // 라인업 구성 — 팀 내 상대평가로 선발 9명 결정.
 //   건강한 야수 + (있다면) 메인을 OVR 기준 한 풀에서 정렬해 상위 9명만 선발.
 //   메인이 9위 밖이면 선발 제외 → bench 로 빠지고 후반 대타/대주자 후보가 된다.
 //   부상자는 최후 충원용 (9명 못 채울 때만).
 // 반환: { lineup, mainSlot, mainStarted, bench, mainBenchEntry }
 function buildLineup(team, mainPlayerForBat, mainTrack = null) {
-  const healthy = team.roster.filter(p => p.role === "batter" && !p.injury);
-  const injured = team.roster.filter(p => p.role === "batter" && p.injury);
-
-  const pool = healthy.map(p => ({ entry: p, ovr: npcOverall(p), isMain: false }));
-  let mainOvr = null;
-  if (mainPlayerForBat) {
-    const b = mainPlayerForBat.batter;
-    mainOvr = (b.contact + b.power + b.eye + b.speed + b.defense) / 5;
-    pool.push({ entry: null, ovr: mainOvr, isMain: true });
-  }
-  pool.sort((a, b) => b.ovr - a.ovr);
-
+  const pool = rankHealthyBatters(team, mainPlayerForBat);
   let starters = pool.slice(0, 9);
   const benchPool = pool.slice(9);
   // 9명 미달 시 부상자로 강행 충원.
   if (starters.length < 9) {
-    const fill = injured.map(p => ({ entry: p, ovr: npcOverall(p), isMain: false }));
+    const fill = team.roster
+      .filter(p => p.role === "batter" && p.injury)
+      .map(p => ({ entry: p, ovr: npcOverall(p), isMain: false }));
     starters = [...starters, ...fill].slice(0, 9);
   }
 
   const npcStarters = starters.filter(x => !x.isMain).map(x => x.entry);
-  const mainInStarters = starters.some(x => x.isMain);
+  const mainStarter = starters.find(x => x.isMain);
 
   let lineup, mainSlot = null, mainStarted = false, mainBenchEntry = null;
-  if (mainInStarters) {
+  if (mainStarter) {
+    const mainOvr = mainStarter.ovr;
     mainStarted = true;
     mainSlot = mainOvr > 60 ? 3 : mainOvr > 50 ? 4 : 6;
     mainSlot = Math.min(mainSlot, npcStarters.length);   // npcStarters 는 8명 — 안전 클램프

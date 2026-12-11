@@ -2528,7 +2528,8 @@
         "와 고딩이 저 스탯이 말이 됨? 우리 팀 무조건 탱킹해서 1픽 박자",
         "나무배트 맞냐 소리부터 남다르던데",
         "{clubName} 동문회 벌써 현수막 걸었다더라"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 2,
@@ -2541,7 +2542,8 @@
         "혼자 북 치고 장구 치고 다 하네 진짜 만화 주인공인 줄",
         "내년 신인 드래프트 전체 1순위는 오늘로 종결이다",
         "전년도 꼴찌팀 팬들 지금 싱글벙글 유니폼 마킹 준비 중"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 3,
@@ -2554,7 +2556,8 @@
         "{rivalName} 표정 굳는 거 카메라에 그대로 잡혔네",
         "이 둘 프로 가서도 15년 동안 라이벌 구도 가면 꿀잼이겠다",
         "큰 경기에 강한 강심장 인증 완료"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 4,
@@ -2567,7 +2570,8 @@
         "미국 직행 루머 도는 거 아님? 제발 KBO 먼저 와줘라",
         "타구 속도랑 공 끝이 이미 프로 1군 불펜보다 나은 듯",
         "저런 애가 왜 우리 고등학교엔 없었냐"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 5,
@@ -2580,7 +2584,8 @@
         "야구부원 스무 명도 안 되는 학교가 명문교 격파 실화냐",
         "역시 고교야구는 에이스 한 명 잘 만나면 역사를 쓴다",
         "오늘 마지막 이닝 투혼 보고 코끝 찡했다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 6,
@@ -2593,7 +2598,8 @@
         "국제대회에서도 안 쫄고 초구부터 지르네 물건이다",
         "고졸 즉시전력감 확정, 계약금 최소 3억 이상 부른다",
         "대표팀 에이스 계보 드디어 이어지나"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 7,
@@ -2606,7 +2612,8 @@
         "드디어 우리 팀에도 슈퍼스타 씨앗이 들어오는구나 눈물 난다",
         "단장님 오늘 저녁 메뉴는 무조건 한우 드십시오",
         "{playerName} 유니폼 출시되자마자 바로 지른다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 8,
@@ -2619,7 +2626,8 @@
         "어릴 때 직관 사진 발굴됐는데 진짜 찐팬 맞네 호감도 수직상승",
         "성골 유망주는 못 참지 종신 {clubName} 가즈아",
         "응원가 제일 신나는 걸로 뽑아줘라 프런트야"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 9,
@@ -2632,7 +2640,8 @@
         "100번대 등번호 달고 1군 씹어먹는 육성선수 신화 한 번 써보자!",
         "지명 안 된 게 이상했는데 우리 팀이 꿀 영입했네",
         "5월 1일 정식전환 될 때까지 2군 기록지 매일 챙겨본다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 10,
@@ -2645,7 +2654,8 @@
         "4월 한 달 동안 2군 생태계 파괴하더니 드디어 올라오네!",
         "107번 시절 유니폼 산 사람 레어템 확정",
         "오늘 밤 데뷔전 첫 타석·첫 등판 무조건 본방 사수한다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 11,
@@ -2658,7 +2668,8 @@
         "원소속팀 땅을 치고 후회할 듯 35인 보호명단 왜 뺐냐",
         "의무등록 50일 규정이 있으니까 올해 무조건 포텐 터진다",
         "우리 팀 취약 포지션 정확히 긁어주는 신의 한 수 영입!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 12,
@@ -2671,7 +2682,8 @@
         "방금 저 공·타구 실화냐? 2군에 있던 애 맞음?",
         "고졸 신인이 만원 관중 앞에서 표정 하나 안 바뀌네 대성할 놈이다",
         "{clubName} 화수분 아직 안 말랐다 소리 질러!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 13,
@@ -2684,7 +2696,8 @@
         "와 진짜 현명한 선택이다 스물둘에 군필 1군이면 FA 대박 코스지",
         "어정쩡하게 미루다 전성기 날리는 것보다 백배 낫다 잘 다녀와라!",
         "1년 반 금방 간다 다치지만 말고 벌크업해서 돌아와"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 14,
@@ -2697,7 +2710,8 @@
         "상무 합격이 제일 큰 효도다 프런트 오늘 발 뻗고 자겠네",
         "문경 웨이트장 가서 몸 두 배로 키워 오자",
         "내후년 후반기 순위 싸움 때 천군만마로 복귀하겠군"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 15,
@@ -2710,7 +2724,8 @@
         "상무 떨어진 건 아쉽지만 안 미루고 바로 가는 멘탈 리스펙",
         "현역 갔다 와서 155km 찍은 투수들 계보 한 번 이어보자!",
         "전역날까지 우리 갤에서 국방부 시계 매일 돌려준다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 16,
@@ -2723,7 +2738,8 @@
         "2군 투수들 불쌍할 지경이다 빨리 민간인 시켜줘라",
         "군대 밥이 체질인가 입대 전보다 어깨가 태평양이 됐네",
         "{clubName} 후반기 가을야구 희망회로 풀가동 간다!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 17,
@@ -2736,7 +2752,8 @@
         "기다리다 목 빠지는 줄 알았다 어서 와라 우리 에이스!",
         "트레이드 마감 전에 S급 외부 FA 공짜로 영입한 기분이다",
         "반삭 머리하고 타석·마운드 선 모습 왜 이렇게 든든하냐"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 18,
@@ -2749,7 +2766,8 @@
         "실력으로 뽑혔으니 논란 제로다 무조건 금메달 따고 면제받자!",
         "이번 대회 눈빛부터 다를 듯 결승전 하드캐리 부탁한다",
         "{clubName}의 향후 10년 운명이 이번 아시안게임에 달렸다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 19,
@@ -2762,7 +2780,8 @@
         "오늘 결승 활약은 평생 까방권이다 국위선양 제대로 했네!",
         "군 문제 해결됐으니 이제 20대 중반에 포스팅 메이저 도전까지 열렸다!",
         "{clubName} 프런트 지금 샴페인 터뜨리는 소리 여기까지 들림"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 20,
@@ -2775,7 +2794,8 @@
         "혼자 제일 잘했는데 결과가 너무 잔인하다 힘내라 진짜",
         "늦게 가더라도 건강하게만 다녀오자 영구결번 자리는 비워둘게",
         "돌아오는 날 사직·잠실 만원 관중으로 맞이해 주마"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 21,
@@ -2788,7 +2808,8 @@
         "요즘 야구 보는 맛에 퇴근길이 행복하다 볼 좀 꼬집어 봐라",
         "스타 한 명이 들어오니까 팀 전체 수비랑 불펜까지 살아나네",
         "가을야구 유광·점퍼 먼지 털어놓아도 되는 부분입니까?"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 22,
@@ -2801,7 +2822,8 @@
         "ABS 끝에 공 반 개 걸치는 거 예술 그 자체다",
         "심판 눈치 안 보고 순수 실력으로 찍어 누르니 속이 다 시원함",
         "세이버 지표 뜯어보면 리그 WAR 단독 1위 페이스다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 23,
@@ -2814,7 +2836,8 @@
         "가을에 우리 팀 야구를 본다는 게 아직도 믿기지 않는다",
         "{playerName} 없었으면 올해도 비밀번호 찍었을 듯 업어 키워야 함",
         "단기전에선 미친 에이스 한 명 있는 팀이 제일 무섭다 가보자!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 24,
@@ -2827,7 +2850,8 @@
         "살다 살다 내 생전에 {clubName} 한국시리즈 우승을 보다니 여한이 없다",
         "아버지 영정 앞에 우승 모자 올려드리고 왔다 고맙다 {playerName}아",
         "오늘부터 {playerName} 동상 구장 정문 앞에 세워라 반박 안 받는다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 25,
@@ -2840,7 +2864,8 @@
         "수트 핏까지 완벽하네 올해 KBO 주인공은 무조건 {playerName}이지",
         "약팀을 혼자 멱살 잡고 우승권까지 올렸는데 안 주면 폭동이지",
         "다음 시즌 카드 등급 시그니처 홀로그램 확정!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 26,
@@ -2853,7 +2878,8 @@
         "드디어 구단이 돈을 쓰기 시작하네 이게 슈퍼스타 낙수효과지!",
         "내년엔 혼자 고군분투 안 해도 되겠다 든든한 우산 생겼네",
         "왕조 건설 각 제대로 섰다 내년 개막전 언제 오냐"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 27,
@@ -2866,7 +2892,8 @@
         "우리 구단 역사책 첫 페이지를 실시간으로 다시 쓰는 중",
         "타석·마운드 들어설 때마다 숨죽이고 보게 되는 리빙 레전드",
         "연봉 협상 때 구단이 백지수표 들고 무릎 꿇어야 할 성적"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 28,
@@ -2879,7 +2906,8 @@
         "암흑기 시절 생각하면 지금이 꿈만 같다 평생 박제해라",
         "상대 팀 팬들이 제일 만나기 싫어하는 최종 보스가 우리 팀이라니",
         "{playerName} 등번호는 이미 영구결번 예약 완료다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 29,
@@ -2892,7 +2920,8 @@
         "지금까지 혼자 해준 게 얼만데 욕하는 애들은 양심 있냐 하루 쉬게 해줘라",
         "상대 투수들이 승부 아예 피하고 유인구만 던지니 밸런스 무너질 만함",
         "곧 귀신같이 멀티히트·무실점으로 부활할 선수다 믿고 기다림"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 30,
@@ -2905,7 +2934,8 @@
         "제발 큰 부상만 아니길 내 근육 떼어다 주고 싶다",
         "최근 연투·출장 강행군 너무 심하긴 했어 감독 관리 좀 해라",
         "무리해서 올리지 말고 100% 다 나은 다음에 복귀시켜라"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 31,
@@ -2918,7 +2948,8 @@
         "야구 신도 가끔은 실수하는 법이지 오늘 술 한잔하고 털어내라",
         "패배보다 {playerName} 멘탈 상처 입을까 봐 그게 더 걱정됨",
         "내일 경기에서 바로 복수혈전 찍을 거 안다 기죽지 마!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 32,
@@ -2931,7 +2962,8 @@
         "전담 스포츠 심리박사 당장 붙여드려라 돈 아끼지 말고!",
         "표정에 부담감이 너무 보이더라 편하게 자기 야구 했으면",
         "이 고비만 넘기면 한 단계 더 무서운 괴물 된다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 33,
@@ -2944,7 +2976,8 @@
         "프런트야 팀 먹여 살린 기둥한테 돈 몇 푼 아끼다 민심 잃지 마라!",
         "에이전트가 강경하게 나올 만한 성적이긴 했음 빨리 도장 찍어줘라",
         "캠프 출발 전날 훈훈한 악수 사진 뜨길 기도한다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 34,
@@ -2957,7 +2990,8 @@
         "힘 빼고 기술로 요리하는 거 보니까 진짜 경지에 올랐네",
         "젊을 땐 폭풍 같더니 이제는 산처럼 묵직하고 든든하다",
         "마흔 살까지 우리 팀에서 뛰고 성대하게 은퇴식 하자!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 35,
@@ -2970,7 +3004,8 @@
         "타 팀 유니폼 입은 상상만 해도 어지럽다 구단주님 지갑 여세요!",
         "우리 팀 오면 당장 내년 우승 후보 1순위다 지르자!",
         "역대 FA 최고액 기록 오늘 밤 깨질 분위기네"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 36,
@@ -2983,7 +3018,8 @@
         "역시 우리 캡틴 배신 안 할 줄 알았다 평생 충성합니다!",
         "돈보다 낭만을 택한 진정한 프랜차이즈 영구결번 확정이다",
         "오늘 구단 샵 서버 터졌다 마킹지 동났대"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 37,
@@ -2996,7 +3032,8 @@
         "새벽에 기사 보고 잠 다 깼다 내년 첫 맞대결 티켓팅 전쟁 나겠네",
         "영입 성공한 {clubName} 팬들은 오늘이 명절이구나 어서 오십시오!",
         "프로는 가치 인정해 주는 곳으로 가는 거지 그라운드에서 승부하자"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 38,
@@ -3009,7 +3046,8 @@
         "보상선수 없는데 저 클러치 능력치면 무조건 남는 장사지",
         "젊은 선수들 멘토 역할만 해줘도 연봉 값 200% 뽑는다",
         "아직 방망이·어깨 싱싱하다 마지막 불꽃 태워보자!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 39,
@@ -3022,7 +3060,8 @@
         "돈 잘 벌어서 후배들 고기 사주고 기부까지 완벽한 갓생이네",
         "2군 애들 인터뷰마다 {playerName} 선배 롤모델이라 하는 이유가 있음",
         "까려고 해도 깔 구석이 없는 무결점 스타"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 40,
@@ -3035,7 +3074,8 @@
         "FA 풀리기 전에 미리 묶어버리는 일처리 칭찬한다 프런트!",
         "이제 트레이드나 유출 걱정 없이 5년 내내 편하게 응원하겠네",
         "구단 역대 최고 대우 받을 자격 차고 넘친다 축하!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 41,
@@ -3048,7 +3088,8 @@
         "KBO에서 보여줄 건 다 보여줬다 더 큰 물에서 꼭 성공해라!",
         "원소속팀에 포스팅 이적료까지 안겨주고 가는 마지막 효도",
         "아침마다 미국 현지 기자 트위터 새로고침하느라 손가락 아프다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 42,
@@ -3061,7 +3102,8 @@
         "보장 계약 아니어도 바닥부터 뚫고 올라가는 낭만 진짜 멋있다",
         "트리플A 성적 보니까 안 올려주는 게 직무유기 수준인데 곧 소식 뜰 듯",
         "고생 끝에 빅리그 잔디 밟는 날 새벽 알람 맞춰놓고 본다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 43,
@@ -3074,7 +3116,8 @@
         "새벽 4시에 안 자고 보길 백번 잘했다 소리 지르다 등짝 맞음!",
         "3층짜리 메가 스타디움 전광판에 한글 이름 뜨는데 가슴이 웅장해진다",
         "마이너 눈물 젖은 빵 먹던 시절 다 보상받았네 이제 빅리그 주전 고정 가자!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 44,
@@ -3087,7 +3130,8 @@
         "메이저리그 60홈런 괴물들이랑 붙어서 이 성적을 찍는다고? 비현실적이다",
         "현지 구단 샵에서도 {playerName} 저지가 판매량 탑3라더라 국뽕 치사량",
         "몇 회차 환생을 해야 저런 경지에 도달하는 거냐 살아있는 신화네"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 45,
@@ -3100,7 +3144,8 @@
         "한국시리즈 반지에 월드시리즈 반지까지 야구 인생 진정한 그랜드슬램 달성!",
         "우리 구단 100번대·신인이던 애가 세계 최고 무대 챔피언이 됐네 눈물 난다",
         "한·미 양국 구단 동시 영구결번이라는 전무후무한 역사 쓰러 가자!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 46,
@@ -3113,7 +3158,8 @@
         "하필 깨져도 {rivalName}한테 깨지네 저 표정 봐라 진짜 얄밉다",
         "이건 무조건 복수 노트에 빨간 줄 그어놔야 함 다음 시리즈 언제냐",
         "라이벌 서사 제대로 불붙었네 다음 만남이 벌써 기다려진다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 47,
@@ -3126,7 +3172,8 @@
         "이상하게 이 둘만 붙으면 공기부터 살벌해짐 전생에 원수였나",
         "감독도 거르지 않고 정면승부 맡기네 자존심 대결 가즈아!",
         "오늘 지는 쪽은 일주일 내내 하이라이트 박제 확정이다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 48,
@@ -3139,7 +3186,8 @@
         "속이 뻥 뚫리는 사이다 복수극! 묵은 체증이 오늘로 싹 내려갔다!",
         "{rivalName} 방망이·글러브 허탈하게 내려다보는 컷 영화 한 장면인 줄",
         "역시 끝까지 살아남아 마지막에 웃는 자가 진짜 승자다!"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 49,
@@ -3152,7 +3200,8 @@
         "고교 결승에서 붙던 애들이 10년 뒤 한국시리즈에서 만난다고? 각본 누가 썼냐",
         "야구 만화도 이렇게 쓰면 작위적이라고 욕먹겠다 가슴 벅차오르네",
         "누가 이기든 오늘 경기는 KBO 역사상 최고의 명승부로 남는다"
-      ]
+      ],
+      "eventOnly": true
     },
     {
       "index": 50,
@@ -3165,6 +3214,247 @@
         "치열하게 싸우고 끝나자마자 모자 벗어 인사하는 거 진짜 낭만 치사량이다",
         "{rivalName} 같은 괴물 라이벌이 있었기에 {playerName}도 여기까지 컸지",
         "둘 다 은퇴하는 날 나란히 명예의 전당 들어가길 박수 보낸다"
+      ],
+      "eventOnly": true
+    },
+    {
+      "index": 51,
+      "id": "media_51_game_performance",
+      "category": "hs_monster",
+      "headlineKo": "[고교야구] {clubName} {playerName}, 오늘 경기서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 52,
+      "id": "media_52_game_performance",
+      "category": "hs_monster",
+      "headlineKo": "[고교 경기노트] {statValue}로 눈길 끈 {clubName}의 {playerName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 53,
+      "id": "media_53_game_performance",
+      "category": "hs_monster",
+      "headlineKo": "[고교 기록실] {playerName}, {clubName} 경기에서 {statValue} 기록",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 54,
+      "id": "media_54_game_performance",
+      "category": "university_performance",
+      "headlineKo": "[대학야구] {clubName} {playerName}, 오늘 경기에서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 55,
+      "id": "media_55_game_performance",
+      "category": "university_performance",
+      "headlineKo": "[대학 경기노트] {clubName}의 {playerName}, {statValue}로 존재감",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 56,
+      "id": "media_56_game_performance",
+      "category": "university_performance",
+      "headlineKo": "[대학 기록실] {playerName}의 오늘 성적 {statValue} · {clubName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 57,
+      "id": "media_57_game_performance",
+      "category": "draft_developmental",
+      "headlineKo": "[퓨처스] {clubName} {playerName}, 오늘 경기에서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 58,
+      "id": "media_58_game_performance",
+      "category": "draft_developmental",
+      "headlineKo": "[퓨처스 경기노트] {statValue}로 눈길 끈 {clubName}의 {playerName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 59,
+      "id": "media_59_game_performance",
+      "category": "draft_developmental",
+      "headlineKo": "[퓨처스 기록실] {clubName} {playerName}의 경기 기록 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 60,
+      "id": "media_60_game_performance",
+      "category": "win_streak_drought_end",
+      "headlineKo": "[KBO] {clubName} {playerName}, 오늘 경기에서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 61,
+      "id": "media_61_game_performance",
+      "category": "win_streak_drought_end",
+      "headlineKo": "[1군 경기노트] {clubName}의 {playerName}, {statValue}로 존재감",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 62,
+      "id": "media_62_game_performance",
+      "category": "win_streak_drought_end",
+      "headlineKo": "[KBO 기록실] {playerName}의 오늘 성적 {statValue} · {clubName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 63,
+      "id": "media_63_game_performance",
+      "category": "military_sangmu_exempt",
+      "headlineKo": "[상무 경기노트] {clubName} {playerName}, {statValue}로 눈길",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 64,
+      "id": "media_64_game_performance",
+      "category": "military_sangmu_exempt",
+      "headlineKo": "[상무 소식] {clubName}의 {playerName}, 퓨처스 경기에서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 65,
+      "id": "media_65_game_performance",
+      "category": "military_sangmu_exempt",
+      "headlineKo": "[상무 기록실] {playerName}의 오늘 성적 {statValue} · {clubName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 66,
+      "id": "media_66_game_performance",
+      "category": "npb_performance",
+      "headlineKo": "[일본야구] {clubName} {playerName}, 오늘 경기에서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 67,
+      "id": "media_67_game_performance",
+      "category": "npb_performance",
+      "headlineKo": "[일본 경기노트] {statValue}로 눈길 끈 {clubName}의 {playerName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 68,
+      "id": "media_68_game_performance",
+      "category": "npb_performance",
+      "headlineKo": "[일본야구 기록실] {playerName}의 경기 기록 {statValue} · {clubName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 69,
+      "id": "media_69_game_performance",
+      "category": "mlb_posting_callup",
+      "headlineKo": "[미국야구] {clubName} {playerName}, 오늘 경기에서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 70,
+      "id": "media_70_game_performance",
+      "category": "mlb_posting_callup",
+      "headlineKo": "[미국 경기노트] {clubName}의 {playerName}, {statValue}로 존재감",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 71,
+      "id": "media_71_game_performance",
+      "category": "mlb_posting_callup",
+      "headlineKo": "[미국야구 기록실] {playerName}의 경기 기록 {statValue} · {clubName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 72,
+      "id": "media_72_game_performance",
+      "category": "milestone",
+      "headlineKo": "[경기노트] {clubName} {playerName}, 오늘 경기에서 {statValue}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 73,
+      "id": "media_73_game_performance",
+      "category": "milestone",
+      "headlineKo": "[기록실] {statValue}로 눈길 끈 {clubName}의 {playerName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
+      ]
+    },
+    {
+      "index": 74,
+      "id": "media_74_game_performance",
+      "category": "milestone",
+      "headlineKo": "[경기 소식] {playerName}의 오늘 성적 {statValue} · {clubName}",
+      "subheadKo": "{clubName} 경기 기록 · {statValue}",
+      "communityCommentsKo": [
+        "오늘 {playerName} 경기 기록 다시 보고 싶다."
       ]
     }
   ]

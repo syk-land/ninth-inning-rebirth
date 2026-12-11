@@ -346,23 +346,6 @@ export function checkScheduledEvents(player, gameDate) {
   if (!state.pendingEvents) state.pendingEvents = [];
   syncPastLifeMentorPoolAndPending(player);
 
-  if (player.stage === "univ") {
-    const proOnlyNewsRe = /한국시리즈|2군\s*시설|\[KBO\]|\[왕조\s*선언\]|\[가을야구|\[스토브리그\]/;
-    const univFallback = `[대학야구] ${player.teamName || "대학 리그"} ${player.name}, 대학 무대 맹활약으로 드래프트 상위 지명 청신호!`;
-    for (const fk of ["mediaFeed", "newsFeed", "communityFeed"]) {
-      const arr = state[fk];
-      if (!Array.isArray(arr)) continue;
-      for (let i = 0; i < arr.length; i++) {
-        if (typeof arr[i] === "string" && proOnlyNewsRe.test(arr[i])) arr[i] = univFallback;
-        else if (arr[i] && typeof arr[i] === "object") {
-          for (const tk of ["headline", "text", "title", "msg", "body"]) {
-            if (typeof arr[i][tk] === "string" && proOnlyNewsRe.test(arr[i][tk])) arr[i][tk] = univFallback;
-          }
-        }
-      }
-    }
-  }
-
   const hasRetired = hasActualRetiredNumberRecord(state.regression);
 
   // 선대 레전드 영구결번 등번호 계승 2단계 서사 (언론 압박 → 자격 증명 & 시그니처 금특 전수)
@@ -646,10 +629,8 @@ export function simulateIntlBracket(player, { tournamentKey = player.pendingTour
   return { placement, rounds, outcomeKind };
 }
 
-// 올스타전 단판 시뮬레이션.
-// 주인공은 자기 팀 베이스 + 양쪽 올스타 NPC 로 구성된 임시 매치업에 참여.
-// 단계 cap 90% 수준의 강한 양 팀을 만들어 화려한 경기.
-export function simulateAllStarGame(player, league) {
+// 발표 화면과 시뮬레이션에서 같은 올스타 로스터 사용.
+export function createAllStarMatchup(player, league) {
   const baseStage = player.stage === "mlb" ? "mlb" : player.stage === "npb" ? "npb" : "pro1";
   const ageRange = baseStage === "mlb" ? [22, 38] : [22, 36];
   const myTeam = getPlayerTeam(league);
@@ -676,48 +657,61 @@ export function simulateAllStarGame(player, league) {
     isPlayerTeam: false,
   };
 
-  const allStarLeague = {
+  return {
     stage: baseStage === "mlb" ? "mlb_final" : baseStage === "npb" ? "npb_final" : "pro1_final",
     teams: [myAllStars, oppAllStars],
     schedule: [],
     weeksPerSeason: 1,
     gamesPerWeek: 1,
   };
-  // 임시: 주인공의 gamesSinceLastPitch 가 0(피로) 일 수 있어 코치판단/휴식 굴림으로 등판 안 할 수도.
-  // 출장 안 해도 모달은 라이브로 진행.
-  const gameDef = { home: myAllStars.id, away: oppAllStars.id };
-  return simulateGame(allStarLeague, gameDef, player);
 }
 
-// ─── V2: 60 Dilemma Events & 50 Media/Community Templates ──────────────
+export function simulateAllStarGame(player, league, { matchup = createAllStarMatchup(player, league), forcedRoles } = {}) {
+  if (!matchup) return null;
+  const [home, away] = matchup.teams;
+  return simulateGame(matchup, { home: home.id, away: away.id }, player, { forcedRoles });
+}
+
 const MEDIA_EN_TEMPLATES = {
   hs_monster: [
-    "[Prep Buzz] Prodigy {playerName} turns heads as scouts clock {statValue} for {clubName}.",
-    "[Draft Watch] {playerName} puts up {statValue}, climbing straight into Round 1 chatter.",
+    "[High School Baseball] {playerName} stands out for {clubName} with {statValue}.",
+    "[Prep Box Score] {clubName}'s {playerName} posts {statValue}.",
+    "[Prep Game Notes] {statValue} today for {playerName} of {clubName}.",
+  ],
+  university_performance: [
+    "[College Baseball] {playerName} records {statValue} for {clubName}.",
+    "[College Game Notes] {clubName}'s {playerName} stands out with {statValue}.",
+    "[College Box Score] {statValue} today for {playerName} of {clubName}.",
   ],
   draft_developmental: [
-    "[Rookie Beat] {clubName}'s {playerName} begins grinding out reps ({statValue}) on the farm.",
-  ],
-  military_sangmu_exempt: [
-    "[Service Report] {playerName} locks in for military duty while {clubName} fans track every outing.",
+    "[Futures League] {clubName}'s {playerName} posts {statValue}.",
+    "[Futures Game Notes] {playerName} stands out for {clubName} with {statValue}.",
+    "[Futures Box Score] {statValue} today for {playerName} of {clubName}.",
   ],
   win_streak_drought_end: [
-    "[Breaking] {clubName} rides {playerName}'s surge ({statValue}) toward snapping the drought.",
+    "[KBO] {playerName} records {statValue} for {clubName}.",
+    "[KBO Game Notes] {clubName}'s {playerName} stands out with {statValue}.",
+    "[KBO Box Score] {statValue} today for {playerName} of {clubName}.",
   ],
-  slump_injury_error: [
-    "[Cold Spell] {clubName} fans grow anxious as {playerName} battles through a slump ({statValue}).",
+  military_sangmu_exempt: [
+    "[Sangmu Report] {playerName} posts {statValue} for {clubName}.",
+    "[Sangmu Game Notes] {clubName}'s {playerName} records {statValue} in Futures action.",
+    "[Sangmu Box Score] {statValue} today for {playerName} of {clubName}.",
   ],
-  fa_transfer_oneclub: [
-    "[Hot Stove] Contract whispers swirl around {clubName} star {playerName} after {statValue}.",
+  npb_performance: [
+    "[Japan Baseball] {clubName}'s {playerName} records {statValue}.",
+    "[Japan Game Notes] {playerName} stands out for {clubName} with {statValue}.",
+    "[Japan Box Score] {statValue} today for {playerName} of {clubName}.",
   ],
   mlb_posting_callup: [
-    "[MLB Wire] Across the Pacific, scouts circle {playerName} ({statValue}) ahead of the next call-up.",
-  ],
-  nemesis_rematch_revenge: [
-    "[Rivalry] {playerName} vs {rivalName} heats up again as {clubName} watches every pitch!",
+    "[U.S. Baseball] {playerName} posts {statValue} for {clubName}.",
+    "[U.S. Game Notes] {clubName}'s {playerName} stands out with {statValue}.",
+    "[U.S. Box Score] {statValue} today for {playerName} of {clubName}.",
   ],
   milestone: [
-    "[Headline] {playerName} delivers a statement line ({statValue}) for {clubName}!",
+    "[Game Notes] {playerName} records {statValue} for {clubName}.",
+    "[Box Score] {statValue} today for {playerName} of {clubName}.",
+    "[Game Report] {clubName}'s {playerName} posts {statValue}.",
   ],
 };
 
@@ -956,10 +950,14 @@ export function generateMediaReaction(categoryOrTrigger = "milestone", ctx = {},
     ? templates
     : templates.filter((m) => m.category !== "nemesis_rematch_revenge");
 
-  let candidates = safeTemplates.filter((m) =>
-    m.category === categoryOrTrigger || m.triggerCondition === categoryOrTrigger
-  );
-  if (candidates.length === 0) candidates = safeTemplates;
+  const genericTemplates = safeTemplates.filter(m => !m.eventOnly);
+  // Specific storylines require an exact trigger. A category alone only selects game coverage.
+  const candidates = [
+    safeTemplates.filter(m => m.triggerCondition === categoryOrTrigger),
+    genericTemplates.filter(m => m.category === categoryOrTrigger),
+    genericTemplates.filter(m => m.category === "milestone"),
+    genericTemplates,
+  ].find(pool => pool.length > 0) ?? [];
   const tpl = candidates.length > 0 ? candidates[Math.floor(rng() * candidates.length)] : null;
 
   let headline = "";
@@ -970,8 +968,11 @@ export function generateMediaReaction(categoryOrTrigger = "milestone", ctx = {},
     headline = interpolateTemplate(tpl.headlineKo, fullCtx);
     subhead = interpolateTemplate(tpl.subheadKo, fullCtx);
     comments = (tpl.communityCommentsKo ?? []).slice(0, 2).map((c) => interpolateTemplate(c, fullCtx));
+  } else if (loc === "ko") {
+    headline = interpolateTemplate("[경기노트] {clubName} {playerName}, 오늘 경기에서 {statValue}", fullCtx);
+    subhead = fullCtx.statValue || fullCtx.statLine || "";
   } else {
-    const pool = MEDIA_EN_TEMPLATES[tpl?.category] ?? MEDIA_EN_TEMPLATES[categoryOrTrigger] ?? MEDIA_EN_TEMPLATES.milestone;
+    const pool = MEDIA_EN_TEMPLATES[tpl?.category] ?? MEDIA_EN_TEMPLATES.milestone;
     const raw = pool[Math.floor(rng() * pool.length)];
     headline = interpolateTemplate(raw, fullCtx);
     subhead = `${fullCtx.clubName} Beat · ${fullCtx.statValue || fullCtx.statLine || "Season Update"}`;

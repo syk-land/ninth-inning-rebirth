@@ -43,6 +43,9 @@ const {
   applySameNumberSuccession,
 } = await import("../src/systems/hallOfFame.js");
 const { loadSettings, setSetting } = await import("../src/systems/settings.js");
+const { createSeededRng } = await import("../src/systems/shareAndChallenge.js");
+
+Math.random = createSeededRng("m8-integration");
 
 function assertAllStatsFinite(player, ctxLabel) {
   const cap = getPlayerStatCap(player);
@@ -91,11 +94,12 @@ startHighSchoolCareer("박준서", "all_round", null);
 ensureRunRivals(state);
 state.gameDate = createGameDate();
 state.autoMode = "two_way";
+for (const stat of BATTER_STATS) state.player.batter[stat] = 85;
 
 const hs1 = runOneFullSeasonTicks({ skipClutch: false });
 assert.equal(state.season.weekIndex, state.league.weeksPerSeason);
 assert.ok(state.player.seasonStats.games > 0, "Expected games played in HS Grade 1");
-assert.ok(state.mediaFeed.length > 0, "Bug 1 regression check: mediaFeed should populate even with autoMode set");
+assert.ok(state.mediaFeed.length > 0, "Standout games should generate articles with autoMode set");
 assert.ok(state.lastPitchTelemetry != null, "Expected ABS lastPitchTelemetry after game");
 assertAllStatsFinite(state.player, "HS Grade 1");
 

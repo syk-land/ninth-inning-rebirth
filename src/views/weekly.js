@@ -19,7 +19,7 @@ import { AUTO_PRESETS, autoFillWeek, topWeightStat, isTrainDirectionMaxed, getAc
 import { teamAvgOvr } from "../systems/npc.js";
 import { showInterstitialAd, showRewardedAd } from "../systems/ads.js";
 import { CATEGORY_KEYS, applyCategoryAndPickEvent, applyEventChoice, getAvailableCategories, getIntlTournamentKey, isTournamentEvent } from "../systems/offseason.js";
-import { appearanceChance, batterOVR, pitcherOVR, decideRolesForGame } from "../systems/simulator.js";
+import { appearanceChance, batterOVR, pitcherOVR, decideRolesForGame, predictMainBatStart } from "../systems/simulator.js";
 import { createRadarSVG } from "../render/radar.js";
 import { formatGameDate, t, getLocale } from "../i18n/index.js";
 import { createKairoStage, updateKairoStage } from "./kairoStage.js";
@@ -43,7 +43,7 @@ import { randomName } from "../data/names.js";
 import { findClubByTeamName, getClubById, getTeamPool, opponentUniformColors } from "../data/teams.js";
 import { checkMilitaryTrigger, applyMilitaryService, MILITARY_OPTIONS } from "../systems/military.js";
 import { simulatePostseasonGame, applyRoundReward, advanceToNextRound, pushPostseasonRecord, recordSeriesGame, isSeriesClinched, seriesWinner, winsToClinch } from "../systems/postseason.js";
-import { nextPendingEvent, clearPendingEvent, simulateAllStarGame, applyAllStarReward, applyIntlTournamentReward, simulateIntlBracket, simulateIntlFinal, finishIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
+import { nextPendingEvent, clearPendingEvent, createAllStarMatchup, simulateAllStarGame, applyAllStarReward, applyIntlTournamentReward, simulateIntlBracket, simulateIntlFinal, finishIntlBracket, applyDilemmaOutcome } from "../systems/seasonEvents.js";
 import { computeHallOfFameScore, hofRank, inductClubRetiredNumber, applyLegacyMentorEvent } from "../systems/hallOfFame.js";
 import { evaluateAnnualSalary, resolveSalaryNegotiation, isMlbCurrencyStage, purchaseCareerShopItem, getEquippedShopBonuses, formatKoreanMoney } from "../systems/economy.js";
 import {
@@ -1558,7 +1558,7 @@ function buildFinalAnnounce(dialog, final, onStart) {
   lineup.style.background = "var(--panel-2)";
   lineup.style.border = "1px solid var(--border)";
   lineup.style.borderRadius = "6px";
-  lineup.appendChild(renderRoleLine(state.player, roles));
+  lineup.appendChild(renderRoleLine(state.player, gameParticipation(state.player, myTeam, roles, final.result)));
   dialog.appendChild(lineup);
 
   const btn = document.createElement("button");
@@ -1571,7 +1571,7 @@ function buildFinalAnnounce(dialog, final, onStart) {
   btn.addEventListener("click", () => {
     clearActiveToasts();
     // 미리 굴린 roles 를 시뮬에 전달 — UI 표시와 실제 결과 일치 보장.
-    final.result = simulateFinal(state.player, state.league, final.opponent, final.rolesPreroll);
+    final.result ??= simulateFinal(state.player, state.league, final.opponent, final.rolesPreroll);
     final.status = "playing";
     saveGame();   // 새로고침 시 같은 결승을 재시뮬하지 않도록 즉시 저장
     onStart();
@@ -1579,26 +1579,41 @@ function buildFinalAnnounce(dialog, final, onStart) {
   dialog.appendChild(btn);
 }
 
-// 결승/PO 출전 라인 — roles 에 따라 표시 분기.
-// 투수 등판   → "포지션: 투수"
-// 야수 출전   → "포지션: {player.position} · 투수 미출전"
-// 결장        → "결장"
-function renderRoleLine(player, roles) {
+function gameParticipation(player, team, roles, result) {
+  if (!result) {
+    const bat = roles?.bat ? (predictMainBatStart(team, player) ? "starter" : "bench") : "none";
+    const pitch = roles?.pitch ? (roles.pitchRole === "RP" ? "relief" : "starter") : "none";
+    return { bat, pitch };
+  }
+
+  const main = result.mainPlayer;
+  // Older saves have substitution events and box scores without participation status.
+  let batStatus = main?.batStatus;
+  if (batStatus == null) {
+    const enteredFromBench = main?.events?.some(ev => ev.toIsMain && (ev.type === "PH" || ev.type === "PR"));
+    batStatus = enteredFromBench ? "bench" : (main?.batterBox?.pa > 0 ? "starter" : "none");
+  }
+  const pitch = main?.pitchStatus
+    ?? (main?.pitcherBox ? (main.roles?.pitchRole === "RP" ? "relief" : "starter") : "none");
+  let bat = "none";
+  if (batStatus === "starter") bat = "starter";
+  else if (batStatus !== "none" || (pitch !== "none" && main?.roles?.bat)) bat = "bench";
+  return { bat, pitch };
+}
+
+function renderRoleLine(player, { bat, pitch }) {
   const box = document.createElement("div");
-  if (!roles?.bat && !roles?.pitch) {
-    box.textContent = t("weekly.finalRoleAbsent");
-    box.style.fontWeight = "700";
-    return box;
-  }
-  if (roles.pitch) {
-    box.textContent = t("weekly.finalRolePitch");
-    box.style.fontWeight = "700";
-    return box;
-  }
-  // 타자만 — position 라벨 표시
-  const posLabel = player.position ? t("position." + player.position) : "";
-  box.textContent = t("weekly.finalRoleBat", { pos: posLabel });
+  box.dataset.gameRole = "1";
   box.style.fontWeight = "700";
+  if (bat === "none") {
+    box.textContent = t(pitch === "none" ? "weekly.finalRoleAbsent" : "weekly.finalRolePitch");
+  } else {
+    const pos = player.position ? t("position." + player.position) : "";
+    const parts = [bat === "starter" ? t("weekly.finalRoleBat", { pos }) : t("weekly.finalRoleBench")];
+    if (pitch !== "none") parts.push(t("weekly.finalRolePitching"));
+    else if (bat === "starter") parts.push(t("weekly.finalRoleNotPitching"));
+    box.textContent = parts.join(" · ");
+  }
   return box;
 }
 
@@ -1820,13 +1835,20 @@ function playLiveGame(dialog, simulatedResult, opts) {
   logBox.style.fontSize = "11px";
   logBox.style.lineHeight = "18px";
   logBox.style.margin = "8px 0";
-  const isKoLive = getLocale() === "ko";
+  const { bat, pitch } = gameParticipation(state.player, my.team, null, result);
+  const statusKey = bat === "starter" || (bat === "none" && pitch === "starter") ? "finalRoleStarting"
+    : bat === "bench" ? "finalRoleBench"
+    : pitch === "relief" ? "finalRolePitching"
+    : "finalRoleAbsent";
   const introRow = document.createElement("div");
-  introRow.dataset.earlyInningSummary = "1";
+  introRow.dataset.liveIntro = "1";
   introRow.className = "muted small";
-  introRow.textContent = isKoLive
-    ? `[1~6회] ${my.team.name} vs ${opp.team.name} — 초반 선발 맞대결과 수비 집중력 싸움이 전개됩니다.`
-    : `[Inn 1-6] ${my.team.name} vs ${opp.team.name} — Starters trade early frames in a tight duel.`;
+  const status = bat === "bench" && pitch !== "none"
+    ? `${t("weekly.finalRoleBench")} · ${t("weekly.finalRolePitching")}`
+    : t("weekly." + statusKey);
+  introRow.textContent = t("weekly.liveGameIntro", {
+    my: my.team.name, opp: opp.team.name, name: state.player.name, status,
+  });
   logBox.appendChild(introRow);
   dialog.appendChild(logBox);
 
@@ -5027,6 +5049,7 @@ function playOffseasonTournament(dialog, rerender, off) {
   }
   const tournament = t("seasonEvent." + tournamentKey + "Title");
   backdrop.dataset.tension = "1";
+  dialog.appendChild(renderRoleLine(state.player, gameParticipation(state.player, null, null, finalGame)));
   playLiveGame(dialog, finalGame, {
     titleText: t("weekly.finalLiveTitle", { tournament }),
     onComplete: finish,
@@ -6161,7 +6184,7 @@ function showPostseasonModalIfNeeded(route) {
       const roleBox = document.createElement("div");
       roleBox.className = "small";
       roleBox.style.cssText = "margin:0 0 12px; padding:6px 10px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; line-height:1.5;";
-      roleBox.appendChild(renderRoleLine(state.player, ps.rolesPreroll));
+      roleBox.appendChild(renderRoleLine(state.player, gameParticipation(state.player, myTeam, ps.rolesPreroll, ps.result)));
       dialog.appendChild(roleBox);
 
       // 지난 라운드 누적 결과
@@ -6372,6 +6395,10 @@ function showSeasonEventModalIfNeeded(route) {
 
   ev.status ??= "announce";
   ev._wasPaused ??= state.paused;
+  const allStarMatchup = allStar && ev.status === "announce" && !ev.result
+    ? createAllStarMatchup(state.player, state.league) : null;
+  const allStarTeam = allStarMatchup && getPlayerTeam(allStarMatchup);
+  const allStarRoles = allStarTeam ? decideRolesForGame(state.player, allStarTeam) : null;
   state.paused = true;
   saveGame();
 
@@ -6456,10 +6483,13 @@ function showSeasonEventModalIfNeeded(route) {
     }
 
     if (ev.status === "announce") {
+      if (allStarTeam || ev.result) {
+        dialog.appendChild(renderRoleLine(state.player, gameParticipation(state.player, allStarTeam, allStarRoles, ev.result)));
+      }
       btn.textContent = t("seasonEvent.allStarBtnPlay");
       btn.addEventListener("click", () => {
         if (ev.status !== "announce" || nextPendingEvent() !== ev) return;
-        ev.result = simulateAllStarGame(state.player, state.league);
+        ev.result ??= simulateAllStarGame(state.player, state.league, { matchup: allStarMatchup, forcedRoles: allStarRoles });
         if (!ev.result) {
           commitSeasonEvent(ev);
           closeAndContinue();

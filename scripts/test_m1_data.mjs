@@ -27,7 +27,7 @@ assert.equal(db.traits.all.length, 70);
 assert.equal(db.economy.shopItems.length, 40);
 assert.equal(db.events.dilemmas.length, 80);
 assert.equal(db.events.clutchScenarios.length, 25);
-assert.equal(db.events.mediaTemplates.length, 50);
+assert.equal(db.events.mediaTemplates.filter(template => template.eventOnly).length, 50);
 assert.equal(db.legacy.legacyMentorEvents.length, 20);
 assert.equal(Object.keys(db.visuals.palettesByClubId).length, 83);
 

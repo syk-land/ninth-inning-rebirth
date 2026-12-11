@@ -56,6 +56,7 @@ function slimGameResult(r) {
     away: { innings: r.away?.innings, team: { clubId: r.away?.team?.clubId ?? null, name: r.away?.team?.name, isPlayerTeam: !!r.away?.team?.isPlayerTeam }, score: r.away?.score ?? 0 },
     mainPlayer: r.mainPlayer ? {
       roles: r.mainPlayer.roles,
+      batStatus: r.mainPlayer.batStatus,
       batterBox: r.mainPlayer.batterBox,
       pitcherBox: r.mainPlayer.pitcherBox,
       events: r.mainPlayer.events,
@@ -443,42 +444,7 @@ function applyWeeklyGameResult(r, expTargets, weekIndex, gameDate) {
         }
       }
 
-      if (hitHR || multiHit || Math.random() < 0.35) {
-        const cat = player.stage === "high"
-          ? "hs_monster"
-          : player.stage === "univ"
-            ? (hitHR ? "milestone" : "draft_developmental")
-            : player.stage === "sangmu"
-              ? "military_sangmu_exempt"
-              : String(player.stage || "").startsWith("mlb")
-                ? "mlb_posting_callup"
-                : player.stage === "pro2"
-                  ? "draft_developmental"
-                  : "win_streak_drought_end";
-        generateMediaReaction(cat, {
-          playerName: player.name,
-          clubId: player.clubId,
-          statValue: `${ss.h ?? 0}H ${ss.hr ?? 0}HR`,
-        });
-        if (player.stage === "univ") {
-          const proOnlyNewsRe = /한국시리즈|2군\s*시설|\[KBO\]|\[왕조\s*선언\]|\[가을야구|\[스토브리그\]/;
-          const replacementKo = `[대학야구] ${player.teamName || "대학 리그"} ${player.name}, ${ss.h ?? 0}안타 ${ss.hr ?? 0}홈런 맹활약 — 프로 스카우트진 집중 조명!`;
-          for (const feedKey of ["mediaFeed", "newsFeed", "communityFeed", "logs"]) {
-            const feed = state[feedKey];
-            if (!Array.isArray(feed) || feed.length === 0) continue;
-            for (const idx of [0, feed.length - 1]) {
-              const item = feed[idx];
-              if (typeof item === "string" && proOnlyNewsRe.test(item)) {
-                feed[idx] = replacementKo;
-              } else if (item && typeof item === "object") {
-                for (const k of ["headline", "text", "title", "msg", "body"]) {
-                  if (typeof item[k] === "string" && proOnlyNewsRe.test(item[k])) item[k] = replacementKo;
-                }
-              }
-            }
-          }
-        }
-      }
+      publishGamePerformance(player, r);
     }
   }
   notifyHighSchoolStatCaps(player, season, weekIndex);
@@ -489,6 +455,52 @@ function applyWeeklyGameResult(r, expTargets, weekIndex, gameDate) {
     applyInjury(player, sev);
     pushToast(t("toast.hbpInjury", { type: t("injury." + sev) }), "bad");
   }
+}
+
+const PERFORMANCE_MEDIA_CATEGORIES = {
+  high: "hs_monster",
+  univ: "university_performance",
+  pro2: "draft_developmental",
+  pro1: "win_streak_drought_end",
+  sangmu: "military_sangmu_exempt",
+};
+
+function publishGamePerformance(player, result) {
+  const { batStatus, batterBox, pitcherBox } = result.mainPlayer;
+  const isKo = getLocale() === "ko";
+  const lines = [];
+  // A pinch hitter needs more than one plate appearance for a game feature.
+  const pa = batterBox?.pa ?? 0;
+  if ((batStatus === "starter" ? pa > 0 : batStatus !== "none" && pa >= 2)
+      && (batterBox.hr > 0 || batterBox.h >= 2 || batterBox.rbi >= 3)) {
+    const { h = 0, hr = 0, rbi = 0 } = batterBox;
+    const batting = [isKo ? `${h}안타` : `${h} H`];
+    if (hr > 0) batting.push(isKo ? `${hr}홈런` : `${hr} HR`);
+    if (rbi >= 3) batting.push(isKo ? `${rbi}타점` : `${rbi} RBI`);
+    lines.push(batting.join(isKo ? " " : ", "));
+  }
+
+  const outs = pitcherBox?.ipOuts ?? Math.round((pitcherBox?.ip ?? 0) * 3);
+  if (pitcherBox && (pitcherBox.w > 0 || (outs >= 15 && pitcherBox.er <= 1))) {
+    const wholeInnings = Math.floor(outs / 3);
+    const partial = outs % 3;
+    const innings = partial ? `${wholeInnings} ${partial}/3` : String(wholeInnings);
+    const er = pitcherBox.er ?? 0;
+    const pitching = isKo ? `${innings}이닝 ${er}자책점` : `${innings} IP, ${er} ER`;
+    lines.push(pitcherBox.w > 0 ? `${pitching} (${isKo ? "승리" : "W"})` : pitching);
+  }
+  if (lines.length === 0) return;
+
+  const stage = player.stage ?? "";
+  const category = PERFORMANCE_MEDIA_CATEGORIES[stage]
+    ?? (stage.startsWith("npb") ? "npb_performance" : stage.startsWith("mlb") ? "mlb_posting_callup" : "milestone");
+  const team = result.home.team.isPlayerTeam ? result.home.team : result.away.team;
+  generateMediaReaction(category, {
+    playerName: player.name,
+    clubName: team.name,
+    clubId: player.clubId,
+    statValue: lines.join(" · "),
+  });
 }
 
 function notifyHighSchoolStatCaps(player, season, weekIndex) {
