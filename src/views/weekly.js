@@ -1548,6 +1548,7 @@ function buildFinalAnnounce(dialog, final, onStart) {
     // 미리 굴린 roles 를 시뮬에 전달 — UI 표시와 실제 결과 일치 보장.
     final.result = simulateFinal(state.player, state.league, final.opponent, final.rolesPreroll);
     final.status = "playing";
+    saveGame();   // 새로고침 시 같은 결승을 재시뮬하지 않도록 즉시 저장
     onStart();
   });
   dialog.appendChild(btn);
