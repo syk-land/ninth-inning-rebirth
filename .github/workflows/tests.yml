@@ -21,9 +21,10 @@ jobs:
       - name: Install Playwright (Python) + Chromium
         run: |
           # Tests spawn /opt/pw-venv/bin/python (the server's venv path), so mirror it here.
-          sudo python -m venv /opt/pw-venv
-          sudo /opt/pw-venv/bin/pip install -q playwright
-          sudo /opt/pw-venv/bin/python -m playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-venv && sudo chown "$USER" /opt/pw-venv
+          python -m venv /opt/pw-venv
+          /opt/pw-venv/bin/pip install -q playwright
+          /opt/pw-venv/bin/python -m playwright install --with-deps chromium
       - name: Run tests
         run: npm test
       - name: Upload screenshots
