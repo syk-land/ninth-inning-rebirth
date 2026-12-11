@@ -99,10 +99,10 @@ html, body {
   inset-inline: 0;
   margin-inline: auto;
   width: min(360px, calc(100% - 24px));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  row-gap: 10px;
   z-index: 999;
   pointer-events: none;
 }
@@ -120,7 +120,7 @@ html, body {
   line-height: 1.4;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  transition: opacity 280ms, transform 280ms;
+  transition: opacity 280ms;
 }
 body:has(.modal-backdrop, [data-modal]:not(dialog), dialog[open]) .kairo-toast-stack {
   display: none;
@@ -187,27 +187,37 @@ body:has(.modal-backdrop, [data-modal]:not(dialog), dialog[open]) .kairo-toast-s
 }
 .live-game-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 8px;
   margin-bottom: 8px;
+  border-bottom: 2px dashed #d6c39c;
+  padding-bottom: 6px;
 }
 .modal-backdrop:not([data-no-dismiss]) .live-game-header {
   padding-right: calc(40px + env(safe-area-inset-right, 0px));
 }
-.live-game-header {
-  border-bottom: 2px dashed #d6c39c;
-  padding-bottom: 6px;
-}
-.panel .live-game-header > h2, .modal-dialog .live-game-header > h2,
-.live-game-header > h2 {
-  border-bottom: 0 !important;
-  padding-bottom: 0 !important;
+.live-game-heading {
+  flex: 1 1 auto;
   min-width: 0;
+}
+.live-game-header .live-game-heading > h2 {
+  border-bottom: 0;
+  padding: 0;
   margin: 0;
-  padding-right: 0;
   overflow-wrap: anywhere;
   font-size: 15px;
+}
+.live-game-subtitle {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.live-game-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
 }
 .live-line-score {
   width: 100%;

@@ -769,6 +769,7 @@ export function pickDilemmaEvent(player, stageScope = null, rng = Math.random) {
     if (ev.requiresDevelopmental && !player?.isDevelopmental) return false;
     if (!matchMilitaryRequirement(player, ev.militaryRequired)) return false;
     if (!matchDilemmaRole(player, ev.role)) return false;
+    if (ev.minGrade != null && !(Number(player?.grade) >= ev.minGrade)) return false;
     const override = DILEMMA_SEASON_REQUIREMENTS[ev.id] ?? {};
     const minProSeasons = override.minProSeasons ?? ev.minProSeasons ?? 0;
     if (proSeasons < minProSeasons) return false;

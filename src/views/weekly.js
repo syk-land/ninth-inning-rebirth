@@ -87,6 +87,7 @@ function renderWeeklyView(root, route, opts) {
     // renderSeasonEnd 진입.
     if (state.pendingFinal) {
       showFinalModalIfNeeded(route);
+      drainPendingToasts();
       return;
     }
     // PO 진행 중이면 — "정규시즌 종료" 화면 대신 "포스트시즌 진행 중" 안내.
@@ -94,6 +95,7 @@ function renderWeeklyView(root, route, opts) {
     if (state.pendingPostseason) {
       renderPostseasonStandby(root, route);
       showPostseasonModalIfNeeded(route);
+      drainPendingToasts();
       return;
     }
     renderSeasonEnd(root, route);
@@ -1655,6 +1657,7 @@ function getPitcherBoxDiff(oldType, newType, oldRuns, newRuns) {
 //   dialog: 모달 dialog DOM (기존 자식 제거 후 채움)
 //   result: simulateGame 결과 객체 (home/away/innings/mainPlayer.events 필요)
 //   opts.titleText: 모달 상단 제목 텍스트
+//   opts.subtitleText: 시리즈 경기 정보 (선택)
 //   opts.onComplete: 라이브 진행 끝나면 확정 박스스코어로 호출.
 function playLiveGame(dialog, simulatedResult, opts) {
   const result = structuredClone(simulatedResult);
@@ -1670,12 +1673,21 @@ function playLiveGame(dialog, simulatedResult, opts) {
   // 1) 제목 + 우측 [스킵] 버튼 & [직접 조작] 토글.
   const titleRow = document.createElement("div");
   titleRow.className = "live-game-header";
+  const heading = document.createElement("div");
+  heading.className = "live-game-heading";
   const h = document.createElement("h2");
   h.textContent = opts.titleText;
-  titleRow.appendChild(h);
+  heading.appendChild(h);
+  if (opts.subtitleText) {
+    const subtitle = document.createElement("p");
+    subtitle.className = "live-game-subtitle";
+    subtitle.textContent = opts.subtitleText;
+    heading.appendChild(subtitle);
+  }
+  titleRow.appendChild(heading);
 
   const rightWrap = document.createElement("div");
-  rightWrap.style.cssText = "display:flex; align-items:center; gap:12px; flex-shrink:0;";
+  rightWrap.className = "live-game-controls";
 
   const manualLabel = document.createElement("label");
   manualLabel.style.cssText = "display:inline-flex; align-items:center; gap:4px; font-size:11px; cursor:pointer; user-select:none; color:var(--muted);";
@@ -3578,6 +3590,7 @@ function renderAutoPanel(route) {
 }
 
 let lastToastSfxAt = 0;
+const TOAST_MAX_DEFER_MS = 4000;
 
 // 토스트 — kind = "good" (긍정) | "bad" (부정/긴급) | "info" (중립), 최대 2슬롯 스택으로 겹침·과밀 방지
 function showToast(msg, kind = "good") {
@@ -3587,12 +3600,6 @@ function showToast(msg, kind = "good") {
     info: { bg: "#fff9ea", fg: "#1d522b", border: "#4a3321", shadow: "rgba(74,51,33,0.35)" },
   };
   const c = colors[kind] ?? colors.good;
-  const now = Date.now();
-  if (kind === "good" && now - lastToastSfxAt > 600) {
-    lastToastSfxAt = now;
-    sfx("milestone");
-  }
-
   let stack = document.querySelector(".kairo-toast-stack");
   if (!stack) {
     stack = document.createElement("div");
@@ -3609,6 +3616,7 @@ function showToast(msg, kind = "good") {
   const el = document.createElement("div");
   el.className = `kairo-toast kairo-toast-${kind}`;
   el.textContent = msg;
+  el.hidden = true;
   Object.assign(el.style, {
     background: c.bg,
     color: c.fg,
@@ -3616,21 +3624,32 @@ function showToast(msg, kind = "good") {
     boxShadow: `0 3px 0 ${c.border}, 0 8px 18px ${c.shadow}`,
   });
   stack.appendChild(el);
-  // 모달이 열려 있으면 토스트가 가려지므로, 모달이 닫힌 뒤부터 표시 시간을 센다.
-  const isModalOpen = () => Boolean(document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]"));
-  const startExpiry = () => {
-    if (!el.isConnected) return;
-    if (isModalOpen()) { setTimeout(startExpiry, 300); return; }
-    setTimeout(() => {
-      el.style.opacity = "0";
-      el.style.transform = "translateY(-4px)";
-    }, 1800);
-    setTimeout(() => {
-      el.remove();
-      if (stack.children.length === 0) stack.remove();
-    }, 2150);
+  const deadline = Date.now() + TOAST_MAX_DEFER_MS;
+  const removeToast = () => {
+    el.remove();
+    if (stack.children.length === 0) stack.remove();
   };
-  startExpiry();
+  const revealToast = () => {
+    if (!el.isConnected) return;
+    const now = Date.now();
+    if (now >= deadline) {
+      removeToast();
+      return;
+    }
+    if (document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]")) {
+      setTimeout(revealToast, Math.min(300, deadline - now));
+      return;
+    }
+    el.hidden = false;
+    if (kind === "good" && now - lastToastSfxAt > 600) {
+      lastToastSfxAt = now;
+      sfx("milestone");
+    }
+    setTimeout(() => { el.style.opacity = "0"; }, 1800);
+    setTimeout(removeToast, 2150);
+  };
+  // A render can open a modal after enqueuing toasts in the same turn.
+  queueMicrotask(revealToast);
 }
 
 // 부상 토스트 — applyInjury 에서 set 한 _isNew 플래그를 감지해 한 번만 띄움.
@@ -3745,12 +3764,11 @@ function drainPendingToasts() {
   }
   // 긴급(bad) 우선 정렬 후 최대 2개만 화면 토스트로 표시
   merged.sort((a, b) => (a.kind === "bad" ? -1 : 0) - (b.kind === "bad" ? -1 : 0));
-  const toShow = merged.slice(0, 2);
-  toShow.forEach((toast, idx) => {
-    const label = toast.count > 1 ? `${toast.msg} (x${toast.count})` : toast.msg;
-    setTimeout(() => showToast(label, toast.kind), idx * 280);
-  });
   state.pendingToasts = [];
+  for (const toast of merged.slice(0, 2)) {
+    const label = toast.count > 1 ? `${toast.msg} (x${toast.count})` : toast.msg;
+    showToast(label, toast.kind);
+  }
 }
 
 // 호환: 옛 이름 그대로 호출하는 곳을 위해 별칭
@@ -4103,6 +4121,7 @@ function renderAwardsBody(player, season) {
 }
 
 function renderSeasonEnd(root, route) {
+  clearActiveToasts();
   root.innerHTML = "";
   const { player, league } = state;
   const wrap = document.createElement("div");
@@ -6122,11 +6141,13 @@ function showPostseasonModalIfNeeded(route) {
     } else if (ps.status === "playing") {
       // 라이브 진행 — 결승 모달과 동일 라이브 UI 재사용.
       const gameNum = (ps.seriesGames?.length ?? 0) + 1;
-      const titleText = ps.seriesLength > 1
-        ? t("postseason.gameNTitle", { round: t("postseason.title." + ps.round), n: gameNum, total: ps.seriesLength })
-        : t("postseason.title." + ps.round);
       playLiveGame(dialog, ps.result, {
-        titleText,
+        titleText: t("postseason.title." + ps.round),
+        subtitleText: ps.seriesLength > 1 ? t("postseason.gameNSubtitle", {
+          n: gameNum,
+          total: ps.seriesLength,
+          wins: winsToClinch(ps.seriesLength),
+        }) : null,
         onComplete: result => {
           ps.result = result;
           ps.status = "result";
