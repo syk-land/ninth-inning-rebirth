@@ -5039,7 +5039,7 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
 
   // 특훈/전지훈련 컷
   if (off.selectedCategory === "intense" || off.selectedCategory === "camp") {
-    dialog.appendChild(eventCut(off.eventKey === "mad_scientist_pitch" ? "povBgPitch" : "eventTraining"));
+    dialog.appendChild(eventCut(off.eventKey === "mad_scientist_pitch" ? "eventPitching" : "eventTraining"));
   }
 
   if (off.decided === true && off.eventKey) {

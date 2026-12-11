@@ -28,6 +28,7 @@ export const IMAGES = {
   eventAllstar:  { src: "assets/img/event-allstar.webp",  width: 960, height: 540 },               // 올스타전
   eventMilitary: { src: "assets/img/event-military.webp", width: 960, height: 540 },               // 군 입대
   eventTraining: { src: "assets/img/event-training.webp", width: 960, height: 540 },               // 특훈/재활
+  eventPitching: { src: "assets/img/event-pitching.webp?v=1", width: 960, height: 540 },  // 투구폼 개조
   eventAward:    { src: "assets/img/event-award.webp",    width: 960, height: 540 },               // 시상식
   eventInjury:   { src: "assets/img/event-injury.webp",   width: 960, height: 540 },               // 부상
   eventRetire:   { src: "assets/img/event-retire.webp",   width: 960, height: 540 },               // 은퇴(일반)

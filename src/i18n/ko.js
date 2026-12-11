@@ -459,7 +459,7 @@ export const ko = {
       cs:  "리그 챔피언십 시리즈",
       ws:  "월드시리즈",
     },
-    announceDesc:  "{opponent} 와의 대결.",
+    announceDesc:  "상대: {opponent}",
     singleGame:    "단판 승부",
     seriesIntro:   "{len}전 {wins}선승제",
     seriesScore:   "시리즈 {my} — {opp}",

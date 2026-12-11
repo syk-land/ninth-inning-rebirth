@@ -161,7 +161,14 @@ html, body {
 .modal-backdrop:not([data-no-dismiss]) .live-game-header {
   padding-right: calc(40px + env(safe-area-inset-right, 0px));
 }
+.live-game-header {
+  border-bottom: 2px dashed #d6c39c;
+  padding-bottom: 6px;
+}
+.panel .live-game-header > h2, .modal-dialog .live-game-header > h2,
 .live-game-header > h2 {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
   min-width: 0;
   margin: 0;
   padding-right: 0;
