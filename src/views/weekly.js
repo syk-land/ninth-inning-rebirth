@@ -3616,14 +3616,21 @@ function showToast(msg, kind = "good") {
     boxShadow: `0 3px 0 ${c.border}, 0 8px 18px ${c.shadow}`,
   });
   stack.appendChild(el);
-  setTimeout(() => {
-    el.style.opacity = "0";
-    el.style.transform = "translateY(-4px)";
-  }, 1800);
-  setTimeout(() => {
-    el.remove();
-    if (stack.children.length === 0) stack.remove();
-  }, 2150);
+  // 모달이 열려 있으면 토스트가 가려지므로, 모달이 닫힌 뒤부터 표시 시간을 센다.
+  const isModalOpen = () => Boolean(document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]"));
+  const startExpiry = () => {
+    if (!el.isConnected) return;
+    if (isModalOpen()) { setTimeout(startExpiry, 300); return; }
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(-4px)";
+    }, 1800);
+    setTimeout(() => {
+      el.remove();
+      if (stack.children.length === 0) stack.remove();
+    }, 2150);
+  };
+  startExpiry();
 }
 
 // 부상 토스트 — applyInjury 에서 set 한 _isNew 플래그를 감지해 한 번만 띄움.
