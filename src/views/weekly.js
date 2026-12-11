@@ -4763,6 +4763,9 @@ function showDemotionModal(fromStage, toStage, route) {
 // ─── 휴식기 모달 ──────────────────────────────────────────────────
 // 시즌 종료 후 "확인" 클릭 시 띄움. 내부에서 카테고리 → 이벤트 → 결과 phase 진행.
 // "다음 연차 진행하기" 클릭 시 모달 닫고 다음 시즌으로.
+// 투구 관련 휴식기 이벤트는 마운드 투구 일러스트를 쓴다.
+const PITCHING_OFFSEASON_EVENTS = new Set(["mad_scientist_pitch", "secret_pitch", "mentor_pitcher"]);
+
 function showOffseasonModal(route) {
   if (document.querySelector("[data-modal='offseason']")) return;
   try { const im = new Image(); im.src = "assets/img/event-training.webp"; } catch (_) {}
@@ -5038,7 +5041,7 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
 
   // 특훈/전지훈련 컷
   if (off.selectedCategory === "intense" || off.selectedCategory === "camp") {
-    dialog.appendChild(eventCut(off.eventKey === "mad_scientist_pitch" ? "eventPitching" : "eventTraining"));
+    dialog.appendChild(eventCut(PITCHING_OFFSEASON_EVENTS.has(off.eventKey) ? "eventPitching" : "eventTraining"));
   }
 
   if (off.decided === true && off.eventKey) {
