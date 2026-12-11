@@ -3631,46 +3631,65 @@ function showToast(msg, kind = "good") {
     boxShadow: `0 3px 0 ${c.border}, 0 8px 18px ${c.shadow}`,
   });
   stack.appendChild(el);
-  const deadline = Date.now() + TOAST_MAX_DEFER_MS;
-  const removeToast = () => {
-    el.remove();
-    if (stack.children.length === 0) stack.remove();
-  };
-  const revealToast = () => {
-    if (!el.isConnected) return;
+  el._toast = { shownMs: 0, waitedMs: 0, revealed: false, urgent: kind === "bad", kind };
+  runToastClock(stack);
+}
+
+// 토스트 시계 — 스택당 하나. 모달에 가려지지 않은 시간만 표시 시간으로 센다.
+// 아직 한 번도 보이지 않은 비긴급 토스트는 TOAST_MAX_DEFER_MS 이상 가려져 있으면 낡은 알림으로 버린다.
+// 긴급(bad) 토스트는 버리지 않고 모달이 닫히면 보여 준다.
+const TOAST_VISIBLE_MS = 1800;
+const TOAST_FADE_MS = 350;
+const TOAST_TICK_MS = 150;
+const TOAST_COVER_SELECTOR = ".modal-backdrop, [data-modal]:not(dialog), dialog[open]";
+function runToastClock(stack) {
+  if (stack._toastClock) return;
+  let last = Date.now();
+  const step = () => {
     const now = Date.now();
-    if (now >= deadline) {
-      removeToast();
-      return;
-    }
-    if (document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]")) {
-      setTimeout(revealToast, Math.min(300, deadline - now));
-      return;
-    }
-    el.hidden = false;
-    if (kind === "good" && now - lastToastSfxAt > 600) {
-      lastToastSfxAt = now;
-      sfx("milestone");
-    }
-    // 표시 중 모달이 열려 가려졌다면, 모달이 닫힌 뒤 다시 전체 시간만큼 보여 준다.
-    const expire = () => {
-      if (!el.isConnected) return;
-      if (document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]")) {
-        const waitClose = () => {
-          if (!el.isConnected) return;
-          if (document.querySelector(".modal-backdrop, [data-modal]:not(dialog), dialog[open]")) { setTimeout(waitClose, 300); return; }
-          setTimeout(expire, 1800);
-        };
-        setTimeout(waitClose, 300);
-        return;
+    const dt = now - last;
+    last = now;
+    if (!stack.isConnected) { stack._toastClock = null; return; }
+    const covered = Boolean(document.querySelector(TOAST_COVER_SELECTOR));
+    for (const el of [...stack.children]) {
+      const info = el._toast;
+      if (!info || info.fading) continue;
+      if (covered) {
+        if (!info.revealed && !info.urgent) {
+          info.waitedMs += dt;
+          if (info.waitedMs >= TOAST_MAX_DEFER_MS) el.remove();
+        }
+        continue;
       }
-      el.style.opacity = "0";
-      setTimeout(removeToast, 350);
-    };
-    setTimeout(expire, 1800);
+      if (!info.revealed) {
+        info.revealed = true;
+        el.hidden = false;
+        if (info.kind === "good" && now - lastToastSfxAt > 600) {
+          lastToastSfxAt = now;
+          sfx("milestone");
+        }
+        continue;
+      }
+      info.shownMs += dt;
+      if (info.shownMs >= TOAST_VISIBLE_MS) {
+        info.fading = true;
+        el.style.opacity = "0";
+        setTimeout(() => {
+          el.remove();
+          if (stack.children.length === 0) stack.remove();
+        }, TOAST_FADE_MS);
+      }
+    }
+    if (stack.children.length === 0) {
+      stack.remove();
+      stack._toastClock = null;
+      return;
+    }
+    stack._toastClock = setTimeout(step, TOAST_TICK_MS);
   };
-  // A render can open a modal after enqueuing toasts in the same turn.
-  queueMicrotask(revealToast);
+  stack._toastClock = true;
+  // 같은 턴에 렌더가 모달을 연 뒤 판단하도록 첫 확인은 마이크로태스크로 미룬다.
+  queueMicrotask(step);
 }
 
 // 부상 토스트 — applyInjury 에서 set 한 _isNew 플래그를 감지해 한 번만 띄움.

@@ -1025,7 +1025,7 @@ export const en = {
     gearAcquiredLater: "Later",
 
     finalAdvance: "Made the {tournament} Final!",
-    finalAdvanceDesc: "Opponent: {opponent}. Start the game?",
+    finalAdvanceDesc: "Opponent: {opponent}. The final is about to begin.",
     btnStartFinal: "Start the game",
     btnSkipLive:    "Skip",
     btnSkippedLive: "Skipping…",

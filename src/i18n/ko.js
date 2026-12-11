@@ -1029,7 +1029,7 @@ export const ko = {
     gearAcquiredLater: "나중에",
 
     finalAdvance: "{tournament} 결승 진출!",
-    finalAdvanceDesc: "상대팀: {opponent}. 경기를 진행할까요?",
+    finalAdvanceDesc: "상대팀: {opponent}. 곧 결승전이 시작됩니다.",
     btnStartFinal: "경기 시작",
     btnSkipLive:    "건너뛰기",
     btnSkippedLive: "건너뛰는 중…",

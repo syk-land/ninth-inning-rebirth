@@ -293,7 +293,11 @@ with sync_playwright() as p:
   assert "커리어 하이" in end_text, f"Missing Career High panel on season-end: {end_text[:120]}"
   assert pg.locator("#ad-season-retry-btn").count() == 1, "Missing season replay ad button"
   assert pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, "Season-end horizontal overflow"
-  confirm_box = pg.locator(".season-end-grid button.primary:has-text('확인')").bounding_box()
+  # 언어 토글 직후 재렌더와 겹치지 않도록 버튼이 안정적으로 보일 때까지 기다린다.
+  confirm_loc = pg.locator(".season-end-grid button.primary:has-text('확인')")
+  confirm_loc.wait_for(state="visible")
+  pg.wait_for_timeout(200)
+  confirm_box = confirm_loc.bounding_box()
   viewport_height = pg.evaluate("window.innerHeight")
   assert confirm_box and confirm_box["y"] >= 0 and confirm_box["y"] + confirm_box["height"] <= viewport_height, (
     f"Season-end confirm button outside 844x390 viewport: {confirm_box}, height={viewport_height}"

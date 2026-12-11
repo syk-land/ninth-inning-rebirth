@@ -90,6 +90,9 @@ const openModal = () => {
   return modal;
 };
 
+// Advance the clock in 150 ms steps so the chained toast clock runs like in a browser.
+const run = ms => { for (let left = ms; left > 0; left -= 150) mock.timers.tick(Math.min(150, left)); };
+
 try {
   state.season.finished = false;
   root.replaceChildren(new MockElement("div", { keep: "weekly-dashboard" }));
@@ -97,45 +100,56 @@ try {
   renderWeekly(root, () => {}, { fromTick: true });
   await Promise.resolve();
   assert.deepEqual(activeToasts().map(el => [el.textContent, el.hidden]), [["First", false], ["Second", false]]);
-  mock.timers.tick(1799);
+  run(1650);
   assert.equal(activeToasts()[0].style.opacity, undefined);
-  mock.timers.tick(1);
-  mock.timers.tick(350);
+  run(600);
   assert.equal(activeToasts().length, 0);
 
+  // Created under a modal: hidden, then shown for the full time after it closes.
   const shortModal = openModal();
   await toast("Fresh after closing");
   assert.equal(activeToasts()[0].hidden, true);
-  mock.timers.tick(900);
+  run(900);
   shortModal.remove();
-  mock.timers.tick(300);
+  run(150);
   assert.equal(activeToasts()[0].hidden, false);
-  mock.timers.tick(1799);
+  run(1650);
   assert.equal(activeToasts()[0].style.opacity, undefined);
-  mock.timers.tick(1);
-  mock.timers.tick(350);
+  run(600);
   assert.equal(activeToasts().length, 0);
 
-  // A toast covered by a modal mid-display is shown again for its full time after the modal closes.
+  // Covered mid-display: the covered time does not count.
   await toast("Covered mid-display");
   assert.equal(activeToasts()[0].hidden, false);
-  mock.timers.tick(100);
+  run(900);
   const coverModal = openModal();
-  mock.timers.tick(1700);
-  mock.timers.tick(400);
+  run(3000);
   assert.equal(activeToasts().length, 1);
-  coverModal.remove();
-  mock.timers.tick(300);
-  mock.timers.tick(1799);
   assert.equal(activeToasts()[0].style.opacity, undefined);
-  mock.timers.tick(1);
-  mock.timers.tick(350);
+  coverModal.remove();
+  run(600);
+  assert.equal(activeToasts()[0].style.opacity, undefined);
+  run(900);
   assert.equal(activeToasts().length, 0);
 
+  // A non-urgent toast hidden too long is dropped as stale.
   const longModal = openModal();
   await toast("주작기 탈락");
-  mock.timers.tick(4000);
+  run(4200);
   longModal.remove();
+  run(300);
+  assert.equal(activeToasts().length, 0);
+
+  // An urgent toast is never dropped while hidden; it shows after the modal closes.
+  const urgentModal = openModal();
+  state.pendingToasts = [{ msg: "부상!", kind: "bad" }];
+  renderWeekly(root, () => {}, { fromTick: true });
+  await Promise.resolve();
+  run(6000);
+  urgentModal.remove();
+  run(300);
+  assert.deepEqual(activeToasts().map(el => [el.textContent, el.hidden]), [["부상!", false]]);
+  run(2400);
   assert.equal(activeToasts().length, 0);
 
   const seasonModal = openModal();
@@ -143,7 +157,7 @@ try {
   state.season.finished = true;
   renderWeekly(root, () => {});
   seasonModal.remove();
-  mock.timers.tick(300);
+  run(300);
   assert.equal(activeToasts().length, 0);
 } finally {
   document.querySelector = querySelector;

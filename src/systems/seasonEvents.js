@@ -619,8 +619,9 @@ export function simulateIntlBracket(player, { tournamentKey = player.pendingTour
     const opponentId = pickIntlOpponent(player, tournamentKey, roundKey, rounds);
     if (liveGame && roundKey === "qf") {
       const g = { my: liveGame.my, opp: liveGame.opp, won: Boolean(liveGame.won) };
+      // 구버전 라이브 결과에는 상대국이 없으므로 나중에 고른 국가를 붙이지 않는다.
+      rounds.push({ round: roundKey, opponentId: liveGame.opponentId ?? null, ...g });
       liveGame = null;
-      rounds.push({ round: roundKey, opponentId, ...g });
       return g;
     }
     const result = simulateIntlRound(player, roundKey, opponentId);
