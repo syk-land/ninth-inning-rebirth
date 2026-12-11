@@ -147,6 +147,12 @@ with sync_playwright() as p:
   pg2.wait_for_selector("[data-modal='final'] button:has-text('보너스 수령')", timeout=10000)
   pg2.locator("[data-modal='final'] button:has-text('보너스 수령')").click()
   pg2.wait_for_selector(".dashboard-grid")
+  # 결승 우승 시 최초 획득 장비 모달이 뜰 수 있다 — '나중에'로 닫고 진행.
+  pg2.wait_for_timeout(400)
+  later = pg2.locator("[data-modal='gear-acquired'] button:has-text('나중에')")
+  if later.count() > 0 and later.first.is_visible():
+    later.first.click()
+    pg2.wait_for_selector("[data-modal='gear-acquired']", state="detached")
 
   # Finish Grade 1 season -> verify renderSeasonEnd + carousel + 3-step Offseason -> Grade 2 start
   apply_state_and_return_weekly(pg2, """() => {

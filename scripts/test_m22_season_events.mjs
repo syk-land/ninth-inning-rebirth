@@ -96,7 +96,7 @@ assert.equal(player.fame, fameBefore + 16);
 
 const bracketPlayer = makePlayer();
 function partialBracket(seed) {
-  return withSeed(`m22-bracket-${seed}`, () => simulateIntlBracket(bracketPlayer, { stopBeforeFinal: true }));
+  return withSeed(`m22-bracket-${seed}`, () => simulateIntlBracket(bracketPlayer, { tournamentKey: "asian_games", stopBeforeFinal: true }));
 }
 
 const lostQf = partialBracket(1);
@@ -114,19 +114,20 @@ assert.equal(partial.awaitingFinal, true);
 assert.deepEqual(partial.rounds.map(round => [round.round, round.won]), [["qf", true], ["sf", true]]);
 const my = score => ({ score, team: { isPlayerTeam: true, name: "National Team" } });
 const opp = score => ({ score, team: { isPlayerTeam: false, name: "Final opponent" } });
+const opponentId = partial.finalOpponent;
 assert.deepEqual(finishIntlBracket(partial, { home: my(5), away: opp(3) }), {
   placement: "gold",
   outcomeKind: "great",
-  rounds: [...partial.rounds, { round: "final", my: 5, opp: 3, won: true }],
+  rounds: [...partial.rounds, { round: "final", opponentId, my: 5, opp: 3, won: true }],
 });
 assert.deepEqual(finishIntlBracket(partial, { home: opp(4), away: my(2) }), {
   placement: "silver",
   outcomeKind: "ok",
-  rounds: [...partial.rounds, { round: "final", my: 2, opp: 4, won: false }],
+  rounds: [...partial.rounds, { round: "final", opponentId, my: 2, opp: 4, won: false }],
 });
 
-const finalGame = withSeed("m22-final", () => simulateIntlFinal(bracketPlayer));
-assert.equal(finalGame.away.team.name, t("seasonEvent.intlOpp.final"));
+const finalGame = withSeed("m22-final", () => simulateIntlFinal(bracketPlayer, { bracket: partial }));
+assert.equal(finalGame.away.team.name, t("seasonEvent.intlNation." + opponentId));
 assert.notEqual(finalGame.home.score, finalGame.away.score);
 state.player = bracketPlayer;
 state.offseason = { selectedCategory: "intl_tournament", eventKey, baseChanges, decided: false, bracket: partial, finalGame };

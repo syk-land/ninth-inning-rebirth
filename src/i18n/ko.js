@@ -204,7 +204,7 @@ export const ko = {
       },
       extreme_drill: {
         label: "극한 드릴 도전",
-        desc:  "한계까지 몰아붙이는 살인 훈련에 도전할 기회.",
+        desc:  "한계까지 몰아붙이는 혹독한 훈련에 도전할 기회.",
         great: "한계를 돌파했다!",
         ok:    "버텨낸 끝에 조금 성장.",
         bad:   "몸이 망가졌다…",
@@ -754,7 +754,11 @@ export const ko = {
     // 브래킷 시뮬 — 메달/라운드/상대국
     medal: { gold: "🥇 금메달 — 우승!", silver: "🥈 은메달", bronze: "🥉 동메달", none: "메달 획득 실패" },
     round: { qf: "8강", sf: "4강", final: "결승", bronze: "동메달 결정전", win: "승", loss: "패" },
-    intlOpp: { qf: "8강 상대국", sf: "4강 상대국", final: "결승 상대국", bronze: "동메달전 상대국" },
+    intlNation: {
+      au: "호주", cn: "중국", cu: "쿠바", do: "도미니카공화국", it: "이탈리아",
+      jp: "일본", mx: "멕시코", nl: "네덜란드", ph: "필리핀", pr: "푸에르토리코",
+      th: "태국", tw: "대만", us: "미국", ve: "베네수엘라",
+    },
     // 국제대회별 (modal title / desc / reward)
     wbcTitle:            "월드 베이스볼 클래식",
     wbcAnnounceDesc:     "세계 정상급 팀과 겨루고 출전 보상으로 명성을 얻습니다. 대표팀에 합류하시겠습니까?",
@@ -768,6 +772,13 @@ export const ko = {
     premier12Title:      "프리미어12",
     premier12AnnounceDesc: "세계 12개국이 겨루며, 출전 보상으로 명성을 얻습니다. 대표팀에 합류하시겠습니까?",
     premier12Reward:     "출전 보상 — 명성 +10, 전 능력치 +1",
+  },
+
+  clutchOption: {
+    bunt: "주력과 번트 특능을 살려 내야안타를 노린다. 번트가 뜨면 파울플라이가 될 수 있다.",
+    squeeze: "3루 주자를 불러들이는 스퀴즈를 노린다. 번트가 뜨면 파울플라이가 될 수 있다.",
+    walk: "선구안을 살려 볼넷을 노린다. 경계선 투구에 루킹 삼진을 당할 수 있다.",
+    forceInRun: "선구안을 살려 밀어내기 볼넷을 노린다. 경계선 투구에 루킹 삼진을 당할 수 있다.",
   },
 
   // 타석 결과 (simulator → events.type)
@@ -1026,6 +1037,7 @@ export const ko = {
     startBattingDesc: "동그라미가 가장 작아질 때 터치해 스윙! 존 밖 볼은 지켜봐서 볼넷을 얻으세요.",
     startPitchingNotice: "투구를 시작합니다. (3진 4볼)",
     startPitchingDesc: "구종과 코스를 고른 뒤, 동그라미가 가장 작아질 때 터치해 완벽 제구로 삼진을 잡으세요!",
+    autoPitchingBtn: "빠른 승부 결과",
     confirmBtn: "확인",
     btnAcceptReward: "보너스 수령",
     finalLiveTitle: "{tournament} 결승전",

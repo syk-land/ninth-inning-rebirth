@@ -44,6 +44,7 @@ html, body {
 }
 
 .topbar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -90,6 +91,39 @@ html, body {
 .locale-toggle:hover {
   color: var(--accent-2);
   border-color: var(--accent-2);
+}
+
+.kairo-toast-stack {
+  position: fixed;
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 8px);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(360px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 999;
+  pointer-events: none;
+}
+.topbar > .kairo-toast-stack {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+}
+.kairo-toast {
+  max-width: 100%;
+  padding: 9px 16px;
+  border: 2px solid;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transition: opacity 280ms, transform 280ms;
+}
+body:has(.modal-backdrop, [data-modal]:not(dialog), dialog[open]) .kairo-toast-stack {
+  display: none;
 }
 
 /* Modal — backdrop + dialog (메뉴의 "이어하기" 등) */
@@ -1892,6 +1926,7 @@ canvas, img, svg {
 }
 .paid-train-box {
   margin-top: 7px;
+  padding-bottom: 4px;
   display: flex;
   flex-direction: column;
   gap: 5px;

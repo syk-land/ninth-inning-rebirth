@@ -43,7 +43,8 @@ const eventChanges = [
 const originalChanges = structuredClone({ baseChanges, eventChanges });
 const originalFame = state.player.fame;
 const results = showOffseasonResult({ outcomeKind: "great", baseChanges, eventChanges });
-const changes = results.children.find(el => el.style.overflowY === "auto");
+const changes = results.querySelector(".offseason-changes");
+assert.equal(changes.style.overflowY, undefined);
 assert.deepEqual(changes.children.map(row => row.children.map(cell => cell.textContent)), [
   [t("offseason.fame"), "+20"],
   [`${t("weekly.catBatterShort")} ${t("stat.contact")}`, "+0.3"],

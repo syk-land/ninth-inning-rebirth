@@ -25,7 +25,7 @@ export class MockElement extends EventTarget {
     this.open = false;
   }
   get rows() { return this.children.flatMap(section => section.children); }
-  get firstChild() { return this.children[0]; }
+  get firstChild() { return this.children[0] ?? null; }
   get lastElementChild() { return this.children.at(-1); }
   get isConnected() { return this === body || Boolean(this.parentElement?.isConnected); }
   set innerHTML(value) { this.replaceChildren(); this.html = value; }
@@ -37,7 +37,11 @@ export class MockElement extends EventTarget {
     return node;
   }
   insertBefore(node, reference) {
-    if (!reference) return this.appendChild(node);
+    if (reference == null) return this.appendChild(node);
+    if (!this.children.includes(reference)) {
+      throw new DOMException("The reference node is not a child of this parent.", "NotFoundError");
+    }
+    if (node === reference) return node;
     node.remove();
     node.parentElement = this;
     this.children.splice(this.children.indexOf(reference), 0, node);

@@ -200,7 +200,7 @@ export const en = {
       },
       extreme_drill: {
         label: "Extreme drill challenge",
-        desc:  "A killer drill that pushes you to your limit.",
+        desc:  "A grueling drill that pushes you to your limit.",
         great: "Broke past your limit!",
         ok:    "Survived and grew a bit.",
         bad:   "Body is wrecked…",
@@ -750,7 +750,11 @@ export const en = {
     // Bracket sim — medal / round / opponents
     medal: { gold: "🥇 Gold — Champions!", silver: "🥈 Silver", bronze: "🥉 Bronze", none: "No medal" },
     round: { qf: "Quarterfinal", sf: "Semifinal", final: "Final", bronze: "Bronze Match", win: "W", loss: "L" },
-    intlOpp: { qf: "QF opponent", sf: "SF opponent", final: "Final opponent", bronze: "Bronze opponent" },
+    intlNation: {
+      au: "Australia", cn: "China", cu: "Cuba", do: "Dominican Republic", it: "Italy",
+      jp: "Japan", mx: "Mexico", nl: "Netherlands", ph: "Philippines", pr: "Puerto Rico",
+      th: "Thailand", tw: "Taiwan", us: "United States", ve: "Venezuela",
+    },
     // International tournament titles / desc / reward
     wbcTitle:            "World Baseball Classic",
     wbcAnnounceDesc:     "Face the world's best teams and earn fame for playing. Will you join the national team?",
@@ -764,6 +768,13 @@ export const en = {
     premier12Title:      "Premier12",
     premier12AnnounceDesc: "Twelve nations compete, and playing earns you fame. Will you join the national team?",
     premier12Reward:     "Reward — Fame +10, all stats +1",
+  },
+
+  clutchOption: {
+    bunt: "Use your speed and bunting skill to beat the throw. A popped bunt could go foul.",
+    squeeze: "Try a squeeze bunt to bring the runner home from third. A popped bunt could go foul.",
+    walk: "Work a walk. A borderline pitch could catch you looking.",
+    forceInRun: "Work a bases-loaded walk to force in a run. A borderline pitch could catch you looking.",
   },
 
   // At-bat outcomes (simulator → events.type)
@@ -1021,6 +1032,7 @@ export const en = {
     startBattingNotice: "At-Bat Showdown (3S-4B)",
     startBattingDesc: "Tap when the circle shrinks to its smallest size! Lay off balls to draw a walk.",
     startPitchingNotice: "Pitching Showdown (3S-4B)",
+    autoPitchingBtn: "Quick Showdown Result",
     startPitchingDesc: "Choose pitch & target, then tap when the circle is smallest for pinpoint command!",
     confirmBtn: "OK",
     btnAcceptReward: "Claim reward",

@@ -65,7 +65,7 @@ import { saveSettings, getSetting, setSetting } from "../systems/settings.js";
 import { getMasterDb, localizedField } from "../data/dataLoader.js";
 import { renderPlayerCardElement } from "../render/playerCard.js";
 import { countPendingNemeses, findRivalById } from "../systems/rivals.js";
-import { resolveClutchDecision } from "../systems/clutchAtBat.js";
+import { describeClutchOption, resolveClutchDecision } from "../systems/clutchAtBat.js";
 import { getIconAsset, getClubEmblemAsset, hasClubEmblemAsset } from "../assets/manifest.js";
 import { createNamedPlayerPortrait, createNpcPortrait } from "../render/pixelPortrait.js";
 import { PAID_TRAININGS, getPaidTrainingCost, executePaidTraining, evaluateMetaAchievements } from "../systems/achievements.js";
@@ -524,7 +524,13 @@ function normalizeWeeklyModalAndSummaryDom() {
 
 function clearActiveToasts() {
   if (typeof document === "undefined") return;
-  for (const el of document.querySelectorAll("body > .kairo-toast")) el.remove();
+  document.querySelector(".kairo-toast-stack")?.remove();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("nir:route", event => {
+    if (event.detail?.view !== "weekly") clearActiveToasts();
+  });
 }
 
 function ensureWeeklyUiGuards() {
@@ -1027,7 +1033,7 @@ function showClutchModalIfNeeded(route) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.style.cssText = "text-align:left; padding:8px 10px;";
-    btn.textContent = isKo ? `${opt.labelKo} — ${opt.riskDescKo}` : `${opt.styleKey.replace(/_/g, " ").toUpperCase()} (${Math.round((opt.baseSuccessProb || 0.35) * 100)}% base)`;
+    btn.textContent = describeClutchOption(opt, clutch ?? scen);
     btn.addEventListener("click", () => {
       const outcome = resolveClutchDecision(scen, opt.id, state.player, rival, Math.random, isKo ? "ko" : "en");
       applyClutchOutcomeAndShow(resolvePendingClutch(outcome.outcomeType), outcome);
@@ -3587,49 +3593,37 @@ function showToast(msg, kind = "good") {
     sfx("milestone");
   }
 
+  let stack = document.querySelector(".kairo-toast-stack");
+  if (!stack) {
+    stack = document.createElement("div");
+    stack.className = "kairo-toast-stack";
+    (document.querySelector(".topbar") ?? document.body).appendChild(stack);
+  }
   // 기존 활성 토스트가 2개 이상이면 가장 오래된 비긴급 토스트 제거
-  const active = [...document.querySelectorAll("body > .kairo-toast")];
+  const active = [...stack.children];
   if (active.length >= 2) {
     const victim = active.find((n) => !n.classList.contains("kairo-toast-bad")) ?? active[0];
-    victim?.remove();
+    victim.remove();
   }
-  const slotIdx = document.querySelectorAll("body > .kairo-toast").length;
 
   const el = document.createElement("div");
   el.className = `kairo-toast kairo-toast-${kind}`;
   el.textContent = msg;
-  // 모달(.modal-backdrop, z-index 동일)이 열려 있으면 상단 토스트가 제목/× 를 가리므로 화면 하단에 배치.
-  const modalOpen = Boolean(document.querySelector(".modal-backdrop"));
-  const posStyle = modalOpen
-    ? { bottom: `calc(${24 + slotIdx * 46}px + env(safe-area-inset-bottom, 0px))` }
-    : { top: `calc(${64 + slotIdx * 46}px + env(safe-area-inset-top, 0px))` };
   Object.assign(el.style, {
-    position: "fixed",
-    ...posStyle,
-    left: "50%",
-    transform: "translateX(-50%)",
     background: c.bg,
     color: c.fg,
-    border: `2px solid ${c.border}`,
-    padding: "9px 16px",
-    borderRadius: "8px",
-    fontWeight: "800",
-    fontSize: "13px",
-    maxWidth: "92vw",
+    borderColor: c.border,
     boxShadow: `0 3px 0 ${c.border}, 0 8px 18px ${c.shadow}`,
-    zIndex: "1000",
-    transition: "opacity 280ms, transform 280ms",
-    pointerEvents: "none",
   });
-  document.body.appendChild(el);
-  requestAnimationFrame(() => {
-    el.style.transform = modalOpen ? "translateX(-50%) translateY(-6px)" : "translateX(-50%) translateY(6px)";
-  });
+  stack.appendChild(el);
   setTimeout(() => {
     el.style.opacity = "0";
-    el.style.transform = "translateX(-50%) translateY(-10px)";
+    el.style.transform = "translateY(-4px)";
   }, 1800);
-  setTimeout(() => el.remove(), 2150);
+  setTimeout(() => {
+    el.remove();
+    if (stack.children.length === 0) stack.remove();
+  }, 2150);
 }
 
 // 부상 토스트 — applyInjury 에서 set 한 _isNew 플래그를 감지해 한 번만 띄움.
@@ -4907,7 +4901,8 @@ function completeOffseasonEvent(off, bracket) {
 }
 
 function playOffseasonTournament(dialog, rerender, off) {
-  const bracket = off.bracket ?? simulateIntlBracket(state.player, { stopBeforeFinal: true });
+  const tournamentKey = getIntlTournamentKey(off.eventKey);
+  const bracket = off.bracket ?? simulateIntlBracket(state.player, { tournamentKey, stopBeforeFinal: true });
   if (!bracket?.awaitingFinal) {
     completeOffseasonEvent(off, bracket);
     rerender();
@@ -4915,7 +4910,8 @@ function playOffseasonTournament(dialog, rerender, off) {
   }
 
   const backdrop = dialog.parentElement;
-  const finalGame = off.finalGame ?? simulateIntlFinal(state.player);
+  const needsCheckpoint = !off.finalGame || !bracket.finalOpponent;
+  const finalGame = simulateIntlFinal(state.player, { tournamentKey, bracket, savedGame: off.finalGame });
   function finish(result) {
     if (state.offseason !== off || off.decided) return;
     if (result && result.home.score === result.away.score) {
@@ -4936,7 +4932,7 @@ function playOffseasonTournament(dialog, rerender, off) {
     finish(finalGame);
     return;
   }
-  if (!off.finalGame) {
+  if (needsCheckpoint) {
     // 결승 진행 중 다시 열어도 같은 라운드와 경기 데이터로 재생한다.
     off.bracket = bracket;
     off.finalGame = finalGame;
@@ -4948,7 +4944,7 @@ function playOffseasonTournament(dialog, rerender, off) {
     note.textContent = t("seasonEvent.intlFinalReplay");
     dialog.appendChild(note);
   }
-  const tournament = t("seasonEvent." + getIntlTournamentKey(off.eventKey) + "Title");
+  const tournament = t("seasonEvent." + tournamentKey + "Title");
   backdrop.dataset.tension = "1";
   playLiveGame(dialog, finalGame, {
     titleText: t("weekly.finalLiveTitle", { tournament }),
@@ -5001,7 +4997,9 @@ function buildOffseasonProposalPhase(dialog, rerender) {
   yesBtn.style.fontSize = "13px";
   yesBtn.addEventListener("click", () => {
     // 청소년 세계대회 등 토너먼트 이벤트는 실제 브래킷 시뮬로 결과 결정.
-    const bracket = isTournamentEvent(evKey) ? simulateIntlBracket(state.player) : null;
+    const bracket = isTournamentEvent(evKey)
+      ? simulateIntlBracket(state.player, { tournamentKey: getIntlTournamentKey(evKey) })
+      : null;
     completeOffseasonEvent(off, bracket);
     rerender();
   });
@@ -5104,12 +5102,13 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
     card.appendChild(medal);
     for (const r of b.rounds) {
       const row = document.createElement("div");
-      row.style.cssText = "display:flex; justify-content:space-between; font-size:11px; padding:2px 0;";
+      row.style.cssText = "display:flex; justify-content:space-between; gap:6px; font-size:11px; padding:2px 0;";
       const name = document.createElement("span");
       name.className = "muted";
       name.textContent = t("seasonEvent.round." + r.round);
+      if (r.opponentId) name.textContent += ` · ${t("seasonEvent.intlNation." + r.opponentId)}`;
       const score = document.createElement("span");
-      score.style.cssText = `font-weight:700; color:${r.won ? "var(--good)" : "var(--bad)"};`;
+      score.style.cssText = `white-space:nowrap; font-weight:700; color:${r.won ? "var(--good)" : "var(--bad)"};`;
       score.textContent = `${r.my}-${r.opp} ${t("seasonEvent.round." + (r.won ? "win" : "loss"))}`;
       row.appendChild(name);
       row.appendChild(score);
@@ -5135,8 +5134,7 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
     dialog.appendChild(none);
   } else {
     const changesWrap = document.createElement("div");
-    changesWrap.style.maxHeight = "180px";
-    changesWrap.style.overflowY = "auto";
+    changesWrap.className = "offseason-changes";
     for (const { group, stat, hundredths } of allChanges) {
       changesWrap.appendChild(renderChangeRow({ group, stat, delta: hundredths / 100 }));
     }

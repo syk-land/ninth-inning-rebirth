@@ -511,7 +511,33 @@ export function applyIntlTournamentReward(player, eventKey, year) {
 const INTL_MY_STRENGTH = 93;
 const INTL_OPP_STRENGTH = { qf: 76, sf: 86, final: 94, bronze: 84 };
 
-function simulateIntlRound(player, round) {
+const INTL_OPPONENTS = {
+  asian_games: {
+    qf: ["ph", "th", "cn"], sf: ["cn", "tw", "jp"], final: ["tw", "jp"], bronze: ["cn", "tw", "jp"],
+  },
+  premier12: {
+    qf: ["nl", "au", "cu"], sf: ["mx", "ve", "tw"], final: ["jp", "us", "tw"], bronze: ["mx", "us", "ve"],
+  },
+  wbc: {
+    qf: ["nl", "cu", "it"], sf: ["mx", "pr", "ve"], final: ["jp", "us", "do"], bronze: ["cu", "pr", "ve"],
+  },
+  olympics: {
+    qf: ["mx", "cu", "do"], sf: ["tw", "do", "us"], final: ["jp", "us", "cu"], bronze: ["mx", "cu", "do", "tw"],
+  },
+  youth_worldcup: {
+    qf: ["au", "nl", "mx"], sf: ["cu", "tw", "pr"], final: ["jp", "us", "tw"], bronze: ["mx", "cu", "pr"],
+  },
+};
+
+function pickIntlOpponent(player, tournamentKey, round, completedRounds) {
+  const pools = INTL_OPPONENTS[tournamentKey] ?? INTL_OPPONENTS[player.stage === "high" ? "youth_worldcup" : "wbc"];
+  const eligible = pools[round].filter(id => !completedRounds.some(r => r.opponentId === id));
+  // 시즌마다 상대를 바꾸되, 같은 브래킷을 다시 열어도 선택은 유지한다.
+  const year = state.gameDate?.year ?? player.age ?? 0;
+  return eligible[year % eligible.length];
+}
+
+function simulateIntlRound(player, round, opponentId) {
   const baseStage = ["mlb", "npb", "high", "univ"].includes(player.stage) ? player.stage : "pro1";
   const ageRange = baseStage === "high" ? [16, 18]
                  : baseStage === "univ" ? [19, 22]
@@ -524,7 +550,7 @@ function simulateIntlRound(player, round) {
     isPlayerTeam: isPlayer,
   });
   const myNational  = mk(-400, t("seasonEvent.intlMyTeamName"), INTL_MY_STRENGTH, true);
-  const oppNational = mk(-401, t("seasonEvent.intlOpp." + round), INTL_OPP_STRENGTH[round], false);
+  const oppNational = mk(-401, t("seasonEvent.intlNation." + opponentId), INTL_OPP_STRENGTH[round], false);
   const tempLeague = {
     stage: baseStage === "mlb" ? "mlb_final" : "pro1_final",
     teams: [myNational, oppNational],
@@ -548,10 +574,21 @@ export function recordIntlLiveGame(player, r) {
   return live;
 }
 
-export function simulateIntlFinal(player) {
+export function simulateIntlFinal(player, { tournamentKey = player.pendingTournament?.key, bracket, savedGame } = {}) {
+  const opponentId = bracket?.finalOpponent
+    ?? pickIntlOpponent(player, tournamentKey, "final", bracket?.rounds ?? []);
+  if (bracket) bracket.finalOpponent = opponentId;
+  if (savedGame) {
+    // 구버전 결과와 언어를 바꾼 저장에서도 경기 데이터는 유지하고 상대 이름만 갱신한다.
+    const opponent = savedGame.home.team.isPlayerTeam ? savedGame.away.team : savedGame.home.team;
+    const name = t("seasonEvent.intlNation." + opponentId);
+    if (savedGame.winner === opponent.name) savedGame.winner = name;
+    opponent.name = name;
+    return savedGame;
+  }
   let result;
   do {
-    result = simulateIntlRound(player, "final");
+    result = simulateIntlRound(player, "final", opponentId);
   } while (result && result.home.score === result.away.score);
   return result;
 }
@@ -560,12 +597,12 @@ export function finishIntlBracket(partial, finalGame) {
   const final = finalGame ? summarizeIntlGame(finalGame) : null;
   return {
     placement: final?.won ? "gold" : "silver",
-    rounds: final ? [...partial.rounds, { round: "final", ...final }] : partial.rounds,
+    rounds: final ? [...partial.rounds, { round: "final", opponentId: partial.finalOpponent, ...final }] : partial.rounds,
     outcomeKind: final?.won ? "great" : "ok",
   };
 }
 
-export function simulateIntlBracket(player, { stopBeforeFinal = false } = {}) {
+export function simulateIntlBracket(player, { tournamentKey = player.pendingTournament?.key, stopBeforeFinal = false } = {}) {
   if (!state.league || !getPlayerTeam(state.league)) return null;
 
   const rounds = [];
@@ -575,15 +612,16 @@ export function simulateIntlBracket(player, { stopBeforeFinal = false } = {}) {
   // 다른 시즌에 저장된 라이브 결과는 재사용하지 않는다 (브래킷 미실행 후 잔존 방지).
   if (liveGame && liveGame.age != null && liveGame.age !== player.age) liveGame = null;
   const play = (roundKey) => {
+    const opponentId = pickIntlOpponent(player, tournamentKey, roundKey, rounds);
     if (liveGame && roundKey === "qf") {
       const g = { my: liveGame.my, opp: liveGame.opp, won: Boolean(liveGame.won) };
       liveGame = null;
-      rounds.push({ round: roundKey, ...g });
+      rounds.push({ round: roundKey, opponentId, ...g });
       return g;
     }
-    const result = simulateIntlRound(player, roundKey);
+    const result = simulateIntlRound(player, roundKey, opponentId);
     const g = result ? summarizeIntlGame(result) : null;
-    if (g) rounds.push({ round: roundKey, ...g });
+    if (g) rounds.push({ round: roundKey, opponentId, ...g });
     return g;
   };
 
@@ -593,8 +631,9 @@ export function simulateIntlBracket(player, { stopBeforeFinal = false } = {}) {
   if (g.won) {
     g = play("sf");
     if (g && g.won) {
-      const partial = { awaitingFinal: true, rounds };
-      return stopBeforeFinal ? partial : finishIntlBracket(partial, simulateIntlRound(player, "final"));
+      const finalOpponent = pickIntlOpponent(player, tournamentKey, "final", rounds);
+      const partial = { awaitingFinal: true, rounds, finalOpponent };
+      return stopBeforeFinal ? partial : finishIntlBracket(partial, simulateIntlRound(player, "final", finalOpponent));
     } else if (g) {
       g = play("bronze");
       placement = g && g.won ? "bronze" : "none";   // 동메달전 패 = 4위

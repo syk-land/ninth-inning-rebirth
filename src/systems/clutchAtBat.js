@@ -2,6 +2,7 @@
 // Pure browser ES module.
 
 import { getMasterDb } from "../data/dataLoader.js";
+import { getLocale, t } from "../i18n/index.js";
 import { statScale } from "./player.js";
 import { evaluateMatchupTraitModifiers } from "./traitEffects.js";
 
@@ -10,13 +11,28 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const STYLE_EN_FALLBACK = {
   power_ambush: { label: "Power Ambush Swing", winPlay: "Crushed deep into the night for extra bases!", losePlay: "Swung over high heat for a clutch strikeout." },
   contact_line: { label: "Clutch Line Drive", winPlay: "Sharp line drive sliced into the gap!", losePlay: "Rolled over into a routine groundout." },
-  speed_bunt: { label: "Surprise Squeeze / Bunt", winPlay: "Placed down the line and beat the throw cleanly!", losePlay: "Popped the bunt attempt into foul territory." },
+  speed_bunt: { label: "Surprise Bunt", winPlay: "Placed down the line and beat the throw cleanly!", losePlay: "Popped the bunt attempt into foul territory." },
   eye_walk: { label: "Work ABS Edge / Walk", winPlay: "Spotted the borderline pitch and worked a huge walk!", losePlay: "Caught looking on an ABS edge strike." },
   power_fastball: { label: "Challenge High Fastball", winPlay: "Painted the upper rail at max velocity for a strikeout!", losePlay: "Mistake middle-in turned into a loud extra-base hit!" },
   breaking_chase: { label: "Sharp Breaking Chase", winPlay: "Broke a filthy slider off the plate for a swing-and-miss!", losePlay: "Hung the breaker and paid the price." },
   paint_corner: { label: "Paint ABS Corner", winPlay: "Clipped the black of the ABS zone for strike three!", losePlay: "Just missed the zone and walked the tying run." },
   intentional_setup: { label: "Setup Double Play / IBB", winPlay: "Induced a twin-killing grounder to escape the jam!", losePlay: "Could not keep it on the ground; runner scores." },
 };
+
+export function describeClutchOption(option, { outs, runners }) {
+  let descKey;
+  if (option.styleKey === "speed_bunt") {
+    descKey = runners?.[2] && outs < 2 ? "squeeze" : "bunt";
+  } else if (option.styleKey === "eye_walk") {
+    descKey = runners?.[0] && runners[1] && runners[2] ? "forceInRun" : "walk";
+  }
+  if (getLocale() === "ko") {
+    return `${option.labelKo} — ${descKey ? t("clutchOption." + descKey) : option.riskDescKo}`;
+  }
+  const label = option.styleKey.replace(/_/g, " ").toUpperCase();
+  const odds = Math.round((option.baseSuccessProb || 0.35) * 100);
+  return `${label} (${odds}% base)${descKey ? " — " + t("clutchOption." + descKey) : ""}`;
+}
 
 export const PAST_LIFE_NEMESIS_CLUTCH_IDS = new Set([
   "cl_bat_04_nemesis_closer_showdown",

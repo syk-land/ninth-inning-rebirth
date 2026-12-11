@@ -1974,7 +1974,7 @@ function showPreparationOverlay(container, mode) {
 
     const autoBtn = document.createElement("button");
     autoBtn.type = "button";
-    autoBtn.textContent = t("homerunDerby.autoAtBatBtn");
+    autoBtn.textContent = t(mode === "bat" ? "homerunDerby.autoAtBatBtn" : "weekly.autoPitchingBtn");
     autoBtn.style.cssText = "padding:6px 12px; font-size:11px;";
     autoBtn.addEventListener("pointerdown", (e) => finishChoice("auto", e));
     autoBtn.addEventListener("click", (e) => finishChoice("auto", e));
@@ -2036,7 +2036,7 @@ async function playPitchSequenceManual({ container, svg, fxHost, ball, pitchTrai
     const choice = await showPreparationOverlay(container, mode);
     if (!container.isConnected) return;
     if (choice === "auto") {
-      // 빠른 타석 결과 클릭 시 1인칭 타격 미니게임/투구 연출 진입 없이 즉시 시뮬레이션 결과 확정
+      // 빠른 결과를 선택하면 기존 시뮬레이션 결과를 즉시 확정.
       if (event && !event.type) {
         updateEventResult(event, "OUT");
       }

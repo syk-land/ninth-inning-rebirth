@@ -104,7 +104,8 @@ const render = () => renderWeekly(root, () => {});
   const result = body.querySelector("[data-modal='offseason']");
   assert.equal(result.querySelector("h2").textContent, t("offseason.summary"));
   assert.equal(result.querySelector("img").src, "assets/img/event-pitching.webp?v=1");
-  const changes = result.firstChild.children.find(el => el.style.overflowY === "auto");
+  const changes = result.querySelector(".offseason-changes");
+  assert.equal(changes.style.maxHeight, undefined);
   assert.deepEqual(changes.children.map(row => row.children[1].textContent), ["+0.8", "+2.3", "+3", "-1.2"]);
   assert.deepEqual({ baseChanges, eventChanges }, storedChanges);
 }
