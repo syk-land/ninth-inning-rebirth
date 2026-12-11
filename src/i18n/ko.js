@@ -1154,6 +1154,7 @@ export const ko = {
     statKK: "K",
     teamRecord: "팀 성적",
     teamRecordVal: "{w}승 {l}패",
+    teamRecordSummary: "팀 {w}승 {l}패",
 
     batLabel: "[타]",
     pitLabel: "[투]",

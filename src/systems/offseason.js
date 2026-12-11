@@ -55,8 +55,9 @@ function bump(player, group, stat, delta) {
 
 export { bumpMany as applyRoleStatChanges };
 
-function bumpMany(player, list) {
-  const role = rewardRole(player);
+function bumpMany(player, list, twoWayRole = "two_way") {
+  const playerRole = rewardRole(player);
+  const role = playerRole === "two_way" ? twoWayRole : playerRole;
   const deltas = { batter: {}, pitcher: {} };
   // 원래 보상은 0.1점 단위다. 0.01점 단위로 나누면 반올림 없이 반씩 지급할 수 있다.
   for (const [group, stat, delta] of list) {
@@ -171,9 +172,9 @@ export const EVENTS = {
   mad_scientist_pitch: {
     category: "intense",
     role: "pitcher",
-    great: (p) => bumpMany(p, [["pitcher","velocity",+12],["pitcher","breaking",+6]]),
-    ok:    (p) => bumpMany(p, [["pitcher","velocity",+3]]),
-    bad:   (p) => bumpMany(p, [["pitcher","velocity",-3],["pitcher","control",-2]]),
+    great: (p) => bumpMany(p, [["pitcher","velocity",+12],["pitcher","breaking",+6]], "pitcher"),
+    ok:    (p) => bumpMany(p, [["pitcher","velocity",+3]], "pitcher"),
+    bad:   (p) => bumpMany(p, [["pitcher","velocity",-3],["pitcher","control",-2]], "pitcher"),
   },
   mad_scientist_bat: {
     category: "intense",

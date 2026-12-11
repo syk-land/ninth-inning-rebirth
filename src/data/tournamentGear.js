@@ -34,16 +34,16 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
     "category": "tournament",
     "tournamentKey": "gold_lion",
     "tier": 1,
-    "nameKo": "황금사자의 포효",
-    "nameEn": "Roar of the Golden Lion",
+    "nameKo": "백호의 포효",
+    "nameEn": "Roar of the White Tiger",
     "condKo": "백호기 전국고교야구대회 우승",
     "condEn": "Win the White Tiger Cup National High School Baseball Tournament",
     "trophy": {
       "id": "TROPHY_HS_GOLD_LION",
       "icon": "assets/img/icons/trophy_hs_goldlion.webp",
       "tier": 1,
-      "nameKo": "백호기 사자 각인 글러브",
-      "nameEn": "White Tiger Leather Glove",
+      "nameKo": "백호기 백호 각인 글러브",
+      "nameEn": "White Tiger Engraved Leather Glove",
       "descKo": "파워 +2, 멘탈 +2",
       "descEn": "Power +2, Mental +2",
       "effect": {
@@ -52,8 +52,8 @@ export const TOURNAMENT_GEAR_ACHIEVEMENTS = [
       },
       "gearType": "glove"
     },
-    "rewardKo": "부상 장비: 백호기 사자 각인 글러브 (파워 +2, 멘탈 +2)",
-    "rewardEn": "Prize Gear: White Tiger Leather Glove (Power +2, Mental +2)"
+    "rewardKo": "부상 장비: 백호기 백호 각인 글러브 (파워 +2, 멘탈 +2)",
+    "rewardEn": "Prize Gear: White Tiger Engraved Leather Glove (Power +2, Mental +2)"
   },
   {
     "id": "ACH_TOUR_BLUE_DRAGON",

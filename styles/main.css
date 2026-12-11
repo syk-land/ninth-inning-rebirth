@@ -727,6 +727,16 @@ img, canvas {
   border-bottom: 2px dashed #d6c39c;
   padding-bottom: 6px;
 }
+.shop-header-panel[data-mode="rebirth"] .shop-header-top h2 {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.shop-header-panel[data-mode="rebirth"]::after {
+  content: "";
+  display: block;
+  flex: 0 0 100%;
+  border-bottom: 2px dashed #d6c39c;
+}
 
 button {
   background: #fff4d6 !important;

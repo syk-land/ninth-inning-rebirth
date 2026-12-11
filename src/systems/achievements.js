@@ -370,7 +370,7 @@ export function evaluateMetaAchievements(meta = state.regression, player = state
       const msg = isKo
         ? `🏆 업적 달성: ${ach.nameKo} (${ach.rewardKo})`
         : `🏆 Achievement: ${ach.nameEn} (${ach.rewardEn})`;
-      pushToast(msg, "good");
+      if (ach.rewardType !== "trophy_gear") pushToast(msg, "good");
       pushLog({ msg, kind: "good" });
     }
   }

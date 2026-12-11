@@ -1148,6 +1148,7 @@ export const en = {
     statKK: "K",
     teamRecord: "Team record",
     teamRecordVal: "{w}-{l}",
+    teamRecordSummary: "Team {w}-{l}",
 
     batLabel: "[B]",
     pitLabel: "[P]",

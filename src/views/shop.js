@@ -87,6 +87,7 @@ export function renderShop(root, route, opts = {}) {
 function renderHeader() {
   const panel = document.createElement("section");
   panel.className = "panel shop-header-panel";
+  panel.dataset.mode = shopMode;
   panel.style.padding = "10px";
 
   const top = document.createElement("div");

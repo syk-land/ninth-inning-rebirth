@@ -23,7 +23,7 @@ function startRun(stats) {
   assert.deepEqual(state.regression.trophyGear, trophyIds);
   assert.equal(state.regression.equippedGear.bat, trophyIds[0]);
   assert.equal(state.regression.equippedGear.accessory, trophyIds[1]);
-  assert.equal(state.pendingToasts.length, 2);
+  assert.equal(state.pendingToasts.length, 0);
   assert.equal(state.log.length, 2);
 
   assert.deepEqual(evaluateMetaAchievements(), []);

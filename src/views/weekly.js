@@ -1467,6 +1467,7 @@ function showFinalModalIfNeeded(route) {
   const backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
   backdrop.dataset.modal = "final";
+  if (f.status === "announce") backdrop.dataset.noDismiss = "1";
   const dialog = document.createElement("div");
   dialog.className = "modal-dialog";
   dialog.style.position = "relative";
@@ -1474,7 +1475,11 @@ function showFinalModalIfNeeded(route) {
 
   function rerender() {
     dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
-    if (f.status === "announce") buildFinalAnnounce(dialog, f, rerender);
+    if (f.status === "announce") buildFinalAnnounce(dialog, f, () => {
+      // Let the modal manager handle the live stage as a new backdrop.
+      backdrop.remove();
+      showFinalModalIfNeeded(route);
+    });
     else if (f.status === "playing") buildFinalPlaying(dialog, f, rerender);
     else buildFinalResult(dialog, f, () => {
       // 보너스 수령 + 기록 누적 (결승 수동 플레이 포함 시즌·통산 성적 합산)
@@ -1498,7 +1503,7 @@ function showFinalModalIfNeeded(route) {
 }
 
 // phase 1 — 결승 진출 알림
-function buildFinalAnnounce(dialog, final, rerender) {
+function buildFinalAnnounce(dialog, final, onStart) {
   const h = document.createElement("h2");
   h.textContent = t("weekly.finalAdvance", { tournament: t("tournament." + final.tournamentKey) });
   dialog.appendChild(h);
@@ -1543,8 +1548,7 @@ function buildFinalAnnounce(dialog, final, rerender) {
     // 미리 굴린 roles 를 시뮬에 전달 — UI 표시와 실제 결과 일치 보장.
     final.result = simulateFinal(state.player, state.league, final.opponent, final.rolesPreroll);
     final.status = "playing";
-    saveGame();
-    rerender();
+    onStart();
   });
   dialog.appendChild(btn);
 }
@@ -4125,7 +4129,7 @@ function renderSeasonEnd(root, route) {
   summary.className = "muted small";
   summary.style.fontSize = "11px";
   summary.textContent = `${s.games} ${t("weekly.statG")} · ${t("weekly.statBa")} ${ba} · ${s.hr} ${t("weekly.statHr")} · ${t("weekly.statEra")} ${era}`
-    + (team ? ` · ${t("weekly.teamRecordVal", { w: team.record.w, l: team.record.l })}` : "");
+    + (team ? ` · ${t("weekly.teamRecordSummary", { w: team.record.w, l: team.record.l })}` : "");
   headerPanel.appendChild(summary);
 
   const careerPanel = document.createElement("section");
@@ -4205,7 +4209,7 @@ function renderSeasonEnd(root, route) {
   if (state.career?.ended) {
     endLeft.appendChild(renderCareerEndedPanel(route));
   } else if (isGraduation) {
-    endRight.appendChild(renderCareerPathPanel(route));
+    endLeft.insertBefore(renderCareerPathPanel(route), careerPanel);
   } else {
     // "확인" 버튼 → 휴식기 모달.
     const btnPanel = document.createElement("section");
@@ -5035,7 +5039,7 @@ function buildOffseasonResultPhase(dialog, rerender, onContinue) {
 
   // 특훈/전지훈련 컷
   if (off.selectedCategory === "intense" || off.selectedCategory === "camp") {
-    dialog.appendChild(eventCut("eventTraining"));
+    dialog.appendChild(eventCut(off.eventKey === "mad_scientist_pitch" ? "povBgPitch" : "eventTraining"));
   }
 
   if (off.decided === true && off.eventKey) {
@@ -6461,6 +6465,12 @@ function openMilitaryModal(player, onClose) {
 
 // (옛 renderOffseasonPick / Proposal / Result / offseasonCategoryCard 는 휴식기 모달로 대체됨 — 제거)
 
+const offseasonDeltaFormat = new Intl.NumberFormat("en", {
+  maximumFractionDigits: 1,
+  signDisplay: "exceptZero",
+  useGrouping: false,
+});
+
 // 능력치 변경 1행 렌더 (휴식기 결과 표시용)
 function renderChangeRow(c) {
   const row = document.createElement("div");
@@ -6492,7 +6502,7 @@ function renderChangeRow(c) {
 
   const delta = document.createElement("span");
   const d = c.delta;
-  delta.textContent = d > 0 ? `+${d}` : `${d}`;
+  delta.textContent = offseasonDeltaFormat.format(d);
   delta.style.color = d > 0 ? "var(--good)" : d < 0 ? "var(--bad)" : "var(--muted)";
   delta.style.fontWeight = "700";
   delta.style.fontVariantNumeric = "tabular-nums";

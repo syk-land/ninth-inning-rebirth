@@ -46,7 +46,7 @@ const results = showOffseasonResult({ outcomeKind: "great", baseChanges, eventCh
 const changes = results.children.find(el => el.style.overflowY === "auto");
 assert.deepEqual(changes.children.map(row => row.children.map(cell => cell.textContent)), [
   [t("offseason.fame"), "+20"],
-  [`${t("weekly.catBatterShort")} ${t("stat.contact")}`, "+0.25"],
+  [`${t("weekly.catBatterShort")} ${t("stat.contact")}`, "+0.3"],
 ]);
 assert.deepEqual({ baseChanges, eventChanges }, originalChanges);
 assert.equal(state.player.fame, originalFame);
