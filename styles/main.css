@@ -194,9 +194,6 @@ body:has(.modal-backdrop, [data-modal]:not(dialog), dialog[open]) .kairo-toast-s
   border-bottom: 2px dashed #d6c39c;
   padding-bottom: 6px;
 }
-.modal-backdrop:not([data-no-dismiss]) .live-game-header {
-  padding-right: calc(40px + env(safe-area-inset-right, 0px));
-}
 .live-game-heading {
   flex: 1 1 auto;
   min-width: 0;
@@ -215,9 +212,15 @@ body:has(.modal-backdrop, [data-modal]:not(dialog), dialog[open]) .kairo-toast-s
 }
 .live-game-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   margin-inline-start: auto;
+}
+.live-game-controls > .modal-close {
+  position: static !important;
+  flex: none;
 }
 .live-line-score {
   width: 100%;
@@ -4109,6 +4112,9 @@ button,
 .rebirth-gear-tab {
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+.rebirth-gear-tab h3 {
+  letter-spacing: normal;
 }
 .gear-bonus-list {
   display: flex;

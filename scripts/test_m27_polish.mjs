@@ -63,12 +63,15 @@ for (const [locale, balance, expected] of [
 state.locale = "ko";
 console.log("PASS m27 Korean money formatting");
 
-const careerEra = () => {
+const careerHigh = label => {
   render();
   const summary = root.querySelector(".season-end-grid").children[0];
   const heading = summary.querySelectorAll("h3").find(el => el.textContent === t("weekly.careerHigh"));
-  return getStat(heading.parentElement.children[1], "weekly.statEra").children.slice(1).map(el => el.textContent);
+  return getStat(heading.parentElement.children[1], label).children.slice(1).map(el => el.textContent);
 };
+const careerEra = () => careerHigh("weekly.statEra");
+player.seasonStats.hr = 0;
+assert.deepEqual(careerHigh("weekly.statHr"), [0, t("stage.high")]);
 player.careerHistory = [
   { stage: "high", stats: { ip: 10, er: 4 } },
   { stage: "mlb", stats: { ipOuts: 186, er: 70 } },

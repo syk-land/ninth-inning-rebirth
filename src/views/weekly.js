@@ -475,8 +475,11 @@ function normalizeWeeklyModalAndSummaryDom() {
     const dialog = backdrop.querySelector(":scope > .modal-dialog");
     if (!dialog) continue;
     if (!dialog.style.position) dialog.style.position = "relative";
-    const strayClose = backdrop.querySelector(":scope > .modal-close");
-    if (strayClose) dialog.insertBefore(strayClose, dialog.firstChild);
+    const close = backdrop.querySelector(":scope > .modal-close")
+      ?? dialog.querySelector(":scope > .modal-close");
+    const liveControls = dialog.querySelector(".live-game-controls");
+    if (close && liveControls) liveControls.appendChild(close);
+    else if (close && close.parentElement === backdrop) dialog.insertBefore(close, dialog.firstChild);
   }
   for (const dialog of scopes) {
     // 빈 이벤트 컷 / 실제 로드 실패 이미지만 숨김 (lazy 로딩 중인 정상 이미지는 유지)
@@ -527,7 +530,11 @@ function normalizeWeeklyModalAndSummaryDom() {
 
 function clearActiveToasts() {
   if (typeof document === "undefined") return;
-  document.querySelector(".kairo-toast-stack")?.remove();
+  toastQueue = toastQueue.filter(toast => toast.kind === "bad");
+  const stack = document.querySelector(".kairo-toast-stack");
+  if (!stack) return;
+  stack.replaceChildren();
+  if (toastQueue.length === 0) stack.remove();
 }
 
 if (typeof window !== "undefined") {
@@ -1492,7 +1499,7 @@ function showFinalModalIfNeeded(route) {
   dialog.style.maxWidth = "360px";
 
   function rerender() {
-    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
+    dialog.replaceChildren(...dialog.querySelectorAll(".modal-close"));
     if (f.status === "announce") buildFinalAnnounce(dialog, f, () => {
       // Let the modal manager handle the live stage as a new backdrop.
       backdrop.remove();
@@ -1670,6 +1677,7 @@ function getPitcherBoxDiff(oldType, newType, oldRuns, newRuns) {
 //   opts.subtitleText: 시리즈 경기 정보 (선택)
 //   opts.onComplete: 라이브 진행 끝나면 확정 박스스코어로 호출.
 function playLiveGame(dialog, simulatedResult, opts) {
+  ensureWeeklyUiGuards();
   const result = structuredClone(simulatedResult);
   const home = result.home;
   const away = result.away;
@@ -3565,7 +3573,7 @@ function renderAutoPanel(route) {
       const badge = document.createElement("span");
       badge.className = `kairo-coach-hint-badge${hint.claimedThisWeek ? " is-claimed" : ""}`;
       badge.textContent = hint.claimedThisWeek
-        ? (isKo ? "! 완료" : "! DONE")
+        ? (isKo ? "완료" : "Done")
         : `! ×${Number(hint.mult || 1.3).toFixed(2)}`;
       badge.title = isKo ? `${hint.nameKo} 합류` : `${hint.nameEn} Joined`;
       card.appendChild(badge);
@@ -3601,42 +3609,49 @@ function renderAutoPanel(route) {
 }
 
 let lastToastSfxAt = 0;
+let toastQueue = [];
+const TOAST_MAX_VISIBLE = 2;
+const TOAST_MAX_QUEUED_NON_URGENT = 4;
 const TOAST_MAX_DEFER_MS = 4000;
 
-// 토스트 — kind = "good" (긍정) | "bad" (부정/긴급) | "info" (중립), 최대 2슬롯 스택으로 겹침·과밀 방지
+// 대기열에는 아직 화면에 나오지 않은 토스트만 보관한다.
 function showToast(msg, kind = "good") {
-  const colors = {
-    good: { bg: "#ffe259", fg: "#3b2412", border: "#4a3321", shadow: "rgba(74,51,33,0.45)" },
-    bad:  { bg: "#ffe5e5", fg: "#991b1b", border: "#991b1b", shadow: "rgba(153,27,27,0.35)" },
-    info: { bg: "#fff9ea", fg: "#1d522b", border: "#4a3321", shadow: "rgba(74,51,33,0.35)" },
-  };
-  const c = colors[kind] ?? colors.good;
+  toastQueue.push({ msg, kind, waitedMs: 0 });
+  if (kind !== "bad" && toastQueue.filter(toast => toast.kind !== "bad").length > TOAST_MAX_QUEUED_NON_URGENT) {
+    toastQueue.splice(toastQueue.findIndex(toast => toast.kind !== "bad"), 1);
+  }
+
   let stack = document.querySelector(".kairo-toast-stack");
   if (!stack) {
     stack = document.createElement("div");
     stack.className = "kairo-toast-stack";
     (document.querySelector(".topbar") ?? document.body).appendChild(stack);
   }
-  // 기존 활성 토스트가 2개 이상이면 가장 오래된 비긴급 토스트 제거
-  const active = [...stack.children];
-  if (active.length >= 2) {
-    const victim = active.find((n) => !n.classList.contains("kairo-toast-bad")) ?? active[0];
-    victim.remove();
-  }
+  runToastClock(stack);
+}
 
+function revealToast(stack, { msg, kind }, now) {
+  const colors = {
+    good: { bg: "#ffe259", fg: "#3b2412", border: "#4a3321", shadow: "rgba(74,51,33,0.45)" },
+    bad:  { bg: "#ffe5e5", fg: "#991b1b", border: "#991b1b", shadow: "rgba(153,27,27,0.35)" },
+    info: { bg: "#fff9ea", fg: "#1d522b", border: "#4a3321", shadow: "rgba(74,51,33,0.35)" },
+  };
+  const c = colors[kind] ?? colors.good;
   const el = document.createElement("div");
   el.className = `kairo-toast kairo-toast-${kind}`;
   el.textContent = msg;
-  el.hidden = true;
   Object.assign(el.style, {
     background: c.bg,
     color: c.fg,
     borderColor: c.border,
     boxShadow: `0 3px 0 ${c.border}, 0 8px 18px ${c.shadow}`,
   });
+  el._toast = { shownMs: 0, fading: false };
   stack.appendChild(el);
-  el._toast = { shownMs: 0, waitedMs: 0, revealed: false, urgent: kind === "bad", kind };
-  runToastClock(stack);
+  if (kind === "good" && now - lastToastSfxAt > 600) {
+    lastToastSfxAt = now;
+    sfx("milestone");
+  }
 }
 
 // 토스트 시계 — 스택당 하나. 모달에 가려지지 않은 시간만 표시 시간으로 센다.
@@ -3651,40 +3666,31 @@ function runToastClock(stack) {
   let last = Date.now();
   const step = () => {
     const now = Date.now();
-    const dt = now - last;
+    const dt = Math.max(0, Math.min(now - last, 2 * TOAST_TICK_MS));
     last = now;
     if (!stack.isConnected) { stack._toastClock = null; return; }
-    const covered = Boolean(document.querySelector(TOAST_COVER_SELECTOR));
-    for (const el of [...stack.children]) {
-      const info = el._toast;
-      if (!info || info.fading) continue;
-      if (covered) {
-        if (!info.revealed && !info.urgent) {
-          info.waitedMs += dt;
-          if (info.waitedMs >= TOAST_MAX_DEFER_MS) el.remove();
+    if (document.querySelector(TOAST_COVER_SELECTOR)) {
+      toastQueue = toastQueue.filter(toast => {
+        if (toast.kind === "bad") return true;
+        toast.waitedMs += dt;
+        return toast.waitedMs < TOAST_MAX_DEFER_MS;
+      });
+    } else {
+      for (const el of stack.children) {
+        const info = el._toast;
+        if (info.fading) continue;
+        info.shownMs += dt;
+        if (info.shownMs >= TOAST_VISIBLE_MS) {
+          info.fading = true;
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), TOAST_FADE_MS);
         }
-        continue;
       }
-      if (!info.revealed) {
-        info.revealed = true;
-        el.hidden = false;
-        if (info.kind === "good" && now - lastToastSfxAt > 600) {
-          lastToastSfxAt = now;
-          sfx("milestone");
-        }
-        continue;
-      }
-      info.shownMs += dt;
-      if (info.shownMs >= TOAST_VISIBLE_MS) {
-        info.fading = true;
-        el.style.opacity = "0";
-        setTimeout(() => {
-          el.remove();
-          if (stack.children.length === 0) stack.remove();
-        }, TOAST_FADE_MS);
+      while (stack.children.length < TOAST_MAX_VISIBLE && toastQueue.length > 0) {
+        revealToast(stack, toastQueue.shift(), now);
       }
     }
-    if (stack.children.length === 0) {
+    if (stack.children.length === 0 && toastQueue.length === 0) {
       stack.remove();
       stack._toastClock = null;
       return;
@@ -3796,7 +3802,7 @@ function showInjuryModal(msg, route = null) {
   document.body.appendChild(backdrop);
 }
 
-// pendingToasts 큐를 소비 — 동일 메시지 압축 + 긴급(bad) 우선 + 최대 2개까지만 동시 노출.
+// pendingToasts 큐를 소비 — 동일 메시지 압축 + 긴급(bad) 우선으로 대기열에 추가.
 function drainPendingToasts() {
   const queue = state.pendingToasts ?? [];
   if (queue.length === 0) return;
@@ -3806,10 +3812,9 @@ function drainPendingToasts() {
     if (prev) prev.count += 1;
     else merged.push({ msg: item.msg, kind: item.kind, count: 1 });
   }
-  // 긴급(bad) 우선 정렬 후 최대 2개만 화면 토스트로 표시
   merged.sort((a, b) => (a.kind === "bad" ? -1 : 0) - (b.kind === "bad" ? -1 : 0));
   state.pendingToasts = [];
-  for (const toast of merged.slice(0, 2)) {
+  for (const toast of merged) {
     const label = toast.count > 1 ? `${toast.msg} (x${toast.count})` : toast.msg;
     showToast(label, toast.kind);
   }
@@ -3955,7 +3960,7 @@ function renderCareerHighGrid(player) {
   const pa  = bestHigh(s => s.pa ?? 0);
   const g   = bestHigh(s => s.games ?? 0);
 
-  const baStr  = ba.val > 0  ? ba.val.toFixed(3).replace(/^0/, "") : ".---";
+  const baStr  = ba.stage ? ba.val.toFixed(3).replace(/^0/, "") : ".---";
   const eraStr = bestEra ? bestEra.val.toFixed(2) : "-";
 
   const grid = document.createElement("div");
@@ -3963,15 +3968,14 @@ function renderCareerHighGrid(player) {
   grid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
   grid.style.gap = "6px 8px";
 
-  // 기록이 없으면(0/null) 리그 라벨 생략.
-  grid.appendChild(infoBlock(t("weekly.statBa"), baStr, null, "sm", ba.val > 0 ? stageLabel(ba.stage) : null));
-  grid.appendChild(infoBlock(t("weekly.statHr"), hr.val, null, "sm", hr.val > 0 ? stageLabel(hr.stage) : null));
-  grid.appendChild(infoBlock(t("weekly.statH"),  h.val,  null, "sm", h.val > 0 ? stageLabel(h.stage) : null));
+  grid.appendChild(infoBlock(t("weekly.statBa"), baStr, null, "sm", stageLabel(ba.stage)));
+  grid.appendChild(infoBlock(t("weekly.statHr"), hr.val, null, "sm", stageLabel(hr.stage)));
+  grid.appendChild(infoBlock(t("weekly.statH"),  h.val,  null, "sm", stageLabel(h.stage)));
   grid.appendChild(infoBlock(t("weekly.statEra"), eraStr, null, "sm", stageLabel(bestEra?.stage)));
-  grid.appendChild(infoBlock(t("weekly.statKK"),  kk.val, null, "sm", kk.val > 0 ? stageLabel(kk.stage) : null));
-  grid.appendChild(infoBlock(t("weekly.statIp"),  formatOutsAsIp(ip.val), null, "sm", ip.val > 0 ? stageLabel(ip.stage) : null));
-  grid.appendChild(infoBlock(t("weekly.statPa"),  pa.val, null, "sm", pa.val > 0 ? stageLabel(pa.stage) : null));
-  grid.appendChild(infoBlock(t("weekly.statG"),   g.val,  null, "sm", g.val > 0 ? stageLabel(g.stage) : null));
+  grid.appendChild(infoBlock(t("weekly.statKK"),  kk.val, null, "sm", stageLabel(kk.stage)));
+  grid.appendChild(infoBlock(t("weekly.statIp"),  formatOutsAsIp(ip.val), null, "sm", stageLabel(ip.stage)));
+  grid.appendChild(infoBlock(t("weekly.statPa"),  pa.val, null, "sm", stageLabel(pa.stage)));
+  grid.appendChild(infoBlock(t("weekly.statG"),   g.val,  null, "sm", stageLabel(g.stage)));
 
   return grid;
 }
@@ -4866,7 +4870,7 @@ function showOffseasonModal(route) {
   dialog.style.maxWidth = "360px";
 
   function rerender() {
-    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
+    dialog.replaceChildren(...dialog.querySelectorAll(".modal-close"));
     const off = state.offseason;
     if (off.selectedCategory == null) {
       buildOffseasonPickPhase(dialog, rerender);
@@ -6130,7 +6134,7 @@ function showPostseasonModalIfNeeded(route) {
   }
 
   function rerender() {
-    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
+    dialog.replaceChildren(...dialog.querySelectorAll(".modal-close"));
     // playing 단계는 playLiveGame 이 자체 제목 + 라이브 UI 를 통째로 빌드함 — 외부 h2 생략.
     if (ps.status !== "playing") {
       const h = document.createElement("h2");
@@ -6397,7 +6401,7 @@ function showSeasonEventModalIfNeeded(route) {
   if (allStar) backdrop.addEventListener("nir:modal-close", dequeue, { once: true });
 
   function rerender() {
-    dialog.replaceChildren(...dialog.querySelectorAll(":scope > .modal-close"));
+    dialog.replaceChildren(...dialog.querySelectorAll(".modal-close"));
     if (allStar && ev.status === "playing") {
       playLiveGame(dialog, ev.result, {
         titleText: t(titleKey),

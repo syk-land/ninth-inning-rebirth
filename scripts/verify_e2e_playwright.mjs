@@ -97,11 +97,14 @@ with sync_playwright() as p:
     assert overflow <= 0, f"Start horizontal overflow {overflow}px at {w}x{h} ({loc})"
 
     # <picture> 는 뷰포트 변경 후 소스를 비동기로 바꾼다 — 기대 소스가 로드될 때까지 기다린다.
-    want_landscape = "true" if (w > h and w >= 480) else "false"
-    page.wait_for_function("(() => { const img = document.querySelector('.start-bg img'); if (!img || !img.complete || img.naturalWidth === 0) return false; const src = img.currentSrc || img.src; return " + want_landscape + " ? src.endsWith('title-hero-landscape.webp') : true; })()", timeout=10000)
-    hero_info = page.evaluate("(() => { const img = document.querySelector('.start-bg img'); return { src: img.currentSrc || img.src, nw: img.naturalWidth, nh: img.naturalHeight }; })()")
     is_landscape_view = w > h and w >= 480
     is_portrait_phone = h > w and w < 640
+    expected_hero = "title-hero-landscape.webp" if is_landscape_view else "title-hero.webp"
+    page.wait_for_function("""expected => {
+      const img = document.querySelector('.start-bg img');
+      return img?.complete && img.naturalWidth > 0 && img.currentSrc.endsWith(expected);
+    }""", arg=expected_hero, timeout=10000)
+    hero_info = page.evaluate("(() => { const img = document.querySelector('.start-bg img'); return { src: img.currentSrc, nw: img.naturalWidth, nh: img.naturalHeight }; })()")
     if is_landscape_view:
       assert hero_info["src"].endswith("title-hero-landscape.webp"), f"Expected landscape hero at {w}x{h}, got {hero_info}"
       assert (hero_info["nw"], hero_info["nh"]) == (960, 540), f"Unexpected landscape hero size at {w}x{h}: {hero_info}"
@@ -175,6 +178,15 @@ with sync_playwright() as p:
 
     overflow_weekly = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     assert overflow_weekly <= 0, f"Weekly overflow {overflow_weekly}px at {w}x{h} ({loc})"
+
+    if w == 390 and h == 844 and loc == "ko":
+      page.evaluate("() => { window.__gameState.player.money = 30500; window.__updateHudChrome(); }")
+      money_chip = page.locator(".hud-money")
+      assert money_chip.inner_text() == "3억 500만원"
+      assert money_chip.evaluate("""chip => {
+        const { left, right } = chip.getBoundingClientRect();
+        return left >= 0 && right <= innerWidth && chip.scrollWidth <= chip.clientWidth;
+      }"""), "Weekly cash chip is clipped at 390px"
 
     if is_landscape_view:
       if h <= 450:

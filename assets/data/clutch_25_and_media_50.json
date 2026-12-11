@@ -26,7 +26,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.31,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -42,7 +42,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.18,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -50,7 +50,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.36,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -126,7 +126,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.3,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -142,7 +142,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.24,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -150,7 +150,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.38,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -227,7 +227,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.32,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -243,7 +243,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.35,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -251,7 +251,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.15,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -329,7 +329,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.34,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -345,7 +345,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.2,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -353,7 +353,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.35,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -429,7 +429,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.33,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -445,7 +445,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.36,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -453,7 +453,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.34,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -529,7 +529,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.36,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -545,7 +545,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.25,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -553,7 +553,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.33,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -629,7 +629,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.3,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -645,7 +645,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.16,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -653,7 +653,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.38,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -729,7 +729,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.34,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -745,7 +745,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.52,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -753,7 +753,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.37,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -830,7 +830,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.38,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -846,7 +846,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.12,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -854,7 +854,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.28,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -930,7 +930,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.31,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -946,7 +946,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.2,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -954,7 +954,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.36,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -1030,7 +1030,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.35,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -1046,7 +1046,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.22,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -1054,7 +1054,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.36,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -1130,7 +1130,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.29,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -1146,7 +1146,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.19,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -1154,7 +1154,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.34,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],
@@ -1231,7 +1231,7 @@
           "labelKo": "노림수 풀스윙",
           "styleKey": "power_ambush",
           "baseSuccessProb": 0.37,
-          "riskDescKo": "성공 시 장타·홈런 폭발, 실패 시 헛스윙 삼진 확률 증가",
+          "riskDescKo": "성공 시 장타·홈런 폭발, 실패하면 헛스윙 삼진 확률 증가",
           "rewardOutcome": "HR_OR_DOUBLE"
         },
         {
@@ -1247,7 +1247,7 @@
           "labelKo": "기습 번트 / 내야 흔들기",
           "styleKey": "speed_bunt",
           "baseSuccessProb": 0.15,
-          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패 시 포수 파울플라이",
+          "riskDescKo": "주력과 번트 특능 비례 내야안타·스퀴즈 성공, 실패하면 포수 파울플라이",
           "rewardOutcome": "SQUEEZE_OR_INFIELD_HIT"
         },
         {
@@ -1255,7 +1255,7 @@
           "labelKo": "ABS 끝선 볼넷·실투 대기",
           "styleKey": "eye_walk",
           "baseSuccessProb": 0.22,
-          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패 시 루킹 삼진 위험",
+          "riskDescKo": "선구안 우위 시 밀어내기·볼카운트 압박, 실패하면 루킹 삼진 위험",
           "rewardOutcome": "WALK_OR_MEATBALL_HIT"
         }
       ],

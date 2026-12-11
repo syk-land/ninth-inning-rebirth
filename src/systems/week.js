@@ -132,9 +132,10 @@ export function doDailyAction(action, detail, opts = {}) {
         res.coachCombo = true;
         res.coachName = getLocale() === "ko" ? activeHint.nameKo : activeHint.nameEn;
         season._lastCoachComboTs = Date.now();
+        const statGain = `⚡ ${t("stat." + bStat)} +0.8`;
         const comboMsg = getLocale() === "ko"
-          ? `⚡ [! 합류] ${activeHint.nameKo}와 특훈 콤보! (${t("stat." + bStat)} +0.8${traitInspired ? " · 비기 전수!" : ""})`
-          : `⚡ [! Combo] Trained with ${activeHint.nameEn}! (${t("stat." + bStat)} +0.8${traitInspired ? " · Trait Inspired!" : ""})`;
+          ? `${statGain} · ${res.coachName} 합류 특훈${traitInspired ? " · 비기 전수" : ""}`
+          : `${statGain} · Combo with ${res.coachName}${traitInspired ? " · Trait Inspired" : ""}`;
         // 경기장 말풍선(! COMBO!!)과 이중 알림 방지를 위해 하단 로그로만 기록
         pushLog({ msg: comboMsg, kind: "good" });
       }

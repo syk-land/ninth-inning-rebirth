@@ -78,9 +78,10 @@ state.pendingPostseason = null;
 mock.timers.enable({ apis: ["Date", "setTimeout"] });
 const querySelector = document.querySelector;
 document.querySelector = selector => selector.split(",").map(part => querySelector(part.trim())).find(Boolean) ?? null;
-const activeToasts = () => body.querySelectorAll(".kairo-toast");
-const toast = async msg => {
-  state.pendingToasts = [{ msg, kind: "info" }];
+const shownToasts = () => body.querySelectorAll(".kairo-toast");
+const toastMessages = () => shownToasts().map(el => el.textContent);
+const enqueueToasts = async (messages, kind = "info") => {
+  state.pendingToasts = messages.map(msg => ({ msg, kind }));
   renderWeekly(root, () => {}, { fromTick: true });
   await Promise.resolve();
 };
@@ -96,69 +97,105 @@ const run = ms => { for (let left = ms; left > 0; left -= 150) mock.timers.tick(
 try {
   state.season.finished = false;
   root.replaceChildren(new MockElement("div", { keep: "weekly-dashboard" }));
-  state.pendingToasts = ["First", "Second", "Third"].map(msg => ({ msg, kind: "info" }));
-  renderWeekly(root, () => {}, { fromTick: true });
-  await Promise.resolve();
-  assert.deepEqual(activeToasts().map(el => [el.textContent, el.hidden]), [["First", false], ["Second", false]]);
+  await enqueueToasts(["First", "Second", "Third"]);
+  assert.deepEqual(toastMessages(), ["First", "Second"]);
   run(1650);
-  assert.equal(activeToasts()[0].style.opacity, undefined);
+  assert.equal(shownToasts()[0].style.opacity, undefined);
   run(600);
-  assert.equal(activeToasts().length, 0);
+  assert.deepEqual(toastMessages(), ["Third"]);
+  run(2250);
+  assert.deepEqual(toastMessages(), []);
+
+  // Overflow removes only the oldest non-urgent messages still waiting.
+  await enqueueToasts(["Already shown"]);
+  await enqueueToasts(["Oldest", "Second oldest", "Third", "Fourth", "Fifth", "Sixth"]);
+  run(150);
+  assert.deepEqual(toastMessages(), ["Already shown", "Third"]);
+  run(2250);
+  assert.deepEqual(toastMessages(), ["Fourth", "Fifth"]);
+  run(2250);
+  assert.deepEqual(toastMessages(), ["Sixth"]);
+  run(2250);
+  assert.deepEqual(toastMessages(), []);
 
   // Created under a modal: hidden, then shown for the full time after it closes.
   const shortModal = openModal();
-  await toast("Fresh after closing");
-  assert.equal(activeToasts()[0].hidden, true);
+  await enqueueToasts(["Fresh after closing"]);
+  assert.deepEqual(toastMessages(), []);
   run(900);
   shortModal.remove();
   run(150);
-  assert.equal(activeToasts()[0].hidden, false);
+  assert.deepEqual(toastMessages(), ["Fresh after closing"]);
   run(1650);
-  assert.equal(activeToasts()[0].style.opacity, undefined);
+  assert.equal(shownToasts()[0].style.opacity, undefined);
   run(600);
-  assert.equal(activeToasts().length, 0);
+  assert.deepEqual(toastMessages(), []);
 
   // Covered mid-display: the covered time does not count.
-  await toast("Covered mid-display");
-  assert.equal(activeToasts()[0].hidden, false);
+  await enqueueToasts(["Covered mid-display"]);
+  assert.deepEqual(toastMessages(), ["Covered mid-display"]);
   run(900);
   const coverModal = openModal();
   run(3000);
-  assert.equal(activeToasts().length, 1);
-  assert.equal(activeToasts()[0].style.opacity, undefined);
+  assert.equal(shownToasts().length, 1);
+  assert.equal(shownToasts()[0].style.opacity, undefined);
   coverModal.remove();
   run(600);
-  assert.equal(activeToasts()[0].style.opacity, undefined);
+  assert.equal(shownToasts()[0].style.opacity, undefined);
   run(900);
-  assert.equal(activeToasts().length, 0);
+  assert.deepEqual(toastMessages(), []);
 
   // A non-urgent toast hidden too long is dropped as stale.
   const longModal = openModal();
-  await toast("주작기 탈락");
+  await enqueueToasts(["주작기 탈락"]);
   run(4200);
   longModal.remove();
   run(300);
-  assert.equal(activeToasts().length, 0);
+  assert.deepEqual(toastMessages(), []);
 
-  // An urgent toast is never dropped while hidden; it shows after the modal closes.
+  // All urgent toasts survive a long modal and show two at a time.
   const urgentModal = openModal();
-  state.pendingToasts = [{ msg: "부상!", kind: "bad" }];
-  renderWeekly(root, () => {}, { fromTick: true });
-  await Promise.resolve();
+  await enqueueToasts(["부상!", "Urgent two", "Urgent three"], "bad");
   run(6000);
+  assert.deepEqual(toastMessages(), []);
   urgentModal.remove();
-  run(300);
-  assert.deepEqual(activeToasts().map(el => [el.textContent, el.hidden]), [["부상!", false]]);
-  run(2400);
-  assert.equal(activeToasts().length, 0);
+  run(150);
+  assert.deepEqual(toastMessages(), ["부상!", "Urgent two"]);
+  run(2250);
+  assert.deepEqual(toastMessages(), ["Urgent three"]);
+  run(2250);
+  assert.deepEqual(toastMessages(), []);
 
+  // A wall-clock jump still counts as only one short tick while covered.
+  const delayModal = openModal();
+  await enqueueToasts(["Fresh despite delayed tick"]);
+  mock.timers.setTime(Date.now() + 5000);
+  mock.timers.tick(0);
+  delayModal.remove();
+  run(150);
+  assert.deepEqual(toastMessages(), ["Fresh despite delayed tick"]);
+  run(2250);
+
+  await enqueueToasts(["Already shown before season end"], "bad");
   const seasonModal = openModal();
-  await toast("Clear on season end");
+  await enqueueToasts(["Clear on season end"]);
+  await enqueueToasts(["Urgent through season end"], "bad");
   state.season.finished = true;
   renderWeekly(root, () => {});
+  assert.deepEqual(toastMessages(), []);
   seasonModal.remove();
   run(300);
-  assert.equal(activeToasts().length, 0);
+  assert.deepEqual(toastMessages(), ["Urgent through season end"]);
+  run(2250);
+
+  const routeModal = openModal();
+  await enqueueToasts(["Clear on route"]);
+  await enqueueToasts(["Urgent through route"], "bad");
+  window.dispatchEvent(new CustomEvent("nir:route", { detail: { view: "menu" } }));
+  routeModal.remove();
+  run(150);
+  assert.deepEqual(toastMessages(), ["Urgent through route"]);
+  run(2250);
 } finally {
   document.querySelector = querySelector;
   mock.timers.reset();

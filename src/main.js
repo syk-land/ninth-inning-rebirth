@@ -20,7 +20,7 @@ import {
   t, loadLocaleFromStorage, getLocale, toggleLocale,
 } from "./i18n/index.js";
 import { hasClubEmblemAsset, getClubEmblemAsset } from "./assets/manifest.js";
-import { isMlbCurrencyStage } from "./systems/economy.js";
+import { formatKoreanMoney, isMlbCurrencyStage } from "./systems/economy.js";
 import { openSettingsModal } from "./views/settingsModal.js";
 import { initAudioUnlock, playBgm, stopBgm, sfx } from "./assets/audio.js";
 import { preloadImages } from "./assets/images.js";
@@ -142,10 +142,11 @@ function updateTopbar() {
         const cond = Math.round(p.condition ?? 50);
         const condTone = cond > 70 ? "good" : cond < 30 ? "bad" : "mid";
         const isKo = getLocale() === "ko";
-        const unit = isMlbCurrencyStage(p.stage)
-          ? (isKo ? "만$" : "0K$")
-          : (isKo ? "만원" : "0KW");
-        const bal = Math.round(p.money ?? 0).toLocaleString();
+        const usesUsd = isMlbCurrencyStage(p.stage);
+        const bal = Math.round(p.money ?? 0);
+        const balanceLabel = usesUsd
+          ? `${bal.toLocaleString()}${isKo ? "만$" : "0K$"}`
+          : (isKo ? formatKoreanMoney(bal) : `${bal.toLocaleString()}0KW`);
         const yr = state.gameDate?.year ?? 1;
         const wk = (state.season?.weekIndex ?? 0) + 1;
         gaugesEl.innerHTML = `
@@ -156,7 +157,7 @@ function updateTopbar() {
             <span class="hud-val">${curStam}</span>
           </span>
           <span class="hud-chip hud-cond tone-${condTone}" title="${escapeHtml(t("weekly.infoCondition"))}">${isKo ? "컨디션" : "CND"} ${cond}</span>
-          <span class="hud-chip hud-money">${bal}${escapeHtml(unit)}</span>
+          <span class="hud-chip hud-money">${escapeHtml(balanceLabel)}</span>
         `;
       } else {
         gaugesEl.innerHTML = "";
