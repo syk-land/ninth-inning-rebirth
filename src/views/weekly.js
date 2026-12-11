@@ -2201,17 +2201,40 @@ function playLiveGame(dialog, simulatedResult, opts) {
     await waitMs(280);
   }
 
+  // 라이브 타석이 점수를 바꾸면 미리 굴린 이닝 수와 실제 승부가 어긋난다
+  // (예: 0:0 연장 예정 경기에서 9회 홈런 → 1:0인데 연장 진행). 9회 이후 리드가 생기면 그 자리에서 끝내고
+  // 남은 이닝 득점은 버린 채 표시 점수로 확정한다.
+  const homeRunsLive = () => (isHome ? myRun : oppRun);
+  const awayRunsLive = () => (isHome ? oppRun : myRun);
+  function endEarly(inningIdx, bottomPlayed) {
+    for (const entry of [home, away]) {
+      if (!Array.isArray(entry.innings)) continue;
+      entry.innings.length = Math.min(entry.innings.length, inningIdx + 1);
+    }
+    if (!bottomPlayed && Array.isArray(home.innings)) home.innings[inningIdx] = null;
+    home.score = homeRunsLive();
+    away.score = awayRunsLive();
+  }
+
   (async function runGame() {
     for (let i = 0; i < totalInnings; i++) {
       if (cancelled) break;
       if (i >= 9) addLineScoreInning(lineScore, i);
       await playHalf(i, "top");
       if (cancelled) break;
+      if (i >= 8 && i < totalInnings - 1 && homeRunsLive() > awayRunsLive()) {
+        endEarly(i, false);
+        break;
+      }
       const skipBottom = i === totalInnings - 1 && (myInns[i] === null || oppInns[i] === null);
       if (!skipBottom) {
         await playHalf(i, "bottom");
       }
       if (cancelled) break;
+      if (i >= 8 && i < totalInnings - 1 && homeRunsLive() !== awayRunsLive()) {
+        endEarly(i, true);
+        break;
+      }
       // 콜드게임 이벤트가 있으면 그 이닝 마지막 후 게임 종료
       const cold = allEvents.find(e => e.type === "COLD_GAME" && e.inning === i + 1);
       if (cold) {
@@ -5597,7 +5620,9 @@ function renderCareerPathPanel(route) {
       const offerNames = eligible.mlbOffers.map(o => o.name).join(", ");
       d.textContent = t("careerPath.mlbOffer", { teams: offerNames });
     } else {
-      d.textContent = opt.enabled ? t("careerPath." + opt.descKey) : t("careerPath.locked");
+      d.textContent = opt.enabled
+        ? t("careerPath." + opt.descKey)
+        : t(opt.key === "univ" && state.player?.stage === "univ" ? "careerPath.univDone" : "careerPath.locked");
     }
     card.appendChild(d);
 

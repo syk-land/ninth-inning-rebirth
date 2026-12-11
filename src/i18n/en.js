@@ -935,6 +935,7 @@ export const en = {
     retireLabel: "Retire",
     retireDesc:  "End your baseball career.",
     confirmRetire: "Retire now? Career stats will be finalized — Hall of Fame ruling and Regression score will be applied.",
+    univDone:    "Already graduated",
     locked:      "No offers",
     yourScore:   "Composite score: {score}",
 
